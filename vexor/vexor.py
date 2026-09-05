@@ -990,17 +990,69 @@ class VexorCLI:
         for cat in categorized:
             categorized[cat].sort(key=lambda f: f.get('_threat', {}).get('priority', 99))
         
+        # ═══ SKILL MATCHING ═══
+        # Match relevant security skills (OWASP WSTG, NIST, MITRE ATT&CK, CIS) to findings
+        print(f"\n  {C.CYAN}═══ SKILL MATCHING ═══{C.RST}\n")
+        
+        skill_matches = {}  # category -> list of relevant skills
+        try:
+            all_matches = self.skills.match_to_findings(findings, include_chains=True)
+            
+            # Group skills by category for each agent
+            category_cwes = {
+                'injection': ['CWE-89', 'CWE-78', 'CWE-77', 'CWE-94', 'CWE-917'],
+                'auth': ['CWE-287', 'CWE-306', 'CWE-862', 'CWE-863', 'CWE-639', 'CWE-352'],
+                'secrets': ['CWE-798', 'CWE-259', 'CWE-321'],
+                'files': ['CWE-22', 'CWE-434', 'CWE-98'],
+                'ssrf': ['CWE-918'],
+                'deserialization': ['CWE-502'],
+            }
+            
+            for cat, cwes in category_cwes.items():
+                cat_skills = []
+                seen = set()
+                for match in all_matches:
+                    skill = match['skill']
+                    if skill.name in seen:
+                        continue
+                    # Match skill to category by CWE overlap or keyword match
+                    if any(cwe in skill.cwe_ids for cwe in cwes):
+                        cat_skills.append(skill)
+                        seen.add(skill.name)
+                    elif cat in skill.name.lower() or cat in str(skill.tags).lower():
+                        cat_skills.append(skill)
+                        seen.add(skill.name)
+                
+                skill_matches[cat] = cat_skills[:5]  # Max 5 skills per category
+            
+            # Skills not matching specific categories go to 'other'
+            skill_matches['other'] = [m['skill'] for m in all_matches 
+                                      if m['skill'].name not in {s.name for skills in skill_matches.values() for s in skills}][:5]
+            
+            # Display skill matches
+            total_skills = sum(len(s) for s in skill_matches.values())
+            print(f"  {C.GREEN}▸{C.RST} Matched {total_skills} security skills (OWASP, NIST, MITRE, CIS)")
+            for cat, skills in skill_matches.items():
+                if skills and cat in categorized:
+                    skill_types = set(s.skill_type for s in skills)
+                    print(f"    {C.MUTED}└─ {cat}: {len(skills)} skills ({', '.join(skill_types)}){C.RST}")
+        except Exception as e:
+            log.warning(f"Skill matching failed: {e}")
+            print(f"  {C.MUTED}▸ Skill matching unavailable{C.RST}")
+        
         # Display categories
         print(f"\n  {C.CYAN}═══ CATEGORIZED ═══{C.RST}\n")
         sorted_cats = sorted(categorized.keys(), key=lambda c: CATEGORY_CONFIG.get(c, {}).get('priority', 99))
         
         for cat in sorted_cats:
             config = CATEGORY_CONFIG.get(cat, CATEGORY_CONFIG['other'])
-            print(f"  {C.GREEN}▸{C.RST} {config['name']} [{config['owasp']}]: {len(categorized[cat])} findings")
+            skill_count = len(skill_matches.get(cat, []))
+            skill_note = f" [{skill_count} skills]" if skill_count > 0 else ""
+            print(f"  {C.GREEN}▸{C.RST} {config['name']} [{config['owasp']}]: {len(categorized[cat])} findings{skill_note}")
         
-        # Spawn validation agents
+        # Spawn validation agents - SKILL-DRIVEN
         print(f"\n  {C.CYAN}═══ VALIDATING ═══{C.RST}\n")
-        print(f"  {C.MUTED}Using Opus 4.8 for deep validation...{C.RST}\n")
+        print(f"  {C.MUTED}Using Opus 4.8 with skill-driven validation...{C.RST}\n")
         
         results_queue = queue.Queue()
         threads = []
@@ -1009,8 +1061,19 @@ class VexorCLI:
         # Track progress
         agent_status = {}
         
-        def validate_category(cat, cat_findings, config):
-            """Agent with execution loop - can run commands and iterate"""
+        # Build skill context function for agents to call
+        def get_skill_content(skill_name: str) -> str:
+            """Load skill content for agent use"""
+            try:
+                skill = self.skills.load(skill_name)
+                if skill and skill.content:
+                    return skill.content[:3000]  # Limit content size
+                return f"[Skill '{skill_name}' not found]"
+            except:
+                return f"[Error loading skill '{skill_name}']"
+        
+        def validate_category(cat, cat_findings, config, cat_skills):
+            """Agent with execution loop - skill-driven validation"""
             try:
                 agent_status[cat] = 'running'
                 agent = Vexor(self.memory)
@@ -1041,18 +1104,52 @@ class VexorCLI:
                     elif remote_auth > 0:
                         threat_context = f"\n\nNote: {remote_auth} findings require authentication but are remotely exploitable."
                 
+                # Build skill context - load actual skill content for initial context
+                skill_context = ""
+                if cat_skills:
+                    skill_summaries = []
+                    for skill in cat_skills[:3]:  # Top 3 skills as initial context
+                        loaded = self.skills.load(skill.name)
+                        if loaded and loaded.content:
+                            # Extract key testing methodology from skill
+                            content = loaded.content
+                            # Get content after frontmatter
+                            if '---' in content:
+                                parts = content.split('---', 2)
+                                if len(parts) >= 3:
+                                    content = parts[2]
+                            skill_summaries.append(f"### {skill.name} [{skill.skill_type}]\n{content[:1500]}")
+                    
+                    if skill_summaries:
+                        skill_context = f"""
+
+═══ SECURITY SKILLS (Testing Methodology) ═══
+{chr(10).join(skill_summaries)}
+═══ END SKILLS ═══
+
+To load more skills during analysis, use: <skill>skill_name</skill>
+Available skill search: <skill_search>keyword</skill_search> (e.g., <skill_search>sql injection</skill_search>)
+"""
+                
+                # List available skills for dynamic loading
+                available_skills_hint = ""
+                if cat_skills:
+                    skill_names = [f"  - {s.name} ({s.skill_type})" for s in cat_skills]
+                    available_skills_hint = f"\n\nRelevant skills available:\n{chr(10).join(skill_names[:10])}"
+                
                 initial_prompt = f"""{config['name']} - Validate these {len(cat_findings)} findings:
 
 {chr(10).join(summary)}
 
-REPO: {repo_path}{threat_context}
+REPO: {repo_path}{threat_context}{skill_context}
 
-{config['prompt']}
+{config['prompt']}{available_skills_hint}
 
 PROCESS:
-1. Read the code for each finding using: cat <file> | sed -n 'START,ENDp'
-2. Check if user input reaches the vulnerable sink
-3. DECIDE: <finding>...</finding> if CONFIRMED or <dismiss>...</dismiss> if FALSE POSITIVE
+1. Use security skills above for testing methodology (OWASP WSTG, MITRE ATT&CK, etc.)
+2. Read the code for each finding using: <exec>cat <file> | sed -n 'START,ENDp'</exec>
+3. If you need more guidance, load skills: <skill>wstg-inpv-05</skill> or search: <skill_search>ssrf</skill_search>
+4. DECIDE: <finding>...</finding> if CONFIRMED or <dismiss>...</dismiss> if FALSE POSITIVE
 
 You MUST output a decision (<finding> or <dismiss>) for EVERY finding listed above.
 Track which findings you've already decided on. Continue until all {len(cat_findings)} findings have a decision.
@@ -1119,20 +1216,55 @@ Start with finding #1."""
                     all_confirmed.extend(confirmed)
                     all_dismissed.extend(dismissed)
                     
-                    # Check for exec commands
+                    # Check for tool invocations: exec, skill, skill_search
                     exec_matches = re.findall(r'<exec>(.*?)</exec>', text, re.DOTALL)
+                    skill_matches = re.findall(r'<skill>(.*?)</skill>', text, re.DOTALL)
+                    skill_search_matches = re.findall(r'<skill_search>(.*?)</skill_search>', text, re.DOTALL)
                     
-                    if not exec_matches:
-                        # No more commands, agent is done
+                    # If no tool invocations, agent is done
+                    if not exec_matches and not skill_matches and not skill_search_matches:
                         break
                     
-                    # Execute commands and collect results
-                    exec_results = []
+                    # Collect all tool results
+                    tool_results = []
+                    
+                    # Handle skill loading
+                    for skill_name in skill_matches[:2]:  # Max 2 skills per iteration
+                        skill_name = skill_name.strip()
+                        try:
+                            loaded = self.skills.load(skill_name)
+                            if loaded and loaded.content:
+                                content = loaded.content
+                                # Strip YAML frontmatter
+                                if '---' in content:
+                                    parts = content.split('---', 2)
+                                    if len(parts) >= 3:
+                                        content = parts[2]
+                                tool_results.append(f"📚 SKILL: {skill_name} [{loaded.skill_type}]\n{content[:2500]}")
+                            else:
+                                tool_results.append(f"📚 SKILL '{skill_name}': Not found. Try <skill_search>{skill_name}</skill_search>")
+                        except Exception as e:
+                            tool_results.append(f"📚 SKILL '{skill_name}': Error loading - {e}")
+                    
+                    # Handle skill search
+                    for query in skill_search_matches[:1]:  # Max 1 search per iteration
+                        query = query.strip()
+                        try:
+                            results = self.skills.search(query, limit=5)
+                            if results:
+                                skill_list = "\n".join([f"  - {s.name} [{s.skill_type}]: {s.description[:80]}" for s in results])
+                                tool_results.append(f"🔍 SKILL SEARCH '{query}':\n{skill_list}\n\nLoad with: <skill>skill_name</skill>")
+                            else:
+                                tool_results.append(f"🔍 SKILL SEARCH '{query}': No results. Try different keywords.")
+                        except Exception as e:
+                            tool_results.append(f"🔍 SKILL SEARCH '{query}': Error - {e}")
+                    
+                    # Execute shell commands
                     for cmd in exec_matches[:3]:  # Max 3 commands per iteration
                         cmd = cmd.strip()
                         # Security: only allow read-only commands
                         if any(danger in cmd.lower() for danger in ['rm ', 'mv ', 'cp ', '>', 'chmod', 'chown', 'sudo']):
-                            exec_results.append(f"[BLOCKED] {cmd}")
+                            tool_results.append(f"[BLOCKED] {cmd}")
                             continue
                         
                         try:
@@ -1142,13 +1274,13 @@ Start with finding #1."""
                                 timeout=10, cwd=repo_path
                             )
                             output = result.stdout[:2000] or result.stderr[:500] or "[no output]"
-                            exec_results.append(f"$ {cmd}\n{output}")
+                            tool_results.append(f"$ {cmd}\n{output}")
                         except subprocess.TimeoutExpired:
-                            exec_results.append(f"$ {cmd}\n[timeout]")
+                            tool_results.append(f"$ {cmd}\n[timeout]")
                         except Exception as e:
-                            exec_results.append(f"$ {cmd}\n[error: {e}]")
+                            tool_results.append(f"$ {cmd}\n[error: {e}]")
                     
-                    # Add assistant response and exec results to conversation
+                    # Add assistant response and tool results to conversation
                     messages.append({"role": "assistant", "content": text})
                     
                     # Track progress - how many decisions made so far
@@ -1168,7 +1300,7 @@ Start with finding #1."""
                     
                     progress_note = f"[Progress: {decisions_made}/{findings_to_decide} decided]"
                     
-                    messages.append({"role": "user", "content": f"Command results:\n\n{chr(10).join(exec_results)}\n\n{progress_note} Analyze the output. For each finding: <finding>...</finding> if exploitable, <dismiss>...</dismiss> if not.{hint}"})
+                    messages.append({"role": "user", "content": f"Tool results:\n\n{chr(10).join(tool_results)}\n\n{progress_note} Analyze the output. Use skills for methodology guidance. For each finding: <finding>...</finding> if exploitable, <dismiss>...</dismiss> if not.{hint}"})
                 
                 agent_status[cat] = 'done'
                 
@@ -1194,8 +1326,9 @@ Start with finding #1."""
         for cat in sorted_cats:
             config = CATEGORY_CONFIG.get(cat, CATEGORY_CONFIG['other'])
             agent_status[cat] = 'pending'
-            print(f"  {C.MUTED}▸ {config['name']} spawned...{C.RST}")
-            t = threading.Thread(target=validate_category, args=(cat, categorized[cat], config), daemon=True)
+            cat_skills = skill_matches.get(cat, [])  # Get skills for this category
+            print(f"  {C.MUTED}▸ {config['name']} spawned... ({len(cat_skills)} skills){C.RST}")
+            t = threading.Thread(target=validate_category, args=(cat, categorized[cat], config, cat_skills), daemon=True)
             threads.append((t, cat))
             t.start()
             if len([t for t, _ in threads if t.is_alive()]) >= 4:
@@ -1300,28 +1433,51 @@ Start with finding #1."""
             self._find_attack_chains(validated)
     
     def _find_attack_chains(self, validated: list):
-        """Find attack chains across validated findings"""
+        """Find attack chains across validated findings - with MITRE ATT&CK context"""
         summary = [f"V{i}. [{f.get('severity','?')}] {f.get('title','?')} @ {f.get('file','?')} ({f.get('category','?')})"
                    for i, f in enumerate(validated[:15], 1)]
+        
+        # Get MITRE ATT&CK skills for attack chain methodology
+        mitre_context = ""
+        try:
+            # Search for relevant MITRE techniques
+            mitre_skills = self.skills.search("lateral movement privilege escalation initial access", limit=3)
+            if mitre_skills:
+                mitre_summaries = []
+                for skill in mitre_skills:
+                    if skill.is_mitre:
+                        mitre_summaries.append(f"- {skill.name} ({skill.tactic}): {skill.description[:100]}")
+                if mitre_summaries:
+                    mitre_context = f"\n\nMITRE ATT&CK Context:\n{chr(10).join(mitre_summaries)}"
+        except:
+            pass
         
         response = self.vexor.ask(f"""ATTACK CHAIN ANALYSIS
 
 {len(validated)} validated vulnerabilities:
-{chr(10).join(summary)}
+{chr(10).join(summary)}{mitre_context}
 
 Find attack chains - how can vulnerabilities be COMBINED for greater impact?
-Think like a red teamer: initial access → escalation → objective
+Think like a red teamer using MITRE ATT&CK methodology:
+- Initial Access (TA0001)
+- Execution (TA0002)
+- Privilege Escalation (TA0004)
+- Lateral Movement (TA0008)
+- Exfiltration (TA0010)
+- Impact (TA0040)
 
 For each chain, provide:
 1. A descriptive name
 2. The path through vulnerabilities (V1 → V3 → V5)
-3. DETAILED step-by-step exploitation narrative
-4. Final impact achieved
+3. MITRE ATT&CK techniques involved (e.g., T1190, T1078)
+4. DETAILED step-by-step exploitation narrative
+5. Final impact achieved
 
 Output each chain as:
 <chain>
 name: Descriptive chain name
 path: V1 → V3 → V5
+mitre: T1190, T1078 (techniques used)
 impact: Detailed explanation of what attacker achieves and how. Include specific attack steps, what each vulnerability enables, and the ultimate compromise achieved.
 </chain>
 
@@ -1337,11 +1493,13 @@ Find ALL plausible chains, even if they require specific conditions.""")
             for chain in chains:
                 name = re.search(r'name:\s*(.+)', chain)
                 path = re.search(r'path:\s*(.+)', chain)
+                mitre = re.search(r'mitre:\s*(.+)', chain)
                 impact = re.search(r'impact:\s*(.+)', chain, re.DOTALL)
                 
                 chain_data = {
                     'name': name.group(1).strip() if name else 'Unnamed Chain',
                     'path': path.group(1).strip() if path else 'Unknown',
+                    'mitre': mitre.group(1).strip() if mitre else '',
                     'impact': impact.group(1).strip() if impact else 'Unknown'
                 }
                 self.attack_chains.append(chain_data)
@@ -1349,6 +1507,8 @@ Find ALL plausible chains, even if they require specific conditions.""")
                 # Pretty print with detailed impact
                 print(f"\n  {C.RED}⚡ {chain_data['name']}{C.RST}")
                 print(f"    {C.CYAN}Path:{C.RST} {chain_data['path']}")
+                if chain_data['mitre']:
+                    print(f"    {C.YELLOW}MITRE:{C.RST} {chain_data['mitre']}")
                 print(f"    {C.CYAN}Impact:{C.RST} {chain_data['impact'][:500]}")
                 if len(chain_data['impact']) > 500:
                     print(f"           {chain_data['impact'][500:]}")
