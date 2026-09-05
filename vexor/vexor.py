@@ -211,7 +211,15 @@ reason: Why it's not a real issue
 4. SPAWN SUB-AGENT (for complex areas needing deep analysis):
 <spawn agent="auth|routes|config|sql|files|injection">optional focus</spawn>
 
-5. RUN FULL ANALYSIS PIPELINE (when asked to analyze a repo):
+5. LOAD SECURITY SKILL (get testing methodology from OWASP, NIST, MITRE, CIS):
+<skill>skill_name</skill>
+Example: <skill>wstg-inpv-05</skill> for SQL injection testing methodology
+
+6. SEARCH SKILLS (find relevant security skills):
+<skill_search>keyword</skill_search>
+Example: <skill_search>ssrf</skill_search> to find SSRF-related testing guides
+
+7. RUN FULL ANALYSIS PIPELINE (when asked to analyze a repo):
 <analyze>/path/to/repo</analyze>
 
 This spawns category-based agents, validates findings, and builds attack chains.
@@ -430,6 +438,7 @@ class VexorCLI:
         self.exec_cycle_count = {}  # Track exec cycles per issue
         self.max_cycles_per_issue = AGENT_MAX_ITERATIONS  # Use unified limit
         self.max_total_cycles = AGENT_MAX_ITERATIONS  # Use unified limit
+        self._pending_skill_context = []  # Skill context for next LLM call
         self.total_cycles = 0  # Counter for total cycles
         
         # Filed findings and dismissals this session
@@ -2469,12 +2478,18 @@ When providing curl commands or verification steps:
         # Show progress
         print(f"  {C.MUTED}[cycle {self.total_cycles}/{self.max_total_cycles}]{C.RST}")
         
+        # Include any pending skill context
+        skill_section = ""
+        if hasattr(self, '_pending_skill_context') and self._pending_skill_context:
+            skill_section = f"\n\nSKILL CONTEXT:\n{chr(10).join(self._pending_skill_context)}"
+            self._pending_skill_context = []  # Clear after use
+        
         followup = f"""Based on the command execution results below, continue your analysis.
 
 ORIGINAL QUESTION: {original_question}
 
 EXECUTION RESULTS:
-{chr(10).join(results_text)}{steering_section}
+{chr(10).join(results_text)}{steering_section}{skill_section}
 
 CYCLE {self.total_cycles}/{self.max_total_cycles} - Be efficient! Make decisions quickly.
 
@@ -2484,7 +2499,8 @@ RULES:
 - If something isn't exploitable, DISMISS IT NOW with <dismiss>...</dismiss>  
 - Focus on HIGH IMPACT issues first (auth bypass, RCE, SQLi)
 - Skip low-priority issues for now
-- If you need 1-2 more commands, use <exec>command</exec>"""
+- If you need 1-2 more commands, use <exec>command</exec>
+- Use <skill>name</skill> to load security testing methodology (OWASP, NIST, MITRE)"""
 
         print(f"\n  {C.CYAN}▸ analyzing...{C.RST}\n")
         response = self.vexor.ask(followup)
@@ -2595,11 +2611,62 @@ RULES:
             t.start()
             print(f"  {C.MUTED}Agents spawning in background...{C.RST}\n")
         
+        # Parse <skill> tags - LLM loading security skills
+        skill_pattern = r'<skill>(.*?)</skill>'
+        skill_matches = re.findall(skill_pattern, response, re.DOTALL)
+        
+        skill_results = []
+        for skill_name in skill_matches[:3]:  # Max 3 skills per response
+            skill_name = skill_name.strip()
+            try:
+                loaded = self.skills.load(skill_name)
+                if loaded and loaded.content:
+                    content = loaded.content
+                    # Strip YAML frontmatter
+                    if '---' in content:
+                        parts = content.split('---', 2)
+                        if len(parts) >= 3:
+                            content = parts[2]
+                    skill_results.append(f"📚 SKILL: {skill_name} [{loaded.skill_type}]\n{content[:2500]}")
+                    print(f"\n  {C.GREEN}═══ SKILL LOADED: {skill_name} ═══{C.RST}")
+                    print(f"  {C.MUTED}Type: {loaded.skill_type}{C.RST}")
+                    print(f"  {C.MUTED}Description: {loaded.description[:80]}...{C.RST}\n")
+                else:
+                    skill_results.append(f"📚 SKILL '{skill_name}': Not found")
+                    print(f"\n  {C.WARN}Skill not found: {skill_name}{C.RST}\n")
+            except Exception as e:
+                skill_results.append(f"📚 SKILL '{skill_name}': Error - {e}")
+                log.error(f"Skill load error: {e}")
+        
+        # Parse <skill_search> tags - LLM searching for skills
+        skill_search_pattern = r'<skill_search>(.*?)</skill_search>'
+        skill_search_matches = re.findall(skill_search_pattern, response, re.DOTALL)
+        
+        for query in skill_search_matches[:2]:  # Max 2 searches per response
+            query = query.strip()
+            try:
+                results = self.skills.search(query, limit=5)
+                if results:
+                    print(f"\n  {C.CYAN}═══ SKILL SEARCH: '{query}' ═══{C.RST}")
+                    for s in results:
+                        print(f"  {C.GREEN}▸{C.RST} {s.name} [{s.skill_type}]: {s.description[:60]}...")
+                    print(f"  {C.MUTED}Load with: <skill>skill_name</skill>{C.RST}\n")
+                else:
+                    print(f"\n  {C.WARN}No skills found for: {query}{C.RST}\n")
+            except Exception as e:
+                log.error(f"Skill search error: {e}")
+        
+        # Store skill results for context in next iteration
+        if skill_results:
+            self._pending_skill_context = skill_results
+        
         # Clean the tags from response for display
         cleaned = re.sub(finding_pattern, '', response, flags=re.DOTALL)
         cleaned = re.sub(dismiss_pattern, '', cleaned, flags=re.DOTALL)
         cleaned = re.sub(analyze_pattern, '', cleaned, flags=re.DOTALL)
         cleaned = re.sub(spawn_pattern, '', cleaned, flags=re.DOTALL)
+        cleaned = re.sub(skill_pattern, '', cleaned, flags=re.DOTALL)
+        cleaned = re.sub(skill_search_pattern, '', cleaned, flags=re.DOTALL)
         
         return cleaned.strip()
     
