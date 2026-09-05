@@ -1664,6 +1664,74 @@ Be concise and actionable. Provide specific recommendations."""
         self.console.print(Markdown(response))
         self.console.print()
     
+    def _read_input(self) -> str:
+        """
+        Read user input, handling multi-line paste (like curl commands).
+        
+        When user pastes a multi-line curl command with backslash continuations,
+        this collects all lines until the command is complete.
+        """
+        # Use raw input for better multi-line handling
+        self.console.print("[bold cyan]vexor[/] ", end="")
+        
+        try:
+            first_line = input().strip()
+        except EOFError:
+            raise
+        
+        if not first_line:
+            return ""
+        
+        # Check if this looks like a curl command with continuation
+        # or if it ends with a backslash (line continuation)
+        lines = [first_line]
+        
+        # If the line starts with curl or ends with \, collect more lines
+        is_curl = first_line.lower().startswith('curl') or first_line.lower().startswith('/curl')
+        needs_continuation = first_line.rstrip().endswith('\\')
+        
+        if is_curl or needs_continuation:
+            # Read continuation lines
+            import select
+            import sys
+            
+            # Give a brief moment for pasted content to arrive
+            import time
+            time.sleep(0.05)
+            
+            while True:
+                try:
+                    # Check if there's more input available (pasted content)
+                    if sys.stdin in select.select([sys.stdin], [], [], 0.1)[0]:
+                        line = sys.stdin.readline()
+                        if not line:
+                            break
+                        line = line.strip()
+                        if line:
+                            lines.append(line)
+                        # Continue if this line also ends with backslash
+                        if not line.rstrip().endswith('\\'):
+                            # Check if more content is coming
+                            if sys.stdin not in select.select([sys.stdin], [], [], 0.05)[0]:
+                                break
+                    else:
+                        break
+                except:
+                    break
+        
+        # Join lines, handling backslash continuations
+        result = ""
+        for i, line in enumerate(lines):
+            # Remove trailing backslash and join
+            if line.rstrip().endswith('\\'):
+                result += line.rstrip()[:-1].rstrip() + " "
+            else:
+                result += line
+                if i < len(lines) - 1:
+                    result += " "
+        
+        return result.strip()
+    
     def run(self):
         """Run interactive session."""
         self.console.clear()
@@ -1688,8 +1756,9 @@ Be concise and actionable. Provide specific recommendations."""
         # Main loop
         while True:
             try:
-                user_input = Prompt.ask("[bold cyan]vexor[/]")
-                self.handle_input(user_input)
+                user_input = self._read_input()
+                if user_input:
+                    self.handle_input(user_input)
             except KeyboardInterrupt:
                 self.console.print("\n[dim]Use /quit to exit[/]")
             except EOFError:
