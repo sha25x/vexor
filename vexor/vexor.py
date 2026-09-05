@@ -1892,9 +1892,56 @@ Focus on EXPLOITABLE chains, not theoretical."""
         self.total_cycles = 0
         self.exec_cycle_count = {}
         self.analysis_start = datetime.now()
+        self._pending_skill_context = []  # Reset skill context
         
         # Build context
         context_parts = []
+        
+        # ═══ AUTO-LOAD RELEVANT SKILLS ═══
+        # Based on question keywords, pre-load relevant security skills
+        q_lower = question.lower()
+        skill_keywords = []
+        
+        if any(w in q_lower for w in ['sql', 'injection', 'sqli']):
+            skill_keywords.append('sql injection')
+        if any(w in q_lower for w in ['xss', 'cross-site', 'script']):
+            skill_keywords.append('xss')
+        if any(w in q_lower for w in ['ssrf', 'server-side request']):
+            skill_keywords.append('ssrf')
+        if any(w in q_lower for w in ['auth', 'login', 'bypass', 'session']):
+            skill_keywords.append('authentication')
+        if any(w in q_lower for w in ['path', 'traversal', 'lfi', 'file']):
+            skill_keywords.append('path traversal')
+        if any(w in q_lower for w in ['command', 'rce', 'exec', 'shell']):
+            skill_keywords.append('command injection')
+        if any(w in q_lower for w in ['deserial', 'pickle', 'yaml.load']):
+            skill_keywords.append('deserialization')
+        
+        # Load relevant skills
+        if skill_keywords and hasattr(self, 'skills'):
+            loaded_skills = []
+            for keyword in skill_keywords[:2]:  # Max 2 skill types
+                try:
+                    results = self.skills.search(keyword, limit=2)
+                    for skill in results:
+                        if skill.is_wstg or skill.is_mitre:  # Prioritize OWASP/MITRE
+                            loaded = self.skills.load(skill.name)
+                            if loaded and loaded.content:
+                                content = loaded.content
+                                if '---' in content:
+                                    parts = content.split('---', 2)
+                                    if len(parts) >= 3:
+                                        content = parts[2]
+                                loaded_skills.append(f"### {skill.name} [{skill.skill_type}]\n{content[:1500]}")
+                                break
+                except Exception as e:
+                    log.debug(f"Skill auto-load error: {e}")
+            
+            if loaded_skills:
+                context_parts.append(f"\n═══ SECURITY SKILLS (Testing Methodology) ═══")
+                context_parts.extend(loaded_skills)
+                context_parts.append(f"═══ END SKILLS ═══\n")
+                print(f"  {C.GREEN}▸ Auto-loaded {len(loaded_skills)} relevant skill(s){C.RST}")
         
         # Add code context if in repo
         if self.code.is_repo:
@@ -2484,6 +2531,18 @@ When providing curl commands or verification steps:
             skill_section = f"\n\nSKILL CONTEXT:\n{chr(10).join(self._pending_skill_context)}"
             self._pending_skill_context = []  # Clear after use
         
+        # Check if agent is not making decisions
+        decisions_made = len(self.filed_findings) + len(self.dismissed_issues)
+        decision_reminder = ""
+        if self.total_cycles >= 10 and decisions_made == 0:
+            decision_reminder = f"""
+
+⚠️ WARNING: {self.total_cycles} cycles completed with NO decisions filed.
+You MUST start making decisions NOW:
+- If something is exploitable → <finding>...</finding>
+- If something is NOT exploitable → <dismiss>...</dismiss>
+Stop investigating and START DECIDING."""
+        
         followup = f"""Based on the command execution results below, continue your analysis.
 
 ORIGINAL QUESTION: {original_question}
@@ -2491,7 +2550,7 @@ ORIGINAL QUESTION: {original_question}
 EXECUTION RESULTS:
 {chr(10).join(results_text)}{steering_section}{skill_section}
 
-CYCLE {self.total_cycles}/{self.max_total_cycles} - Be efficient! Make decisions quickly.
+CYCLE {self.total_cycles}/{self.max_total_cycles} - Be efficient! Make decisions quickly.{decision_reminder}
 
 RULES:
 - You have LIMITED cycles remaining. Don't waste them.
@@ -2517,6 +2576,14 @@ RULES:
         # Track exec cycles to prevent infinite loops
         issue_key = original_question[:50]  # Use first 50 chars as key
         self.exec_cycle_count[issue_key] = self.exec_cycle_count.get(issue_key, 0) + 1
+        
+        # Check if we've made any decisions
+        decisions_made = len(self.filed_findings) + len(self.dismissed_issues)
+        
+        # Strong hint every 10 cycles if no decisions made
+        if self.total_cycles > 0 and self.total_cycles % AGENT_SOFT_HINT_INTERVAL == 0 and decisions_made == 0:
+            print(f"\n  {C.YELLOW}💡 {self.total_cycles} cycles without decisions.{C.RST}")
+            print(f"  {C.MUTED}Time to make decisions! Use <finding> or <dismiss> tags.{C.RST}\n")
         
         if self.exec_cycle_count[issue_key] >= self.max_cycles_per_issue:
             print(f"  {C.YELLOW}═══ DECISION REQUIRED ═══{C.RST}")
