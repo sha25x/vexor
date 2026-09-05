@@ -33,7 +33,7 @@ CONFIG_FILE = CONFIG_DIR / "config.json"
 TOKENS_FILE = CONFIG_DIR / "tokens.json"
 
 # Default skill directory (relative to repo root)
-DEFAULT_SKILL_DIR = Path(__file__).parent.parent / ".***REMOVED***" / "skill"
+DEFAULT_SKILL_DIR = Path(__file__).parent.parent / ".vexor-skills" / "skill"
 
 # Memory palace directory
 ***REMOVED*** = Path.home() / ".***REMOVED***" / "vexor"
@@ -92,9 +92,9 @@ class Config:
         # Auto-detect: check relative to script, then common locations
         candidates = [
             DEFAULT_SKILL_DIR,
-            Path.home() / "psec-ai-work-skills" / ".***REMOVED***" / "skill",
-            Path("/opt/***REMOVED***"),
-            Path.cwd() / ".***REMOVED***" / "skill",
+            Path.home() / "psec-ai-work-skills" / ".vexor-skills" / "skill",
+            Path("/opt/vexor/skill"),
+            Path.cwd() / ".vexor-skills" / "skill",
         ]
         
         for candidate in candidates:

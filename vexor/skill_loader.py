@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Skill Loader - Indexes and loads 3500+ security skills from .***REMOVED***
+Skill Loader - Indexes and loads 7000+ security skills from .vexor-skills/skill/
 
 Features:
 - Scans skill directories recursively for SKILL.md files
@@ -11,7 +11,7 @@ Features:
 - Lazy loading with caching
 
 Usage:
-    loader = SkillLoader("/path/to/.***REMOVED***")
+    loader = SkillLoader("/path/to/.vexor-skills/skill")
     
     # Search skills
     skills = loader.search("sql injection")
@@ -128,7 +128,7 @@ class Skill:
 
 class SkillLoader:
     """
-    Loads and indexes security skills from .***REMOVED*** directory.
+    Loads and indexes security skills from .vexor-skills/skill/ directory.
     
     Provides:
     - Fast search by keyword, CWE, tech stack
@@ -672,7 +672,7 @@ if __name__ == "__main__":
     
     # Find skill directory
     script_dir = Path(__file__).parent.parent.parent
-    skill_dir = script_dir / ".***REMOVED***" / "skill"
+    skill_dir = script_dir / ".vexor-skills" / "skill"
     
     if not skill_dir.exists():
         print(f"Skill directory not found: {skill_dir}")

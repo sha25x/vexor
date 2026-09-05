@@ -2,7 +2,7 @@
 """
 Web Session Context - Stores discovered application architecture.
 
-Ported from ***REMOVED***'s web session management:
+Features:
 - Credentials: Auth tokens with claims (JWT analysis)
 - Roles: User roles and hierarchy
 - Objects: Data entities and their fields

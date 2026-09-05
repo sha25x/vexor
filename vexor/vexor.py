@@ -2061,7 +2061,6 @@ When providing curl commands or verification steps:
     def _parse_curl_for_session(self, curl_cmd: str):
         """
         Parse a curl command and extract session data for testing.
-        Similar to ***REMOVED***'s approach.
         """
         import re
         import shlex

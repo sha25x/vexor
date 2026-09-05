@@ -2,7 +2,7 @@
 """
 Pentest Orchestrator - Intelligent Agent Dispatch
 
-Ported from ***REMOVED***'s proxy-agent orchestrator:
+Architecture:
 1. Receives HTTP request for an endpoint
 2. Delegates to proxy-analyzer for architecture extraction
 3. Reviews session context
@@ -46,7 +46,7 @@ class PentestOrchestrator:
     """
     Intelligent orchestrator for vulnerability testing.
     
-    Like ***REMOVED***'s proxy-agent, this:
+    This orchestrator:
     1. Analyzes request characteristics
     2. Reviews session context
     3. Selects appropriate testing agents
@@ -144,7 +144,7 @@ class PentestOrchestrator:
         """
         Select which agents to dispatch based on analysis.
         
-        This implements ***REMOVED***'s intelligent selection logic.
+        This implements intelligent selection logic.
         """
         dispatches = []
         

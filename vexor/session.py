@@ -1,0 +1,1130 @@
+#!/usr/bin/env python3
+"""
+Session Management - Full pentest session tracking with ***REMOVED*** backend
+
+Uses ***REMOVED*** for storage instead of SQLite/Drizzle ORM.
+
+This is the central orchestration point for:
+- Session lifecycle (create, fork, archive, share)
+- Message/conversation history
+- HTTP request tracking
+- Credential management
+- Vulnerability reporting with dedup
+- Request queue management
+
+Usage:
+    from session import Session, SessionManager
+    
+    # Create a session manager
+    manager = SessionManager(palace_path="~/.***REMOVED***/pentest", project="target-app")
+    
+    # Create a new session
+    session = manager.create_session(title="API Security Assessment")
+    
+    # Add requests
+    session.add_request({
+        'method': 'POST',
+        'normalized_path': '/api/users/{id}',
+        'raw_request': 'POST /api/users/123 HTTP/1.1...',
+        'credential_id': 'cred_001'
+    })
+    
+    # Report vulnerabilities
+    session.add_vulnerability({
+        'title': 'IDOR in User Profile',
+        'severity': 'high',
+        'endpoint': 'GET /api/users/{id}',
+        ...
+    })
+    
+    # Get session context for agents
+    context = session.get_context_for_agent()
+"""
+
+import json
+import hashlib
+import uuid
+from datetime import datetime
+from pathlib import Path
+from typing import Optional, List, Dict, Any, Union, Generator
+from dataclasses import dataclass, asdict, field
+from enum import Enum
+
+# ***REMOVED*** imports
+try:
+    from ***REMOVED*** import get_collection
+    from ***REMOVED*** import add_drawer
+    from ***REMOVED*** import search_memories
+    ***REMOVED*** = True
+except ImportError:
+    ***REMOVED*** = False
+
+
+# ============================================================================
+# Enums and Constants
+# ============================================================================
+
+class RequestStatus(str, Enum):
+    QUEUED = "queued"
+    PROCESSING = "processing"
+    PROCESSED = "processed"
+
+
+class VulnerabilitySeverity(str, Enum):
+    CRITICAL = "critical"
+    HIGH = "high"
+    MEDIUM = "medium"
+    LOW = "low"
+    INFO = "info"
+
+
+class VulnerabilityStatus(str, Enum):
+    OPEN = "open"
+    FIXED = "fixed"
+    IGNORED = "ignored"
+
+
+COMMON_AUTH_HEADERS = [
+    "authorization",
+    "cookie",
+    "x-auth-token",
+    "x-api-key",
+    "x-access-token",
+    "x-session-token",
+    "x-csrf-token",
+]
+
+
+# ============================================================================
+# Data Classes
+# ============================================================================
+
+@dataclass
+class SessionInfo:
+    """Session metadata"""
+    id: str
+    slug: str
+    project_id: str
+    directory: str
+    title: str
+    version: str = "1.0.0"
+    parent_id: Optional[str] = None
+    share_url: Optional[str] = None
+    time_created: float = field(default_factory=lambda: datetime.now().timestamp() * 1000)
+    time_updated: float = field(default_factory=lambda: datetime.now().timestamp() * 1000)
+    time_archived: Optional[float] = None
+
+
+@dataclass
+class Message:
+    """Chat message"""
+    id: str
+    session_id: str
+    role: str  # "user" | "assistant"
+    content: str
+    model_id: Optional[str] = None
+    provider_id: Optional[str] = None
+    parent_id: Optional[str] = None  # For assistant messages, links to user message
+    time_created: float = field(default_factory=lambda: datetime.now().timestamp() * 1000)
+
+
+@dataclass
+class Request:
+    """HTTP request captured from proxy/browser"""
+    id: str
+    session_id: str
+    method: str
+    normalized_path: str
+    raw_request: Optional[str] = None
+    credential_id: Optional[str] = None
+    body_hash: Optional[str] = None
+    query_hash: Optional[str] = None
+    status: str = "queued"
+    # Response fields
+    response_status: Optional[int] = None
+    response_content_type: Optional[str] = None
+    response_size: Optional[int] = None
+    processed_response: Optional[str] = None
+    # Proxy enrichment
+    trigger_element: Optional[str] = None
+    element_roles: Optional[List[str]] = None
+    page_url: Optional[str] = None
+    page_visited_by: Optional[List[str]] = None
+    # Normalization
+    scheme: Optional[str] = None
+    host: Optional[str] = None
+    port: Optional[int] = None
+    origin: Optional[str] = None
+    template_id: Optional[str] = None
+    time_created: float = field(default_factory=lambda: datetime.now().timestamp() * 1000)
+    time_updated: float = field(default_factory=lambda: datetime.now().timestamp() * 1000)
+
+
+@dataclass
+class Credential:
+    """Captured authentication credential"""
+    id: str
+    session_id: str
+    label: str
+    headers: Dict[str, str] = field(default_factory=dict)
+    container_id: Optional[str] = None
+    role_id: Optional[str] = None
+    time_created: float = field(default_factory=lambda: datetime.now().timestamp() * 1000)
+    time_updated: float = field(default_factory=lambda: datetime.now().timestamp() * 1000)
+
+
+@dataclass
+class Role:
+    """Discovered user role"""
+    id: str
+    session_id: str
+    name: str
+    level: Optional[int] = None
+    permissions: List[str] = field(default_factory=list)
+    time_created: float = field(default_factory=lambda: datetime.now().timestamp() * 1000)
+
+
+@dataclass
+class Object:
+    """Discovered data entity"""
+    id: str
+    session_id: str
+    name: str
+    fields: List[str] = field(default_factory=list)
+    sensitive_fields: List[str] = field(default_factory=list)
+    time_created: float = field(default_factory=lambda: datetime.now().timestamp() * 1000)
+
+
+@dataclass
+class Function:
+    """Discovered endpoint function"""
+    id: str
+    session_id: str
+    endpoint: str
+    method: str
+    action_type: str  # create, read, update, delete
+    description: Optional[str] = None
+    time_created: float = field(default_factory=lambda: datetime.now().timestamp() * 1000)
+
+
+@dataclass
+class ObjectValue:
+    """Discovered object ID value for IDOR testing"""
+    id: str
+    session_id: str
+    object_id: str
+    field: str
+    value: str
+    credential_id: str
+    time_created: float = field(default_factory=lambda: datetime.now().timestamp() * 1000)
+
+
+@dataclass
+class Vulnerability:
+    """Reported vulnerability finding"""
+    id: str
+    session_id: str
+    severity: str
+    title: str
+    description: str
+    message_id: Optional[str] = None
+    endpoint: Optional[str] = None
+    attack_vector: Optional[str] = None
+    cwe_id: Optional[str] = None
+    file: Optional[str] = None
+    line_start: Optional[int] = None
+    line_end: Optional[int] = None
+    steps_to_reproduce: Optional[str] = None
+    business_impact: Optional[str] = None
+    recommendation: Optional[str] = None
+    poc: Optional[str] = None
+    status: str = "open"
+    position: int = 0
+    time_created: float = field(default_factory=lambda: datetime.now().timestamp() * 1000)
+    time_updated: float = field(default_factory=lambda: datetime.now().timestamp() * 1000)
+
+
+@dataclass
+class RetestItem:
+    """Item in retest queue"""
+    endpoint: str
+    reason: str
+    priority: str = "medium"
+    time_added: float = field(default_factory=lambda: datetime.now().timestamp() * 1000)
+
+
+# ============================================================================
+# Session Class
+# ============================================================================
+
+class Session:
+    """
+    A single pentest session with all associated data.
+    """
+    
+    ROOMS = [
+        "messages", "requests", "credentials", "roles", 
+        "objects", "functions", "object_values", "vulnerabilities", "retest_queue"
+    ]
+    
+    def __init__(self, info: SessionInfo, palace_path: Path, collection=None):
+        self.info = info
+        self.palace_path = palace_path
+        self._collection = collection
+        
+        # In-memory state
+        self.messages: List[Message] = []
+        self.requests: Dict[str, Request] = {}
+        self.credentials: Dict[str, Credential] = {}
+        self.roles: Dict[str, Role] = {}
+        self.objects: Dict[str, Object] = {}
+        self.functions: Dict[str, Function] = {}
+        self.object_values: List[ObjectValue] = []
+        self.vulnerabilities: Dict[str, Vulnerability] = {}
+        self.retest_queue: List[RetestItem] = []
+        
+        # ID counters
+        self._counters = {
+            'message': 0, 'request': 0, 'credential': 0, 'role': 0,
+            'object': 0, 'function': 0, 'object_value': 0, 'vulnerability': 0
+        }
+        
+        # Initialize storage directories
+        self._init_storage()
+        self._load_state()
+    
+    def _init_storage(self):
+        """Initialize directory structure."""
+        session_dir = self.palace_path / "sessions" / self.info.id
+        for room in self.ROOMS:
+            (session_dir / room).mkdir(parents=True, exist_ok=True)
+    
+    def _load_state(self):
+        """Load state from JSON files."""
+        session_dir = self.palace_path / "sessions" / self.info.id
+        
+        # Load each room
+        for room in self.ROOMS:
+            state_file = session_dir / room / "state.json"
+            if state_file.exists():
+                try:
+                    with open(state_file) as f:
+                        data = json.load(f)
+                        self._load_room_data(room, data)
+                except Exception as e:
+                    print(f"Warning: Could not load {room}: {e}")
+        
+        # Update counters
+        self._counters['message'] = len(self.messages)
+        self._counters['request'] = len(self.requests)
+        self._counters['credential'] = len(self.credentials)
+        self._counters['role'] = len(self.roles)
+        self._counters['object'] = len(self.objects)
+        self._counters['function'] = len(self.functions)
+        self._counters['object_value'] = len(self.object_values)
+        self._counters['vulnerability'] = len(self.vulnerabilities)
+    
+    def _load_room_data(self, room: str, data: Any):
+        """Load data into the appropriate room."""
+        if room == "messages":
+            self.messages = [Message(**m) for m in data]
+        elif room == "requests":
+            self.requests = {k: Request(**v) for k, v in data.items()}
+        elif room == "credentials":
+            self.credentials = {k: Credential(**v) for k, v in data.items()}
+        elif room == "roles":
+            self.roles = {k: Role(**v) for k, v in data.items()}
+        elif room == "objects":
+            self.objects = {k: Object(**v) for k, v in data.items()}
+        elif room == "functions":
+            self.functions = {k: Function(**v) for k, v in data.items()}
+        elif room == "object_values":
+            self.object_values = [ObjectValue(**v) for v in data]
+        elif room == "vulnerabilities":
+            self.vulnerabilities = {k: Vulnerability(**v) for k, v in data.items()}
+        elif room == "retest_queue":
+            self.retest_queue = [RetestItem(**r) for r in data]
+    
+    def _save_room(self, room: str):
+        """Save a room's state to JSON file."""
+        session_dir = self.palace_path / "sessions" / self.info.id
+        state_file = session_dir / room / "state.json"
+        
+        data = self._get_room_data(room)
+        with open(state_file, 'w') as f:
+            json.dump(data, f, indent=2, default=str)
+    
+    def _get_room_data(self, room: str) -> Any:
+        """Get serializable data for a room."""
+        if room == "messages":
+            return [asdict(m) for m in self.messages]
+        elif room == "requests":
+            return {k: asdict(v) for k, v in self.requests.items()}
+        elif room == "credentials":
+            return {k: asdict(v) for k, v in self.credentials.items()}
+        elif room == "roles":
+            return {k: asdict(v) for k, v in self.roles.items()}
+        elif room == "objects":
+            return {k: asdict(v) for k, v in self.objects.items()}
+        elif room == "functions":
+            return {k: asdict(v) for k, v in self.functions.items()}
+        elif room == "object_values":
+            return [asdict(v) for v in self.object_values]
+        elif room == "vulnerabilities":
+            return {k: asdict(v) for k, v in self.vulnerabilities.items()}
+        elif room == "retest_queue":
+            return [asdict(r) for r in self.retest_queue]
+        return {}
+    
+    def _generate_id(self, prefix: str) -> str:
+        """Generate a unique ID."""
+        self._counters[prefix] += 1
+        timestamp = int(datetime.now().timestamp() * 1000)
+        return f"{prefix}_{timestamp}_{self._counters[prefix]:04d}"
+    
+    def _index_in_***REMOVED***(self, room: str, item_id: str, content: str):
+        """Index item in ***REMOVED*** for semantic search."""
+        if not ***REMOVED*** or not self._collection:
+            return
+        try:
+            add_drawer(
+                collection=self._collection,
+                wing=self.info.project_id,
+                room=f"session_{self.info.id}_{room}",
+                content=content,
+                source_file=f"{room}/{item_id}.txt",
+                chunk_index=0,
+                agent="pentest-session"
+            )
+        except Exception:
+            pass
+    
+    # ========================================================================
+    # Message Management
+    # ========================================================================
+    
+    def add_message(self, role: str, content: str, **kwargs) -> Message:
+        """Add a chat message."""
+        msg_id = self._generate_id('message')
+        msg = Message(
+            id=msg_id,
+            session_id=self.info.id,
+            role=role,
+            content=content,
+            model_id=kwargs.get('model_id'),
+            provider_id=kwargs.get('provider_id'),
+            parent_id=kwargs.get('parent_id')
+        )
+        self.messages.append(msg)
+        self._save_room("messages")
+        self._touch()
+        return msg
+    
+    def get_messages(self, limit: Optional[int] = None) -> List[Message]:
+        """Get messages, optionally limited."""
+        if limit:
+            return self.messages[-limit:]
+        return self.messages
+    
+    # ========================================================================
+    # Request Management
+    # ========================================================================
+    
+    def add_request(self, data: Dict[str, Any]) -> Request:
+        """Add an HTTP request."""
+        req_id = self._generate_id('request')
+        
+        req = Request(
+            id=req_id,
+            session_id=self.info.id,
+            method=data.get('method', 'GET'),
+            normalized_path=data.get('normalized_path', '/'),
+            raw_request=data.get('raw_request'),
+            credential_id=data.get('credential_id'),
+            body_hash=self._hash(data.get('body')) if data.get('body') else None,
+            query_hash=self._hash_query_keys(data.get('query')) if data.get('query') else None,
+            response_status=data.get('response_status'),
+            response_content_type=data.get('response_content_type'),
+            response_size=data.get('response_size'),
+            processed_response=data.get('processed_response'),
+            trigger_element=data.get('trigger_element'),
+            element_roles=data.get('element_roles'),
+            page_url=data.get('page_url'),
+            page_visited_by=data.get('page_visited_by'),
+            scheme=data.get('scheme'),
+            host=data.get('host'),
+            port=data.get('port'),
+            origin=data.get('origin'),
+            template_id=data.get('template_id')
+        )
+        
+        self.requests[req_id] = req
+        self._save_room("requests")
+        self._touch()
+        
+        # Index for search
+        content = f"REQUEST: {req.method} {req.normalized_path}\nCredential: {req.credential_id or 'N/A'}"
+        self._index_in_***REMOVED***("requests", req_id, content)
+        
+        return req
+    
+    def request_exists(self, method: str, normalized_path: str, 
+                      origin: Optional[str] = None,
+                      body_hash: Optional[str] = None,
+                      query_hash: Optional[str] = None) -> bool:
+        """Check if a similar request already exists (for deduplication)."""
+        for req in self.requests.values():
+            if req.method != method:
+                continue
+            if req.normalized_path != normalized_path:
+                continue
+            if origin and req.origin != origin:
+                continue
+            if body_hash and req.body_hash != body_hash:
+                continue
+            if query_hash and req.query_hash != query_hash:
+                continue
+            return True
+        return False
+    
+    def update_request_status(self, request_id: str, status: str):
+        """Update request processing status."""
+        if request_id in self.requests:
+            self.requests[request_id].status = status
+            self.requests[request_id].time_updated = datetime.now().timestamp() * 1000
+            self._save_room("requests")
+    
+    def get_requests(self, status: Optional[str] = None) -> List[Request]:
+        """Get requests, optionally filtered by status."""
+        reqs = list(self.requests.values())
+        if status:
+            reqs = [r for r in reqs if r.status == status]
+        return reqs
+    
+    def get_request_by_id(self, request_id: str) -> Optional[Request]:
+        """Get a specific request by ID."""
+        return self.requests.get(request_id)
+    
+    @staticmethod
+    def _hash(value: Optional[str]) -> Optional[str]:
+        """Hash a value for deduplication."""
+        if not value:
+            return None
+        return hashlib.sha256(value.encode()).hexdigest()[:16]
+    
+    @staticmethod
+    def _hash_query_keys(query: Optional[str]) -> Optional[str]:
+        """Hash query parameter keys (not values) for deduplication."""
+        if not query:
+            return None
+        # Parse query string and extract keys
+        from urllib.parse import parse_qs
+        params = parse_qs(query)
+        keys = sorted(params.keys())
+        if not keys:
+            return None
+        return hashlib.sha256(','.join(keys).encode()).hexdigest()[:16]
+    
+    # ========================================================================
+    # Credential Management
+    # ========================================================================
+    
+    def add_credential(self, data: Dict[str, Any]) -> Credential:
+        """Add a captured credential."""
+        cred_id = self._generate_id('credential')
+        
+        cred = Credential(
+            id=cred_id,
+            session_id=self.info.id,
+            label=data.get('label', f'credential-{cred_id}'),
+            headers=data.get('headers', {}),
+            container_id=data.get('container_id'),
+            role_id=data.get('role_id')
+        )
+        
+        self.credentials[cred_id] = cred
+        self._save_room("credentials")
+        self._touch()
+        
+        content = f"CREDENTIAL: {cred.label}\nHeaders: {', '.join(cred.headers.keys())}"
+        self._index_in_***REMOVED***("credentials", cred_id, content)
+        
+        return cred
+    
+    def get_credential(self, credential_id: str) -> Optional[Credential]:
+        """Get credential by ID."""
+        return self.credentials.get(credential_id)
+    
+    def get_credential_by_container(self, container_id: str) -> Optional[Credential]:
+        """Get credential by Firefox container ID."""
+        for cred in self.credentials.values():
+            if cred.container_id == container_id:
+                return cred
+        return None
+    
+    def credential_exists(self, label: str) -> bool:
+        """Check if credential with label exists."""
+        return any(c.label == label for c in self.credentials.values())
+    
+    def link_credential_to_role(self, credential_id: str, role_id: str):
+        """Link a credential to a discovered role."""
+        if credential_id in self.credentials:
+            self.credentials[credential_id].role_id = role_id
+            self.credentials[credential_id].time_updated = datetime.now().timestamp() * 1000
+            self._save_room("credentials")
+    
+    @staticmethod
+    def extract_jwt_claims(headers: Dict[str, str]) -> Optional[Dict[str, Any]]:
+        """Extract JWT claims from Authorization header."""
+        auth = headers.get('Authorization') or headers.get('authorization')
+        if not auth:
+            return None
+        
+        token = auth[7:].strip() if auth.lower().startswith('bearer ') else auth.strip()
+        
+        try:
+            import base64
+            parts = token.split('.')
+            if len(parts) != 3:
+                return None
+            
+            payload = parts[1]
+            # Add padding if needed
+            padding = 4 - len(payload) % 4
+            if padding != 4:
+                payload += '=' * padding
+            
+            decoded = base64.urlsafe_b64decode(payload)
+            return json.loads(decoded)
+        except Exception:
+            return None
+    
+    # ========================================================================
+    # Role Management
+    # ========================================================================
+    
+    def add_role(self, data: Dict[str, Any]) -> Role:
+        """Add a discovered role."""
+        role_id = self._generate_id('role')
+        
+        role = Role(
+            id=role_id,
+            session_id=self.info.id,
+            name=data.get('name', f'role-{role_id}'),
+            level=data.get('level'),
+            permissions=data.get('permissions', [])
+        )
+        
+        self.roles[role_id] = role
+        self._save_room("roles")
+        self._touch()
+        
+        return role
+    
+    # ========================================================================
+    # Object Management
+    # ========================================================================
+    
+    def add_object(self, data: Dict[str, Any]) -> Object:
+        """Add a discovered data object."""
+        obj_id = self._generate_id('object')
+        
+        obj = Object(
+            id=obj_id,
+            session_id=self.info.id,
+            name=data.get('name', f'object-{obj_id}'),
+            fields=data.get('fields', []),
+            sensitive_fields=data.get('sensitive_fields', [])
+        )
+        
+        self.objects[obj_id] = obj
+        self._save_room("objects")
+        self._touch()
+        
+        return obj
+    
+    # ========================================================================
+    # Function Management
+    # ========================================================================
+    
+    def add_function(self, data: Dict[str, Any]) -> Function:
+        """Add a discovered endpoint function."""
+        func_id = self._generate_id('function')
+        
+        func = Function(
+            id=func_id,
+            session_id=self.info.id,
+            endpoint=data.get('endpoint', '/'),
+            method=data.get('method', 'GET'),
+            action_type=data.get('action_type', 'read'),
+            description=data.get('description')
+        )
+        
+        self.functions[func_id] = func
+        self._save_room("functions")
+        self._touch()
+        
+        return func
+    
+    # ========================================================================
+    # Object Value Management (for IDOR testing)
+    # ========================================================================
+    
+    def add_object_value(self, data: Dict[str, Any]) -> ObjectValue:
+        """Add a discovered object ID value."""
+        val_id = self._generate_id('object_value')
+        
+        val = ObjectValue(
+            id=val_id,
+            session_id=self.info.id,
+            object_id=data.get('object_id', ''),
+            field=data.get('field', 'id'),
+            value=str(data.get('value', '')),
+            credential_id=data.get('credential_id', '')
+        )
+        
+        self.object_values.append(val)
+        self._save_room("object_values")
+        self._touch()
+        
+        return val
+    
+    # ========================================================================
+    # Vulnerability Management
+    # ========================================================================
+    
+    def add_vulnerability(self, data: Dict[str, Any]) -> Dict[str, Any]:
+        """
+        Add a vulnerability with automatic deduplication.
+        
+        Returns {'duplicate': False, 'id': '...'} or {'duplicate': True, 'existing_id': '...'}
+        """
+        # Dedup: same endpoint + attack_vector
+        for existing in self.vulnerabilities.values():
+            if (existing.endpoint and data.get('endpoint') and
+                existing.endpoint == data.get('endpoint')):
+                if data.get('attack_vector') and existing.attack_vector:
+                    if existing.attack_vector == data.get('attack_vector'):
+                        return {'duplicate': True, 'existing_id': existing.id}
+                elif not data.get('attack_vector') and not existing.attack_vector:
+                    return {'duplicate': True, 'existing_id': existing.id}
+        
+        vuln_id = self._generate_id('vulnerability')
+        position = len(self.vulnerabilities)
+        
+        vuln = Vulnerability(
+            id=vuln_id,
+            session_id=self.info.id,
+            severity=data.get('severity', 'medium'),
+            title=data.get('title', 'Untitled'),
+            description=data.get('description', ''),
+            message_id=data.get('message_id'),
+            endpoint=data.get('endpoint'),
+            attack_vector=data.get('attack_vector'),
+            cwe_id=data.get('cwe_id'),
+            file=data.get('file'),
+            line_start=data.get('line_start'),
+            line_end=data.get('line_end'),
+            steps_to_reproduce=data.get('steps_to_reproduce'),
+            business_impact=data.get('business_impact'),
+            recommendation=data.get('recommendation'),
+            poc=data.get('poc'),
+            status=data.get('status', 'open'),
+            position=position
+        )
+        
+        self.vulnerabilities[vuln_id] = vuln
+        self._save_room("vulnerabilities")
+        self._touch()
+        
+        # Index for search
+        content = f"""VULNERABILITY: {vuln.title}
+Severity: {vuln.severity}
+Endpoint: {vuln.endpoint or 'N/A'}
+CWE: {vuln.cwe_id or 'N/A'}
+Description: {vuln.description[:500] if vuln.description else 'N/A'}
+"""
+        self._index_in_***REMOVED***("vulnerabilities", vuln_id, content)
+        
+        return {'duplicate': False, 'id': vuln_id, **asdict(vuln)}
+    
+    def get_vulnerabilities(self, severity: Optional[str] = None,
+                           status: Optional[str] = None) -> List[Vulnerability]:
+        """Get vulnerabilities with optional filtering."""
+        vulns = list(self.vulnerabilities.values())
+        
+        if severity:
+            vulns = [v for v in vulns if v.severity == severity]
+        if status:
+            vulns = [v for v in vulns if v.status == status]
+        
+        # Sort by severity
+        severity_order = {'critical': 0, 'high': 1, 'medium': 2, 'low': 3, 'info': 4}
+        vulns.sort(key=lambda v: severity_order.get(v.severity, 5))
+        
+        return vulns
+    
+    def get_vulnerability_detail(self, vuln_id: str) -> Optional[Vulnerability]:
+        """Get full vulnerability details."""
+        return self.vulnerabilities.get(vuln_id)
+    
+    # ========================================================================
+    # Retest Queue Management
+    # ========================================================================
+    
+    def add_retest(self, endpoint: str, reason: str, priority: str = "medium"):
+        """Add endpoint to retest queue."""
+        item = RetestItem(endpoint=endpoint, reason=reason, priority=priority)
+        self.retest_queue.append(item)
+        self._save_room("retest_queue")
+    
+    def get_retest_queue(self, priority: Optional[str] = None) -> List[RetestItem]:
+        """Get retest queue items."""
+        if priority:
+            return [r for r in self.retest_queue if r.priority == priority]
+        return self.retest_queue
+    
+    def clear_retest(self, endpoint: str):
+        """Remove endpoint from retest queue."""
+        self.retest_queue = [r for r in self.retest_queue if r.endpoint != endpoint]
+        self._save_room("retest_queue")
+    
+    # ========================================================================
+    # Context for Agents
+    # ========================================================================
+    
+    def get_context_for_agent(self, include_vulnerabilities: bool = True,
+                              max_vulns: int = 30) -> str:
+        """Get formatted session context for agent prompts."""
+        parts = []
+        
+        # Credentials
+        if self.credentials:
+            lines = [f"## Credentials ({len(self.credentials)})"]
+            for cred in self.credentials.values():
+                role_info = f" (role: {cred.role_id})" if cred.role_id else ""
+                lines.append(f"- {cred.label} [{cred.id}]{role_info}")
+            parts.append("\n".join(lines))
+        
+        # Roles
+        if self.roles:
+            lines = [f"## Roles ({len(self.roles)})"]
+            for role in self.roles.values():
+                perms = ', '.join(role.permissions[:5]) if role.permissions else 'none'
+                lines.append(f"- {role.name}: {perms}")
+            parts.append("\n".join(lines))
+        
+        # Objects
+        if self.objects:
+            lines = [f"## Objects ({len(self.objects)})"]
+            for obj in self.objects.values():
+                sensitive = ', '.join(obj.sensitive_fields) if obj.sensitive_fields else 'none'
+                lines.append(f"- {obj.name}: sensitive=[{sensitive}]")
+            parts.append("\n".join(lines))
+        
+        # Functions
+        if self.functions:
+            lines = [f"## Functions ({len(self.functions)})"]
+            for func in list(self.functions.values())[:20]:
+                lines.append(f"- {func.method} {func.endpoint} ({func.action_type})")
+            if len(self.functions) > 20:
+                lines.append(f"... and {len(self.functions) - 20} more")
+            parts.append("\n".join(lines))
+        
+        # Object Values (for IDOR)
+        if self.object_values:
+            lines = [f"## Object Values ({len(self.object_values)})"]
+            by_obj = {}
+            for val in self.object_values:
+                if val.object_id not in by_obj:
+                    by_obj[val.object_id] = []
+                by_obj[val.object_id].append(val)
+            for obj_id, vals in list(by_obj.items())[:10]:
+                val_list = ', '.join([f"{v.value} (cred: {v.credential_id})" for v in vals[:5]])
+                lines.append(f"- {obj_id}: [{val_list}]")
+            parts.append("\n".join(lines))
+        
+        # Vulnerabilities
+        if include_vulnerabilities and self.vulnerabilities:
+            lines = [f"## Vulnerabilities ({len(self.vulnerabilities)})"]
+            for vuln in list(self.vulnerabilities.values())[:max_vulns]:
+                lines.append(f"- [{vuln.severity.upper()}] {vuln.title}")
+                if vuln.endpoint:
+                    lines.append(f"  Endpoint: {vuln.endpoint}")
+            if len(self.vulnerabilities) > max_vulns:
+                lines.append(f"... and {len(self.vulnerabilities) - max_vulns} more")
+            parts.append("\n".join(lines))
+        
+        # Retest Queue
+        if self.retest_queue:
+            lines = [f"## Retest Queue ({len(self.retest_queue)})"]
+            for item in self.retest_queue[:10]:
+                lines.append(f"- [{item.priority}] {item.endpoint}: {item.reason}")
+            parts.append("\n".join(lines))
+        
+        return "\n\n".join(parts) if parts else "No session context available yet."
+    
+    # ========================================================================
+    # Session Lifecycle
+    # ========================================================================
+    
+    def _touch(self):
+        """Update the session's updated timestamp."""
+        self.info.time_updated = datetime.now().timestamp() * 1000
+        self._save_info()
+    
+    def _save_info(self):
+        """Save session info."""
+        session_dir = self.palace_path / "sessions" / self.info.id
+        info_file = session_dir / "info.json"
+        with open(info_file, 'w') as f:
+            json.dump(asdict(self.info), f, indent=2)
+    
+    def set_title(self, title: str):
+        """Update session title."""
+        self.info.title = title
+        self._touch()
+    
+    def archive(self):
+        """Archive the session."""
+        self.info.time_archived = datetime.now().timestamp() * 1000
+        self._save_info()
+
+
+# ============================================================================
+# Session Manager
+# ============================================================================
+
+class SessionManager:
+    """
+    Manages multiple pentest sessions.
+    """
+    
+    def __init__(self, palace_path: Union[str, Path], project: str = "default"):
+        self.palace_path = Path(palace_path).expanduser()
+        self.project = project
+        
+        # Initialize ***REMOVED***
+        self._collection = None
+        if ***REMOVED***:
+            try:
+                self._collection = get_collection(
+                    str(self.palace_path),
+                    collection_name="pentest_sessions",
+                    create=True
+                )
+            except Exception as e:
+                print(f"Warning: Could not initialize ***REMOVED***: {e}")
+        
+        # Ensure base directories exist
+        (self.palace_path / "sessions").mkdir(parents=True, exist_ok=True)
+    
+    def create_session(self, title: Optional[str] = None,
+                       parent_id: Optional[str] = None,
+                       directory: Optional[str] = None) -> Session:
+        """Create a new session."""
+        session_id = self._generate_session_id()
+        slug = self._generate_slug()
+        
+        if title is None:
+            prefix = "Child session - " if parent_id else "New session - "
+            title = prefix + datetime.now().isoformat()
+        
+        info = SessionInfo(
+            id=session_id,
+            slug=slug,
+            project_id=self.project,
+            directory=directory or str(Path.cwd()),
+            title=title,
+            parent_id=parent_id
+        )
+        
+        # Save info
+        session_dir = self.palace_path / "sessions" / session_id
+        session_dir.mkdir(parents=True, exist_ok=True)
+        
+        with open(session_dir / "info.json", 'w') as f:
+            json.dump(asdict(info), f, indent=2)
+        
+        return Session(info, self.palace_path, self._collection)
+    
+    def get_session(self, session_id: str) -> Optional[Session]:
+        """Get an existing session by ID."""
+        session_dir = self.palace_path / "sessions" / session_id
+        info_file = session_dir / "info.json"
+        
+        if not info_file.exists():
+            return None
+        
+        try:
+            with open(info_file) as f:
+                data = json.load(f)
+                info = SessionInfo(**data)
+                return Session(info, self.palace_path, self._collection)
+        except Exception:
+            return None
+    
+    def list_sessions(self, limit: int = 100, 
+                      archived: bool = False) -> Generator[SessionInfo, None, None]:
+        """List sessions."""
+        sessions_dir = self.palace_path / "sessions"
+        if not sessions_dir.exists():
+            return
+        
+        sessions = []
+        for session_dir in sessions_dir.iterdir():
+            if not session_dir.is_dir():
+                continue
+            
+            info_file = session_dir / "info.json"
+            if not info_file.exists():
+                continue
+            
+            try:
+                with open(info_file) as f:
+                    data = json.load(f)
+                    info = SessionInfo(**data)
+                    
+                    # Filter by project
+                    if info.project_id != self.project:
+                        continue
+                    
+                    # Filter archived
+                    if not archived and info.time_archived:
+                        continue
+                    
+                    sessions.append(info)
+            except Exception:
+                continue
+        
+        # Sort by updated time (newest first)
+        sessions.sort(key=lambda s: s.time_updated, reverse=True)
+        
+        for info in sessions[:limit]:
+            yield info
+    
+    def remove_session(self, session_id: str):
+        """Remove a session and all its data."""
+        import shutil
+        session_dir = self.palace_path / "sessions" / session_id
+        if session_dir.exists():
+            shutil.rmtree(session_dir)
+    
+    def fork_session(self, session_id: str, 
+                     up_to_message_id: Optional[str] = None) -> Optional[Session]:
+        """Fork an existing session."""
+        original = self.get_session(session_id)
+        if not original:
+            return None
+        
+        # Generate forked title
+        title = original.info.title
+        if "(fork #" in title:
+            import re
+            match = re.search(r'\(fork #(\d+)\)$', title)
+            if match:
+                num = int(match.group(1))
+                title = re.sub(r'\(fork #\d+\)$', f'(fork #{num + 1})', title)
+        else:
+            title = f"{title} (fork #1)"
+        
+        # Create new session
+        new_session = self.create_session(
+            title=title,
+            directory=original.info.directory
+        )
+        
+        # Copy messages up to the specified point
+        for msg in original.messages:
+            if up_to_message_id and msg.id >= up_to_message_id:
+                break
+            new_session.add_message(
+                role=msg.role,
+                content=msg.content,
+                model_id=msg.model_id,
+                provider_id=msg.provider_id
+            )
+        
+        return new_session
+    
+    def root_session(self, session_id: str) -> str:
+        """Get the root session ID (follow parent chain)."""
+        current = session_id
+        for _ in range(10):  # Max depth
+            session = self.get_session(current)
+            if not session or not session.info.parent_id:
+                return current
+            current = session.info.parent_id
+        return current
+    
+    def _generate_session_id(self) -> str:
+        """Generate a unique session ID (descending for newest-first sorting)."""
+        # Use max timestamp minus current for descending order
+        max_ts = 9999999999999
+        current_ts = int(datetime.now().timestamp() * 1000)
+        descending_ts = max_ts - current_ts
+        return f"session_{descending_ts}_{uuid.uuid4().hex[:8]}"
+    
+    def _generate_slug(self) -> str:
+        """Generate a URL-friendly slug."""
+        import random
+        import string
+        chars = string.ascii_lowercase + string.digits
+        return ''.join(random.choice(chars) for _ in range(8))
+
+
+# ============================================================================
+# CLI for Testing
+# ============================================================================
+
+if __name__ == "__main__":
+    import sys
+    
+    palace_path = Path.home() / ".***REMOVED***" / "pentest-security"
+    manager = SessionManager(palace_path, project="test-app")
+    
+    print(f"***REMOVED*** available: {***REMOVED***}")
+    print(f"Palace path: {palace_path}")
+    print(f"Project: {manager.project}")
+    
+    # List existing sessions
+    print("\nExisting sessions:")
+    for info in manager.list_sessions(limit=5):
+        print(f"  - {info.title} [{info.id}]")
+    
+    if len(sys.argv) > 1 and sys.argv[1] == "test":
+        print("\nTesting session operations...")
+        
+        # Create session
+        session = manager.create_session(title="API Security Test")
+        print(f"Created session: {session.info.id}")
+        
+        # Add credential
+        cred = session.add_credential({
+            'label': 'admin-user',
+            'headers': {'Authorization': 'Bearer eyJtest...'}
+        })
+        print(f"Added credential: {cred.id}")
+        
+        # Add request
+        req = session.add_request({
+            'method': 'GET',
+            'normalized_path': '/api/users/{id}',
+            'raw_request': 'GET /api/users/123 HTTP/1.1\nHost: example.com',
+            'credential_id': cred.id
+        })
+        print(f"Added request: {req.id}")
+        
+        # Add vulnerability
+        result = session.add_vulnerability({
+            'title': 'IDOR in User Profile',
+            'severity': 'high',
+            'endpoint': 'GET /api/users/{id}',
+            'attack_vector': 'path_parameter',
+            'cwe_id': 'CWE-639'
+        })
+        print(f"Added vulnerability: {result}")
+        
+        # Get context
+        context = session.get_context_for_agent()
+        print(f"\nSession context:\n{context}")
