@@ -917,8 +917,7 @@ class VexorCLI:
                 threat_data[fid] = {
                     'boundary': tm.boundary.value,
                     'vector': tm.attack_vector,
-                    'requires_auth': tm.requires_auth,
-                    'entry_point': tm.entry_point,
+                    'prerequisites': tm.prerequisites,
                     'priority': 1 if 'remote_unauth' in tm.boundary.value else 2 if 'remote' in tm.boundary.value else 3
                 }
                 boundary_counts[tm.boundary.value] = boundary_counts.get(tm.boundary.value, 0) + 1
@@ -1613,7 +1612,9 @@ Find ALL plausible chains, even if they require specific conditions.""")
                 print(f"  {C.MUTED}no findings{C.RST}")
         except Exception as e:
             log.error(f"Connect error: {e}")
-            print(f"  {C.ERR}connection failed{C.RST}")
+            import traceback
+            log.error(traceback.format_exc())
+            print(f"  {C.ERR}connection failed: {e}{C.RST}")
     
     def cmd_findings(self):
         """Show findings with threat boundary classification"""
