@@ -1604,133 +1604,275 @@ class VexorApp:
             self._handle_chat(user_input)
     
     def _handle_chat(self, message: str):
-        """Handle free-form chat/questions."""
+        """Handle free-form chat/questions with command execution support."""
         if not self.llm:
             self.console.print("[yellow]LLM not connected. Configure credentials first.[/]")
             return
         
-        # Simple chat for now
+        # Build context
+        context_parts = []
+        
+        if self._session:
+            try:
+                ctx = self._session.get_context_for_agent()
+                if ctx:
+                    context_parts.append(f"Current session context:\n{ctx}")
+            except:
+                pass
+        
+        if self._curl_session.get('url'):
+            context_parts.append(f"Captured curl target: {self._curl_session['url']}")
+            context_parts.append(f"Captured headers: {json.dumps(self._curl_session.get('headers', {}))}")
+        
+        # Add relevant skills based on keywords
+        if self.skill_loader:
+            keywords = ['sql', 'xss', 'injection', 'auth', 'ssrf', 'nmap', 'scan', 'recon']
+            for kw in keywords:
+                if kw in message.lower():
+                    try:
+                        skills = self.skill_loader.search(kw, limit=2)
+                        for s in skills:
+                            loaded = self.skill_loader.load(s.name)
+                            if loaded:
+                                context_parts.append(f"Relevant skill ({s.name}):\n{loaded.content[:1000]}")
+                                break
+                    except:
+                        pass
+        
+        system = """You are Vexor, an AI security analyst with FULL ACCESS to run system commands.
+
+CAPABILITIES:
+- Run any shell command using <exec>command</exec> tags
+- Execute nmap, curl, nikto, sqlmap, and other security tools
+- Read/write files, analyze responses, chain exploits
+
+TOOLS AVAILABLE:
+1. COMMAND EXECUTION - wrap commands in <exec> tags:
+   <exec>nmap -sV target.com</exec>
+   <exec>curl -X POST https://target/api -d '{"test":"value"}'</exec>
+   <exec>cat /etc/passwd</exec>
+
+2. FILE FINDINGS - when you confirm a vulnerability:
+   <finding>
+   title: SQL Injection in login
+   severity: high
+   endpoint: /api/login
+   proof: sqlmap output showing injection
+   </finding>
+
+WORKFLOW:
+1. User asks something → you can run commands to help
+2. Use <exec> to gather information, test targets, run scans
+3. Analyze output, report findings
+4. Be proactive - if user wants a scan, RUN IT
+
+You have REAL terminal access. Execute commands directly."""
+        
+        if context_parts:
+            system += "\n\n--- CONTEXT ---\n" + "\n\n".join(context_parts)
+        
+        self.console.print()
+        
         with Progress(
             SpinnerColumn(),
             TextColumn("[progress.description]{task.description}"),
-            console=self.console
+            console=self.console,
+            transient=True
         ) as progress:
             task = progress.add_task("[cyan]Thinking...", total=None)
             
             try:
-                # Build context
-                context_parts = []
-                
-                if self._session:
-                    ctx = self._session.get_context_for_agent()
-                    if ctx:
-                        context_parts.append(f"Current session context:\n{ctx}")
-                
-                if self._curl_session.get('url'):
-                    context_parts.append(f"Captured curl target: {self._curl_session['url']}")
-                
-                # Add relevant skills
-                if self.skill_loader:
-                    keywords = ['sql', 'xss', 'injection', 'auth', 'ssrf']
-                    for kw in keywords:
-                        if kw in message.lower():
-                            skills = self.skill_loader.search(kw, limit=2)
-                            for s in skills:
-                                loaded = self.skill_loader.load(s.name)
-                                if loaded:
-                                    context_parts.append(f"Relevant skill ({s.name}):\n{loaded.content[:1000]}")
-                                    break
-                
-                system = """You are Vexor, an AI security analyst. You help with:
-- Web application security testing
-- Vulnerability analysis
-- Code review for security issues
-- Security best practices
-
-Be concise and actionable. Provide specific recommendations."""
-                
-                if context_parts:
-                    system += "\n\n" + "\n\n".join(context_parts)
-                
                 response = self.llm.complete(message, system=system)
                 progress.update(task, description="[green]Done[/]")
-                
             except Exception as e:
                 progress.update(task, description=f"[red]Error[/]")
                 self.console.print(f"[red]Error: {e}[/]")
                 return
         
-        self.console.print()
+        # Handle <exec> tags - execute commands
+        response = self._handle_exec_tags(response)
+        
+        # Handle <finding> tags - store findings
+        response = self._handle_finding_tags(response)
+        
         self.console.print(Markdown(response))
         self.console.print()
     
-    def _read_input(self) -> str:
-        """
-        Read user input, handling multi-line paste (like curl commands).
+    def _handle_exec_tags(self, response: str) -> str:
+        """Parse and execute <exec> commands from LLM response."""
+        import re
+        import subprocess
         
-        When user pastes a multi-line curl command with backslash continuations,
-        this collects all lines until the command is complete.
-        """
-        # Use raw input for better multi-line handling
-        self.console.print("[bold cyan]vexor[/] ", end="")
+        exec_pattern = r'<exec>(.*?)</exec>'
+        matches = re.findall(exec_pattern, response, re.DOTALL)
+        
+        if not matches:
+            return response
+        
+        self.console.print(f"\n[bold yellow]═══ EXECUTING {len(matches)} COMMAND(S) ═══[/]\n")
+        
+        exec_results = []
+        
+        for i, cmd in enumerate(matches, 1):
+            cmd = cmd.strip()
+            
+            # Display command
+            self.console.print(f"[cyan][{i}][/] {cmd}")
+            
+            # Auto-execute (like Kiro does)
+            try:
+                result = subprocess.run(
+                    cmd,
+                    shell=True,
+                    capture_output=True,
+                    text=True,
+                    timeout=120,
+                    cwd=os.getcwd()
+                )
+                
+                output = result.stdout or result.stderr or "(no output)"
+                exit_code = result.returncode
+                
+                # Truncate long output
+                if len(output) > 5000:
+                    output = output[:5000] + f"\n... (truncated, {len(output)} total chars)"
+                
+                # Display output
+                if output.strip():
+                    self.console.print(Panel(
+                        output,
+                        title=f"[{'green' if exit_code == 0 else 'red'}]Exit: {exit_code}[/]",
+                        border_style="dim"
+                    ))
+                
+                exec_results.append({
+                    'command': cmd,
+                    'output': output,
+                    'exit_code': exit_code
+                })
+                
+            except subprocess.TimeoutExpired:
+                self.console.print(f"[yellow]  Timeout (120s)[/]")
+                exec_results.append({'command': cmd, 'output': 'TIMEOUT', 'exit_code': -1})
+            except Exception as e:
+                self.console.print(f"[red]  Error: {e}[/]")
+                exec_results.append({'command': cmd, 'output': str(e), 'exit_code': -1})
+        
+        # If we executed commands, continue the conversation with results
+        if exec_results and any(r['output'] != 'TIMEOUT' for r in exec_results):
+            self._continue_with_results(exec_results)
+        
+        # Clean exec tags from display
+        cleaned = re.sub(exec_pattern, lambda m: f"`{m.group(1).strip()}`", response)
+        return cleaned
+    
+    def _continue_with_results(self, exec_results: list):
+        """Continue LLM conversation with command execution results."""
+        results_text = []
+        for r in exec_results:
+            results_text.append(f"$ {r['command']}")
+            results_text.append(f"Exit: {r['exit_code']}")
+            results_text.append(r['output'][:3000])
+            results_text.append("")
+        
+        followup = f"""Command execution results:
+
+{chr(10).join(results_text)}
+
+Analyze the output. If you need more commands, use <exec>command</exec>.
+If you found vulnerabilities, report with <finding>...</finding>.
+Summarize what you found."""
+        
+        self.console.print("\n[dim]Analyzing results...[/]\n")
         
         try:
-            first_line = input().strip()
-        except EOFError:
-            raise
+            response = self.llm.complete(followup)
+            response = self._handle_exec_tags(response)
+            response = self._handle_finding_tags(response)
+            self.console.print(Markdown(response))
+        except Exception as e:
+            log.error(f"Followup error: {e}")
+    
+    def _handle_finding_tags(self, response: str) -> str:
+        """Parse and store <finding> tags."""
+        import re
         
-        if not first_line:
-            return ""
+        finding_pattern = r'<finding>(.*?)</finding>'
+        matches = re.findall(finding_pattern, response, re.DOTALL)
         
-        # Check if this looks like a curl command with continuation
-        # or if it ends with a backslash (line continuation)
-        lines = [first_line]
-        
-        # If the line starts with curl or ends with \, collect more lines
-        is_curl = first_line.lower().startswith('curl') or first_line.lower().startswith('/curl')
-        needs_continuation = first_line.rstrip().endswith('\\')
-        
-        if is_curl or needs_continuation:
-            # Read continuation lines
-            import select
-            import sys
+        for match in matches:
+            finding = {}
+            for line in match.strip().split('\n'):
+                if ':' in line:
+                    key, val = line.split(':', 1)
+                    finding[key.strip().lower()] = val.strip()
             
-            # Give a brief moment for pasted content to arrive
-            import time
-            time.sleep(0.05)
+            if finding.get('title'):
+                self._findings.append(finding)
+                sev = finding.get('severity', 'info').lower()
+                style = Theme.severity_style(sev)
+                self.console.print(f"\n[bold green]═══ FINDING RECORDED ═══[/]")
+                self.console.print(f"[{style}][{sev.upper()}][/] {finding.get('title')}")
+                if finding.get('endpoint'):
+                    self.console.print(f"[dim]Endpoint:[/] {finding.get('endpoint')}")
+                self.console.print()
+        
+        # Clean finding tags
+        cleaned = re.sub(finding_pattern, '', response, flags=re.DOTALL)
+        return cleaned.strip()
+    
+    def _read_input(self) -> str:
+        """
+        Read user input, handling multi-line paste seamlessly like Kiro.
+        
+        Uses readline to capture pasted multi-line content as a single input.
+        """
+        import sys
+        import select
+        
+        self.console.print("[bold cyan]vexor[/] ", end="", highlight=False)
+        sys.stdout.flush()
+        
+        lines = []
+        
+        try:
+            # Read first line
+            first_line = sys.stdin.readline()
+            if not first_line:
+                raise EOFError
             
+            lines.append(first_line.rstrip('\n\r'))
+            
+            # Check for more pasted content (non-blocking)
+            # This captures multi-line paste
             while True:
-                try:
-                    # Check if there's more input available (pasted content)
-                    if sys.stdin in select.select([sys.stdin], [], [], 0.1)[0]:
-                        line = sys.stdin.readline()
-                        if not line:
-                            break
-                        line = line.strip()
-                        if line:
-                            lines.append(line)
-                        # Continue if this line also ends with backslash
-                        if not line.rstrip().endswith('\\'):
-                            # Check if more content is coming
-                            if sys.stdin not in select.select([sys.stdin], [], [], 0.05)[0]:
-                                break
+                # Brief wait for pasted content
+                ready, _, _ = select.select([sys.stdin], [], [], 0.02)
+                if ready:
+                    line = sys.stdin.readline()
+                    if line:
+                        lines.append(line.rstrip('\n\r'))
                     else:
                         break
-                except:
+                else:
                     break
+            
+        except EOFError:
+            raise
+        except Exception:
+            # Fallback to simple input
+            return input().strip()
         
         # Join lines, handling backslash continuations
-        result = ""
-        for i, line in enumerate(lines):
-            # Remove trailing backslash and join
-            if line.rstrip().endswith('\\'):
-                result += line.rstrip()[:-1].rstrip() + " "
+        result = []
+        for line in lines:
+            stripped = line.rstrip()
+            if stripped.endswith('\\'):
+                result.append(stripped[:-1].rstrip() + ' ')
             else:
-                result += line
-                if i < len(lines) - 1:
-                    result += " "
+                result.append(stripped + ' ')
         
-        return result.strip()
+        return ''.join(result).strip()
     
     def run(self):
         """Run interactive session."""
