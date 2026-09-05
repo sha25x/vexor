@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
+# -*- coding: utf-8 -*-
 """
-▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓
- V E X O R  //  AI-Powered Security Analysis
-▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓
+VEXOR - AI-Powered Security Analysis
 
 Spawn in target repo. Hunt vulnerabilities. Chain attacks.
 
@@ -108,6 +107,14 @@ try:
     PENTEST_OK = True
 except:
     PENTEST_OK = False
+
+# ══════════════════════════════════════════════════════════════════════════════
+# AGENT LIMITS (Unified across all agents)
+# ══════════════════════════════════════════════════════════════════════════════
+
+AGENT_MAX_ITERATIONS = 50      # Max iterations per agent before soft timeout
+AGENT_SOFT_HINT_INTERVAL = 10  # Hint to wrap up every N iterations
+AGENT_TIMEOUT_MINUTES = 10     # Hard timeout in minutes
 
 # ══════════════════════════════════════════════════════════════════════════════
 # THEME
@@ -421,8 +428,8 @@ class VexorCLI:
         # Loop prevention - track investigated issues
         self.investigated_issues = set()  # Issues we've already looked at
         self.exec_cycle_count = {}  # Track exec cycles per issue
-        self.max_cycles_per_issue = 2  # Max exec cycles before forcing decision (reduced from 3)
-        self.max_total_cycles = 8  # Max total exec cycles per question
+        self.max_cycles_per_issue = AGENT_MAX_ITERATIONS  # Use unified limit
+        self.max_total_cycles = AGENT_MAX_ITERATIONS  # Use unified limit
         self.total_cycles = 0  # Counter for total cycles
         
         # Filed findings and dismissals this session
@@ -1158,7 +1165,7 @@ Start with finding #1."""
 
                 # Execution loop - agent runs until all findings are concluded
                 messages = [{"role": "user", "content": initial_prompt}]
-                max_iterations = 50  # Safety limit (very high)
+                max_iterations = AGENT_MAX_ITERATIONS  # Use unified limit
                 iteration = 0
                 all_confirmed = []
                 all_dismissed = []
@@ -1287,8 +1294,8 @@ Start with finding #1."""
                     decisions_made = len(all_confirmed) + len(all_dismissed)
                     remaining_findings = findings_to_decide - decisions_made
                     
-                    # Build follow-up prompt with soft hints every 10 iterations
-                    if iteration > 0 and iteration % 10 == 0:
+                    # Build follow-up prompt with soft hints every N iterations
+                    if iteration > 0 and iteration % AGENT_SOFT_HINT_INTERVAL == 0:
                         hint = f"\n\n💡 You've done {iteration} iterations. Progress: {decisions_made}/{findings_to_decide} findings decided. {remaining_findings} remaining. Consider wrapping up the remaining findings."
                     else:
                         hint = ""
@@ -1346,9 +1353,9 @@ Start with finding #1."""
             # Show progress
             print(f"\r  {C.CYAN}Agents working... {done}/{len(sorted_cats)} done, {running} running [{elapsed}s]{C.RST}    ", end='', flush=True)
             
-            # Check for timeout (10 min max per full analysis)
-            if elapsed > 600:
-                print(f"\n  {C.WARN}Timeout (10 min), collecting partial results...{C.RST}")
+            # Check for timeout (use unified limit)
+            if elapsed > AGENT_TIMEOUT_MINUTES * 60:
+                print(f"\n  {C.WARN}Timeout ({AGENT_TIMEOUT_MINUTES} min), collecting partial results...{C.RST}")
                 break
             
             time.sleep(2)
