@@ -156,6 +156,8 @@ class Request:
     port: Optional[int] = None
     origin: Optional[str] = None
     template_id: Optional[str] = None
+    # UI Context (from Burp/browser enrichment)
+    ui_context: Optional[Dict[str, Any]] = None  # {form_name, fields, hidden_params, etc.}
     time_created: float = field(default_factory=lambda: datetime.now().timestamp() * 1000)
     time_updated: float = field(default_factory=lambda: datetime.now().timestamp() * 1000)
 
@@ -169,6 +171,10 @@ class Credential:
     headers: Dict[str, str] = field(default_factory=dict)
     container_id: Optional[str] = None
     role_id: Optional[str] = None
+    # JWT/Token claims extracted from the credential
+    claims: Optional[Dict[str, Any]] = None
+    # User ID if discovered from claims or response
+    user_id: Optional[str] = None
     time_created: float = field(default_factory=lambda: datetime.now().timestamp() * 1000)
     time_updated: float = field(default_factory=lambda: datetime.now().timestamp() * 1000)
 
@@ -434,11 +440,19 @@ class Session:
         """Add an HTTP request."""
         req_id = self._generate_id('request')
         
+        method = data.get('method', 'GET')
+        normalized_path = data.get('normalized_path', '/')
+        
+        # Auto-generate template_id if not provided
+        template_id = data.get('template_id')
+        if not template_id:
+            template_id = self.get_template_id(method, normalized_path)
+        
         req = Request(
             id=req_id,
             session_id=self.info.id,
-            method=data.get('method', 'GET'),
-            normalized_path=data.get('normalized_path', '/'),
+            method=method,
+            normalized_path=normalized_path,
             raw_request=data.get('raw_request'),
             credential_id=data.get('credential_id'),
             body_hash=self._hash(data.get('body')) if data.get('body') else None,
@@ -455,7 +469,8 @@ class Session:
             host=data.get('host'),
             port=data.get('port'),
             origin=data.get('origin'),
-            template_id=data.get('template_id')
+            template_id=template_id,
+            ui_context=data.get('ui_context')
         )
         
         self.requests[req_id] = req
@@ -525,6 +540,86 @@ class Session:
             return None
         return hashlib.sha256(','.join(keys).encode()).hexdigest()[:16]
     
+    @staticmethod
+    def normalize_path_to_template(path: str) -> str:
+        """
+        Normalize a URL path to a template by replacing IDs with placeholders.
+        
+        Examples:
+            /api/users/123 → /api/users/{id}
+            /api/orders/550e8400-e29b-41d4-a716-446655440000 → /api/orders/{id}
+            /api/v1/users/123/orders/456 → /api/v1/users/{id}/orders/{id}
+            /users/123/profile → /users/{id}/profile
+        """
+        import re
+        
+        # Split path into segments
+        segments = path.split('/')
+        normalized = []
+        
+        for segment in segments:
+            if not segment:
+                normalized.append(segment)
+                continue
+            
+            # Check for UUID pattern (standard UUID format)
+            if re.match(r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$', segment, re.IGNORECASE):
+                normalized.append('{id}')
+            # Check for pure numeric ID
+            elif re.match(r'^\d+$', segment):
+                normalized.append('{id}')
+            # Check for MongoDB ObjectId (24 hex chars)
+            elif re.match(r'^[0-9a-f]{24}$', segment, re.IGNORECASE):
+                normalized.append('{id}')
+            # Check for short hash-like IDs (8-16 hex chars, but not common words)
+            elif re.match(r'^[0-9a-f]{8,16}$', segment, re.IGNORECASE) and not segment.isalpha():
+                normalized.append('{id}')
+            # Check for base64-like tokens (long alphanumeric strings)
+            elif re.match(r'^[A-Za-z0-9_-]{20,}$', segment) and not segment.isalpha():
+                normalized.append('{token}')
+            else:
+                normalized.append(segment)
+        
+        return '/'.join(normalized)
+    
+    def get_template_id(self, method: str, path: str) -> str:
+        """Generate a template ID for deduplication and grouping."""
+        template_path = self.normalize_path_to_template(path)
+        return f"{method}:{template_path}"
+    
+    def get_requests_by_template(self, template_id: str) -> List[Request]:
+        """Get all requests matching a template ID."""
+        return [r for r in self.requests.values() if r.template_id == template_id]
+    
+    def get_processing_queue(self) -> List[Request]:
+        """Get requests in the processing queue (status=queued)."""
+        return [r for r in self.requests.values() if r.status == "queued"]
+    
+    def get_current_request(self) -> Optional[Request]:
+        """Get the currently processing request (status=processing)."""
+        for req in self.requests.values():
+            if req.status == "processing":
+                return req
+        return None
+    
+    def set_request_processing(self, request_id: str) -> bool:
+        """Mark a request as processing. Returns False if request not found."""
+        if request_id not in self.requests:
+            return False
+        self.requests[request_id].status = "processing"
+        self.requests[request_id].time_updated = datetime.now().timestamp() * 1000
+        self._save_room("requests")
+        return True
+    
+    def set_request_processed(self, request_id: str) -> bool:
+        """Mark a request as processed. Returns False if request not found."""
+        if request_id not in self.requests:
+            return False
+        self.requests[request_id].status = "processed"
+        self.requests[request_id].time_updated = datetime.now().timestamp() * 1000
+        self._save_room("requests")
+        return True
+    
     # ========================================================================
     # Credential Management
     # ========================================================================
@@ -533,13 +628,19 @@ class Session:
         """Add a captured credential."""
         cred_id = self._generate_id('credential')
         
+        # Extract JWT claims if present
+        headers = data.get('headers', {})
+        claims = self.extract_jwt_claims(headers)
+        
         cred = Credential(
             id=cred_id,
             session_id=self.info.id,
             label=data.get('label', f'credential-{cred_id}'),
-            headers=data.get('headers', {}),
+            headers=headers,
             container_id=data.get('container_id'),
-            role_id=data.get('role_id')
+            role_id=data.get('role_id'),
+            claims=claims,
+            user_id=data.get('user_id')
         )
         
         self.credentials[cred_id] = cred
@@ -572,6 +673,27 @@ class Session:
             self.credentials[credential_id].role_id = role_id
             self.credentials[credential_id].time_updated = datetime.now().timestamp() * 1000
             self._save_room("credentials")
+    
+    def update_credential_claims(self, credential_id: str, claims: Dict[str, Any] = None,
+                                  user_id: str = None, role_id: str = None):
+        """Update credential with discovered claims, user_id, or role."""
+        if credential_id not in self.credentials:
+            return False
+        
+        cred = self.credentials[credential_id]
+        if claims is not None:
+            cred.claims = claims
+        if user_id is not None:
+            cred.user_id = user_id
+        if role_id is not None:
+            cred.role_id = role_id
+        cred.time_updated = datetime.now().timestamp() * 1000
+        self._save_room("credentials")
+        return True
+    
+    def get_credentials_by_role(self, role_id: str) -> List[Credential]:
+        """Get all credentials linked to a specific role."""
+        return [c for c in self.credentials.values() if c.role_id == role_id]
     
     @staticmethod
     def extract_jwt_claims(headers: Dict[str, str]) -> Optional[Dict[str, Any]]:
@@ -772,22 +894,157 @@ Description: {vuln.description[:500] if vuln.description else 'N/A'}
     # Retest Queue Management
     # ========================================================================
     
-    def add_retest(self, endpoint: str, reason: str, priority: str = "medium"):
-        """Add endpoint to retest queue."""
+    def add_retest(self, endpoint: str, reason: str, priority: str = "medium",
+                   credential_id: str = None, vuln_id: str = None):
+        """
+        Add endpoint to retest queue.
+        
+        Args:
+            endpoint: The endpoint path to retest (e.g., GET /api/users/{id})
+            reason: Why the retest is needed (e.g., "New credential discovered", "Role escalation detected")
+            priority: Priority level - "high", "medium", or "low"
+            credential_id: Optional credential to use for retest
+            vuln_id: Optional vulnerability ID that triggered this retest
+        """
+        # Check for duplicates
+        for existing in self.retest_queue:
+            if existing.endpoint == endpoint:
+                # Update priority if higher
+                priority_order = {"high": 0, "medium": 1, "low": 2}
+                if priority_order.get(priority, 1) < priority_order.get(existing.priority, 1):
+                    existing.priority = priority
+                    existing.reason = reason
+                    self._save_room("retest_queue")
+                return
+        
         item = RetestItem(endpoint=endpoint, reason=reason, priority=priority)
         self.retest_queue.append(item)
         self._save_room("retest_queue")
     
     def get_retest_queue(self, priority: Optional[str] = None) -> List[RetestItem]:
-        """Get retest queue items."""
+        """Get retest queue items, sorted by priority."""
+        items = self.retest_queue
         if priority:
-            return [r for r in self.retest_queue if r.priority == priority]
-        return self.retest_queue
+            items = [r for r in items if r.priority == priority]
+        
+        # Sort by priority (high first)
+        priority_order = {"high": 0, "medium": 1, "low": 2}
+        items = sorted(items, key=lambda r: priority_order.get(r.priority, 1))
+        return items
+    
+    def pop_retest(self) -> Optional[RetestItem]:
+        """Pop the highest priority item from the retest queue."""
+        if not self.retest_queue:
+            return None
+        
+        # Sort by priority and get highest
+        priority_order = {"high": 0, "medium": 1, "low": 2}
+        self.retest_queue.sort(key=lambda r: priority_order.get(r.priority, 1))
+        
+        item = self.retest_queue.pop(0)
+        self._save_room("retest_queue")
+        return item
     
     def clear_retest(self, endpoint: str):
         """Remove endpoint from retest queue."""
         self.retest_queue = [r for r in self.retest_queue if r.endpoint != endpoint]
         self._save_room("retest_queue")
+    
+    def clear_all_retests(self):
+        """Clear the entire retest queue."""
+        self.retest_queue = []
+        self._save_room("retest_queue")
+    
+    # ========================================================================
+    # Memory Storage (key-value store for agent memory)
+    # ========================================================================
+    
+    def memory_write(self, key: str, value: Any) -> bool:
+        """
+        Store a value in session memory.
+        
+        Args:
+            key: The key to store under
+            value: Any JSON-serializable value
+        """
+        if not hasattr(self, '_memory'):
+            self._memory = {}
+        
+        self._memory[key] = {
+            'value': value,
+            'time': datetime.now().timestamp() * 1000
+        }
+        
+        # Persist to file
+        memory_file = self.palace_path / "sessions" / self.info.id / "memory.json"
+        try:
+            with open(memory_file, 'w') as f:
+                json.dump(self._memory, f, indent=2, default=str)
+            return True
+        except Exception:
+            return False
+    
+    def memory_read(self, key: str) -> Optional[Any]:
+        """
+        Read a value from session memory.
+        
+        Args:
+            key: The key to read
+            
+        Returns:
+            The stored value, or None if not found
+        """
+        if not hasattr(self, '_memory'):
+            self._load_memory()
+        
+        entry = self._memory.get(key)
+        if entry:
+            return entry.get('value')
+        return None
+    
+    def memory_search(self, query: str) -> List[Dict[str, Any]]:
+        """
+        Search memory by key or value content.
+        
+        Args:
+            query: Search query (case-insensitive)
+            
+        Returns:
+            List of matching memory entries
+        """
+        if not hasattr(self, '_memory'):
+            self._load_memory()
+        
+        query_lower = query.lower()
+        results = []
+        
+        for key, entry in self._memory.items():
+            value_str = json.dumps(entry['value']) if not isinstance(entry['value'], str) else entry['value']
+            if query_lower in key.lower() or query_lower in value_str.lower():
+                results.append({
+                    'key': key,
+                    'value': entry['value'],
+                    'time': entry.get('time')
+                })
+        
+        return results
+    
+    def memory_list(self) -> List[str]:
+        """List all memory keys."""
+        if not hasattr(self, '_memory'):
+            self._load_memory()
+        return list(self._memory.keys())
+    
+    def _load_memory(self):
+        """Load memory from file."""
+        self._memory = {}
+        memory_file = self.palace_path / "sessions" / self.info.id / "memory.json"
+        if memory_file.exists():
+            try:
+                with open(memory_file) as f:
+                    self._memory = json.load(f)
+            except Exception:
+                pass
     
     # ========================================================================
     # Context for Agents
@@ -798,12 +1055,21 @@ Description: {vuln.description[:500] if vuln.description else 'N/A'}
         """Get formatted session context for agent prompts."""
         parts = []
         
-        # Credentials
+        # Credentials with claims
         if self.credentials:
             lines = [f"## Credentials ({len(self.credentials)})"]
             for cred in self.credentials.values():
                 role_info = f" (role: {cred.role_id})" if cred.role_id else ""
-                lines.append(f"- {cred.label} [{cred.id}]{role_info}")
+                user_info = f" [user: {cred.user_id}]" if cred.user_id else ""
+                lines.append(f"- {cred.label} [{cred.id}]{role_info}{user_info}")
+                # Include key claims if available
+                if cred.claims:
+                    claim_parts = []
+                    for key in ['sub', 'role', 'roles', 'scope', 'permissions']:
+                        if key in cred.claims:
+                            claim_parts.append(f"{key}={cred.claims[key]}")
+                    if claim_parts:
+                        lines.append(f"  Claims: {', '.join(claim_parts[:5])}")
             parts.append("\n".join(lines))
         
         # Roles
