@@ -20,18 +20,19 @@ Usage:
 """
 
 import json
+import logging
 import os
 import re
-import ssl
 import subprocess
-import urllib.request
-import urllib.error
 import urllib.parse
-from dataclasses import dataclass, field, asdict
+from dataclasses import dataclass
 from datetime import datetime
-from pathlib import Path
-from typing import Optional, List, Dict, Any, Callable, Union
-from enum import Enum
+from typing import Optional, List, Dict, Any, Callable
+
+try:
+    from .http_client import make_request, fetch_url, search_duckduckgo, html_to_text
+except ImportError:
+    from http_client import make_request, fetch_url, search_duckduckgo, html_to_text
 
 try:
     from .scope import ScopePolicy
@@ -579,14 +580,7 @@ class ToolRegistry:
         """Build the HTTP request tool with credential support."""
         
         def handler(params: Dict[str, Any]) -> Dict[str, Any]:
-            method = params.get("method", "GET").upper()
             url = params.get("url", "")
-            headers = params.get("headers", {})
-            body = params.get("body")
-            credential_id = params.get("credential_id")
-            follow_redirects = params.get("follow_redirects", True)
-            timeout = params.get("timeout", 30)
-            
             if not url:
                 return {"error": "No URL provided"}
             
@@ -616,72 +610,45 @@ class ToolRegistry:
                     if cred:
                         final_headers.update(cred.headers)
             
-            # Build request
-            data = body.encode() if body else None
-            req = urllib.request.Request(
-                url,
-                data=data,
-                headers=final_headers,
-                method=method
-            )
-            
-            # SSL context (allow self-signed for testing)
-            ctx = ssl.create_default_context()
-            ctx.check_hostname = False
-            ctx.verify_mode = ssl.CERT_NONE
-            
-            try:
-                # Always use scope-aware redirect handler when policy is active
-                if self.scope_policy:
-                    redirect_handler = ScopeAwareRedirectHandler(self.scope_policy, self.audit_log)
-                    opener = urllib.request.build_opener(
-                        urllib.request.HTTPSHandler(context=ctx),
-                        redirect_handler if follow_redirects else NoRedirectHandler()
-                    )
-                elif follow_redirects:
-                    opener = urllib.request.build_opener(
-                        urllib.request.HTTPSHandler(context=ctx)
-                    )
-                else:
-                    opener = urllib.request.build_opener(
-                        urllib.request.HTTPSHandler(context=ctx),
-                        NoRedirectHandler()
-                    )
-                
-                with opener.open(req, timeout=timeout) as response:
-                    response_body = response.read().decode('utf-8', errors='ignore')
-                    
-                    # Truncate large responses
-                    if len(response_body) > 20000:
-                        response_body = response_body[:20000] + "\n... (truncated)"
-                    
-                    return {
-                        "status": response.status,
-                        "headers": dict(response.headers),
-                        "body": response_body,
-                        "url": response.url
-                    }
-                    
-            except urllib.error.HTTPError as e:
-                error_body = ""
-                try:
-                    error_body = e.read().decode('utf-8', errors='ignore')
-                except:
-                    pass
-                
-                return {
-                    "status": e.code,
-                    "headers": dict(e.headers) if e.headers else {},
-                    "body": error_body,
-                    "url": url,
-                    "error": str(e)
-                }
-            except Exception as e:
-                return {
-                    "status": 0,
-                    "error": str(e),
-                    "url": url
-                }
+            # ponytail: delegate to shared http_client, scope+budget already checked above
+            # When scope policy is active, disable follow_redirects in requests lib
+            # and manually validate each hop (scope-aware redirect handling)
+            follow = params.get("follow_redirects", True)
+            if self.scope_policy and follow:
+                # Step redirect manually so we can scope-check each hop
+                result = make_request(
+                    method=params.get("method", "GET"),
+                    url=url,
+                    headers=final_headers,
+                    body=params.get("body"),
+                    follow_redirects=False,
+                    timeout=params.get("timeout", 30),
+                )
+                hops = 0
+                while hops < 10 and result.get("status") in (301, 302, 303, 307, 308):
+                    location = result.get("headers", {}).get("Location") or result.get("headers", {}).get("location")
+                    if not location:
+                        break
+                    decision = self.scope_policy.validate_redirect(url, location)
+                    if not decision.allowed:
+                        self.audit_log.append({"operation": "redirect_blocked", "host": decision.host,
+                                               "reason": decision.reason, "from_url": url, "to_url": location})
+                        result["redirect_blocked"] = location
+                        break
+                    url = location
+                    result = make_request(method="GET", url=url, headers=final_headers,
+                                          follow_redirects=False, timeout=params.get("timeout", 30))
+                    hops += 1
+                return result
+            else:
+                return make_request(
+                    method=params.get("method", "GET"),
+                    url=url,
+                    headers=final_headers,
+                    body=params.get("body"),
+                    follow_redirects=follow,
+                    timeout=params.get("timeout", 30),
+                )
         
         return Tool(
             name="http_request",
@@ -1006,7 +973,7 @@ The finding is created as a CANDIDATE. Only the operator can confirm or dismiss 
                     "items": [
                         {
                             "id": v.id,
-                            "severity": v.severity,
+                            "severity": v.severity.value,
                             "title": v.title,
                             "endpoint": v.endpoint,
                             "status": v.status
@@ -1270,10 +1237,8 @@ The finding is created as a CANDIDATE. Only the operator can confirm or dismiss 
         
         def handler(params: Dict[str, Any]) -> Dict[str, Any]:
             url = params.get("url", "")
-            format_type = params.get("format", "markdown")
-            timeout = min(params.get("timeout", 30), 120)
             
-            if not url.startswith("http://") and not url.startswith("https://"):
+            if not url.startswith(("http://", "https://")):
                 return {"error": "URL must start with http:// or https://"}
             
             # Scope check before any transport
@@ -1286,40 +1251,11 @@ The finding is created as a CANDIDATE. Only the operator can confirm or dismiss 
             if budget_err:
                 return budget_err
             
-            headers = {
-                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
-                "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
-            }
-            
-            ctx = ssl.create_default_context()
-            ctx.check_hostname = False
-            ctx.verify_mode = ssl.CERT_NONE
-            
-            try:
-                req = urllib.request.Request(url, headers=headers)
-                opener = urllib.request.build_opener(urllib.request.HTTPSHandler(context=ctx))
-                
-                with opener.open(req, timeout=timeout) as response:
-                    content = response.read().decode('utf-8', errors='ignore')
-                    content_type = response.headers.get('content-type', '')
-                    
-                    # Truncate large content
-                    if len(content) > 100000:
-                        content = content[:100000] + "\n... (truncated)"
-                    
-                    # Convert HTML to text if requested
-                    if format_type in ["text", "markdown"] and "text/html" in content_type:
-                        content = _html_to_text(content)
-                    
-                    return {
-                        "content": content,
-                        "url": response.url,
-                        "content_type": content_type,
-                        "status": response.status
-                    }
-                    
-            except Exception as e:
-                return {"error": str(e), "url": url}
+            # ponytail: delegate to shared http_client
+            return fetch_url(
+                url=url,
+                timeout=min(params.get("timeout", 30), 120),
+            )
         
         return Tool(
             name="webfetch",
@@ -1850,333 +1786,44 @@ The tool returns:
             if not observation and not question:
                 return {"error": "Provide an observation or question. What did you find? What are you stuck on?"}
             
-            # 1. BUILD APPLICATION MODEL from memory - FILTERED BY CURRENT TARGET
-            app_model = {
-                "tech_stack": [],
-                "architecture": "unknown",
-                "auth_mechanism": "unknown",
-                "data_entities": [],
-                "api_style": "unknown",
-                "interesting_findings": [],
-                "current_target": None
-            }
+            # ponytail: simplified from 385-line hardcoded rule engine.
+            # The LLM already has skills, memory, and session context.
+            # This tool just surfaces relevant memory to help the LLM reason.
             
-            all_memory = {}
+            # Gather relevant session memory for the LLM to reason over
+            memory = {}
             current_target = None
             if self.session:
-                # First, get the current target
                 current_target = self.session.memory_read("target")
-                if current_target:
-                    app_model["current_target"] = current_target
-                
-                keys = self.session.memory_list()
-                for key in keys:
+                for key in self.session.memory_list():
                     val = self.session.memory_read(key)
                     if val:
-                        all_memory[key] = val
+                        memory[key] = val
             
-            # Filter memory to only entries relevant to current target
-            # Skip entries that reference other domains/targets
-            filtered_memory = {}
-            target_domain = None
-            if current_target:
-                # Extract domain from target (e.g., "***REMOVED***" from "https://***REMOVED***")
-                import re
-                match = re.search(r'(?:https?://)?([^/]+)', str(current_target))
-                if match:
-                    target_domain = match.group(1).lower()
-            
-            for key, value in all_memory.items():
-                val_str = json.dumps(value) if not isinstance(value, str) else value
-                val_lower = val_str.lower()
-                key_lower = key.lower()
-                
-                # Skip if key explicitly references a different target
-                # e.g., "magento_*" keys when target is ***REMOVED***
-                if target_domain:
-                    # Check if key or value references another known platform/domain
-                    other_platforms = ["magento", "wordpress", "drupal", "shopify", "woocommerce"]
-                    is_other_platform = any(p in key_lower for p in other_platforms)
-                    
-                    # Only skip if it's clearly about another platform AND doesn't mention current target
-                    if is_other_platform and target_domain not in val_lower:
-                        continue
-                
-                filtered_memory[key] = value
-            
-            # Analyze FILTERED memory to build app model
-            for key, value in filtered_memory.items():
-                val_str = json.dumps(value) if not isinstance(value, str) else value
-                val_lower = val_str.lower()
-                
-                # Detect tech stack - only from filtered memory
-                if "magento" in val_lower:
-                    if "Magento" not in app_model["tech_stack"]:
-                        app_model["tech_stack"].append("Magento")
-                    app_model["architecture"] = "e-commerce"
-                if "react" in val_lower or "angular" in val_lower or "vue" in val_lower:
-                    app_model["architecture"] = "SPA"
-                if "graphql" in val_lower:
-                    app_model["api_style"] = "GraphQL"
-                if "rest" in val_lower or "/api/" in val_lower:
-                    app_model["api_style"] = "REST"
-                if "bearer" in val_lower or "jwt" in val_lower:
-                    app_model["auth_mechanism"] = "Bearer/JWT"
-                if "oauth" in val_lower:
-                    app_model["auth_mechanism"] = "OAuth"
-                if "dpop" in val_lower:
-                    app_model["auth_mechanism"] = "DPoP"
-                if "token" in key.lower() or "secret" in key.lower() or "key" in key.lower():
-                    app_model["interesting_findings"].append(key)
-                
-                # Extract tech indicators
-                for tech in ["php", "java", "node", "python", "ruby", "asp.net", "wordpress", "drupal", "laravel", "spring", "express", "django", "rails", "***REMOVED***", "solar", "enlighten"]:
-                    if tech in val_lower and tech.title() not in app_model["tech_stack"]:
-                        app_model["tech_stack"].append(tech.title())
-            
-            # 2. FORM HYPOTHESIS based on observation + app model
-            hypothesis = None
-            investigation_angle = None
-            skill_to_load = None
-            
-            obs_lower = observation.lower()
-            
-            # Magento-specific hypotheses
-            if "magento" in str(app_model["tech_stack"]).lower() or "magento" in obs_lower:
-                if "token" in obs_lower or "bearer" in obs_lower:
-                    hypothesis = {
-                        "theory": "Hardcoded Magento REST API token may grant access to admin-level operations",
-                        "why": "Magento REST API tokens can have store-level or admin-level scope. A leaked token could allow: reading customer data, modifying orders, accessing admin endpoints, or even RCE via Magento's admin features.",
-                        "evidence_needed": [
-                            "Test token scope: GET /rest/V1/store/storeConfigs (store info)",
-                            "Test customer access: GET /rest/V1/customers/search (requires admin scope)",
-                            "Test order access: GET /rest/V1/orders (requires sales scope)",
-                            "Test admin endpoints: GET /rest/V1/modules (admin only)",
-                            "Check for write access: Can you POST/PUT to any endpoint?"
-                        ],
-                        "worst_case": "Full admin API access leading to customer data breach or RCE"
-                    }
-                    investigation_angle = "Systematically test this token against Magento REST API endpoints to determine its scope. Start with read endpoints, then try write operations."
-                    skill_to_load = "wstg-athz-02-privilege-escalation"
-                elif "api" in obs_lower:
-                    hypothesis = {
-                        "theory": "Magento API may have exposed endpoints without proper authentication",
-                        "why": "Magento has hundreds of REST/GraphQL endpoints. Misconfigured ACLs can expose sensitive operations.",
-                        "evidence_needed": [
-                            "Enumerate available endpoints via GraphQL introspection",
-                            "Check /rest/V1/directory/countries (should be public)",
-                            "Check /rest/V1/customers/me (should require auth)",
-                            "Look for swagger/openapi docs at /rest/default/schema"
-                        ]
-                    }
-                    investigation_angle = "Map all accessible API endpoints and test auth requirements on each."
-                    skill_to_load = "wstg-conf-05-enumerate-interfaces"
-            
-            # Token/secret hypotheses (generic)
-            elif "token" in obs_lower or "secret" in obs_lower or "key" in obs_lower or "bearer" in obs_lower:
-                hypothesis = {
-                    "theory": "Leaked credential may provide unauthorized access to protected resources",
-                    "why": "Hardcoded tokens in JS/configs are often: (1) more privileged than intended, (2) not rotated, (3) shared across environments",
-                    "evidence_needed": [
-                        "Identify what API/service this token authenticates to",
-                        "Test the token's scope - what operations does it allow?",
-                        "Check if token works across environments (prod/staging)",
-                        "Look for more tokens in similar locations"
-                    ],
-                    "worst_case": "Admin-level access to backend systems"
-                }
-                investigation_angle = "Determine exactly what this token grants access to. Don't just confirm it works - map its full capabilities."
-                skill_to_load = "wstg-athz-02-privilege-escalation"
-            
-            # JS/frontend secrets
-            elif "js" in obs_lower or "javascript" in obs_lower or "source" in obs_lower:
-                hypothesis = {
-                    "theory": "Frontend code may expose sensitive backend details, API keys, or business logic flaws",
-                    "why": "SPAs often bundle: API endpoints, auth tokens, feature flags, debug code, internal URLs",
-                    "evidence_needed": [
-                        "Search for api_key, apiKey, secret, token, password patterns",
-                        "Look for environment configs (dev URLs, debug flags)",
-                        "Find all API endpoint references",
-                        "Check for source maps (.map files)"
-                    ]
-                }
-                investigation_angle = "Systematically extract and test every secret/endpoint found in JS files."
-                skill_to_load = "wstg-info-05-content-discovery"
-            
-            # Auth-related observations
-            elif any(x in obs_lower for x in ["login", "auth", "session", "cookie", "jwt"]):
-                hypothesis = {
-                    "theory": "Authentication mechanism may have implementation flaws",
-                    "why": "Auth is complex and often has: weak token generation, missing validation, bypass paths",
-                    "evidence_needed": [
-                        "Analyze token structure (JWT? Opaque? Session ID?)",
-                        "Test token validation (tamper with claims, check signature)",
-                        "Look for auth bypass paths (direct object access, path manipulation)",
-                        "Check session handling (fixation, concurrent sessions)"
-                    ]
-                }
-                investigation_angle = "Deeply analyze the auth mechanism. Don't just check 'does login work' - understand HOW it works and find the gap."
-                skill_to_load = "wstg-athn-01-credentials-transport"
-            
-            # Default hypothesis if nothing specific matches
-            if not hypothesis:
-                hypothesis = {
-                    "theory": f"The observation '{observation[:100]}...' may indicate a security-relevant finding",
-                    "why": "Need more context to form a specific theory",
-                    "evidence_needed": [
-                        "Understand what this component does in the application",
-                        "Identify trust boundaries it crosses",
-                        "Look for related findings in memory"
-                    ]
-                }
-                investigation_angle = "Gather more context about this finding before proceeding."
-            
-            # 3. ASSESS INVESTIGATION DEPTH (using filtered memory)
-            depth_assessment = {
-                "superficially_tested": [],
-                "deeply_investigated": [],
-                "not_yet_explored": []
-            }
-            
-            # Check what's in FILTERED memory to assess depth
-            for key in filtered_memory.keys():
-                key_lower = key.lower()
-                if "probe" in key_lower or "check" in key_lower or "test" in key_lower:
-                    # Determine if it was deep or superficial based on value size/complexity
-                    val = filtered_memory[key]
-                    val_str = json.dumps(val) if not isinstance(val, str) else val
-                    if len(val_str) > 500:  # Substantial findings = deep
-                        depth_assessment["deeply_investigated"].append(key)
-                    else:
-                        depth_assessment["superficially_tested"].append(key)
-            
-            # Suggest unexplored areas based on app model AND current target
-            if "Magento" in app_model["tech_stack"]:
-                possible_areas = ["magento_admin_api", "magento_graphql", "magento_customer_data", "magento_payment_flow", "magento_extensions"]
-                for area in possible_areas:
-                    if not any(area in k.lower() for k in filtered_memory.keys()):
-                        depth_assessment["not_yet_explored"].append(area)
-            
-            # Add target-specific unexplored areas
-            if target_domain and "***REMOVED***" in target_domain:
-                ***REMOVED*** = ["enlighten_api", "solar_monitoring", "installer_portal", "homeowner_auth", "device_provisioning"]
-                for area in ***REMOVED***:
-                    if not any(area in k.lower() for k in filtered_memory.keys()):
-                        depth_assessment["not_yet_explored"].append(area)
-            
-            # 4. SKILL RECOMMENDATION
-            skill_recommendation = None
-            if skill_to_load and self.skill_loader:
-                # Check if skill exists
-                skill = self.skill_loader.get_skill(skill_to_load)
-                if skill:
-                    skill_recommendation = {
-                        "name": skill_to_load,
-                        "reason": f"Directly relevant to investigating: {hypothesis.get('theory', 'this finding')[:50]}",
-                        "load_command": f'skill action="load" name="{skill_to_load}"'
-                    }
-                else:
-                    # Search for alternative
-                    if "magento" in obs_lower:
-                        results = self.skill_loader.search("magento", limit=3) if self.skill_loader else []
-                    elif "token" in obs_lower or "auth" in obs_lower:
-                        results = self.skill_loader.search("authentication bypass", limit=3) if self.skill_loader else []
-                    else:
-                        results = self.skill_loader.search(observation[:30], limit=3) if self.skill_loader else []
-                    
-                    if results:
-                        skill_recommendation = {
-                            "name": results[0].name,
-                            "reason": "Related to your current investigation",
-                            "alternatives": [s.name for s in results[1:3]]
-                        }
-            
-            # 5. BUILD RESPONSE
-            response = {
-                "app_model": app_model,
-                "hypothesis": hypothesis,
-                "depth_assessment": {
-                    "message": f"Deeply tested: {len(depth_assessment['deeply_investigated'])}, Superficial: {len(depth_assessment['superficially_tested'])}, Unexplored: {len(depth_assessment['not_yet_explored'])}",
-                    "superficial": depth_assessment["superficially_tested"][:5],
-                    "unexplored": depth_assessment["not_yet_explored"][:5]
-                },
-                "next_investigation": {
-                    "action": investigation_angle or "Gather more context about this finding",
-                    "why_this": "This is the highest-value next step based on your observation",
-                    "go_deep": True,
-                    "checklist_mode": False  # Explicitly NOT checklist mode
-                }
-            }
-            
-            # 6. SUGGEST WEB SEARCHES for knowledge gaps
-            search_suggestions = []
-            
-            # Based on tech stack found
-            for tech in app_model.get("tech_stack", []):
-                tech_lower = tech.lower()
-                search_suggestions.append({
-                    "query": f"{tech} CVE security vulnerabilities 2024 2025",
-                    "why": f"Find known vulnerabilities for {tech}"
-                })
-            
-            # Based on hypothesis
-            if hypothesis:
-                theory = hypothesis.get("theory", "").lower()
-                if "token" in theory or "api key" in theory:
-                    search_suggestions.append({
-                        "query": "exploit leaked API token privilege escalation",
-                        "why": "Learn token exploitation techniques"
-                    })
-                if "aes" in theory or "encryption" in theory or "decrypt" in theory:
-                    search_suggestions.append({
-                        "query": "client-side AES encryption bypass attack",
-                        "why": "Find techniques to exploit weak client-side crypto"
-                    })
-                if "magento" in theory:
-                    search_suggestions.append({
-                        "query": "Magento 2.4 REST API exploitation RCE",
-                        "why": "Find Magento-specific attack vectors"
-                    })
-            
-            # Based on observation keywords
-            obs_lower = observation.lower()
-            if "jwt" in obs_lower:
-                search_suggestions.append({"query": "JWT none algorithm attack bypass", "why": "JWT exploitation techniques"})
-            if "graphql" in obs_lower:
-                search_suggestions.append({"query": "GraphQL introspection attack exploitation", "why": "GraphQL security testing"})
-            if "source map" in obs_lower:
-                search_suggestions.append({"query": "webpack source map secrets extraction", "why": "Extract secrets from source maps"})
-            if "bolt" in obs_lower or "payment" in obs_lower:
-                search_suggestions.append({"query": "Bolt payment API security vulnerabilities", "why": "Payment integration security"})
-            
-            # Dedupe and limit
-            seen_queries = set()
-            unique_suggestions = []
-            for s in search_suggestions:
-                if s["query"] not in seen_queries:
-                    seen_queries.add(s["query"])
-                    unique_suggestions.append(s)
-            
-            if unique_suggestions:
-                response["search_suggestions"] = {
-                    "message": "Use web_search to fill knowledge gaps:",
-                    "queries": unique_suggestions[:4]  # Max 4 suggestions
-                }
-            
-            if skill_recommendation:
-                response["skill_recommendation"] = skill_recommendation
-            
-            if question:
-                response["question_response"] = f"Analyzing: {question}"
+            # Find relevant skills
+            skill_suggestions = []
+            if self.skill_loader:
+                results = self.skill_loader.search(observation[:60], limit=3)
+                skill_suggestions = [{"name": s.name, "description": s.description} for s in results]
             
             # Store this thinking session
             if self.session:
                 self.session.memory_write(f"think_{datetime.now().strftime('%H%M%S')}", {
                     "observation": observation[:200],
-                    "hypothesis": hypothesis.get("theory", "")[:200] if hypothesis else "",
-                    "next_action": investigation_angle[:200] if investigation_angle else ""
+                    "question": question[:200] if question else "",
                 })
             
+            response = {
+                "observation": observation,
+                "current_target": current_target,
+                "memory_keys": list(memory.keys()),
+                "memory_snapshot": {k: (v if len(json.dumps(v, default=str)) < 300 else f"({len(json.dumps(v, default=str))} chars)")
+                                    for k, v in list(memory.items())[:20]},
+            }
+            if question:
+                response["question"] = question
+            if skill_suggestions:
+                response["relevant_skills"] = skill_suggestions
             return response
         
         return Tool(
@@ -2493,7 +2140,7 @@ The tool automatically analyzes the request and selects appropriate testers base
                 "items": [
                     {
                         "id": v.id,
-                        "severity": v.severity,
+                        "severity": v.severity.value,
                         "title": v.title,
                         "endpoint": v.endpoint,
                         "attack_vector": v.attack_vector,
@@ -2555,16 +2202,16 @@ The tool automatically analyzes the request and selects appropriate testers base
                 if vuln:
                     found.append({
                         "id": vuln.id,
-                        "severity": vuln.severity,
+                        "severity": vuln.severity.value,
                         "title": vuln.title,
                         "description": vuln.description,
                         "endpoint": vuln.endpoint,
                         "attack_vector": vuln.attack_vector,
                         "cwe_id": vuln.cwe_id,
                         "steps_to_reproduce": vuln.steps_to_reproduce,
-                        "business_impact": vuln.business_impact,
-                        "recommendation": vuln.recommendation,
-                        "poc": vuln.poc,
+                        "impact": vuln.impact,
+                        "remediation": vuln.remediation,
+                        "poc": vuln.to_dict()["poc"],
                         "status": vuln.status,
                         "file": vuln.file,
                         "line_start": vuln.line_start,
@@ -2694,81 +2341,63 @@ The tool automatically analyzes the request and selects appropriate testers base
             count = params.get("count", 50)
             offset = params.get("offset", 0)
             
-            # Use MCP endpoint (port 9876)
             burp_mcp_url = os.environ.get("BURP_MCP_URL", "http://127.0.0.1:9876")
+            call_url = f"{burp_mcp_url}/mcp/tools/call"
             
-            try:
-                import urllib.request
-                import urllib.error
-                
-                # MCP tool call format
-                call_url = f"{burp_mcp_url}/mcp/tools/call"
-                
-                payload = json.dumps({
+            result = make_request(
+                method="POST",
+                url=call_url,
+                headers={"Content-Type": "application/json", "Accept": "application/json"},
+                body=json.dumps({
                     "name": "proxy_history",
-                    "arguments": {
-                        "limit": count,
-                        "offset": offset,
-                        **({"host": host_filter} if host_filter else {})
-                    }
-                }).encode()
-                
-                req = urllib.request.Request(call_url, data=payload, method='POST')
-                req.add_header('Content-Type', 'application/json')
-                req.add_header('Accept', 'application/json')
-                
-                with urllib.request.urlopen(req, timeout=30) as response:
-                    data = json.loads(response.read())
-                    
-                    if "error" in data:
-                        return {"error": data["error"]}
-                    
-                    entries = data.get("history", data.get("content", []))
-                    
-                    imported = 0
-                    for entry in entries:
-                        try:
-                            raw_request = entry.get("request", "")
-                            response_text = entry.get("response", "")
-                            
-                            if raw_request and self.session:
-                                # Parse basic info from raw request
-                                lines = raw_request.split('\n')
-                                first_line = lines[0] if lines else ""
-                                parts = first_line.split(' ')
-                                method = parts[0] if parts else "GET"
-                                path = parts[1] if len(parts) > 1 else "/"
-                                
-                                self.session.add_request({
-                                    "method": method,
-                                    "normalized_path": path,
-                                    "raw_request": raw_request,
-                                    "processed_response": response_text[:10000] if response_text else None,
-                                    "response_status": entry.get("statusCode", entry.get("status_code")),
-                                    "response_content_type": entry.get("contentType", entry.get("content_type")),
-                                    "host": entry.get("host", ""),
-                                    "url": entry.get("url", ""),
-                                })
-                                imported += 1
-                        except Exception:
-                            pass
-                    
-                    return {
-                        "imported": imported,
-                        "total_available": len(entries),
-                        "message": f"Imported {imported} request(s) from Burp proxy history via MCP."
-                    }
-                    
-            except urllib.error.URLError as e:
+                    "arguments": {"limit": count, "offset": offset, **({"host": host_filter} if host_filter else {})}
+                }),
+                timeout=30,
+            )
+            
+            if result.get("status") == 0:
                 return {
                     "error": f"Burp MCP server not available at {burp_mcp_url}",
                     "message": "Make sure Burp Suite is running with the MCP extension enabled on port 9876.",
-                    "details": str(e)
+                    "details": result.get("error", "")
+                }
+            
+            try:
+                data = json.loads(result["body"])
+                if "error" in data:
+                    return {"error": data["error"]}
+                
+                entries = data.get("history", data.get("content", []))
+                imported = 0
+                for entry in entries:
+                    try:
+                        raw_request = entry.get("request", "")
+                        response_text = entry.get("response", "")
+                        if raw_request and self.session:
+                            lines = raw_request.split('\n')
+                            first_line = lines[0] if lines else ""
+                            parts = first_line.split(' ')
+                            self.session.add_request({
+                                "method": parts[0] if parts else "GET",
+                                "normalized_path": parts[1] if len(parts) > 1 else "/",
+                                "raw_request": raw_request,
+                                "processed_response": response_text[:10000] if response_text else None,
+                                "response_status": entry.get("statusCode", entry.get("status_code")),
+                                "response_content_type": entry.get("contentType", entry.get("content_type")),
+                                "host": entry.get("host", ""),
+                                "url": entry.get("url", ""),
+                            })
+                            imported += 1
+                    except Exception:
+                        pass
+                
+                return {
+                    "imported": imported,
+                    "total_available": len(entries),
+                    "message": f"Imported {imported} request(s) from Burp proxy history via MCP."
                 }
             except Exception as e:
-                return {
-                    "error": f"Failed to import from Burp MCP: {str(e)}"
-                }
+                return {"error": f"Failed to import from Burp MCP: {str(e)}"}
         
         return Tool(
             name="burp_import_history",
@@ -2819,54 +2448,39 @@ The tool automatically analyzes the request and selects appropriate testers base
                     self.audit_log.append(event)
                     return {"error": f"SCOPE BLOCKED: {decision.reason}", "host": decision.host}
             
-            # Use MCP endpoint (port 9876)
             burp_mcp_url = os.environ.get("BURP_MCP_URL", "http://127.0.0.1:9876")
+            call_url = f"{burp_mcp_url}/mcp/tools/call"
             
-            try:
-                import urllib.request
-                import urllib.error
-                
-                # MCP tool call format
-                call_url = f"{burp_mcp_url}/mcp/tools/call"
-                
-                payload = json.dumps({
+            result = make_request(
+                method="POST",
+                url=call_url,
+                headers={"Content-Type": "application/json", "Accept": "application/json"},
+                body=json.dumps({
                     "name": "http_request",
-                    "arguments": {
-                        "request": content,
-                        "host": target_hostname,
-                        "port": target_port,
-                        "useHttps": uses_https
-                    }
-                }).encode()
-                
-                req = urllib.request.Request(call_url, data=payload, method='POST')
-                req.add_header('Content-Type', 'application/json')
-                req.add_header('Accept', 'application/json')
-                
-                with urllib.request.urlopen(req, timeout=60) as response:
-                    result = json.loads(response.read())
-                    
-                    if "error" in result:
-                        return {"error": result["error"]}
-                    
-                    return {
-                        "status": result.get("statusCode", result.get("status_code")),
-                        "response": result.get("response", ""),
-                        "headers": result.get("headers", {}),
-                        "message": f"Request sent through Burp MCP to {target_hostname}"
-                    }
-                    
-            except urllib.error.URLError as e:
-                # Suggest fallback
+                    "arguments": {"request": content, "host": target_hostname, "port": target_port, "useHttps": uses_https}
+                }),
+                timeout=60,
+            )
+            
+            if result.get("status") == 0:
                 return {
                     "error": f"Burp MCP server not available at {burp_mcp_url}",
                     "message": "Burp Suite MCP is not connected. Use http_request or bash/curl as fallback.",
-                    "details": str(e)
+                    "details": result.get("error", "")
+                }
+            
+            try:
+                data = json.loads(result["body"])
+                if "error" in data:
+                    return {"error": data["error"]}
+                return {
+                    "status": data.get("statusCode", data.get("status_code")),
+                    "response": data.get("response", ""),
+                    "headers": data.get("headers", {}),
+                    "message": f"Request sent through Burp MCP to {target_hostname}"
                 }
             except Exception as e:
-                return {
-                    "error": f"Failed to send through Burp MCP: {str(e)}"
-                }
+                return {"error": f"Failed to parse Burp MCP response: {e}"}
         
         return Tool(
             name="burp_send_request",
@@ -3271,7 +2885,7 @@ Results from all agents are saved to session memory and aggregated in the respon
                 return {"error": f"SubAgent module not available: {e}"}
             except Exception as e:
                 import traceback
-                log.error(f"spawn_parallel_agents error: {traceback.format_exc()}")
+                logging.error(f"spawn_parallel_agents error: {traceback.format_exc()}")
                 return {"error": f"Failed to spawn agents: {str(e)}"}
         
         return Tool(
@@ -3611,7 +3225,10 @@ WHEN TO USE:
                 return {"error": "target is required"}
             
             try:
-                from reporter import ReportGenerator, generate_report_tool
+                try:
+                    from .reporter import generate_report_tool
+                except ImportError:
+                    from reporter import generate_report_tool
                 
                 # Use the reporter module
                 result = generate_report_tool(
@@ -3774,183 +3391,33 @@ Parameters:
     
     def _search_duckduckgo(self, query: str, num_results: int) -> List[Dict[str, str]]:
         """Search using DuckDuckGo HTML (no API key needed)."""
-        try:
-            # Use DuckDuckGo HTML search
-            encoded_query = urllib.parse.quote_plus(query)
-            url = f"https://html.duckduckgo.com/html/?q={encoded_query}"
-            
-            headers = {
-                "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
-                "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-                "Accept-Language": "en-US,en;q=0.5",
-            }
-            
-            req = urllib.request.Request(url, headers=headers)
-            ctx = ssl.create_default_context()
-            
-            with urllib.request.urlopen(req, timeout=15, context=ctx) as response:
-                html = response.read().decode('utf-8', errors='ignore')
-            
-            results = []
-            
-            # Parse DuckDuckGo HTML results
-            # Results are in <a class="result__a" href="...">title</a>
-            # Snippets are in <a class="result__snippet">...</a>
-            
-            # Find all result blocks
-            result_pattern = re.compile(
-                r'<a[^>]*class="result__a"[^>]*href="([^"]*)"[^>]*>([^<]*)</a>.*?'
-                r'<a[^>]*class="result__snippet"[^>]*>([^<]*)</a>',
-                re.DOTALL | re.IGNORECASE
-            )
-            
-            matches = result_pattern.findall(html)
-            
-            for match in matches[:num_results]:
-                href, title, snippet = match
-                # DuckDuckGo wraps URLs - extract actual URL
-                if href.startswith("//duckduckgo.com/l/?uddg="):
-                    # Extract actual URL from redirect
-                    actual_url = urllib.parse.unquote(href.split("uddg=")[1].split("&")[0])
-                else:
-                    actual_url = href
-                
-                if actual_url and title.strip():
-                    results.append({
-                        "title": title.strip(),
-                        "url": actual_url,
-                        "snippet": snippet.strip() if snippet else ""
-                    })
-            
-            # If regex didn't work, try simpler pattern
-            if not results:
-                # Look for result__url patterns
-                url_pattern = re.compile(r'<a[^>]*class="result__url"[^>]*href="([^"]*)"[^>]*>([^<]*)</a>', re.IGNORECASE)
-                title_pattern = re.compile(r'<a[^>]*class="result__a"[^>]*>([^<]*)</a>', re.IGNORECASE)
-                
-                urls = url_pattern.findall(html)
-                titles = title_pattern.findall(html)
-                
-                for i, (url_match, title) in enumerate(zip(urls, titles)):
-                    if i >= num_results:
-                        break
-                    href = url_match[0] if isinstance(url_match, tuple) else url_match
-                    results.append({
-                        "title": title.strip() if isinstance(title, str) else title[0].strip(),
-                        "url": href,
-                        "snippet": ""
-                    })
-            
-            # Clean up URLs - extract actual URL from DuckDuckGo redirects
-            for r in results:
-                url = r.get("url", "")
-                if "//duckduckgo.com/l/?uddg=" in url:
-                    try:
-                        # Extract the actual URL
-                        encoded_url = url.split("uddg=")[1].split("&")[0]
-                        r["url"] = urllib.parse.unquote(encoded_url)
-                    except:
-                        pass
-                elif url.startswith("//"):
-                    r["url"] = "https:" + url
-            
-            return results
-            
-        except Exception as e:
-            # Log but don't fail - will try fallback
-            return []
+        return search_duckduckgo(query, num_results)
     
     def _search_google(self, query: str, num_results: int, api_key: str, cx: str) -> List[Dict[str, str]]:
         """Search using Google Custom Search API."""
         try:
-            encoded_query = urllib.parse.quote_plus(query)
-            url = f"https://www.googleapis.com/customsearch/v1?key={api_key}&cx={cx}&q={encoded_query}&num={num_results}"
-            
-            req = urllib.request.Request(url)
-            ctx = ssl.create_default_context()
-            
-            with urllib.request.urlopen(req, timeout=15, context=ctx) as response:
-                data = json.loads(response.read().decode('utf-8'))
-            
-            results = []
-            for item in data.get("items", [])[:num_results]:
-                results.append({
-                    "title": item.get("title", ""),
-                    "url": item.get("link", ""),
-                    "snippet": item.get("snippet", "")
-                })
-            
-            return results
-            
+            result = make_request("GET", f"https://www.googleapis.com/customsearch/v1?key={api_key}&cx={cx}&q={urllib.parse.quote_plus(query)}&num={num_results}", timeout=15)
+            if result.get("error"):
+                return []
+            data = json.loads(result["body"])
+            return [{"title": i.get("title", ""), "url": i.get("link", ""), "snippet": i.get("snippet", "")} for i in data.get("items", [])[:num_results]]
         except Exception:
             return []
     
     def _search_searxng(self, query: str, num_results: int, searxng_url: str) -> List[Dict[str, str]]:
         """Search using SearXNG instance."""
         try:
-            encoded_query = urllib.parse.quote_plus(query)
-            url = f"{searxng_url}/search?q={encoded_query}&format=json"
-            
-            req = urllib.request.Request(url)
-            req.add_header("Accept", "application/json")
-            ctx = ssl.create_default_context()
-            
-            with urllib.request.urlopen(req, timeout=15, context=ctx) as response:
-                data = json.loads(response.read().decode('utf-8'))
-            
-            results = []
-            for item in data.get("results", [])[:num_results]:
-                results.append({
-                    "title": item.get("title", ""),
-                    "url": item.get("url", ""),
-                    "snippet": item.get("content", "")
-                })
-            
-            return results
-            
+            result = make_request("GET", f"{searxng_url}/search?q={urllib.parse.quote_plus(query)}&format=json", headers={"Accept": "application/json"}, timeout=15)
+            if result.get("error"):
+                return []
+            data = json.loads(result["body"])
+            return [{"title": i.get("title", ""), "url": i.get("url", ""), "snippet": i.get("content", "")} for i in data.get("results", [])[:num_results]]
         except Exception:
             return []
     
     def _fetch_url_content(self, url: str) -> Dict[str, Any]:
         """Fetch and extract content from a URL."""
-        if not url.startswith("http://") and not url.startswith("https://"):
-            return {"error": "URL must start with http:// or https://"}
-        
-        try:
-            headers = {
-                "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36",
-                "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
-            }
-            
-            req = urllib.request.Request(url, headers=headers)
-            ctx = ssl.create_default_context()
-            ctx.check_hostname = False
-            ctx.verify_mode = ssl.CERT_NONE
-            
-            with urllib.request.urlopen(req, timeout=30, context=ctx) as response:
-                content = response.read().decode('utf-8', errors='ignore')
-                content_type = response.headers.get('content-type', '')
-            
-            # Convert HTML to text
-            if "text/html" in content_type:
-                content = _html_to_text(content)
-            
-            # Truncate if too long
-            if len(content) > 50000:
-                content = content[:50000] + "\n\n... (truncated)"
-            
-            return {
-                "url": url,
-                "content_type": content_type,
-                "content": content,
-                "length": len(content)
-            }
-            
-        except Exception as e:
-            return {
-                "url": url,
-                "error": f"Failed to fetch: {str(e)}"
-            }
+        return fetch_url(url, max_body=50000)
     
     # ========================================================================
     # Browser Automation Tools (DPoP/SSO Testing)
@@ -4561,67 +4028,6 @@ EXAMPLE:
             },
             handler=handler
         )
-
-
-# ============================================================================
-# Helper Classes
-# ============================================================================
-
-class NoRedirectHandler(urllib.request.HTTPRedirectHandler):
-    """Handler that doesn't follow redirects."""
-    def redirect_request(self, req, fp, code, msg, headers, newurl):
-        return None
-
-
-class ScopeAwareRedirectHandler(urllib.request.HTTPRedirectHandler):
-    """Follow redirects only when the destination is in scope."""
-
-    def __init__(self, scope_policy, audit_log):
-        self._scope = scope_policy
-        self._audit = audit_log
-
-    def redirect_request(self, req, fp, code, msg, headers, newurl):
-        decision = self._scope.validate_redirect(req.full_url, newurl)
-        if not decision.allowed:
-            self._audit.append({
-                "operation": "redirect_blocked",
-                "host": decision.host,
-                "reason": decision.reason,
-                "from_url": req.full_url,
-                "to_url": newurl,
-            })
-            return None  # stop redirect chain
-        return super().redirect_request(req, fp, code, msg, headers, newurl)
-
-
-def _html_to_text(html: str) -> str:
-    """Simple HTML to text conversion."""
-    # Remove script and style elements
-    html = re.sub(r'<script[^>]*>.*?</script>', '', html, flags=re.DOTALL | re.IGNORECASE)
-    html = re.sub(r'<style[^>]*>.*?</style>', '', html, flags=re.DOTALL | re.IGNORECASE)
-    
-    # Convert common elements
-    html = re.sub(r'<br\s*/?\s*>', '\n', html, flags=re.IGNORECASE)
-    html = re.sub(r'</?p[^>]*>', '\n', html, flags=re.IGNORECASE)
-    html = re.sub(r'</?div[^>]*>', '\n', html, flags=re.IGNORECASE)
-    html = re.sub(r'<h[1-6][^>]*>(.*?)</h[1-6]>', r'\n## \1\n', html, flags=re.DOTALL | re.IGNORECASE)
-    html = re.sub(r'<li[^>]*>(.*?)</li>', r'- \1\n', html, flags=re.DOTALL | re.IGNORECASE)
-    
-    # Remove remaining tags
-    html = re.sub(r'<[^>]+>', '', html)
-    
-    # Decode entities
-    html = html.replace('&nbsp;', ' ')
-    html = html.replace('&lt;', '<')
-    html = html.replace('&gt;', '>')
-    html = html.replace('&amp;', '&')
-    html = html.replace('&quot;', '"')
-    
-    # Clean up whitespace
-    html = re.sub(r'\n\s*\n', '\n\n', html)
-    html = re.sub(r' +', ' ', html)
-    
-    return html.strip()
 
 
 # ============================================================================

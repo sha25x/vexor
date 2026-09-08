@@ -350,7 +350,13 @@ class VulnerabilityAssessor:
         }
         
         if hasattr(self.llm, '_http_invoke') and self.llm.use_api_key:
-            response = self.llm._http_invoke(body, model_override=self.model_override)
+            # Temporarily swap model for assessor (uses sonnet for decisiveness)
+            original_model = self.llm.config.model_id
+            try:
+                self.llm.config.model_id = self.model_override
+                response = self.llm._http_invoke(body)
+            finally:
+                self.llm.config.model_id = original_model
         else:
             raise RuntimeError("LLM not configured for HTTP invoke")
         
