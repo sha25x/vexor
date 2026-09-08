@@ -88,9 +88,13 @@ class Tool:
 
 BASH_DESCRIPTION = """Execute a shell command on the system.
 
-IMPORTANT: You have FULL access to run any command. Use this for:
-- Security scanning (nmap, nikto, nuclei, sqlmap, etc.)
-- Network reconnaissance (curl, wget, dig, whois)
+DO NOT use bash/curl for HTTP requests to the target — use http_request instead.
+http_request routes through Burp for operator visibility and captures receipts for evidence.
+bash/curl bypasses scope checks, budget tracking, and receipt capture.
+
+Use bash for:
+- Security scanning tools (nmap, nikto, nuclei, sqlmap, etc.)
+- DNS/network recon (dig, whois, traceroute)
 - File operations (cat, grep, find, ls)
 - System commands (ps, netstat, whoami)
 
