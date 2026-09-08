@@ -822,7 +822,9 @@ GO NOW."""
         tools = self.tool_registry.get_tools_for_bedrock()
         system = self._build_system_prompt()
         
-        messages = [{"role": "user", "content": user_message}]
+        # Build resume context so the agent doesn't forget what it was doing
+        effective_message = self._build_resume_message(user_message)
+        messages = [{"role": "user", "content": effective_message}]
         
         if self._session:
             self._session.add_message("user", user_message)
@@ -1038,12 +1040,38 @@ GO NOW."""
                 messages.append({"role": "user", "content": tool_result_content})
         
         except asyncio.CancelledError:
+            completion_state = "cancelled"
             cprint(("yellow", "Agent cancelled."))
         except Exception as e:
+            completion_state = f"error: {e}"
             cprint(("red", f"Agent error: {e}"))
             log.error(f"Agent error: {e}", exc_info=True)
         finally:
             self._agent_running = False
+            # Save end-of-run state so next "Continue" knows exactly where we stopped
+            if self._session:
+                try:
+                    # Extract last assistant text as the "what I was thinking" context
+                    last_text = ""
+                    for msg in reversed(messages):
+                        if msg.get("role") == "assistant":
+                            content = msg.get("content", "")
+                            if isinstance(content, str):
+                                last_text = content[:500]
+                            elif isinstance(content, list):
+                                for block in content:
+                                    if isinstance(block, dict) and block.get("type") == "text":
+                                        last_text = block.get("text", "")[:500]
+                                        break
+                            break
+                    self._session.memory_write("_agent_last_run", json.dumps({
+                        "completion": completion_state,
+                        "iterations": iteration,
+                        "last_thought": last_text,
+                        "timestamp": datetime.now().isoformat(),
+                    }))
+                except Exception:
+                    pass
     
     def _sanitize_messages(self, messages: list) -> list:
         """Sanitize messages to ensure proper format for API."""
@@ -1159,6 +1187,100 @@ GO NOW."""
             return json.loads(response["body"].read())
         else:
             raise RuntimeError("No LLM client")
+    
+    def _build_resume_message(self, user_message: str) -> str:
+        """Inject resume context into the user message so the agent doesn't
+        waste turns re-discovering what it already knows.
+        
+        ponytail: the root cause of 'forgets what it was doing' is that each
+        run_agent call starts a fresh messages array. Instead of persisting the
+        full conversation (expensive, context-window-busting), we inject a
+        compact briefing of: last checkpoint, candidate findings, and what
+        the agent was investigating.
+        """
+        if not self._session:
+            return user_message
+        
+        # Only inject resume context for short/generic continuations
+        is_continuation = user_message.strip().lower() in (
+            "continue", "go", "keep going", "resume", "next", "proceed", "go on",
+            "continue testing", "keep testing", "continue the assessment",
+        )
+        if not is_continuation:
+            return user_message
+        
+        parts = [user_message, "", "## RESUME BRIEFING (from prior iterations)"]
+        
+        # 0. Last run state — what the agent was thinking when it stopped
+        try:
+            last_run_raw = self._session.memory_read("_agent_last_run")
+            if last_run_raw:
+                last_run = json.loads(last_run_raw) if isinstance(last_run_raw, str) else last_run_raw
+                parts.append(f"Previous run: {last_run.get('completion', '?')} after "
+                             f"{last_run.get('iterations', '?')} iterations")
+                if last_run.get("last_thought"):
+                    parts.append(f"Your last thought: \"{last_run['last_thought']}\"")
+        except Exception:
+            pass
+        
+        # 1. Last checkpoint — what iteration were we on, what tools ran
+        try:
+            memory_keys = self._session.memory_list() or []
+            checkpoint_keys = sorted(
+                [k for k in memory_keys if k.startswith("checkpoint_iter_")],
+                key=lambda k: int(k.split("_")[-1]) if k.split("_")[-1].isdigit() else 0,
+            )
+            if checkpoint_keys:
+                last_cp_raw = self._session.memory_read(checkpoint_keys[-1])
+                if last_cp_raw:
+                    last_cp = json.loads(last_cp_raw) if isinstance(last_cp_raw, str) else last_cp_raw
+                    parts.append(f"Last checkpoint: iteration {last_cp.get('iteration', '?')}, "
+                                 f"tools: {', '.join(last_cp.get('tools_executed', []))}")
+        except Exception:
+            pass
+        
+        # 2. Candidate findings from FindingStore — what's already proven
+        if self._finding_store:
+            for status_label, status_enum in [("CONFIRMED", FindingStatus.CONFIRMED),
+                                               ("CANDIDATE (proven, awaiting operator review)", FindingStatus.CANDIDATE)]:
+                findings = self._finding_store.list_by_status(status_enum)
+                if findings:
+                    parts.append(f"\n### {status_label} findings ({len(findings)}):")
+                    for f in findings[:10]:
+                        parts.append(f"- [{f.severity_estimate}] {f.title} @ {f.endpoint} "
+                                     f"(diff: {f.observable_difference[:80]})")
+                    parts.append("DO NOT re-test these. They are already recorded.")
+        
+        # 3. CONFIRMED keys from memory (legacy path — the exact problem the user reported)
+        try:
+            confirmed_keys = [k for k in memory_keys if "CONFIRMED" in k.upper() or "confirmed" in k]
+            if confirmed_keys:
+                parts.append(f"\n### Already-confirmed findings in memory ({len(confirmed_keys)}):")
+                for k in confirmed_keys[:5]:
+                    try:
+                        val = self._session.memory_read(k)
+                        summary = str(val)[:120] if val else "(empty)"
+                        parts.append(f"- {k}: {summary}")
+                    except Exception:
+                        parts.append(f"- {k}")
+                parts.append("These are PROVEN. Do NOT re-run the same tests. Move to NEW investigation angles.")
+        except Exception:
+            pass
+        
+        # 4. What to do next — explicit instruction
+        parts.append("\n### YOUR TASK NOW:")
+        parts.append("Pick up where you left off. Do NOT re-test confirmed findings.")
+        parts.append("If a finding is confirmed but not formally reported, use log_candidate_finding to report it.")
+        parts.append("Focus on UNEXPLORED areas or OPEN QUESTIONS from prior iterations.")
+        
+        # 5. Budget remaining
+        if self._budget:
+            s = self._budget.summary
+            remaining_turns = s["max_agent_turns"] - s["agent_turns"]
+            remaining_http = s["max_http_requests"] - s["http_requests"]
+            parts.append(f"\nBudget remaining: {remaining_turns} turns, {remaining_http} HTTP requests.")
+        
+        return "\n".join(parts)
     
     def _build_system_prompt(self) -> str:
         """Build system prompt with strict target focus."""
@@ -1277,10 +1399,14 @@ Authorization: CONFIRMED
             "6. CHECK MEMORY FIRST - If resuming, call memory_list to see prior findings",
             "7. USE SKILLS - Load relevant skills before investigating a vulnerability type",
             "",
-            "## 3-Gate Protocol (before reporting ANY vulnerability)",
-            "1. BASELINE: Normal request to establish baseline",
-            "2. EXPLOIT: Attack payload demonstrating the issue",
-            "3. DIFF: Clear measurable difference proving the vulnerability",
+            "## 3-Gate Protocol (before reporting ANY finding)",
+            "1. BASELINE: Normal request → save receipt ID from the response",
+            "2. TEST: Modified request demonstrating the issue → save receipt ID",
+            "3. DIFF: Clear measurable difference (status code, body, headers) proving the finding",
+            "",
+            "When you have all 3 gates, use `log_candidate_finding` to formally record it.",
+            "DO NOT just write to memory with 'CONFIRMED' — use the tool so the operator can review it.",
+            "DO NOT re-test a finding that is already in the candidate queue or confirmed.",
             "",
             "## PARALLEL EXECUTION (when doing recon)",
             "Use spawn_parallel_agents or parallel_recon for initial reconnaissance.",
