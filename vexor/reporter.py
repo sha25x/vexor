@@ -662,15 +662,11 @@ def generate_report_tool(session, target: str, formats: List[str] = None,
     
     vulnerabilities = session.get_vulnerabilities() if hasattr(session, 'get_vulnerabilities') else []
     
-    # Collect recon data — prefer StructuredContext (curated), fall back to memory scraping
+    # ponytail: StructuredContext facts use keys like "endpoint:x", "technology:y"
+    # which don't match create_report's expected keys (subdomains, open_ports, etc.).
+    # Keep memory scraping as the only recon source until reporter learns fact categories.
     recon_data = {}
-    if structured_context and structured_context.facts:
-        for key, fact in structured_context.facts.items():
-            cat = key.split(":")[0] if ":" in key else "other"
-            recon_data.setdefault(cat, []).append(fact.value)
-        recon_data["tested_techniques"] = list(structured_context.tested_techniques)
-        recon_data["completed_tasks"] = list(structured_context.completed_tasks)
-    elif hasattr(session, 'memory_read'):
+    if hasattr(session, 'memory_read'):
         try:
             for key in ['subdomains', 'dns_records', 'open_ports', 'technologies', 'js_files', 'secrets']:
                 try:

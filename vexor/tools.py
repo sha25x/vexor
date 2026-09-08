@@ -2599,7 +2599,6 @@ The tool automatically analyzes the request and selects appropriate testers base
                     return {"error": data["error"]}
                 burp_result = {
                     "status": data.get("statusCode", data.get("status_code")),
-                    "response": data.get("response", ""),
                     "headers": data.get("headers", {}),
                     "body": data.get("response", ""),
                     "message": f"Request sent through Burp MCP to {target_hostname}"
