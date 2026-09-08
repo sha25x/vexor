@@ -62,5 +62,37 @@ class TestExecutionBudget(unittest.TestCase):
         self.assertEqual(b.stop_reason, "budget_exhausted")
 
 
+    def test_subagent_turn_limit_raises(self):
+        b = ExecutionBudget(max_subagent_turns=2)
+        b.consume_subagent_turn()
+        b.consume_subagent_turn()
+        with self.assertRaises(BudgetExhausted):
+            b.consume_subagent_turn()
+        self.assertEqual(b.stop_reason, "budget_exhausted")
+
+    def test_report_includes_budget_summary(self):
+        """Gate 2: final report includes budget info."""
+        from vexor.reporter import generate_report_tool
+
+        mem = {}
+        class FakeSession:
+            def get_vulnerabilities(self): return []
+            def memory_read(self, k): return mem.get(k)
+            def memory_list(self): return list(mem.keys())
+
+        b = ExecutionBudget(max_agent_turns=10, max_http_requests=50)
+        b.consume_agent_turn()
+        b.consume_http_request()
+
+        result = generate_report_tool(
+            session=FakeSession(), target="app.test.local",
+            formats=["json"], budget=b,
+        )
+        self.assertEqual(result["status"], "success")
+        self.assertIsNotNone(result["summary"]["budget"])
+        self.assertEqual(result["summary"]["budget"]["agent_turns"], 1)
+        self.assertEqual(result["summary"]["budget"]["http_requests"], 1)
+
+
 if __name__ == "__main__":
     unittest.main()

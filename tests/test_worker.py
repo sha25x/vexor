@@ -95,5 +95,33 @@ class TestRunInWorker(unittest.TestCase):
         self.assertIn("no-new-privileges", cmd)
 
 
+class TestWorkerToolIntegration(unittest.TestCase):
+    """Gate 6: worker_id in tool receipt + isolation routing."""
+
+    @patch("vexor.worker.subprocess.run")
+    def test_bash_tool_includes_worker_id(self, mock_run):
+        """Gate 6: tool receipt includes worker_id when use_worker=True."""
+        mock_run.return_value = MagicMock(returncode=0, stdout="ok", stderr="")
+        from vexor.tools import ToolRegistry
+        tr = ToolRegistry(config={"use_worker": True})
+        tool = tr.get_tool("bash")
+        result = tool.handler({"command": "echo hello", "description": "test"})
+        self.assertIn("worker_id", result)
+        self.assertEqual(result["exit_code"], 0)
+
+    @patch("vexor.worker.subprocess.run")
+    def test_worker_mode_does_not_run_host_subprocess(self, mock_run):
+        """Gate 6: when use_worker=True, bash goes through Docker, not host subprocess."""
+        mock_run.return_value = MagicMock(returncode=0, stdout="ok", stderr="")
+        from vexor.tools import ToolRegistry
+        tr = ToolRegistry(config={"use_worker": True})
+        tool = tr.get_tool("bash")
+        tool.handler({"command": "id", "description": "check user"})
+        # The subprocess.run call should be docker run, not a bare shell command
+        cmd = mock_run.call_args[0][0]
+        self.assertIn("docker", cmd)
+        self.assertIn("--rm", cmd)
+
+
 if __name__ == "__main__":
     unittest.main()

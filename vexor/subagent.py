@@ -196,6 +196,7 @@ START IMMEDIATELY. Use tools to accomplish your objective.
                 if budget:
                     try:
                         budget.check_deadline()
+                        budget.consume_subagent_turn()
                     except BudgetExhausted:
                         self._log("BUDGET EXHAUSTED — stopping subagent", "yellow")
                         self.status = SubAgentStatus.COMPLETED

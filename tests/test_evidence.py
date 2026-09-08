@@ -201,5 +201,28 @@ class TestReceiptStoreWithFindingStore(unittest.TestCase):
         assert "not found" in str(cm.exception)
 
 
+class TestReportSeparatesFindings(unittest.TestCase):
+    """Gate 3: report separates confirmed/candidate/dismissed sections."""
+
+    def test_format_findings_markdown_three_sections(self):
+        from vexor.reporter import format_findings_markdown
+
+        confirmed = [{"severity": "high", "title": "SQLi", "endpoint": "/api",
+                       "attack_vector": "union", "observable_difference": "db dump",
+                       "baseline_receipt_id": "r-1", "test_receipt_id": "r-2"}]
+        candidates = [{"severity": "medium", "title": "XSS", "endpoint": "/search",
+                        "observable_difference": "reflected"}]
+        dismissed = [{"title": "FP", "dismiss_reason": "false positive"}]
+
+        md = format_findings_markdown(confirmed, candidates, dismissed)
+        self.assertIn("## Confirmed Findings", md)
+        self.assertIn("## Candidate Findings", md)
+        self.assertIn("## Dismissed Findings", md)
+        # Confirmed appears before candidates
+        self.assertLess(md.index("Confirmed"), md.index("Candidate"))
+        # Candidates before dismissed
+        self.assertLess(md.index("Candidate"), md.index("Dismissed"))
+
+
 if __name__ == "__main__":
     unittest.main()

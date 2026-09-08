@@ -25,6 +25,7 @@ class ExecutionBudget:
         self.max_parallel_tasks = max_parallel_tasks
 
         self._agent_turns = 0
+        self._subagent_turns = 0
         self._http_requests = 0
         self._active_subagents = 0
         self._cancelled = False
@@ -49,6 +50,13 @@ class ExecutionBudget:
                 self._exhausted = True
                 raise BudgetExhausted("HTTP request limit reached")
             self._http_requests += 1
+
+    def consume_subagent_turn(self):
+        with self._lock:
+            if self._subagent_turns >= self.max_subagent_turns:
+                self._exhausted = True
+                raise BudgetExhausted("subagent turn limit reached")
+            self._subagent_turns += 1
 
     # ── subagent tracking ────────────────────────────────────────
 
