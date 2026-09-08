@@ -19,6 +19,11 @@ from typing import Optional, List, Dict, Any, Callable
 from dataclasses import dataclass, field
 from enum import Enum
 
+try:
+    from budget import BudgetExhausted
+except ImportError:
+    BudgetExhausted = type("BudgetExhausted", (Exception,), {})
+
 # Import cprint for live output
 sys.path.insert(0, str(Path(__file__).parent))
 try:
@@ -185,6 +190,16 @@ START IMMEDIATELY. Use tools to accomplish your objective.
         try:
             while iteration < self.task.max_iterations and not self._cancelled:
                 iteration += 1
+                
+                # Budget enforcement: shared budget may cap subagent turns
+                budget = getattr(self.tool_registry, 'budget', None)
+                if budget:
+                    try:
+                        budget.check_deadline()
+                    except BudgetExhausted:
+                        self._log("BUDGET EXHAUSTED — stopping subagent", "yellow")
+                        self.status = SubAgentStatus.COMPLETED
+                        break
                 
                 self._log(f"Iteration {iteration}/{self.task.max_iterations}", "dim")
                 

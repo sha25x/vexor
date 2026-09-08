@@ -121,6 +121,17 @@ try:
 except ImportError:
     ASSESSOR_AVAILABLE = False
 
+try:
+    from budget import ExecutionBudget, BudgetExhausted
+except ImportError:
+    ExecutionBudget = None
+    BudgetExhausted = Exception
+
+try:
+    from scope import ScopePolicy
+except ImportError:
+    ScopePolicy = None
+
 
 class AsyncVexor:
     """
@@ -148,6 +159,10 @@ class AsyncVexor:
         self._agent_running = False
         self._steering_queue: asyncio.Queue = asyncio.Queue()
         self._agent_task: Optional[asyncio.Task] = None
+        
+        # MVP trust boundaries
+        self._scope_policy = None  # ScopePolicy, set via /target or engagement config
+        self._budget = None  # ExecutionBudget, created per assessment run
         
         # Prompt session
         self._prompt_session = None
@@ -180,7 +195,9 @@ class AsyncVexor:
         if self._tool_registry is None and TOOLS_AVAILABLE and self._session:
             self._tool_registry = ToolRegistry(
                 session=self._session,
-                skill_loader=self.skill_loader
+                skill_loader=self.skill_loader,
+                scope_policy=self._scope_policy,
+                budget=self._budget,
             )
         return self._tool_registry
     
@@ -189,7 +206,9 @@ class AsyncVexor:
         if TOOLS_AVAILABLE and self._session:
             self._tool_registry = ToolRegistry(
                 session=self._session,
-                skill_loader=self.skill_loader
+                skill_loader=self.skill_loader,
+                scope_policy=self._scope_policy,
+                budget=self._budget,
             )
     
     def show_banner(self):
@@ -573,10 +592,21 @@ GO NOW."""
         
         cprint("")
         
+        completion_state = "completed"
         try:
             iteration = 0
             while True:
                 iteration += 1
+                
+                # Budget enforcement: check deadline and consume agent turn
+                if self._budget:
+                    try:
+                        self._budget.check_deadline()
+                        self._budget.consume_agent_turn()
+                    except BudgetExhausted as be:
+                        completion_state = "budget_exhausted"
+                        cprint(("yellow", f"BUDGET EXHAUSTED: {be}"))
+                        break
                 
                 # Check for steering
                 steering_msgs = []
@@ -652,7 +682,8 @@ GO NOW."""
                     if text_content and self._session:
                         self._session.add_message("assistant", text_content)
                     cprint("")
-                    cprint(("dim", f"─── Agent completed ({iteration} iterations) ───"))
+                    budget_info = f" | {self._budget.summary}" if self._budget else ""
+                    cprint(("dim", f"─── Agent {completion_state} ({iteration} iterations{budget_info}) ───"))
                     break
                 
                 # Ensure content_blocks is properly formatted for the API

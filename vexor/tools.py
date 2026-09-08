@@ -33,6 +33,11 @@ from pathlib import Path
 from typing import Optional, List, Dict, Any, Callable, Union
 from enum import Enum
 
+try:
+    from .scope import ScopePolicy
+except ImportError:
+    from scope import ScopePolicy
+
 
 # ============================================================================
 # Tool Dataclass
@@ -277,10 +282,15 @@ class ToolRegistry:
     - Session and skill loader integration
     """
     
-    def __init__(self, session=None, skill_loader=None, config=None):
+    def __init__(self, session=None, skill_loader=None, config=None, scope_policy=None, budget=None):
         self.session = session
         self.skill_loader = skill_loader
         self.config = config or {}
+        self.scope_policy = scope_policy  # ScopePolicy instance, None = no enforcement
+        self.budget = budget  # ExecutionBudget instance, None = no enforcement
+        
+        # Audit log for scope denials and budget events
+        self.audit_log: List[Dict[str, Any]] = []
         
         # Loaded skills context
         self._loaded_skills: Dict[str, str] = {}
@@ -290,6 +300,27 @@ class ToolRegistry:
         
         # Build tools
         self._tools = self._build_tools()
+    
+    def _check_scope(self, url: str, operation: str) -> Optional[Dict[str, Any]]:
+        """Check URL against scope policy. Returns error dict if blocked, None if allowed."""
+        if not self.scope_policy:
+            return None
+        decision = self.scope_policy.validate_url(url)
+        if not decision.allowed:
+            event = {"operation": operation, "host": decision.host, "reason": decision.reason, "url": url}
+            self.audit_log.append(event)
+            return {"error": f"SCOPE BLOCKED: {decision.reason}", "host": decision.host, "url": url}
+        return None
+    
+    def _check_http_budget(self, operation: str) -> Optional[Dict[str, Any]]:
+        """Consume an HTTP request from the budget. Returns error dict if exhausted."""
+        if not self.budget:
+            return None
+        try:
+            self.budget.consume_http_request()
+        except Exception:
+            return {"error": "BUDGET EXHAUSTED: HTTP request limit reached", "operation": operation}
+        return None
     
     def get_tools(self) -> List[Tool]:
         """Get all available tools."""
@@ -497,6 +528,16 @@ class ToolRegistry:
             if not url:
                 return {"error": "No URL provided"}
             
+            # Scope check before any transport
+            scope_err = self._check_scope(url, "http_request")
+            if scope_err:
+                return scope_err
+            
+            # Budget check before any transport
+            budget_err = self._check_http_budget("http_request")
+            if budget_err:
+                return budget_err
+            
             # Merge credential headers
             final_headers = dict(headers)
             if credential_id and self.session:
@@ -519,7 +560,14 @@ class ToolRegistry:
             ctx.verify_mode = ssl.CERT_NONE
             
             try:
-                if follow_redirects:
+                # Always use scope-aware redirect handler when policy is active
+                if self.scope_policy:
+                    redirect_handler = ScopeAwareRedirectHandler(self.scope_policy, self.audit_log)
+                    opener = urllib.request.build_opener(
+                        urllib.request.HTTPSHandler(context=ctx),
+                        redirect_handler if follow_redirects else NoRedirectHandler()
+                    )
+                elif follow_redirects:
                     opener = urllib.request.build_opener(
                         urllib.request.HTTPSHandler(context=ctx)
                     )
@@ -1081,6 +1129,16 @@ class ToolRegistry:
             
             if not url.startswith("http://") and not url.startswith("https://"):
                 return {"error": "URL must start with http:// or https://"}
+            
+            # Scope check before any transport
+            scope_err = self._check_scope(url, "webfetch")
+            if scope_err:
+                return scope_err
+            
+            # Budget check before any transport
+            budget_err = self._check_http_budget("webfetch")
+            if budget_err:
+                return budget_err
             
             headers = {
                 "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
@@ -2607,6 +2665,14 @@ The tool automatically analyzes the request and selects appropriate testers base
             if not target_hostname:
                 return {"error": "target_hostname is required"}
             
+            # Scope check on the Burp target hostname
+            if self.scope_policy:
+                decision = self.scope_policy.validate_host(target_hostname)
+                if not decision.allowed:
+                    event = {"operation": "burp_send_request", "host": decision.host, "reason": decision.reason}
+                    self.audit_log.append(event)
+                    return {"error": f"SCOPE BLOCKED: {decision.reason}", "host": decision.host}
+            
             # Use MCP endpoint (port 9876)
             burp_mcp_url = os.environ.get("BURP_MCP_URL", "http://127.0.0.1:9876")
             
@@ -3786,6 +3852,11 @@ WORKFLOW:
             if not url:
                 return {"error": "url is required"}
             
+            # Scope check before navigation
+            scope_err = self._check_scope(url, "browser_navigate")
+            if scope_err:
+                return scope_err
+            
             from browser import get_browser, run_browser_async
             
             browser = get_browser()
@@ -4325,6 +4396,27 @@ class NoRedirectHandler(urllib.request.HTTPRedirectHandler):
     """Handler that doesn't follow redirects."""
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         return None
+
+
+class ScopeAwareRedirectHandler(urllib.request.HTTPRedirectHandler):
+    """Follow redirects only when the destination is in scope."""
+
+    def __init__(self, scope_policy, audit_log):
+        self._scope = scope_policy
+        self._audit = audit_log
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        decision = self._scope.validate_redirect(req.full_url, newurl)
+        if not decision.allowed:
+            self._audit.append({
+                "operation": "redirect_blocked",
+                "host": decision.host,
+                "reason": decision.reason,
+                "from_url": req.full_url,
+                "to_url": newurl,
+            })
+            return None  # stop redirect chain
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
 def _html_to_text(html: str) -> str:

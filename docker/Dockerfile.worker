@@ -1,0 +1,16 @@
+# Vexor isolated tool worker
+# Non-root, minimal image for running agent-directed commands
+FROM python:3.11-slim
+
+RUN groupadd -g 1000 vexor && useradd -u 1000 -g vexor -m vexor
+
+# Basic tools used by pentest tool wrappers
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    curl wget nmap nikto dnsutils netcat-openbsd jq \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install Python pentest utilities
+RUN pip install --no-cache-dir httpx requests
+
+WORKDIR /workspace
+USER vexor
