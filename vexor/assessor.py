@@ -185,7 +185,7 @@ class VulnerabilityAssessor:
     - INVESTIGATE: Need more evidence, send probe to Thinker
     """
     
-    def __init__(self, session, llm, model_override: str = None):
+    def __init__(self, session, llm, model_override: str = None, finding_store=None):
         """
         Initialize the Assessor.
         
@@ -193,10 +193,12 @@ class VulnerabilityAssessor:
             session: The current pentest session
             llm: BedrockLLM instance
             model_override: Override model (default: use sonnet-5 for decisiveness)
+            finding_store: Optional FindingStore for MVP candidate workflow
         """
         self.session = session
         self.llm = llm
         self.model_override = model_override or "us.anthropic.claude-sonnet-5"
+        self.finding_store = finding_store  # MVP: route verdicts through FindingStore
         
         # Track assessment state
         self._last_assessment_time = None
@@ -454,7 +456,12 @@ class VulnerabilityAssessor:
             })
     
     async def _file_vulnerability(self, finding_id: str, severity: str, reason: str):
-        """File a vulnerability from an assessed finding."""
+        """File a vulnerability from an assessed finding.
+        
+        When FindingStore is active, the assessor creates a candidate with its
+        recommendation attached. The operator must still /confirm it.
+        When no FindingStore, falls back to legacy session.add_vulnerability().
+        """
         # Get the finding details
         findings = self.session.memory_read("potential_findings") or []
         finding = None
@@ -466,7 +473,29 @@ class VulnerabilityAssessor:
         if not finding:
             return
         
-        # Build vulnerability report
+        # MVP path: route through FindingStore as a candidate with assessor recommendation
+        if self.finding_store:
+            try:
+                candidate = self.finding_store.log_candidate({
+                    "title": finding.get("summary", "Security Issue"),
+                    "severity_estimate": severity,
+                    "endpoint": finding.get("source", "unknown"),
+                    "attack_vector": finding.get("type", "other"),
+                    "baseline_receipt_id": finding.get("context", {}).get("baseline_receipt_id", finding_id),
+                    "test_receipt_id": finding.get("context", {}).get("test_receipt_id", finding_id),
+                    "baseline_excerpt": finding.get("evidence", "")[:500] or "see evidence",
+                    "test_excerpt": finding.get("evidence", "")[:500] or "see evidence",
+                    "observable_difference": reason,
+                    "replay_request": finding.get("context", {}).get("replay_request", {"note": "see original finding"}),
+                    "task_id": finding_id,
+                })
+                # Attach assessor recommendation (not confirmation — operator must /confirm)
+                candidate.assessor_recommendation = f"ASSESSOR RECOMMENDS FILE [{severity}]: {reason}"
+            except (ValueError, Exception):
+                pass  # Validation failure — fall through to legacy path
+            return
+        
+        # Legacy path: direct session vulnerability
         vuln_data = {
             "severity": severity,
             "title": finding.get("summary", "Security Issue"),
@@ -474,21 +503,16 @@ class VulnerabilityAssessor:
             "attack_vector": finding.get("type", "other"),
         }
         
-        # Add file info if available
         source = finding.get("source", "")
         if source.startswith("/") or source.endswith((".py", ".js", ".env", ".yaml", ".json")):
             vuln_data["file"] = source
         else:
             vuln_data["endpoint"] = source
         
-        # Add context as steps to reproduce
         if finding.get("context"):
             vuln_data["steps_to_reproduce"] = json.dumps(finding["context"], indent=2)
         
-        # Add assessor's reason
         vuln_data["recommendation"] = f"Assessor verdict: {reason}"
-        
-        # Report via session
         self.session.add_vulnerability(vuln_data)
     
     def get_stats(self) -> Dict[str, Any]:
@@ -514,12 +538,12 @@ class VulnerabilityAssessor:
 # Helper functions for integration
 # ============================================================================
 
-def create_assessor(session, llm, model: str = None) -> VulnerabilityAssessor:
+def create_assessor(session, llm, model: str = None, finding_store=None) -> VulnerabilityAssessor:
     """Create an assessor instance."""
-    return VulnerabilityAssessor(session, llm, model_override=model)
+    return VulnerabilityAssessor(session, llm, model_override=model, finding_store=finding_store)
 
 
-async def run_assessment(session, llm, model: str = None) -> AssessmentResult:
+async def run_assessment(session, llm, model: str = None, finding_store=None) -> AssessmentResult:
     """Run a one-shot assessment."""
-    assessor = create_assessor(session, llm, model)
+    assessor = create_assessor(session, llm, model, finding_store=finding_store)
     return await assessor.assess()

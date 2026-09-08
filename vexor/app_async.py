@@ -249,6 +249,32 @@ class AsyncVexor:
             cprint("Session: ", ("cyan", self._session.info.title))
         if self._target:
             cprint("Target: ", ("yellow", self._target))
+        # MVP trust boundary status
+        if self._scope_policy:
+            hosts = getattr(self._scope_policy, '_allowed_hosts', [])
+            cprint("Scope:   ", ("green", f"{len(hosts)} host(s) allowed"))
+        else:
+            cprint("Scope:   ", ("dim", "not set"))
+        if self._budget:
+            s = self._budget.summary
+            cprint("Budget:  ", ("green",
+                   f"turns {s['agent_turns']}/{s['max_agent_turns']}, "
+                   f"http {s['http_requests']}/{s['max_http_requests']}, "
+                   f"elapsed {s['elapsed_seconds']:.0f}s/{s['max_duration_seconds']}s"))
+            if s.get("stop_reason"):
+                cprint("         ", ("yellow", f"stop_reason: {s['stop_reason']}"))
+        else:
+            cprint("Budget:  ", ("dim", "not set"))
+        if self._finding_store:
+            counts = {}
+            for status in (FindingStatus.CANDIDATE, FindingStatus.CONFIRMED, FindingStatus.DISMISSED):
+                counts[status.value] = len(self._finding_store.list_by_status(status))
+            cprint("Findings:", ("cyan",
+                   f" {counts['candidate']} candidate, "
+                   f"{counts['confirmed']} confirmed, "
+                   f"{counts['dismissed']} dismissed"))
+        if self._credential_store:
+            cprint("Creds:   ", ("green", f"{len(self._credential_store.list_ids())} identity/ies"))
         cprint("")
         cprint("Type /help for commands, or just ask a question.")
         cprint(("dim", "Input is ALWAYS available - even during agent execution."))
@@ -456,7 +482,8 @@ GO NOW."""
             
             cprint(("cyan", "Running assessment..."))
             try:
-                result = await run_assessment(self._session, self.llm)
+                result = await run_assessment(self._session, self.llm,
+                                              finding_store=self._finding_store)
                 cprint(("green", f"Assessed {result.findings_reviewed} findings:"))
                 cprint(f"  Filed:    {len(result.filed)}")
                 cprint(f"  Dismissed: {len(result.dismissed)}")
@@ -1450,6 +1477,13 @@ Authorization: CONFIRMED
                 self._session = self.session_manager.create_session(title="Interactive")
                 self._update_tool_registry()
                 cprint(("green", "✓ New session: "), self._session.info.id[:16])
+        
+        # Auto-load engagement config if found in cwd
+        for candidate in ["engagement.json", "engagement.yaml", ".vexor/engagement.yaml"]:
+            if Path(candidate).exists():
+                cprint(("dim", f"  Auto-loading engagement: {candidate}"))
+                self._load_engagement(candidate)
+                break
         
         self.show_status()
         

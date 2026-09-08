@@ -361,7 +361,11 @@ class ToolRegistry:
             raise ValueError(f"Unknown tool: {name}")
         if not tool.handler:
             raise ValueError(f"Tool {name} has no handler")
-        return tool.handler(params)
+        result = tool.handler(params)
+        # Redact secrets from tool output before returning to LLM context
+        if self.credential_store and redact_dict and isinstance(result, dict):
+            result = redact_dict(result, self.credential_store)
+        return result
     
     def _build_tools(self) -> Dict[str, Tool]:
         """Build all available tools."""
@@ -598,10 +602,19 @@ class ToolRegistry:
             
             # Merge credential headers
             final_headers = dict(headers)
-            if credential_id and self.session:
-                cred = self.session.get_credential(credential_id)
-                if cred:
-                    final_headers.update(cred.headers)
+            if credential_id:
+                # MVP path: resolve from CredentialStore (env-var based, no plaintext in session)
+                if self.credential_store:
+                    try:
+                        cred_headers = self.credential_store.resolve_headers(credential_id)
+                        final_headers.update(cred_headers)
+                    except RuntimeError:
+                        pass  # env var not set — proceed without auth
+                # Legacy path: resolve from session
+                elif self.session:
+                    cred = self.session.get_credential(credential_id)
+                    if cred:
+                        final_headers.update(cred.headers)
             
             # Build request
             data = body.encode() if body else None
@@ -2960,6 +2973,11 @@ Results are automatically saved to session memory.
             if not target:
                 return {"error": "target is required"}
             
+            # Scope check: verify target is in scope before recon
+            scope_err = self._check_scope(f"https://{target}/", "parallel_recon")
+            if scope_err:
+                return scope_err
+            
             # Validate target doesn't have shell injection
             if any(c in target for c in [';', '|', '&', '`', '$', '(', ')', '{', '}']):
                 return {"error": "Invalid characters in target"}
@@ -3149,6 +3167,18 @@ Results from all agents are saved to session memory and aggregated in the respon
             if any(c in target for c in [';', '|', '&', '`', '$']):
                 return {"error": "Invalid characters in target"}
             
+            # Budget gate: check if we can spawn more parallel tasks
+            if self.budget:
+                if not self.budget.can_spawn_subagent():
+                    return {"error": "BUDGET EXHAUSTED: parallel task limit reached"}
+            
+            # Scope-check each task's target
+            for task in custom_tasks:
+                if self.scope_policy and task.get("target"):
+                    scope_err = self._check_scope(f"https://{task['target']}/", "spawn_parallel_agents")
+                    if scope_err:
+                        return {"error": f"Task '{task.get('name', 'unnamed')}' target out of scope: {scope_err['host']}"}
+            
             try:
                 from subagent import SubAgentOrchestrator, SubAgentTask
                 from llm import create_llm
@@ -3179,6 +3209,10 @@ Results from all agents are saved to session memory and aggregated in the respon
                         for i, t in enumerate(custom_tasks)
                     ]
                 
+                # Register subagent slots with budget
+                if self.budget:
+                    self.budget.register_subagent()
+                
                 # Run the parallel agents
                 # We need to handle both cases: running in async context or not
                 import asyncio
@@ -3197,6 +3231,11 @@ Results from all agents are saved to session memory and aggregated in the respon
                 except RuntimeError:
                     # No running loop - we can use asyncio.run directly
                     results = asyncio.run(run_orchestrator())
+                
+                # Release subagent slots
+                if self.budget:
+                    for _ in results:
+                        self.budget.release_subagent()
                 
                 # Format results
                 summary = {
@@ -3578,7 +3617,10 @@ WHEN TO USE:
                 result = generate_report_tool(
                     session=self.session,
                     target=target,
-                    formats=formats
+                    formats=formats,
+                    finding_store=self.finding_store,
+                    budget=self.budget,
+                    credential_store=self.credential_store,
                 )
                 
                 return result

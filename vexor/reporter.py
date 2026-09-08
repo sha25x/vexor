@@ -787,8 +787,35 @@ The penetration test was conducted using the following methodology:
         return saved
 
 
+def format_findings_markdown(confirmed, candidates, dismissed):
+    """Format MVP candidate findings into markdown sections."""
+    lines = []
+    if confirmed:
+        lines.append("\n## Confirmed Findings\n")
+        for f in confirmed:
+            lines.append(f"### [{f['severity'].upper()}] {f['title']}")
+            lines.append(f"- **Endpoint:** {f['endpoint']}")
+            lines.append(f"- **Attack Vector:** {f['attack_vector']}")
+            lines.append(f"- **Observable Difference:** {f['observable_difference']}")
+            lines.append(f"- **Baseline Receipt:** {f['baseline_receipt_id']}")
+            lines.append(f"- **Test Receipt:** {f['test_receipt_id']}")
+            lines.append("")
+    if candidates:
+        lines.append("\n## Candidate Findings (Pending Review)\n")
+        for f in candidates:
+            lines.append(f"- **[{f['severity'].upper()}]** {f['title']} — {f['endpoint']}")
+        lines.append("")
+    if dismissed:
+        lines.append("\n## Dismissed Findings\n")
+        for f in dismissed:
+            lines.append(f"- ~~{f['title']}~~ — {f.get('dismiss_reason', 'no reason')}")
+        lines.append("")
+    return "\n".join(lines)
+
+
 # Tool function for use in Vexor
-def generate_report_tool(session, target: str, formats: List[str] = None) -> Dict[str, Any]:
+def generate_report_tool(session, target: str, formats: List[str] = None,
+                         finding_store=None, budget=None, credential_store=None) -> Dict[str, Any]:
     """Generate report from session data."""
     generator = ReportGenerator()
     
@@ -827,6 +854,34 @@ def generate_report_tool(session, target: str, formats: List[str] = None) -> Dic
         except:
             pass
     
+    # Collect findings from FindingStore (MVP candidate workflow)
+    confirmed_data = []
+    candidate_data = []
+    dismissed_data = []
+    if finding_store:
+        try:
+            from findings import FindingStatus
+        except ImportError:
+            from vexor.findings import FindingStatus
+
+        for f in finding_store.list_by_status(FindingStatus.CONFIRMED):
+            confirmed_data.append({
+                "id": f.id, "title": f.title, "severity": f.severity_estimate,
+                "endpoint": f.endpoint, "attack_vector": f.attack_vector,
+                "observable_difference": f.observable_difference,
+                "baseline_receipt_id": f.baseline_receipt_id,
+                "test_receipt_id": f.test_receipt_id,
+            })
+        for f in finding_store.list_by_status(FindingStatus.CANDIDATE):
+            candidate_data.append({
+                "id": f.id, "title": f.title, "severity": f.severity_estimate,
+                "endpoint": f.endpoint, "observable_difference": f.observable_difference,
+            })
+        for f in finding_store.list_by_status(FindingStatus.DISMISSED):
+            dismissed_data.append({
+                "id": f.id, "title": f.title, "dismiss_reason": f.dismiss_reason,
+            })
+
     # Create report
     report = generator.create_report(
         target=target,
@@ -836,7 +891,29 @@ def generate_report_tool(session, target: str, formats: List[str] = None) -> Dic
     
     # Save report
     saved = generator.save_report(report, formats or ["md", "json", "html"])
-    
+
+    # Append findings section to markdown report if present
+    if (confirmed_data or candidate_data or dismissed_data) and "md" in saved:
+        md_path = Path(saved["md"])
+        md_path.write_text(
+            md_path.read_text() + format_findings_markdown(confirmed_data, candidate_data, dismissed_data)
+        )
+
+    # Redact secrets from report content
+    if credential_store:
+        try:
+            from credentials import redact_secrets
+        except ImportError:
+            from vexor.credentials import redact_secrets
+        for fmt, path in saved.items():
+            p = Path(path)
+            content = p.read_text()
+            redacted = redact_secrets(content, credential_store)
+            if redacted != content:
+                p.write_text(redacted)
+
+    budget_summary = budget.summary if budget else None
+
     return {
         "status": "success",
         "report_id": report.report_id,
@@ -844,8 +921,12 @@ def generate_report_tool(session, target: str, formats: List[str] = None) -> Dic
         "summary": {
             "target": target,
             "vulnerabilities": len(vulnerabilities),
+            "confirmed_findings": len(confirmed_data),
+            "candidate_findings": len(candidate_data),
+            "dismissed_findings": len(dismissed_data),
             "risk_level": report.get_risk_score(),
-            "severity_counts": report.get_severity_counts()
+            "severity_counts": report.get_severity_counts(),
+            "budget": budget_summary,
         }
     }
 
