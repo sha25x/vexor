@@ -1,0 +1,14 @@
+POST /api/v1/users/123/profile HTTP/1.1
+Host: api.example.com
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoxMjMsInJvbGUiOiJ1c2VyIn0.K8Z9vQXJ7bR2nGp4hM5KlW3qPzX7Ys
+Content-Type: application/json
+X-Request-ID: req-abc-123
+
+{
+  "name": "John Doe",
+  "email": "john@example.com",
+  "role": "admin",
+  "is_active": true,
+  "account_balance": 10000.00,
+  "social_security_number": "123-45-6789"
+}

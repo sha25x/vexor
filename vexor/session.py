@@ -50,6 +50,11 @@ from typing import Optional, List, Dict, Any, Union, Generator
 from dataclasses import dataclass, asdict, field
 from enum import Enum
 
+try:
+    from .models import CWE_MAP, Severity, Vulnerability, VulnerabilityPoC, severity_key
+except ImportError:
+    from models import CWE_MAP, Severity, Vulnerability, VulnerabilityPoC, severity_key
+
 # ***REMOVED*** imports
 try:
     from ***REMOVED*** import get_collection
@@ -68,20 +73,6 @@ class RequestStatus(str, Enum):
     QUEUED = "queued"
     PROCESSING = "processing"
     PROCESSED = "processed"
-
-
-class VulnerabilitySeverity(str, Enum):
-    CRITICAL = "critical"
-    HIGH = "high"
-    MEDIUM = "medium"
-    LOW = "low"
-    INFO = "info"
-
-
-class VulnerabilityStatus(str, Enum):
-    OPEN = "open"
-    FIXED = "fixed"
-    IGNORED = "ignored"
 
 
 COMMON_AUTH_HEADERS = [
@@ -226,31 +217,6 @@ class ObjectValue:
 
 
 @dataclass
-class Vulnerability:
-    """Reported vulnerability finding"""
-    id: str
-    session_id: str
-    severity: str
-    title: str
-    description: str
-    message_id: Optional[str] = None
-    endpoint: Optional[str] = None
-    attack_vector: Optional[str] = None
-    cwe_id: Optional[str] = None
-    file: Optional[str] = None
-    line_start: Optional[int] = None
-    line_end: Optional[int] = None
-    steps_to_reproduce: Optional[str] = None
-    business_impact: Optional[str] = None
-    recommendation: Optional[str] = None
-    poc: Optional[str] = None
-    status: str = "open"
-    position: int = 0
-    time_created: float = field(default_factory=lambda: datetime.now().timestamp() * 1000)
-    time_updated: float = field(default_factory=lambda: datetime.now().timestamp() * 1000)
-
-
-@dataclass
 class RetestItem:
     """Item in retest queue"""
     endpoint: str
@@ -377,7 +343,7 @@ class Session:
         elif room == "object_values":
             return [asdict(v) for v in self.object_values]
         elif room == "vulnerabilities":
-            return {k: asdict(v) for k, v in self.vulnerabilities.items()}
+            return {k: v.to_dict() for k, v in self.vulnerabilities.items()}
         elif room == "retest_queue":
             return [asdict(r) for r in self.retest_queue]
         return {}
@@ -834,25 +800,44 @@ class Session:
         vuln_id = self._generate_id('vulnerability')
         position = len(self.vulnerabilities)
         
+        attack_vector = data.get('attack_vector') or data.get('type')
+        classification = CWE_MAP.get((attack_vector or '').lower().replace(' ', '_').replace('-', '_'), {})
+        raw_poc = data.get('poc')
+        poc = VulnerabilityPoC(description=data.get('poc_description', 'Proof of Concept'), request=raw_poc) if raw_poc else None
+        
         vuln = Vulnerability(
             id=vuln_id,
             session_id=self.info.id,
-            severity=data.get('severity', 'medium'),
+            severity=Severity(data.get('severity', 'medium').lower()),
             title=data.get('title', 'Untitled'),
             description=data.get('description', ''),
-            message_id=data.get('message_id'),
+            target=data.get('target'),
             endpoint=data.get('endpoint'),
-            attack_vector=data.get('attack_vector'),
-            cwe_id=data.get('cwe_id'),
+            parameter=data.get('parameter'),
+            attack_vector=attack_vector,
+            cwe_id=data.get('cwe_id') or classification.get('cwe'),
+            cwe_name=data.get('cwe_name') or classification.get('name'),
+            owasp_category=data.get('owasp_category') or classification.get('owasp'),
+            cvss_score=data.get('cvss_score'),
+            cvss_vector=data.get('cvss_vector'),
+            poc=poc,
+            baseline_request=data.get('baseline_request'),
+            baseline_response=data.get('baseline_response'),
+            exploit_request=data.get('exploit_request'),
+            exploit_response=data.get('exploit_response'),
+            impact=data.get('impact') or data.get('business_impact'),
+            remediation=data.get('remediation') or data.get('recommendation'),
+            references=data.get('references', []),
+            message_id=data.get('message_id'),
             file=data.get('file'),
             line_start=data.get('line_start'),
             line_end=data.get('line_end'),
             steps_to_reproduce=data.get('steps_to_reproduce'),
-            business_impact=data.get('business_impact'),
-            recommendation=data.get('recommendation'),
-            poc=data.get('poc'),
             status=data.get('status', 'open'),
-            position=position
+            position=position,
+            discovered_by=data.get('discovered_by', 'vexor'),
+            verified=data.get('verified', False),
+            false_positive=data.get('false_positive', False),
         )
         
         self.vulnerabilities[vuln_id] = vuln
@@ -868,7 +853,7 @@ Description: {vuln.description[:500] if vuln.description else 'N/A'}
 """
         self._index_in_***REMOVED***("vulnerabilities", vuln_id, content)
         
-        return {'duplicate': False, 'id': vuln_id, **asdict(vuln)}
+        return {'duplicate': False, 'id': vuln_id, **vuln.to_dict()}
     
     def get_vulnerabilities(self, severity: Optional[str] = None,
                            status: Optional[str] = None) -> List[Vulnerability]:
@@ -881,8 +866,7 @@ Description: {vuln.description[:500] if vuln.description else 'N/A'}
             vulns = [v for v in vulns if v.status == status]
         
         # Sort by severity
-        severity_order = {'critical': 0, 'high': 1, 'medium': 2, 'low': 3, 'info': 4}
-        vulns.sort(key=lambda v: severity_order.get(v.severity, 5))
+        vulns.sort(key=lambda v: severity_key(v.severity))
         
         return vulns
     
@@ -910,8 +894,8 @@ Description: {vuln.description[:500] if vuln.description else 'N/A'}
         for existing in self.retest_queue:
             if existing.endpoint == endpoint:
                 # Update priority if higher
-                priority_order = {"high": 0, "medium": 1, "low": 2}
-                if priority_order.get(priority, 1) < priority_order.get(existing.priority, 1):
+                _prio = {"high": 0, "medium": 1, "low": 2}
+                if _prio.get(priority, 1) < _prio.get(existing.priority, 1):
                     existing.priority = priority
                     existing.reason = reason
                     self._save_room("retest_queue")
@@ -927,9 +911,8 @@ Description: {vuln.description[:500] if vuln.description else 'N/A'}
         if priority:
             items = [r for r in items if r.priority == priority]
         
-        # Sort by priority (high first)
-        priority_order = {"high": 0, "medium": 1, "low": 2}
-        items = sorted(items, key=lambda r: priority_order.get(r.priority, 1))
+        _prio = {"high": 0, "medium": 1, "low": 2}
+        items = sorted(items, key=lambda r: _prio.get(r.priority, 1))
         return items
     
     def pop_retest(self) -> Optional[RetestItem]:
@@ -937,9 +920,8 @@ Description: {vuln.description[:500] if vuln.description else 'N/A'}
         if not self.retest_queue:
             return None
         
-        # Sort by priority and get highest
-        priority_order = {"high": 0, "medium": 1, "low": 2}
-        self.retest_queue.sort(key=lambda r: priority_order.get(r.priority, 1))
+        _prio = {"high": 0, "medium": 1, "low": 2}
+        self.retest_queue.sort(key=lambda r: _prio.get(r.priority, 1))
         
         item = self.retest_queue.pop(0)
         self._save_room("retest_queue")
@@ -1333,10 +1315,11 @@ class SessionManager:
     
     def _generate_slug(self) -> str:
         """Generate a URL-friendly slug."""
-        import random
-        import string
-        chars = string.ascii_lowercase + string.digits
-        return ''.join(random.choice(chars) for _ in range(8))
+        try:
+            from .models import generate_slug
+        except ImportError:
+            from models import generate_slug
+        return generate_slug()
 
 
 # ============================================================================

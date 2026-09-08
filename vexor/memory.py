@@ -293,7 +293,7 @@ class ***REMOVED***:
         scan_dir = self.palace_path / "wings" / self.project / "rooms" / "scan_results"
         scan_dir.mkdir(parents=True, exist_ok=True)
         
-        result_id = hashlib.md5(json.dumps(result, sort_keys=True).encode()).hexdigest()[:8]
+        result_id = hashlib.sha256(json.dumps(result, sort_keys=True).encode()).hexdigest()[:8]
         with open(scan_dir / f"result_{result_id}.json", 'w') as f:
             json.dump(result, f, indent=2)
         

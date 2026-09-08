@@ -22,70 +22,12 @@ import json
 from pathlib import Path
 from datetime import datetime
 from typing import Optional, List, Dict, Any
-from dataclasses import dataclass, field, asdict
-from enum import Enum
+from dataclasses import dataclass, field, asdict, replace
 
-
-class Severity(Enum):
-    CRITICAL = "critical"
-    HIGH = "high"
-    MEDIUM = "medium"
-    LOW = "low"
-    INFO = "info"
-
-
-@dataclass
-class VulnerabilityPoC:
-    """Proof of Concept for a vulnerability."""
-    description: str
-    request: str  # Raw HTTP request
-    response: Optional[str] = None  # Response snippet
-    curl_command: Optional[str] = None
-    script: Optional[str] = None  # Python/bash exploit script
-    notes: Optional[str] = None
-
-
-@dataclass
-class Vulnerability:
-    """Detailed vulnerability finding."""
-    id: str
-    title: str
-    severity: Severity
-    description: str
-    target: str
-    endpoint: Optional[str] = None
-    parameter: Optional[str] = None
-    
-    # Classification
-    cwe_id: Optional[str] = None
-    cwe_name: Optional[str] = None
-    owasp_category: Optional[str] = None
-    cvss_score: Optional[float] = None
-    cvss_vector: Optional[str] = None
-    
-    # Evidence
-    poc: Optional[VulnerabilityPoC] = None
-    baseline_request: Optional[str] = None
-    baseline_response: Optional[str] = None
-    exploit_request: Optional[str] = None
-    exploit_response: Optional[str] = None
-    
-    # Impact & Remediation
-    impact: Optional[str] = None
-    remediation: Optional[str] = None
-    references: List[str] = field(default_factory=list)
-    
-    # Metadata
-    discovered_at: str = field(default_factory=lambda: datetime.now().isoformat())
-    discovered_by: str = "vexor"
-    verified: bool = False
-    false_positive: bool = False
-    
-    def to_dict(self) -> Dict[str, Any]:
-        """Convert to dictionary."""
-        d = asdict(self)
-        d['severity'] = self.severity.value
-        return d
+try:
+    from .models import CWE_MAP, Severity, Vulnerability
+except ImportError:
+    from models import CWE_MAP, Severity, Vulnerability
 
 
 @dataclass
@@ -154,58 +96,6 @@ class PentestReport:
 
 class ReportGenerator:
     """Generates reports in various formats."""
-    
-    # CWE mappings for common vulnerabilities
-    CWE_MAPPINGS = {
-        "sql_injection": ("CWE-89", "SQL Injection"),
-        "xss": ("CWE-79", "Cross-site Scripting"),
-        "xss_reflected": ("CWE-79", "Reflected Cross-site Scripting"),
-        "xss_stored": ("CWE-79", "Stored Cross-site Scripting"),
-        "idor": ("CWE-639", "Insecure Direct Object Reference"),
-        "ssrf": ("CWE-918", "Server-Side Request Forgery"),
-        "rce": ("CWE-78", "OS Command Injection"),
-        "lfi": ("CWE-98", "Local File Inclusion"),
-        "rfi": ("CWE-98", "Remote File Inclusion"),
-        "path_traversal": ("CWE-22", "Path Traversal"),
-        "auth_bypass": ("CWE-287", "Authentication Bypass"),
-        "broken_auth": ("CWE-287", "Broken Authentication"),
-        "sensitive_data": ("CWE-200", "Sensitive Data Exposure"),
-        "hardcoded_secret": ("CWE-798", "Hardcoded Credentials"),
-        "api_key_exposure": ("CWE-312", "Cleartext Storage of Sensitive Information"),
-        "csrf": ("CWE-352", "Cross-Site Request Forgery"),
-        "open_redirect": ("CWE-601", "Open Redirect"),
-        "xxe": ("CWE-611", "XML External Entity"),
-        "ssti": ("CWE-1336", "Server-Side Template Injection"),
-        "deserialization": ("CWE-502", "Unsafe Deserialization"),
-        "jwt_none": ("CWE-327", "JWT None Algorithm"),
-        "jwt_weak": ("CWE-326", "JWT Weak Secret"),
-        "cors_misconfiguration": ("CWE-942", "CORS Misconfiguration"),
-        "security_misconfiguration": ("CWE-16", "Security Misconfiguration"),
-        "missing_headers": ("CWE-693", "Missing Security Headers"),
-    }
-    
-    # OWASP Top 10 2021 mappings
-    OWASP_MAPPINGS = {
-        "sql_injection": "A03:2021 - Injection",
-        "xss": "A03:2021 - Injection",
-        "rce": "A03:2021 - Injection",
-        "xxe": "A03:2021 - Injection",
-        "ssti": "A03:2021 - Injection",
-        "idor": "A01:2021 - Broken Access Control",
-        "path_traversal": "A01:2021 - Broken Access Control",
-        "auth_bypass": "A07:2021 - Identification and Authentication Failures",
-        "broken_auth": "A07:2021 - Identification and Authentication Failures",
-        "jwt_none": "A07:2021 - Identification and Authentication Failures",
-        "jwt_weak": "A02:2021 - Cryptographic Failures",
-        "sensitive_data": "A02:2021 - Cryptographic Failures",
-        "hardcoded_secret": "A02:2021 - Cryptographic Failures",
-        "api_key_exposure": "A02:2021 - Cryptographic Failures",
-        "ssrf": "A10:2021 - Server-Side Request Forgery",
-        "security_misconfiguration": "A05:2021 - Security Misconfiguration",
-        "cors_misconfiguration": "A05:2021 - Security Misconfiguration",
-        "missing_headers": "A05:2021 - Security Misconfiguration",
-        "deserialization": "A08:2021 - Software and Data Integrity Failures",
-    }
     
     # Severity to CVSS base score mapping
     SEVERITY_CVSS = {
@@ -310,12 +200,12 @@ def is_safe_url(url):
     def create_report(
         self,
         target: str,
-        vulnerabilities: List[Dict[str, Any]],
+        vulnerabilities: List[Vulnerability],
         recon_data: Optional[Dict[str, Any]] = None,
         agents_data: Optional[List[Dict[str, Any]]] = None,
         session_data: Optional[Dict[str, Any]] = None
     ) -> PentestReport:
-        """Create a PentestReport from raw data."""
+        """Create a PentestReport from canonical vulnerability findings."""
         import uuid
         
         report = PentestReport(
@@ -326,12 +216,18 @@ def is_safe_url(url):
             start_time=datetime.now().isoformat(),
         )
         
-        # Convert vulnerabilities
-        for v in vulnerabilities:
-            vuln = self._convert_vulnerability(v)
-            report.vulnerabilities.append(vuln)
+        for vulnerability in vulnerabilities:
+            attack_vector = (vulnerability.attack_vector or '').lower().replace(' ', '_').replace('-', '_')
+            classification = CWE_MAP.get(attack_vector, {})
+            report.vulnerabilities.append(replace(
+                vulnerability,
+                target=vulnerability.target or target,
+                cwe_id=vulnerability.cwe_id or classification.get('cwe'),
+                cwe_name=vulnerability.cwe_name or classification.get('name'),
+                owasp_category=vulnerability.owasp_category or classification.get('owasp'),
+                remediation=vulnerability.remediation or self.REMEDIATION_TEMPLATES.get(attack_vector),
+            ))
         
-        # Add recon data
         if recon_data:
             report.recon = ReconData(
                 dns_records=recon_data.get("dns_records", {}),
@@ -343,67 +239,11 @@ def is_safe_url(url):
                 secrets_found=recon_data.get("secrets_found", []),
             )
         
-        # Add agent data
         if agents_data:
             report.agents_used = agents_data
         
-        # Generate executive summary
         report.executive_summary = self._generate_executive_summary(report)
-        
         return report
-    
-    def _convert_vulnerability(self, raw: Dict[str, Any]) -> Vulnerability:
-        """Convert raw vulnerability dict to Vulnerability object."""
-        import uuid
-        
-        # Determine severity
-        sev_str = raw.get("severity", "medium").lower()
-        severity = Severity(sev_str) if sev_str in [s.value for s in Severity] else Severity.MEDIUM
-        
-        # Get CWE mapping
-        vuln_type = raw.get("type", "").lower().replace(" ", "_").replace("-", "_")
-        cwe_id, cwe_name = self.CWE_MAPPINGS.get(vuln_type, (None, None))
-        owasp = self.OWASP_MAPPINGS.get(vuln_type)
-        
-        # Create PoC if evidence exists
-        poc = None
-        if raw.get("exploit_request") or raw.get("poc"):
-            poc = VulnerabilityPoC(
-                description=raw.get("poc_description", "Proof of Concept"),
-                request=raw.get("exploit_request", raw.get("poc", "")),
-                response=raw.get("exploit_response"),
-                curl_command=raw.get("curl_command"),
-                script=raw.get("exploit_script"),
-            )
-        
-        # Get remediation
-        remediation = raw.get("remediation")
-        if not remediation and vuln_type in self.REMEDIATION_TEMPLATES:
-            remediation = self.REMEDIATION_TEMPLATES[vuln_type]
-        
-        return Vulnerability(
-            id=raw.get("id", str(uuid.uuid4())[:8]),
-            title=raw.get("title", "Unknown Vulnerability"),
-            severity=severity,
-            description=raw.get("description", ""),
-            target=raw.get("target", ""),
-            endpoint=raw.get("endpoint") or raw.get("url"),
-            parameter=raw.get("parameter"),
-            cwe_id=cwe_id,
-            cwe_name=cwe_name,
-            owasp_category=owasp,
-            cvss_score=raw.get("cvss_score"),
-            cvss_vector=raw.get("cvss_vector"),
-            poc=poc,
-            baseline_request=raw.get("baseline_request"),
-            baseline_response=raw.get("baseline_response"),
-            exploit_request=raw.get("exploit_request"),
-            exploit_response=raw.get("exploit_response"),
-            impact=raw.get("impact"),
-            remediation=remediation,
-            references=raw.get("references", []),
-            verified=raw.get("verified", False),
-        )
     
     def _generate_executive_summary(self, report: PentestReport) -> str:
         """Generate executive summary."""
@@ -792,25 +632,7 @@ def generate_report_tool(session, target: str, formats: List[str] = None) -> Dic
     """Generate report from session data."""
     generator = ReportGenerator()
     
-    # Collect vulnerabilities from session
-    vulnerabilities = []
-    if hasattr(session, 'get_vulnerabilities'):
-        for v in session.get_vulnerabilities():
-            vulnerabilities.append({
-                "id": v.id if hasattr(v, 'id') else str(len(vulnerabilities)),
-                "title": v.title,
-                "severity": v.severity,
-                "description": v.description,
-                "target": target,
-                "endpoint": getattr(v, 'endpoint', None),
-                "parameter": getattr(v, 'parameter', None),
-                "type": getattr(v, 'vuln_type', None),
-                "poc": getattr(v, 'poc', None),
-                "exploit_request": getattr(v, 'exploit_request', None),
-                "exploit_response": getattr(v, 'exploit_response', None),
-                "baseline_request": getattr(v, 'baseline_request', None),
-                "baseline_response": getattr(v, 'baseline_response', None),
-            })
+    vulnerabilities = session.get_vulnerabilities() if hasattr(session, 'get_vulnerabilities') else []
     
     # Collect recon data from memory
     recon_data = {}
@@ -856,28 +678,32 @@ if __name__ == "__main__":
     
     # Sample vulnerability
     test_vulns = [
-        {
-            "title": "SQL Injection in Login Form",
-            "severity": "critical",
-            "type": "sql_injection",
-            "description": "The login form is vulnerable to SQL injection via the username parameter.",
-            "target": "example.com",
-            "endpoint": "https://example.com/api/login",
-            "parameter": "username",
-            "exploit_request": "POST /api/login HTTP/1.1\nHost: example.com\nContent-Type: application/json\n\n{\"username\": \"admin' OR '1'='1\", \"password\": \"x\"}",
-            "exploit_response": "HTTP/1.1 200 OK\n\n{\"status\": \"success\", \"token\": \"eyJ...\"}",
-            "impact": "An attacker can bypass authentication and gain unauthorized access to any account.",
-        },
-        {
-            "title": "Hardcoded API Key in JavaScript",
-            "severity": "high",
-            "type": "hardcoded_secret",
-            "description": "A Stripe API key was found hardcoded in the main.js file.",
-            "target": "example.com",
-            "endpoint": "https://example.com/static/main.js",
-            "exploit_request": "GET /static/main.js HTTP/1.1\nHost: example.com",
-            "impact": "Exposed API key could be used to access payment processing functionality.",
-        }
+        Vulnerability(
+            id="demo_sqli",
+            session_id="demo",
+            title="SQL Injection in Login Form",
+            severity=Severity.CRITICAL,
+            description="The login form is vulnerable to SQL injection via the username parameter.",
+            target="example.com",
+            endpoint="https://example.com/api/login",
+            parameter="username",
+            attack_vector="sql_injection",
+            exploit_request="POST /api/login HTTP/1.1\nHost: example.com\nContent-Type: application/json\n\n{\"username\": \"admin' OR '1'='1\", \"password\": \"x\"}",
+            exploit_response="HTTP/1.1 200 OK\n\n{\"status\": \"success\", \"token\": \"eyJ...\"}",
+            impact="An attacker can bypass authentication and gain unauthorized access to any account.",
+        ),
+        Vulnerability(
+            id="demo_api_key",
+            session_id="demo",
+            title="Hardcoded API Key in JavaScript",
+            severity=Severity.HIGH,
+            description="A Stripe API key was found hardcoded in the main.js file.",
+            target="example.com",
+            endpoint="https://example.com/static/main.js",
+            attack_vector="hardcoded_secret",
+            exploit_request="GET /static/main.js HTTP/1.1\nHost: example.com",
+            impact="Exposed API key could be used to access payment processing functionality.",
+        ),
     ]
     
     report = generator.create_report(

