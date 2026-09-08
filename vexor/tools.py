@@ -128,7 +128,7 @@ Parameters:
 - timeout: Request timeout in seconds (default: 30)
 
 Returns the response status, headers, and body.
-"""
+When Burp Suite is connected, requests are automatically routed through Burp for operator visibility. Falls back to direct HTTP when Burp is unavailable."""
 
 REPORT_VULNERABILITY_DESCRIPTION = """Record a security vulnerability found during analysis.
 
@@ -281,9 +281,9 @@ Use this instead of manual request capture — Burp Suite acts as the traffic so
 
 Optionally filter by regex to scope the import to specific hosts or paths."""
 
-BURP_SEND_REQUEST_DESCRIPTION = """Send an HTTP request through Burp Suite and return the response.
+BURP_SEND_REQUEST_DESCRIPTION = """Send a raw HTTP request through Burp Suite and return the response.
 
-Requires Burp Suite to be connected. The request is logged in Burp's proxy history for manual inspection by the pentester. Prefer this over bash/curl when Burp is available."""
+When Burp is connected, the request is logged in Burp's proxy history for operator inspection. When Burp is unavailable, the raw request is parsed and sent via the requests library so the assessment continues uninterrupted. The response indicates which transport was used (via: "burp" or "fallback")."""
 
 
 # ============================================================================
@@ -322,9 +322,86 @@ class ToolRegistry:
         # Memory store
         self._memory: Dict[str, Any] = {}
         
+        # Burp MCP transport: probe once, cache result
+        self._burp_url = os.environ.get("BURP_MCP_URL", "http://127.0.0.1:9876")
+        self._burp_available = self._probe_burp()
+        
         # Build tools
         self._tools = self._build_tools()
     
+    def _probe_burp(self) -> bool:
+        """Check if Burp MCP is reachable. Called once at init.
+        ponytail: 0.5s timeout — fast fail when Burp isn't running."""
+        try:
+            r = make_request("GET", self._burp_url, timeout=0.5)
+            return r.get("status", 0) != 0
+        except Exception:
+            return False
+
+    def _send_via_burp(self, method: str, url: str, headers: Dict[str, str],
+                       body: Optional[str], timeout: int) -> Optional[Dict[str, Any]]:
+        """Send request through Burp MCP. Returns result dict or None on failure."""
+        parsed = urllib.parse.urlparse(url)
+        hostname = parsed.hostname or ""
+        port = parsed.port or (443 if parsed.scheme == "https" else 80)
+        uses_https = parsed.scheme == "https"
+
+        # Build raw HTTP/1.1 request for Burp
+        path = parsed.path or "/"
+        if parsed.query:
+            path += "?" + parsed.query
+        h = dict(headers) if headers else {}
+        h.setdefault("Host", hostname)
+        header_lines = "\r\n".join(f"{k}: {v}" for k, v in h.items())
+        raw = f"{method.upper()} {path} HTTP/1.1\r\n{header_lines}\r\n\r\n"
+        if body:
+            raw += body
+
+        call_url = f"{self._burp_url}/mcp/tools/call"
+        resp = make_request(
+            method="POST", url=call_url,
+            headers={"Content-Type": "application/json", "Accept": "application/json"},
+            body=json.dumps({
+                "name": "send_http1_request",
+                "arguments": {"content": raw, "targetHostname": hostname,
+                              "targetPort": port, "usesHttps": uses_https}
+            }),
+            timeout=timeout,
+        )
+        if resp.get("status", 0) == 0:
+            # Burp went away mid-session — mark unavailable, caller will fallback
+            self._burp_available = False
+            return None
+        try:
+            data = json.loads(resp["body"])
+            if "error" in data:
+                return None
+            return {
+                "status": data.get("statusCode", data.get("status_code", 0)),
+                "headers": data.get("headers", {}),
+                "body": data.get("response", ""),
+                "url": url,
+                "via": "burp",
+            }
+        except Exception:
+            return None
+
+    def _send_request(self, method: str, url: str, headers: Dict[str, str] = None,
+                      body: str = None, follow_redirects: bool = True,
+                      timeout: int = 30) -> Dict[str, Any]:
+        """Primary HTTP transport. Tries Burp MCP first, falls back to requests lib.
+
+        ponytail: one seam for all HTTP tools. Burp gives operator visibility;
+        requests lib is the fallback when Burp isn't running.
+        """
+        if self._burp_available:
+            result = self._send_via_burp(method, url, headers or {}, body, timeout)
+            if result is not None:
+                return result
+            # Burp failed — fall through to requests lib
+        return make_request(method=method, url=url, headers=headers, body=body,
+                            follow_redirects=follow_redirects, timeout=timeout)
+
     def _capture_receipt(self, result: Dict[str, Any], method: str, url: str,
                          headers: Dict[str, str] = None, body: str = None,
                          tool_name: str = "") -> Dict[str, Any]:
@@ -680,19 +757,15 @@ class ToolRegistry:
                     if cred:
                         final_headers.update(cred.headers)
             
-            # ponytail: delegate to shared http_client, scope+budget already checked above
-            # When scope policy is active, disable follow_redirects in requests lib
-            # and manually validate each hop (scope-aware redirect handling)
+            # ponytail: _send_request tries Burp MCP first, falls back to requests lib.
+            # When scope policy is active, disable follow_redirects and manually
+            # validate each hop (scope-aware redirect handling).
             follow = params.get("follow_redirects", True)
             if self.scope_policy and follow:
-                # Step redirect manually so we can scope-check each hop
-                result = make_request(
-                    method=params.get("method", "GET"),
-                    url=url,
-                    headers=final_headers,
-                    body=params.get("body"),
-                    follow_redirects=False,
-                    timeout=params.get("timeout", 30),
+                result = self._send_request(
+                    method=params.get("method", "GET"), url=url,
+                    headers=final_headers, body=params.get("body"),
+                    follow_redirects=False, timeout=params.get("timeout", 30),
                 )
                 hops = 0
                 while hops < 10 and result.get("status") in (301, 302, 303, 307, 308):
@@ -706,19 +779,16 @@ class ToolRegistry:
                         result["redirect_blocked"] = location
                         break
                     url = location
-                    result = make_request(method="GET", url=url, headers=final_headers,
-                                          follow_redirects=False, timeout=params.get("timeout", 30))
+                    result = self._send_request(method="GET", url=url, headers=final_headers,
+                                                follow_redirects=False, timeout=params.get("timeout", 30))
                     hops += 1
                 return self._capture_receipt(result, params.get("method", "GET"), url,
                                              final_headers, params.get("body"), "http_request")
             else:
-                result = make_request(
-                    method=params.get("method", "GET"),
-                    url=url,
-                    headers=final_headers,
-                    body=params.get("body"),
-                    follow_redirects=follow,
-                    timeout=params.get("timeout", 30),
+                result = self._send_request(
+                    method=params.get("method", "GET"), url=url,
+                    headers=final_headers, body=params.get("body"),
+                    follow_redirects=follow, timeout=params.get("timeout", 30),
                 )
                 return self._capture_receipt(result, params.get("method", "GET"), url,
                                              final_headers, params.get("body"), "http_request")
@@ -1377,11 +1447,23 @@ The finding is created as a CANDIDATE. Only the operator can confirm or dismiss 
             if budget_err:
                 return budget_err
             
-            # ponytail: delegate to shared http_client
-            result = fetch_url(
-                url=url,
-                timeout=min(params.get("timeout", 30), 120),
-            )
+            # ponytail: route through _send_request (Burp first, then requests lib).
+            # Post-process HTML to text like fetch_url does.
+            timeout = min(params.get("timeout", 30), 120)
+            result = self._send_request(method="GET", url=url,
+                                        headers={"User-Agent": "Mozilla/5.0", "Accept": "text/html,*/*;q=0.8"},
+                                        timeout=timeout)
+            # Convert body to webfetch-style output
+            body = result.get("body", "")
+            ct = ""
+            if isinstance(result.get("headers"), dict):
+                ct = result["headers"].get("content-type", result["headers"].get("Content-Type", ""))
+            if "text/html" in ct and body:
+                body = html_to_text(body)
+            result = {"content": body, "url": result.get("url", url),
+                      "content_type": ct, "status": result.get("status", 0)}
+            if "via" in result:
+                result["via"] = "burp"
             return self._capture_receipt(result, "GET", url, {}, None, "webfetch")
         
         return Tool(
@@ -2557,7 +2639,12 @@ The tool automatically analyzes the request and selects appropriate testers base
     # ========================================================================
     
     def _build_burp_send_request_tool(self) -> Tool:
-        """Build tool for sending requests through Burp Suite via MCP."""
+        """Build tool for sending raw HTTP requests through Burp Suite.
+
+        ponytail: when Burp is available, sends via MCP send_http1_request.
+        When Burp is unavailable, parses the raw request and falls back to
+        requests lib so the assessment continues uninterrupted.
+        """
         
         def handler(params: Dict[str, Any]) -> Dict[str, Any]:
             content = params.get("content", "")
@@ -2578,45 +2665,75 @@ The tool automatically analyzes the request and selects appropriate testers base
                     self.audit_log.append(event)
                     return {"error": f"SCOPE BLOCKED: {decision.reason}", "host": decision.host}
             
-            burp_mcp_url = os.environ.get("BURP_MCP_URL", "http://127.0.0.1:9876")
-            call_url = f"{burp_mcp_url}/mcp/tools/call"
+            # Budget check
+            budget_err = self._check_http_budget("burp_send_request")
+            if budget_err:
+                return budget_err
             
-            result = make_request(
-                method="POST",
-                url=call_url,
-                headers={"Content-Type": "application/json", "Accept": "application/json"},
-                body=json.dumps({
-                    "name": "http_request",
-                    "arguments": {"request": content, "host": target_hostname, "port": target_port, "useHttps": uses_https}
-                }),
-                timeout=60,
-            )
+            scheme = "https" if uses_https else "http"
+            req_method = content.split()[0] if content.split() else "GET"
             
-            if result.get("status") == 0:
-                return {
-                    "error": f"Burp MCP server not available at {burp_mcp_url}",
-                    "message": "Burp Suite MCP is not connected. Use http_request or bash/curl as fallback.",
-                    "details": result.get("error", "")
-                }
+            # Try Burp MCP first
+            if self._burp_available:
+                call_url = f"{self._burp_url}/mcp/tools/call"
+                resp = make_request(
+                    method="POST", url=call_url,
+                    headers={"Content-Type": "application/json", "Accept": "application/json"},
+                    body=json.dumps({
+                        "name": "send_http1_request",
+                        "arguments": {"content": content, "targetHostname": target_hostname,
+                                      "targetPort": target_port, "usesHttps": uses_https}
+                    }),
+                    timeout=60,
+                )
+                if resp.get("status", 0) != 0:
+                    try:
+                        data = json.loads(resp["body"])
+                        if "error" not in data:
+                            burp_result = {
+                                "status": data.get("statusCode", data.get("status_code", 0)),
+                                "headers": data.get("headers", {}),
+                                "body": data.get("response", ""),
+                                "url": f"{scheme}://{target_hostname}:{target_port}/",
+                                "via": "burp",
+                            }
+                            return self._capture_receipt(
+                                burp_result, req_method,
+                                f"{scheme}://{target_hostname}:{target_port}/",
+                                {}, None, "burp_send_request")
+                    except Exception:
+                        pass
+                # Burp failed — mark unavailable and fall through
+                self._burp_available = False
             
-            try:
-                data = json.loads(result["body"])
-                if "error" in data:
-                    return {"error": data["error"]}
-                burp_result = {
-                    "status": data.get("statusCode", data.get("status_code")),
-                    "headers": data.get("headers", {}),
-                    "body": data.get("response", ""),
-                    "message": f"Request sent through Burp MCP to {target_hostname}"
-                }
-                # Extract method from raw HTTP request content (first word of first line)
-                req_method = content.split()[0] if content.split() else "GET"
-                scheme = "https" if uses_https else "http"
-                return self._capture_receipt(
-                    burp_result, req_method, f"{scheme}://{target_hostname}:{target_port}/",
-                    {}, None, "burp_send_request")
-            except Exception as e:
-                return {"error": f"Failed to parse Burp MCP response: {e}"}
+            # Fallback: parse raw HTTP request, send via requests lib
+            # Extract path from first line: "GET /path HTTP/1.1"
+            first_line = content.split("\r\n")[0] if "\r\n" in content else content.split("\n")[0]
+            parts = first_line.split()
+            path = parts[1] if len(parts) >= 2 else "/"
+            fallback_url = f"{scheme}://{target_hostname}:{target_port}{path}"
+            
+            # Parse headers from raw request
+            raw_headers = {}
+            header_section = content.split("\r\n\r\n")[0] if "\r\n\r\n" in content else content.split("\n\n")[0]
+            for line in header_section.split("\r\n" if "\r\n" in header_section else "\n")[1:]:
+                if ": " in line:
+                    k, v = line.split(": ", 1)
+                    raw_headers[k] = v
+            
+            # Parse body
+            raw_body = None
+            if "\r\n\r\n" in content:
+                raw_body = content.split("\r\n\r\n", 1)[1] or None
+            elif "\n\n" in content:
+                raw_body = content.split("\n\n", 1)[1] or None
+            
+            result = make_request(method=req_method, url=fallback_url, headers=raw_headers,
+                                  body=raw_body, timeout=60)
+            result["via"] = "fallback"
+            result["message"] = "Burp unavailable — sent via requests lib"
+            return self._capture_receipt(result, req_method, fallback_url, raw_headers, raw_body,
+                                         "burp_send_request")
         
         return Tool(
             name="burp_send_request",
