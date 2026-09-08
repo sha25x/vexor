@@ -165,6 +165,37 @@ class TestMarkFailedWiring(unittest.TestCase):
         self.assertTrue(len(ctx.failed_approaches) > 0)
         self.assertTrue(ctx.was_tried("https://app.test/", "reflected XSS"))
 
+    def test_was_tried_guard_blocks_relog(self):
+        """Second log_candidate_finding with same endpoint+vector is blocked."""
+        from vexor.evidence import ReceiptStore
+        from vexor.context import StructuredContext
+        from vexor.tools import ToolRegistry
+
+        rs = ReceiptStore()
+        rs.capture("GET", "https://app.test/", {}, None, 200, {}, "same")
+        rs.capture("GET", "https://app.test/?q=x", {}, None, 200, {}, "same")
+        ctx = StructuredContext()
+        ctx.current_phase = "exploit"
+        fs = FindingStore(receipt_store=rs)
+        tr = ToolRegistry(finding_store=fs, structured_context=ctx, receipt_store=rs)
+
+        params = {
+            "title": "Fake", "severity_estimate": "high",
+            "endpoint": "https://app.test/",
+            "attack_vector": "reflected XSS",
+            "baseline_receipt_id": "r-0001", "test_receipt_id": "r-0002",
+            "baseline_excerpt": "same", "test_excerpt": "same",
+            "observable_difference": "none",
+            "replay_request": {"method": "GET", "url": "https://app.test/?q=x"},
+        }
+        tool = tr.get_tool("log_candidate_finding")
+        first = tool.handler(params)
+        self.assertIn("id", first)  # logged (then auto-refuted)
+
+        second = tool.handler(params)
+        self.assertIn("error", second)
+        self.assertIn("Already refuted", second["error"])
+
 
 if __name__ == "__main__":
     unittest.main()

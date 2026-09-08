@@ -247,11 +247,16 @@ class AsyncVexor:
             elif not self._structured_context:
                 self._structured_context = StructuredContext()
         # Load FindingStore from session (survives across runs)
+        # ponytail: receipt_store=None on load — receipts are ephemeral so
+        # _check_receipt must be skipped for restored findings.  New findings
+        # will still validate against the live receipt_store.
         if self._session and FindingStore:
             loaded_fs = FindingStore.load_from_session(
                 self._session, scope_policy=self._scope_policy,
-                receipt_store=self._receipt_store)
+                receipt_store=None)
             if loaded_fs:
+                # Re-attach live receipt_store for new finding validation
+                loaded_fs._receipt_store = self._receipt_store
                 self._finding_store = loaded_fs
             elif not self._finding_store:
                 self._finding_store = FindingStore(
@@ -318,8 +323,13 @@ class AsyncVexor:
         if self._receipt_store:
             cprint("Receipts:", ("cyan", f" {len(self._receipt_store)} HTTP responses captured"))
         if self._tool_registry and self._tool_registry.audit_log:
-            cprint("Audit:   ", ("yellow",
-                   f" {len(self._tool_registry.audit_log)} scope/redirect events"))
+            n = len(self._tool_registry.audit_log)
+            cprint("Audit:   ", ("yellow", f" {n} scope/redirect events"))
+            for evt in self._tool_registry.audit_log[-5:]:
+                op = evt.get("operation", "?")
+                host = evt.get("host", evt.get("to_url", "?"))
+                reason = evt.get("reason", "")
+                cprint("         ", ("dim", f"  {op}: {host} — {reason}"))
         if self._structured_context:
             ctx = self._structured_context
             cprint("Context: ", ("cyan",

@@ -916,6 +916,12 @@ The finding is created as a CANDIDATE. Only the operator can confirm or dismiss 
         def handler(params: Dict[str, Any]) -> Dict[str, Any]:
             if not self.finding_store:
                 return {"error": "FindingStore not configured"}
+            # Programmatic guard: block re-logging a previously refuted payload
+            if self.structured_context:
+                ep = params.get("endpoint", "")
+                av = params.get("attack_vector", "")
+                if ep and av and self.structured_context.was_tried(ep, av):
+                    return {"error": f"Already refuted: {av} on {ep}. Try a different payload."}
             try:
                 finding = self.finding_store.log_candidate(params)
                 
