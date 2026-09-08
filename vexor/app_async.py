@@ -320,6 +320,11 @@ class AsyncVexor:
                    f"{counts['dismissed']} dismissed"))
         if self._credential_store:
             cprint("Creds:   ", ("green", f"{len(self._credential_store.list_ids())} identity/ies"))
+        if self._tool_registry:
+            if self._tool_registry._burp_available:
+                cprint("Burp:    ", ("green", f"connected ({self._tool_registry._burp_url})"))
+            else:
+                cprint("Burp:    ", ("dim", f"unavailable — using direct HTTP"))
         if self._receipt_store:
             cprint("Receipts:", ("cyan", f" {len(self._receipt_store)} HTTP responses captured"))
         if self._tool_registry and self._tool_registry.audit_log:
@@ -386,9 +391,14 @@ class AsyncVexor:
         cprint("")
         
         def replay_fn(method, url, headers, body):
-            """Replay via make_request, capture as receipt."""
-            result = make_request(method=method, url=url, headers=headers or {},
-                                  body=body, follow_redirects=False, timeout=15)
+            """Replay via tool registry transport (Burp first, then requests)."""
+            if self._tool_registry:
+                result = self._tool_registry._send_request(
+                    method=method, url=url, headers=headers or {},
+                    body=body, follow_redirects=False, timeout=15)
+            else:
+                result = make_request(method=method, url=url, headers=headers or {},
+                                      body=body, follow_redirects=False, timeout=15)
             rid = self._receipt_store.capture(
                 method=method, url=url,
                 request_headers=headers or {}, request_body=body,
