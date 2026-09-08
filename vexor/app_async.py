@@ -132,6 +132,18 @@ try:
 except ImportError:
     ScopePolicy = None
 
+try:
+    from findings import FindingStore, FindingStatus
+except ImportError:
+    FindingStore = None
+    FindingStatus = None
+
+try:
+    from credentials import CredentialStore, CredentialRef
+except ImportError:
+    CredentialStore = None
+    CredentialRef = None
+
 
 class AsyncVexor:
     """
@@ -163,6 +175,8 @@ class AsyncVexor:
         # MVP trust boundaries
         self._scope_policy = None  # ScopePolicy, set via /target or engagement config
         self._budget = None  # ExecutionBudget, created per assessment run
+        self._finding_store = None  # FindingStore, created per engagement
+        self._credential_store = None  # CredentialStore, loaded from engagement config
         
         # Prompt session
         self._prompt_session = None
@@ -198,6 +212,8 @@ class AsyncVexor:
                 skill_loader=self.skill_loader,
                 scope_policy=self._scope_policy,
                 budget=self._budget,
+                finding_store=self._finding_store,
+                credential_store=self._credential_store,
             )
         return self._tool_registry
     
@@ -209,6 +225,8 @@ class AsyncVexor:
                 skill_loader=self.skill_loader,
                 scope_policy=self._scope_policy,
                 budget=self._budget,
+                finding_store=self._finding_store,
+                credential_store=self._credential_store,
             )
     
     def show_banner(self):
@@ -516,10 +534,84 @@ GO NOW."""
         elif command == 'stop':
             if self._agent_task and not self._agent_task.done():
                 self._agent_task.cancel()
+                if self._budget:
+                    self._budget.cancel()
                 cprint(("yellow", "Agent stopped."))
         
         elif command == 'status':
             self.show_status()
+        
+        elif command == 'candidates':
+            if not self._finding_store:
+                cprint(("dim", "No finding store active. Load an engagement first."))
+                return
+            findings = self._finding_store.list_by_status(FindingStatus.CANDIDATE)
+            if not findings:
+                cprint(("dim", "No candidate findings."))
+            else:
+                cprint(("cyan", f"Candidate findings ({len(findings)}):"))
+                for f in findings:
+                    sev_color = {"critical": "red", "high": "red", "medium": "yellow"}.get(f.severity_estimate, "dim")
+                    cprint(f"  ", (sev_color, f"{f.severity_estimate:8}"), f" {f.id}  {f.title}")
+        
+        elif command == 'candidate':
+            if not self._finding_store:
+                cprint(("dim", "No finding store active."))
+                return
+            if not args:
+                cprint(("yellow", "Usage: /candidate <id>"))
+                return
+            f = self._finding_store.get(args.strip())
+            if not f:
+                cprint(("red", f"Finding not found: {args}"))
+                return
+            cprint(("cyan", f"Finding: {f.id}"))
+            cprint(f"  Title:       {f.title}")
+            cprint(f"  Severity:    {f.severity_estimate}")
+            cprint(f"  Status:      {f.status.value}")
+            cprint(f"  Endpoint:    {f.endpoint}")
+            cprint(f"  Vector:      {f.attack_vector}")
+            cprint(f"  Baseline:    receipt {f.baseline_receipt_id}")
+            cprint(f"  Test:        receipt {f.test_receipt_id}")
+            cprint(f"  Difference:  {f.observable_difference[:100]}")
+            cprint(f"  Created:     {f.created_at}")
+            if f.dismiss_reason:
+                cprint(f"  Dismiss reason: {f.dismiss_reason}")
+        
+        elif command == 'confirm':
+            if not self._finding_store:
+                cprint(("dim", "No finding store active."))
+                return
+            if not args:
+                cprint(("yellow", "Usage: /confirm <id> [reason]"))
+                return
+            parts_cf = args.strip().split(maxsplit=1)
+            fid = parts_cf[0]
+            reason = parts_cf[1] if len(parts_cf) > 1 else ""
+            try:
+                f = self._finding_store.confirm(fid, reason)
+                cprint(("green", f"CONFIRMED: [{f.severity_estimate}] {f.title}"))
+            except (ValueError, KeyError) as e:
+                cprint(("red", f"Cannot confirm: {e}"))
+        
+        elif command == 'dismiss':
+            if not self._finding_store:
+                cprint(("dim", "No finding store active."))
+                return
+            if not args:
+                cprint(("yellow", "Usage: /dismiss <id> <reason>"))
+                return
+            parts_dm = args.strip().split(maxsplit=1)
+            fid = parts_dm[0]
+            reason = parts_dm[1] if len(parts_dm) > 1 else "dismissed by operator"
+            try:
+                f = self._finding_store.dismiss(fid, reason)
+                cprint(("yellow", f"DISMISSED: {f.title} — {reason}"))
+            except (ValueError, KeyError) as e:
+                cprint(("red", f"Cannot dismiss: {e}"))
+        
+        elif command in ('engage', 'engagement'):
+            self._load_engagement(args.strip() if args else None)
         
         else:
             cprint(("yellow", f"Unknown command: /{command}"))
@@ -539,9 +631,14 @@ GO NOW."""
         cprint("  /load <id>        Load a specific session by ID")
         cprint("  /project [name]   Show/switch project (auto-loads last session)")
         cprint("  /vulns            Show confirmed vulnerabilities")
+        cprint("  /candidates       Show candidate findings awaiting review")
+        cprint("  /candidate <id>   Show candidate detail")
+        cprint("  /confirm <id>     Confirm a candidate finding")
+        cprint("  /dismiss <id> <r> Dismiss a candidate with reason")
         cprint("  /tests            Show test case summary")
         cprint("  /pending          Show potential findings awaiting assessment")
         cprint("  /assess           Run assessor to review pending findings")
+        cprint("  /engage <file>    Load engagement config (scope, budget, creds)")
         cprint("  /stop             Stop running agent")
         cprint("  /clear            Clear screen")
         cprint("  /quit             Exit")
@@ -554,6 +651,119 @@ GO NOW."""
         cprint("  Just type normally - your input becomes steering guidance.")
         cprint("  The agent will adjust based on your input.")
         cprint("")
+    
+    def _load_engagement(self, path: Optional[str] = None):
+        """Load engagement config from YAML/JSON file.
+        
+        Sets up ScopePolicy, ExecutionBudget, CredentialStore, and FindingStore.
+        
+        Expected format (YAML or JSON):
+        
+            engagement:
+              id: local-demo
+              allowed_hosts:
+                - app.test.local
+                - api.test.local
+              allow_subdomains: false
+              excluded_hosts: []
+            budget:
+              max_agent_turns: 50
+              max_http_requests: 500
+              max_duration_seconds: 3600
+            credentials:
+              - id: user-a
+                type: bearer_env
+                env_var: VEXOR_USER_A_TOKEN
+                role: standard_user
+        """
+        if not path:
+            # Look for engagement.yaml in common locations
+            candidates = [
+                Path.cwd() / "engagement.yaml",
+                Path.cwd() / "engagement.json",
+                Path.cwd() / ".vexor" / "engagement.yaml",
+            ]
+            path = next((str(c) for c in candidates if c.exists()), None)
+            if not path:
+                cprint(("yellow", "No engagement file found. Usage: /engage <path>"))
+                return
+        
+        p = Path(path)
+        if not p.exists():
+            cprint(("red", f"File not found: {path}"))
+            return
+        
+        try:
+            raw = p.read_text()
+            if p.suffix in ('.yaml', '.yml'):
+                # ponytail: stdlib json first; yaml only if needed
+                try:
+                    import yaml
+                    config = yaml.safe_load(raw)
+                except ImportError:
+                    cprint(("red", "PyYAML not installed. Use JSON format or pip install pyyaml."))
+                    return
+            else:
+                config = json.loads(raw)
+        except Exception as e:
+            cprint(("red", f"Failed to parse engagement file: {e}"))
+            return
+        
+        eng = config.get("engagement", {})
+        
+        # Scope policy
+        if eng.get("allowed_hosts") and ScopePolicy:
+            self._scope_policy = ScopePolicy.from_config({
+                "allowed_hosts": eng["allowed_hosts"],
+                "allow_subdomains": eng.get("allow_subdomains", False),
+                "excluded_hosts": eng.get("excluded_hosts", []),
+            })
+            cprint(("green", f"Scope: {len(eng['allowed_hosts'])} host(s) allowed"))
+        
+        # Budget
+        bconf = config.get("budget", {})
+        if ExecutionBudget and bconf:
+            self._budget = ExecutionBudget(
+                max_agent_turns=bconf.get("max_agent_turns", 50),
+                max_http_requests=bconf.get("max_http_requests", 500),
+                max_duration_seconds=bconf.get("max_duration_seconds", 3600),
+                max_subagent_turns=bconf.get("max_subagent_turns", 20),
+                max_parallel_tasks=bconf.get("max_parallel_tasks", 3),
+            )
+            cprint(("green", f"Budget: {bconf.get('max_agent_turns', 50)} turns, "
+                    f"{bconf.get('max_http_requests', 500)} requests, "
+                    f"{bconf.get('max_duration_seconds', 3600)}s"))
+        
+        # Credentials
+        creds = config.get("credentials", [])
+        if CredentialStore and creds:
+            self._credential_store = CredentialStore()
+            for c in creds:
+                ref = CredentialRef(
+                    id=c["id"],
+                    credential_type=c.get("type", "bearer_env"),
+                    env_var=c.get("env_var", ""),
+                    role=c.get("role", ""),
+                    header_name=c.get("header_name", ""),
+                )
+                self._credential_store.add(ref)
+            cprint(("green", f"Credentials: {len(creds)} identity/ies loaded"))
+            # Wire into session for redaction
+            if self._session and hasattr(self._session, '_credential_store'):
+                self._session._credential_store = self._credential_store
+        
+        # Finding store
+        if FindingStore:
+            self._finding_store = FindingStore(
+                scope_policy=self._scope_policy,
+            )
+            cprint(("green", "Finding store: candidate workflow active"))
+        
+        # Rebuild tool registry with new boundaries
+        self._tool_registry = None  # force rebuild on next access
+        self._update_tool_registry()
+        
+        cprint(("cyan", f"Engagement '{eng.get('id', 'unnamed')}' loaded."))
     
     async def start_agent(self, user_message: str):
         """Start agent execution in background."""

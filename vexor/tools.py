@@ -38,6 +38,23 @@ try:
 except ImportError:
     from scope import ScopePolicy
 
+try:
+    from .findings import FindingStore, CandidateFinding, FindingStatus
+except ImportError:
+    try:
+        from findings import FindingStore, CandidateFinding, FindingStatus
+    except ImportError:
+        FindingStore = None
+
+try:
+    from .credentials import CredentialStore, redact_dict
+except ImportError:
+    try:
+        from credentials import CredentialStore, redact_dict
+    except ImportError:
+        CredentialStore = None
+        redact_dict = None
+
 
 # ============================================================================
 # Tool Dataclass
@@ -282,12 +299,15 @@ class ToolRegistry:
     - Session and skill loader integration
     """
     
-    def __init__(self, session=None, skill_loader=None, config=None, scope_policy=None, budget=None):
+    def __init__(self, session=None, skill_loader=None, config=None, scope_policy=None, budget=None,
+                 finding_store=None, credential_store=None):
         self.session = session
         self.skill_loader = skill_loader
         self.config = config or {}
         self.scope_policy = scope_policy  # ScopePolicy instance, None = no enforcement
         self.budget = budget  # ExecutionBudget instance, None = no enforcement
+        self.finding_store = finding_store  # FindingStore instance, None = legacy mode
+        self.credential_store = credential_store  # CredentialStore instance, None = no redaction
         
         # Audit log for scope denials and budget events
         self.audit_log: List[Dict[str, Any]] = []
@@ -350,7 +370,11 @@ class ToolRegistry:
         # Core tools
         tools["bash"] = self._build_bash_tool()
         tools["http_request"] = self._build_http_request_tool()
-        tools["report_vulnerability"] = self._build_report_vulnerability_tool()
+        # If FindingStore is wired, replace direct vuln reporting with candidate-only tool
+        if self.finding_store:
+            tools["log_candidate_finding"] = self._build_log_candidate_finding_tool()
+        else:
+            tools["report_vulnerability"] = self._build_report_vulnerability_tool()
         tools["web_get_session_context"] = self._build_session_context_tool()
         tools["webfetch"] = self._build_webfetch_tool()
         
@@ -396,8 +420,9 @@ class ToolRegistry:
         # Report generation tool
         tools["generate_report"] = self._build_generate_report_tool()
         
-        # Log potential finding for Assessor review
-        tools["log_potential_finding"] = self._build_log_potential_finding_tool()
+        # Log potential finding for Assessor review (legacy path when no FindingStore)
+        if not self.finding_store:
+            tools["log_potential_finding"] = self._build_log_potential_finding_tool()
         
         # Log test case for tracking
         tools["log_test_case"] = self._build_log_test_case_tool()
@@ -443,6 +468,39 @@ class ToolRegistry:
             
             timeout_sec = min(timeout_ms / 1000, 300)  # Max 5 minutes
             
+            # Worker isolation: route through Docker worker when enabled
+            use_worker = self.config.get("use_worker", False)
+            if use_worker:
+                try:
+                    from worker import run_in_worker
+                except ImportError:
+                    from vexor.worker import run_in_worker
+                
+                worker_env = {}
+                # Pass only credential env vars if credential_store is configured
+                if self.credential_store:
+                    for cid in self.credential_store.list_ids():
+                        ref = self.credential_store.get(cid)
+                        if ref and ref.env_var and os.environ.get(ref.env_var):
+                            worker_env[ref.env_var] = os.environ[ref.env_var]
+                
+                result = run_in_worker(
+                    command,
+                    timeout=int(timeout_sec),
+                    env=worker_env if worker_env else None,
+                )
+                output = result.stdout
+                if result.stderr:
+                    output += "\n" + result.stderr if output else result.stderr
+                return {
+                    "output": output or "(no output)",
+                    "exit_code": result.exit_code,
+                    "description": description,
+                    "worker_id": result.action_id,
+                    "timed_out": result.timed_out,
+                }
+            
+            # Host fallback: direct execution (legacy / operator-directed)
             try:
                 result = subprocess.run(
                     command,
@@ -772,6 +830,81 @@ class ToolRegistry:
                     }
                 },
                 "required": ["severity", "title", "description"]
+            },
+            handler=handler
+        )
+    
+    # ========================================================================
+    # Candidate Finding Tool (MVP Gate 3)
+    # ========================================================================
+    
+    def _build_log_candidate_finding_tool(self) -> Tool:
+        """Build the evidence-backed candidate finding tool.
+        
+        The LLM can ONLY create candidate findings. It cannot confirm them.
+        Confirmation requires explicit operator action via /confirm <id>.
+        """
+        
+        LOG_CANDIDATE_DESC = """Log a candidate security finding with evidence.
+
+You MUST provide:
+- title, severity_estimate, endpoint, attack_vector
+- baseline_receipt_id: ID of the normal/baseline HTTP receipt
+- test_receipt_id: ID of the exploit/test HTTP receipt
+- baseline_excerpt: relevant part of baseline response
+- test_excerpt: relevant part of test response
+- observable_difference: what changed between baseline and test
+- replay_request: dict with method, url, headers, body for replay
+- credential_id: reference ID (NOT the secret itself)
+
+The finding is created as a CANDIDATE. Only the operator can confirm or dismiss it.
+"""
+        
+        def handler(params: Dict[str, Any]) -> Dict[str, Any]:
+            if not self.finding_store:
+                return {"error": "FindingStore not configured"}
+            try:
+                finding = self.finding_store.log_candidate(params)
+                return {
+                    "logged": True,
+                    "id": finding.id,
+                    "status": finding.status.value,
+                    "title": finding.title,
+                    "message": f"Candidate logged: [{finding.severity_estimate}] {finding.title}. Awaiting operator review."
+                }
+            except ValueError as e:
+                return {"error": f"Candidate rejected: {e}"}
+        
+        return Tool(
+            name="log_candidate_finding",
+            description=LOG_CANDIDATE_DESC,
+            input_schema={
+                "type": "object",
+                "properties": {
+                    "title": {"type": "string", "description": "Short, specific title"},
+                    "severity_estimate": {
+                        "type": "string",
+                        "enum": ["critical", "high", "medium", "low", "info"],
+                        "description": "Estimated severity"
+                    },
+                    "endpoint": {"type": "string", "description": "Affected endpoint"},
+                    "attack_vector": {"type": "string", "description": "Attack vector used"},
+                    "baseline_receipt_id": {"type": "string", "description": "Receipt ID of baseline request"},
+                    "test_receipt_id": {"type": "string", "description": "Receipt ID of test/exploit request"},
+                    "baseline_excerpt": {"type": "string", "description": "Relevant excerpt from baseline response"},
+                    "test_excerpt": {"type": "string", "description": "Relevant excerpt from test response"},
+                    "observable_difference": {"type": "string", "description": "What changed between baseline and test"},
+                    "replay_request": {
+                        "type": "object",
+                        "description": "Replay data: {method, url, headers, body}. Use credential_id, NOT secret values."
+                    },
+                    "credential_id": {"type": "string", "description": "Credential reference ID (not the secret)"},
+                    "task_id": {"type": "string", "description": "Task/subtask ID"}
+                },
+                "required": ["title", "severity_estimate", "endpoint", "attack_vector",
+                             "baseline_receipt_id", "test_receipt_id",
+                             "baseline_excerpt", "test_excerpt", "observable_difference",
+                             "replay_request"]
             },
             handler=handler
         )

@@ -59,6 +59,21 @@ try:
 except ImportError:
     ***REMOVED*** = False
 
+# Atomic writes
+try:
+    from safe_session import SafeSessionWriter
+except ImportError:
+    from vexor.safe_session import SafeSessionWriter
+
+# Secret redaction
+try:
+    from credentials import redact_dict
+except ImportError:
+    try:
+        from vexor.credentials import redact_dict
+    except ImportError:
+        redact_dict = None  # no-op if not available
+
 
 # ============================================================================
 # Enums and Constants
@@ -273,10 +288,19 @@ class Session:
         "objects", "functions", "object_values", "vulnerabilities", "retest_queue"
     ]
     
+    _writers = {}  # ponytail: class-level cache of SafeSessionWriter per path
+
+    def _writer_for(self, path: str) -> SafeSessionWriter:
+        """Get or create a SafeSessionWriter for a given path."""
+        if path not in Session._writers:
+            Session._writers[path] = SafeSessionWriter(path)
+        return Session._writers[path]
+    
     def __init__(self, info: SessionInfo, palace_path: Path, collection=None):
         self.info = info
         self.palace_path = palace_path
         self._collection = collection
+        self._credential_store = None
         
         # In-memory state
         self.messages: List[Message] = []
@@ -357,8 +381,14 @@ class Session:
         state_file = session_dir / room / "state.json"
         
         data = self._get_room_data(room)
-        with open(state_file, 'w') as f:
-            json.dump(data, f, indent=2, default=str)
+        # Redact secrets before persisting
+        if redact_dict and hasattr(self, '_credential_store') and self._credential_store:
+            if isinstance(data, dict):
+                data = redact_dict(data, self._credential_store)
+            elif isinstance(data, list):
+                data = [redact_dict(item, self._credential_store) if isinstance(item, dict) else item for item in data]
+        writer = self._writer_for(str(state_file))
+        writer.write(data)
     
     def _get_room_data(self, room: str) -> Any:
         """Get serializable data for a room."""
@@ -978,8 +1008,11 @@ Description: {vuln.description[:500] if vuln.description else 'N/A'}
         # Persist to file
         memory_file = self.palace_path / "sessions" / self.info.id / "memory.json"
         try:
-            with open(memory_file, 'w') as f:
-                json.dump(self._memory, f, indent=2, default=str)
+            persist_data = self._memory
+            if redact_dict and hasattr(self, '_credential_store') and self._credential_store:
+                persist_data = redact_dict(self._memory, self._credential_store)
+            writer = self._writer_for(str(memory_file))
+            writer.write(persist_data)
             return True
         except Exception:
             return False
@@ -1143,8 +1176,8 @@ Description: {vuln.description[:500] if vuln.description else 'N/A'}
         """Save session info."""
         session_dir = self.palace_path / "sessions" / self.info.id
         info_file = session_dir / "info.json"
-        with open(info_file, 'w') as f:
-            json.dump(asdict(self.info), f, indent=2)
+        writer = self._writer_for(str(info_file))
+        writer.write(asdict(self.info))
     
     def set_title(self, title: str):
         """Update session title."""
@@ -1209,8 +1242,8 @@ class SessionManager:
         session_dir = self.palace_path / "sessions" / session_id
         session_dir.mkdir(parents=True, exist_ok=True)
         
-        with open(session_dir / "info.json", 'w') as f:
-            json.dump(asdict(info), f, indent=2)
+        writer = SafeSessionWriter(str(session_dir / "info.json"))
+        writer.write(asdict(info))
         
         return Session(info, self.palace_path, self._collection)
     

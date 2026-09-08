@@ -1,0 +1,32 @@
+{
+  "engagement": {
+    "id": "juice-shop-local",
+    "allowed_hosts": [
+      "localhost",
+      "127.0.0.1"
+    ],
+    "allow_subdomains": false,
+    "excluded_hosts": []
+  },
+  "budget": {
+    "max_agent_turns": 50,
+    "max_http_requests": 500,
+    "max_duration_seconds": 3600,
+    "max_subagent_turns": 20,
+    "max_parallel_tasks": 3
+  },
+  "credentials": [
+    {
+      "id": "admin",
+      "type": "bearer_env",
+      "env_var": "JUICE_SHOP_ADMIN_TOKEN",
+      "role": "admin"
+    },
+    {
+      "id": "user",
+      "type": "bearer_env",
+      "env_var": "JUICE_SHOP_USER_TOKEN",
+      "role": "standard_user"
+    }
+  ]
+}
