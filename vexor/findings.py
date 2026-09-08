@@ -1,9 +1,10 @@
 """Candidate finding state machine for assessment results."""
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, asdict
 from datetime import datetime, timezone
 from enum import Enum
 from typing import Optional
+import json
 import uuid
 
 try:
@@ -141,3 +142,36 @@ class FindingStore:
                 f"finding status is {f.status.value}, expected {expected_status.value}"
             )
         return f
+
+    # -- persistence -----------------------------------------------------------
+
+    def to_dict(self) -> dict:
+        findings = []
+        for f in self._findings.values():
+            d = asdict(f)
+            d["status"] = f.status.value
+            findings.append(d)
+        return {"findings": findings}
+
+    @classmethod
+    def from_dict(cls, data: dict, scope_policy=None, receipt_store=None) -> "FindingStore":
+        store = cls(scope_policy=scope_policy, receipt_store=receipt_store)
+        for d in data.get("findings", []):
+            status_val = d.pop("status", "candidate")
+            f = CandidateFinding(**d)
+            f.status = FindingStatus(status_val)
+            store._findings[f.id] = f
+        return store
+
+    _SESSION_KEY = "_finding_store"
+
+    def save_to_session(self, session):
+        session.memory_write(self._SESSION_KEY, json.dumps(self.to_dict()))
+
+    @classmethod
+    def load_from_session(cls, session, scope_policy=None, receipt_store=None) -> Optional["FindingStore"]:
+        raw = session.memory_read(cls._SESSION_KEY)
+        if not raw:
+            return None
+        data = json.loads(raw) if isinstance(raw, str) else raw
+        return cls.from_dict(data, scope_policy=scope_policy, receipt_store=receipt_store)

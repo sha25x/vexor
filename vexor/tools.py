@@ -663,6 +663,8 @@ class ToolRegistry:
                 return budget_err
             
             # Merge credential headers
+            headers = params.get("headers", {})
+            credential_id = params.get("credential_id")
             final_headers = dict(headers)
             if credential_id:
                 # MVP path: resolve from CredentialStore (env-var based, no plaintext in session)
@@ -935,6 +937,11 @@ The finding is created as a CANDIDATE. Only the operator can confirm or dismiss 
                                         "evidence_reason": verdict.reason}
                         if verdict.status == "refuted":
                             self.finding_store.dismiss(finding.id, f"auto-refuted: {verdict.reason}")
+                            # Wire mark_failed so agent doesn't retry this payload
+                            if self.structured_context:
+                                self.structured_context.mark_failed(
+                                    finding.endpoint, finding.attack_vector,
+                                    f"refuted: {verdict.reason[:60]}")
                 
                 # Record in StructuredContext
                 if self.structured_context:
@@ -1365,10 +1372,11 @@ The finding is created as a CANDIDATE. Only the operator can confirm or dismiss 
                 return budget_err
             
             # ponytail: delegate to shared http_client
-            return fetch_url(
+            result = fetch_url(
                 url=url,
                 timeout=min(params.get("timeout", 30), 120),
             )
+            return self._capture_receipt(result, "GET", url, {}, None, "webfetch")
         
         return Tool(
             name="webfetch",
@@ -1937,6 +1945,9 @@ The tool returns:
                 response["question"] = question
             if skill_suggestions:
                 response["relevant_skills"] = skill_suggestions
+            # Inject curated context so think sees accumulated intelligence
+            if self.structured_context and self.structured_context.facts:
+                response["context_digest"] = self.structured_context.render(max_chars=2000)
             return response
         
         return Tool(
@@ -2586,12 +2597,19 @@ The tool automatically analyzes the request and selects appropriate testers base
                 data = json.loads(result["body"])
                 if "error" in data:
                     return {"error": data["error"]}
-                return {
+                burp_result = {
                     "status": data.get("statusCode", data.get("status_code")),
                     "response": data.get("response", ""),
                     "headers": data.get("headers", {}),
+                    "body": data.get("response", ""),
                     "message": f"Request sent through Burp MCP to {target_hostname}"
                 }
+                # Extract method from raw HTTP request content (first word of first line)
+                req_method = content.split()[0] if content.split() else "GET"
+                scheme = "https" if uses_https else "http"
+                return self._capture_receipt(
+                    burp_result, req_method, f"{scheme}://{target_hostname}:{target_port}/",
+                    {}, None, "burp_send_request")
             except Exception as e:
                 return {"error": f"Failed to parse Burp MCP response: {e}"}
         
@@ -3245,6 +3263,8 @@ This helps track test coverage and results.
                     self.structured_context.tested_techniques.add(f"{endpoint}:{category}")
                 elif status == "fail":
                     self.structured_context.tested_techniques.add(f"{endpoint}:{category}")
+                    self.structured_context.mark_failed(
+                        endpoint, name, category)
             
             if self.session:
                 test_cases = self.session.memory_read("test_cases") or []
@@ -3359,6 +3379,8 @@ WHEN TO USE:
                     finding_store=self.finding_store,
                     budget=self.budget,
                     credential_store=self.credential_store,
+                    structured_context=self.structured_context,
+                    receipt_store=self.receipt_store,
                 )
                 
                 return result

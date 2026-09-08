@@ -100,5 +100,71 @@ class TestListByStatus(unittest.TestCase):
         self.assertEqual(len(store.list_by_status()), 2)
 
 
+class TestFindingStorePersistence(unittest.TestCase):
+    def test_round_trip(self):
+        store = FindingStore()
+        f1 = store.log_candidate(_valid_params(title="XSS in search"))
+        store.confirm(f1.id, "operator verified")
+        f2 = store.log_candidate(_valid_params(title="IDOR on users"))
+        store.dismiss(f2.id, "false positive")
+
+        d = store.to_dict()
+        store2 = FindingStore.from_dict(d)
+        self.assertEqual(len(store2.list_by_status(FindingStatus.CONFIRMED)), 1)
+        self.assertEqual(len(store2.list_by_status(FindingStatus.DISMISSED)), 1)
+        self.assertEqual(store2.get(f1.id).title, "XSS in search")
+
+    def test_save_load_session(self):
+        mem = {}
+        class FakeSession:
+            def memory_write(self, key, val): mem[key] = val
+            def memory_read(self, key): return mem.get(key)
+
+        store = FindingStore()
+        f = store.log_candidate(_valid_params())
+        store.save_to_session(FakeSession())
+
+        loaded = FindingStore.load_from_session(FakeSession())
+        self.assertIsNotNone(loaded)
+        self.assertEqual(len(loaded.list_by_status()), 1)
+        self.assertEqual(loaded.get(f.id).title, f.title)
+
+    def test_load_missing_returns_none(self):
+        class Empty:
+            def memory_read(self, key): return None
+        self.assertIsNone(FindingStore.load_from_session(Empty()))
+
+
+class TestMarkFailedWiring(unittest.TestCase):
+    """Verify mark_failed is called on refuted findings."""
+
+    def test_refuted_finding_marks_failed(self):
+        from vexor.evidence import ReceiptStore
+        from vexor.context import StructuredContext
+        from vexor.tools import ToolRegistry
+
+        rs = ReceiptStore()
+        rs.capture("GET", "https://app.test/", {}, None, 200, {}, "same")
+        rs.capture("GET", "https://app.test/?q=x", {}, None, 200, {}, "same")
+        ctx = StructuredContext()
+        ctx.current_phase = "exploit"
+        fs = FindingStore(receipt_store=rs)
+        tr = ToolRegistry(finding_store=fs, structured_context=ctx, receipt_store=rs)
+
+        tool = tr.get_tool("log_candidate_finding")
+        tool.handler({
+            "title": "Fake", "severity_estimate": "high",
+            "endpoint": "https://app.test/",
+            "attack_vector": "reflected XSS",
+            "baseline_receipt_id": "r-0001", "test_receipt_id": "r-0002",
+            "baseline_excerpt": "same", "test_excerpt": "same",
+            "observable_difference": "none",
+            "replay_request": {"method": "GET", "url": "https://app.test/?q=x"},
+        })
+        # mark_failed should have been called
+        self.assertTrue(len(ctx.failed_approaches) > 0)
+        self.assertTrue(ctx.was_tried("https://app.test/", "reflected XSS"))
+
+
 if __name__ == "__main__":
     unittest.main()

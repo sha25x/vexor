@@ -655,17 +655,23 @@ def format_findings_markdown(confirmed, candidates, dismissed):
 
 # Tool function for use in Vexor
 def generate_report_tool(session, target: str, formats: List[str] = None,
-                         finding_store=None, budget=None, credential_store=None) -> Dict[str, Any]:
+                         finding_store=None, budget=None, credential_store=None,
+                         structured_context=None, receipt_store=None) -> Dict[str, Any]:
     """Generate report from session data."""
     generator = ReportGenerator()
     
     vulnerabilities = session.get_vulnerabilities() if hasattr(session, 'get_vulnerabilities') else []
     
-    # Collect recon data from memory
+    # Collect recon data — prefer StructuredContext (curated), fall back to memory scraping
     recon_data = {}
-    if hasattr(session, 'memory_read'):
+    if structured_context and structured_context.facts:
+        for key, fact in structured_context.facts.items():
+            cat = key.split(":")[0] if ":" in key else "other"
+            recon_data.setdefault(cat, []).append(fact.value)
+        recon_data["tested_techniques"] = list(structured_context.tested_techniques)
+        recon_data["completed_tasks"] = list(structured_context.completed_tasks)
+    elif hasattr(session, 'memory_read'):
         try:
-            # Try to read various recon data
             for key in ['subdomains', 'dns_records', 'open_ports', 'technologies', 'js_files', 'secrets']:
                 try:
                     data = session.memory_read(key)

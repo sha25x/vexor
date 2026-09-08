@@ -246,6 +246,17 @@ class AsyncVexor:
                 self._structured_context = loaded
             elif not self._structured_context:
                 self._structured_context = StructuredContext()
+        # Load FindingStore from session (survives across runs)
+        if self._session and FindingStore:
+            loaded_fs = FindingStore.load_from_session(
+                self._session, scope_policy=self._scope_policy,
+                receipt_store=self._receipt_store)
+            if loaded_fs:
+                self._finding_store = loaded_fs
+            elif not self._finding_store:
+                self._finding_store = FindingStore(
+                    scope_policy=self._scope_policy,
+                    receipt_store=self._receipt_store)
         if TOOLS_AVAILABLE and self._session:
             self._tool_registry = ToolRegistry(
                 session=self._session,
@@ -306,6 +317,9 @@ class AsyncVexor:
             cprint("Creds:   ", ("green", f"{len(self._credential_store.list_ids())} identity/ies"))
         if self._receipt_store:
             cprint("Receipts:", ("cyan", f" {len(self._receipt_store)} HTTP responses captured"))
+        if self._tool_registry and self._tool_registry.audit_log:
+            cprint("Audit:   ", ("yellow",
+                   f" {len(self._tool_registry.audit_log)} scope/redirect events"))
         if self._structured_context:
             ctx = self._structured_context
             cprint("Context: ", ("cyan",
@@ -1250,6 +1264,9 @@ GO NOW."""
                 # Persist StructuredContext so it survives across runs
                 if self._structured_context:
                     self._structured_context.save_to_session(self._session)
+                # Persist FindingStore so candidates survive across runs
+                if self._finding_store:
+                    self._finding_store.save_to_session(self._session)
     
     def _sanitize_messages(self, messages: list) -> list:
         """Sanitize messages to ensure proper format for API."""
@@ -1335,8 +1352,6 @@ GO NOW."""
             else:
                 # Convert unknown content to string
                 sanitized.append({"role": role, "content": str(content)})
-        
-        return sanitized
         
         return sanitized
     
