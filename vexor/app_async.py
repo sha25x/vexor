@@ -144,6 +144,22 @@ except ImportError:
     CredentialStore = None
     CredentialRef = None
 
+try:
+    from evidence import ReceiptStore
+except ImportError:
+    try:
+        from .evidence import ReceiptStore
+    except ImportError:
+        ReceiptStore = None
+
+try:
+    from context import StructuredContext
+except ImportError:
+    try:
+        from .context import StructuredContext
+    except ImportError:
+        StructuredContext = None
+
 
 class AsyncVexor:
     """
@@ -177,6 +193,8 @@ class AsyncVexor:
         self._budget = None  # ExecutionBudget, created per assessment run
         self._finding_store = None  # FindingStore, created per engagement
         self._credential_store = None  # CredentialStore, loaded from engagement config
+        self._receipt_store = ReceiptStore() if ReceiptStore else None
+        self._structured_context = StructuredContext() if StructuredContext else None
         
         # Prompt session
         self._prompt_session = None
@@ -214,11 +232,20 @@ class AsyncVexor:
                 budget=self._budget,
                 finding_store=self._finding_store,
                 credential_store=self._credential_store,
+                receipt_store=self._receipt_store,
+                structured_context=self._structured_context,
             )
         return self._tool_registry
     
     def _update_tool_registry(self):
         """Update tool registry when session changes."""
+        # Load StructuredContext from session (survives across runs)
+        if self._session and StructuredContext:
+            loaded = StructuredContext.load_from_session(self._session)
+            if loaded:
+                self._structured_context = loaded
+            elif not self._structured_context:
+                self._structured_context = StructuredContext()
         if TOOLS_AVAILABLE and self._session:
             self._tool_registry = ToolRegistry(
                 session=self._session,
@@ -227,6 +254,8 @@ class AsyncVexor:
                 budget=self._budget,
                 finding_store=self._finding_store,
                 credential_store=self._credential_store,
+                receipt_store=self._receipt_store,
+                structured_context=self._structured_context,
             )
     
     def show_banner(self):
@@ -275,6 +304,15 @@ class AsyncVexor:
                    f"{counts['dismissed']} dismissed"))
         if self._credential_store:
             cprint("Creds:   ", ("green", f"{len(self._credential_store.list_ids())} identity/ies"))
+        if self._receipt_store:
+            cprint("Receipts:", ("cyan", f" {len(self._receipt_store)} HTTP responses captured"))
+        if self._structured_context:
+            ctx = self._structured_context
+            cprint("Context: ", ("cyan",
+                   f" {len(ctx.facts)} facts, "
+                   f"{len(ctx.tested_techniques)} techniques tested, "
+                   f"{len(ctx.failed_approaches)} failed approaches, "
+                   f"phase={ctx.current_phase}"))
         cprint("")
         cprint("Type /help for commands, or just ask a question.")
         cprint(("dim", "Input is ALWAYS available - even during agent execution."))
@@ -783,6 +821,7 @@ GO NOW."""
         if FindingStore:
             self._finding_store = FindingStore(
                 scope_policy=self._scope_policy,
+                receipt_store=self._receipt_store,
             )
             cprint(("green", "Finding store: candidate workflow active"))
         
@@ -1072,6 +1111,9 @@ GO NOW."""
                     }))
                 except Exception:
                     pass
+                # Persist StructuredContext so it survives across runs
+                if self._structured_context:
+                    self._structured_context.save_to_session(self._session)
     
     def _sanitize_messages(self, messages: list) -> list:
         """Sanitize messages to ensure proper format for API."""
@@ -1189,14 +1231,11 @@ GO NOW."""
             raise RuntimeError("No LLM client")
     
     def _build_resume_message(self, user_message: str) -> str:
-        """Inject resume context into the user message so the agent doesn't
-        waste turns re-discovering what it already knows.
+        """Inject accumulated context into the user message on continuation.
         
-        ponytail: the root cause of 'forgets what it was doing' is that each
-        run_agent call starts a fresh messages array. Instead of persisting the
-        full conversation (expensive, context-window-busting), we inject a
-        compact briefing of: last checkpoint, candidate findings, and what
-        the agent was investigating.
+        Uses StructuredContext (Deadend-style) as the primary source of
+        accumulated intelligence. Falls back to session memory scraping
+        when StructuredContext is not available.
         """
         if not self._session:
             return user_message
@@ -1209,76 +1248,46 @@ GO NOW."""
         if not is_continuation:
             return user_message
         
-        parts = [user_message, "", "## RESUME BRIEFING (from prior iterations)"]
+        parts = [user_message]
         
         # 0. Last run state — what the agent was thinking when it stopped
         try:
             last_run_raw = self._session.memory_read("_agent_last_run")
             if last_run_raw:
                 last_run = json.loads(last_run_raw) if isinstance(last_run_raw, str) else last_run_raw
-                parts.append(f"Previous run: {last_run.get('completion', '?')} after "
+                parts.append(f"\nPrevious run: {last_run.get('completion', '?')} after "
                              f"{last_run.get('iterations', '?')} iterations")
                 if last_run.get("last_thought"):
                     parts.append(f"Your last thought: \"{last_run['last_thought']}\"")
         except Exception:
             pass
         
-        # 1. Last checkpoint — what iteration were we on, what tools ran
-        try:
-            memory_keys = self._session.memory_list() or []
-            checkpoint_keys = sorted(
-                [k for k in memory_keys if k.startswith("checkpoint_iter_")],
-                key=lambda k: int(k.split("_")[-1]) if k.split("_")[-1].isdigit() else 0,
-            )
-            if checkpoint_keys:
-                last_cp_raw = self._session.memory_read(checkpoint_keys[-1])
-                if last_cp_raw:
-                    last_cp = json.loads(last_cp_raw) if isinstance(last_cp_raw, str) else last_cp_raw
-                    parts.append(f"Last checkpoint: iteration {last_cp.get('iteration', '?')}, "
-                                 f"tools: {', '.join(last_cp.get('tools_executed', []))}")
-        except Exception:
-            pass
+        # 1. StructuredContext — the primary accumulated intelligence
+        if self._structured_context and self._structured_context.facts:
+            parts.append("\n" + self._structured_context.render(max_chars=5000))
         
-        # 2. Candidate findings from FindingStore — what's already proven
+        # 2. Candidate findings from FindingStore
         if self._finding_store:
-            for status_label, status_enum in [("CONFIRMED", FindingStatus.CONFIRMED),
-                                               ("CANDIDATE (proven, awaiting operator review)", FindingStatus.CANDIDATE)]:
+            for label, status_enum in [("CONFIRMED", FindingStatus.CONFIRMED),
+                                       ("CANDIDATE (awaiting review)", FindingStatus.CANDIDATE)]:
                 findings = self._finding_store.list_by_status(status_enum)
                 if findings:
-                    parts.append(f"\n### {status_label} findings ({len(findings)}):")
+                    parts.append(f"\n### {label} findings ({len(findings)}):")
                     for f in findings[:10]:
-                        parts.append(f"- [{f.severity_estimate}] {f.title} @ {f.endpoint} "
-                                     f"(diff: {f.observable_difference[:80]})")
-                    parts.append("DO NOT re-test these. They are already recorded.")
+                        parts.append(f"- [{f.severity_estimate}] {f.title} @ {f.endpoint}")
+                    parts.append("DO NOT re-test these.")
         
-        # 3. CONFIRMED keys from memory (legacy path — the exact problem the user reported)
-        try:
-            confirmed_keys = [k for k in memory_keys if "CONFIRMED" in k.upper() or "confirmed" in k]
-            if confirmed_keys:
-                parts.append(f"\n### Already-confirmed findings in memory ({len(confirmed_keys)}):")
-                for k in confirmed_keys[:5]:
-                    try:
-                        val = self._session.memory_read(k)
-                        summary = str(val)[:120] if val else "(empty)"
-                        parts.append(f"- {k}: {summary}")
-                    except Exception:
-                        parts.append(f"- {k}")
-                parts.append("These are PROVEN. Do NOT re-run the same tests. Move to NEW investigation angles.")
-        except Exception:
-            pass
-        
-        # 4. What to do next — explicit instruction
+        # 3. Instructions
         parts.append("\n### YOUR TASK NOW:")
         parts.append("Pick up where you left off. Do NOT re-test confirmed findings.")
-        parts.append("If a finding is confirmed but not formally reported, use log_candidate_finding to report it.")
-        parts.append("Focus on UNEXPLORED areas or OPEN QUESTIONS from prior iterations.")
+        parts.append("If a finding is proven but not formally reported, use log_candidate_finding.")
+        parts.append("Focus on UNEXPLORED areas.")
         
-        # 5. Budget remaining
+        # 4. Budget remaining
         if self._budget:
             s = self._budget.summary
-            remaining_turns = s["max_agent_turns"] - s["agent_turns"]
-            remaining_http = s["max_http_requests"] - s["http_requests"]
-            parts.append(f"\nBudget remaining: {remaining_turns} turns, {remaining_http} HTTP requests.")
+            parts.append(f"\nBudget: {s['max_agent_turns'] - s['agent_turns']} turns, "
+                         f"{s['max_http_requests'] - s['http_requests']} HTTP requests remaining.")
         
         return "\n".join(parts)
     
@@ -1396,15 +1405,16 @@ Authorization: CONFIRMED
             "3. EXECUTE, DON'T DESCRIBE - Run commands, get real results",
             "4. GO DEEP - One investigation thoroughly beats ten superficial checks",
             "5. NO HALLUCINATION - Only report what tools actually returned",
-            "6. CHECK MEMORY FIRST - If resuming, call memory_list to see prior findings",
+            "6. CONTEXT IS INJECTED - Prior findings and intelligence are in your context. Do NOT waste a turn on memory_list.",
             "7. USE SKILLS - Load relevant skills before investigating a vulnerability type",
             "",
             "## 3-Gate Protocol (before reporting ANY finding)",
-            "1. BASELINE: Normal request → save receipt ID from the response",
-            "2. TEST: Modified request demonstrating the issue → save receipt ID",
+            "Every http_request response includes a receipt_id. Use these IDs for evidence:",
+            "1. BASELINE: Normal request → note the receipt_id (e.g., r-0012)",
+            "2. TEST: Modified/exploit request → note the receipt_id (e.g., r-0013)",
             "3. DIFF: Clear measurable difference (status code, body, headers) proving the finding",
             "",
-            "When you have all 3 gates, use `log_candidate_finding` to formally record it.",
+            "When you have all 3 gates, use `log_candidate_finding` with both receipt IDs.",
             "DO NOT just write to memory with 'CONFIRMED' — use the tool so the operator can review it.",
             "DO NOT re-test a finding that is already in the candidate queue or confirmed.",
             "",

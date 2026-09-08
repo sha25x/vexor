@@ -301,7 +301,8 @@ class ToolRegistry:
     """
     
     def __init__(self, session=None, skill_loader=None, config=None, scope_policy=None, budget=None,
-                 finding_store=None, credential_store=None):
+                 finding_store=None, credential_store=None, receipt_store=None,
+                 structured_context=None):
         self.session = session
         self.skill_loader = skill_loader
         self.config = config or {}
@@ -309,6 +310,8 @@ class ToolRegistry:
         self.budget = budget  # ExecutionBudget instance, None = no enforcement
         self.finding_store = finding_store  # FindingStore instance, None = legacy mode
         self.credential_store = credential_store  # CredentialStore instance, None = no redaction
+        self.receipt_store = receipt_store  # ReceiptStore instance, None = no capture
+        self.structured_context = structured_context  # StructuredContext instance, None = no accumulation
         
         # Audit log for scope denials and budget events
         self.audit_log: List[Dict[str, Any]] = []
@@ -322,6 +325,23 @@ class ToolRegistry:
         # Build tools
         self._tools = self._build_tools()
     
+    def _capture_receipt(self, result: Dict[str, Any], method: str, url: str,
+                         headers: Dict[str, str] = None, body: str = None,
+                         tool_name: str = "") -> Dict[str, Any]:
+        """Capture an HTTP result as a receipt. Mutates result to add receipt_id."""
+        if self.receipt_store and isinstance(result, dict) and "error" not in result:
+            rid = self.receipt_store.capture(
+                method=method, url=result.get("url", url),
+                request_headers=headers or {},
+                request_body=body,
+                status=result.get("status", 0),
+                response_headers=result.get("headers", {}),
+                response_body=result.get("body", result.get("content", "")),
+                tool_name=tool_name,
+            )
+            result["receipt_id"] = rid
+        return result
+
     def _check_scope(self, url: str, operation: str) -> Optional[Dict[str, Any]]:
         """Check URL against scope policy. Returns error dict if blocked, None if allowed."""
         if not self.scope_policy:
@@ -639,9 +659,10 @@ class ToolRegistry:
                     result = make_request(method="GET", url=url, headers=final_headers,
                                           follow_redirects=False, timeout=params.get("timeout", 30))
                     hops += 1
-                return result
+                return self._capture_receipt(result, params.get("method", "GET"), url,
+                                             final_headers, params.get("body"), "http_request")
             else:
-                return make_request(
+                result = make_request(
                     method=params.get("method", "GET"),
                     url=url,
                     headers=final_headers,
@@ -649,6 +670,8 @@ class ToolRegistry:
                     follow_redirects=follow,
                     timeout=params.get("timeout", 30),
                 )
+                return self._capture_receipt(result, params.get("method", "GET"), url,
+                                             final_headers, params.get("body"), "http_request")
         
         return Tool(
             name="http_request",
