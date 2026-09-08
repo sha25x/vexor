@@ -779,8 +779,17 @@ GO NOW."""
             self._structured_context.mark_task_done(f"Phase complete: {old_phase}")
             if self._session:
                 self._structured_context.save_to_session(self._session)
+            # Rebuild tool registry so phase deny-list takes effect
+            self._tool_registry = None
+            self._update_tool_registry()
             cprint(("green", f"Phase: {old_phase} -> {new_phase}"))
-            cprint(("dim", "Next agent run will use phase-specific instructions."))
+            # Show what changed
+            if self._tool_registry:
+                denied = self._tool_registry._PHASE_DENY.get(new_phase, set())
+                if denied:
+                    cprint(("dim", f"  Disabled tools: {', '.join(sorted(denied))}"))
+                else:
+                    cprint(("dim", "  All tools enabled."))
         
         else:
             cprint(("yellow", f"Unknown command: /{command}"))
@@ -1188,6 +1197,20 @@ GO NOW."""
                         "tool_use_id": str(tr["id"]),  # Ensure string
                         "content": content_val
                     })
+                
+                # Stitch: inject accumulated context every 5 iterations so the
+                # LLM sees what it's learned mid-run, not just on resume.
+                # ponytail: append a text block to tool_result_content rather
+                # than a separate user message — avoids role-alternation issues.
+                if self._structured_context and iteration % 5 == 0:
+                    ctx_facts = self._structured_context.facts
+                    ctx_failed = self._structured_context.failed_approaches
+                    if ctx_facts or ctx_failed:
+                        digest = self._structured_context.render(max_chars=1500)
+                        tool_result_content.append({
+                            "type": "text",
+                            "text": f"\n[CONTEXT DIGEST — iteration {iteration}]\n{digest}"
+                        })
                 
                 messages.append({"role": "user", "content": tool_result_content})
         

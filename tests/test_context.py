@@ -151,6 +151,7 @@ class TestContextWiring(unittest.TestCase):
         rs.capture("GET", "https://app.test/", {}, None, 200, {}, "baseline")
         rs.capture("GET", "https://app.test/?q=x", {}, None, 200, {}, "<script>")
         ctx = StructuredContext()
+        ctx.current_phase = "exploit"  # recon phase denies log_candidate_finding
         fs = FindingStore(receipt_store=rs)
         tr = ToolRegistry(finding_store=fs, structured_context=ctx, receipt_store=rs)
 
@@ -188,6 +189,114 @@ class TestPhasePrompts(unittest.TestCase):
         d = ctx.to_dict()
         ctx2 = StructuredContext.from_dict(d)
         assert ctx2.current_phase == "report"
+
+
+class TestAutoVerifyStitch(unittest.TestCase):
+    """Stitch 1: log_candidate_finding auto-verifies and refutes bad evidence."""
+
+    def test_identical_responses_auto_refuted(self):
+        from vexor.evidence import ReceiptStore
+        from vexor.findings import FindingStore
+        from vexor.tools import ToolRegistry
+
+        rs = ReceiptStore()
+        # Baseline and test have identical bodies — no real differential
+        rs.capture("GET", "https://app.test/", {}, None, 200, {}, "same body")
+        rs.capture("GET", "https://app.test/?q=x", {}, None, 200, {}, "same body")
+        ctx = StructuredContext()
+        ctx.current_phase = "exploit"
+        fs = FindingStore(receipt_store=rs)
+        tr = ToolRegistry(finding_store=fs, structured_context=ctx, receipt_store=rs)
+
+        tool = tr.get_tool("log_candidate_finding")
+        result = tool.handler({
+            "title": "Fake XSS", "severity_estimate": "high",
+            "endpoint": "https://app.test/",
+            "attack_vector": "reflected XSS",
+            "baseline_receipt_id": "r-0001", "test_receipt_id": "r-0002",
+            "baseline_excerpt": "same", "test_excerpt": "same",
+            "observable_difference": "none actually",
+            "replay_request": {"method": "GET", "url": "https://app.test/?q=x"},
+        })
+        # Auto-refuted: identical bodies
+        assert result["evidence_verdict"] == "refuted"
+        assert result["status"] == "dismissed"
+        assert "REFUTED" in result["message"]
+
+    def test_real_differential_stays_candidate(self):
+        from vexor.evidence import ReceiptStore
+        from vexor.findings import FindingStore
+        from vexor.tools import ToolRegistry
+
+        rs = ReceiptStore()
+        rs.capture("GET", "https://app.test/", {}, None, 401, {}, "unauthorized")
+        rs.capture("GET", "https://app.test/admin", {}, None, 200, {}, '{"role":"admin"}')
+        ctx = StructuredContext()
+        ctx.current_phase = "exploit"
+        fs = FindingStore(receipt_store=rs)
+        tr = ToolRegistry(finding_store=fs, structured_context=ctx, receipt_store=rs)
+
+        tool = tr.get_tool("log_candidate_finding")
+        result = tool.handler({
+            "title": "Auth Bypass", "severity_estimate": "critical",
+            "endpoint": "https://app.test/admin",
+            "attack_vector": "IDOR",
+            "baseline_receipt_id": "r-0001", "test_receipt_id": "r-0002",
+            "baseline_excerpt": "unauthorized", "test_excerpt": "admin",
+            "observable_difference": "401 vs 200",
+            "replay_request": {"method": "GET", "url": "https://app.test/admin"},
+        })
+        # Real differential: stays as suspected candidate
+        assert result["evidence_verdict"] == "suspected"
+        assert result["status"] == "candidate"
+
+
+class TestPhaseEnforcement(unittest.TestCase):
+    """Stitch 2: phase deny-lists actually remove tools."""
+
+    def test_recon_denies_log_candidate(self):
+        from vexor.tools import ToolRegistry
+        from vexor.findings import FindingStore
+
+        ctx = StructuredContext()
+        ctx.current_phase = "recon"
+        fs = FindingStore()
+        tr = ToolRegistry(finding_store=fs, structured_context=ctx)
+        assert tr.get_tool("log_candidate_finding") is None
+        # But recon tools should exist
+        assert tr.get_tool("bash") is not None
+        assert tr.get_tool("http_request") is not None
+
+    def test_exploit_has_all_tools(self):
+        from vexor.tools import ToolRegistry
+        from vexor.findings import FindingStore
+
+        ctx = StructuredContext()
+        ctx.current_phase = "exploit"
+        fs = FindingStore()
+        tr = ToolRegistry(finding_store=fs, structured_context=ctx)
+        assert tr.get_tool("log_candidate_finding") is not None
+        assert tr.get_tool("bash") is not None
+        assert tr.get_tool("http_request") is not None
+
+    def test_report_denies_bash_and_http(self):
+        from vexor.tools import ToolRegistry
+
+        ctx = StructuredContext()
+        ctx.current_phase = "report"
+        tr = ToolRegistry(structured_context=ctx)
+        assert tr.get_tool("bash") is None
+        assert tr.get_tool("http_request") is None
+        # Report tools should exist
+        assert tr.get_tool("generate_report") is not None
+        assert tr.get_tool("think") is not None
+
+    def test_no_context_means_no_gating(self):
+        from vexor.tools import ToolRegistry
+
+        tr = ToolRegistry()  # no structured_context
+        assert tr.get_tool("bash") is not None
+        assert tr.get_tool("http_request") is not None
 
 
 if __name__ == "__main__":

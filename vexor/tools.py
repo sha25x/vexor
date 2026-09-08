@@ -497,7 +497,31 @@ class ToolRegistry:
         tools["browser_screenshot"] = self._build_browser_screenshot_tool()
         tools["browser_wait"] = self._build_browser_wait_tool()
         
-        return tools
+        # Phase enforcement: remove tools that don't belong in current phase.
+        # ponytail: filter after build, not during — one guard, not forty.
+        return self._apply_phase_gate(tools)
+    
+    # ponytail: deny-lists per phase. Simpler than allow-lists because
+    # most tools (think, memory_*, skill, web_search) belong in all phases.
+    _PHASE_DENY = {
+        "recon": {"log_candidate_finding", "report_vulnerability",
+                  "log_potential_finding", "generate_report"},
+        "report": {"bash", "http_request", "webfetch", "burp_send_request",
+                   "parallel_recon", "spawn_parallel_agents", "dispatch_testers",
+                   "browser_navigate", "browser_auth", "browser_execute",
+                   "browser_click", "browser_fill", "browser_type",
+                   "browser_press", "browser_dpop_sign"},
+        # exploit: no restrictions — agent needs all tools
+    }
+    
+    def _apply_phase_gate(self, tools: Dict[str, "Tool"]) -> Dict[str, "Tool"]:
+        if not self.structured_context:
+            return tools
+        phase = self.structured_context.current_phase
+        deny = self._PHASE_DENY.get(phase, set())
+        if not deny:
+            return tools
+        return {k: v for k, v in tools.items() if k not in deny}
     
     # ========================================================================
     # Bash Tool
@@ -892,22 +916,55 @@ The finding is created as a CANDIDATE. Only the operator can confirm or dismiss 
                 return {"error": "FindingStore not configured"}
             try:
                 finding = self.finding_store.log_candidate(params)
-                # Record vulnerability fact in StructuredContext
+                
+                # Auto-verify: run evidence discipline on the receipts immediately.
+                # No replay_fn here (no live HTTP in a tool handler) — just check
+                # differential quality. If refuted, auto-dismiss so the agent
+                # gets instant feedback instead of logging junk.
+                verdict_info = {}
+                if self.receipt_store is not None:
+                    try:
+                        from .evidence import check_evidence_discipline
+                    except ImportError:
+                        from evidence import check_evidence_discipline
+                    baseline = self.receipt_store.get(finding.baseline_receipt_id)
+                    test_rcpt = self.receipt_store.get(finding.test_receipt_id)
+                    if baseline and test_rcpt:
+                        verdict = check_evidence_discipline(baseline, test_rcpt)
+                        verdict_info = {"evidence_verdict": verdict.status,
+                                        "evidence_reason": verdict.reason}
+                        if verdict.status == "refuted":
+                            self.finding_store.dismiss(finding.id, f"auto-refuted: {verdict.reason}")
+                
+                # Record in StructuredContext
                 if self.structured_context:
+                    conf = 0.7 if verdict_info.get("evidence_verdict") != "refuted" else 0.2
                     self.structured_context.add_fact(
                         "vulnerability", finding.id,
-                        f"[{finding.severity_estimate}] {finding.title} @ {finding.endpoint}",
-                        confidence=0.7, source_tool="log_candidate_finding",
+                        f"[{finding.severity_estimate}] {finding.title} @ {finding.endpoint}"
+                        + (f" (REFUTED: {verdict_info.get('evidence_reason', '')})"
+                           if verdict_info.get("evidence_verdict") == "refuted" else ""),
+                        confidence=conf, source_tool="log_candidate_finding",
                     )
                     self.structured_context.mark_task_done(
                         f"Tested {finding.attack_vector} on {finding.endpoint}")
-                return {
+                
+                result = {
                     "logged": True,
                     "id": finding.id,
                     "status": finding.status.value,
                     "title": finding.title,
-                    "message": f"Candidate logged: [{finding.severity_estimate}] {finding.title}. Awaiting operator review."
                 }
+                result.update(verdict_info)
+                if finding.status.value == "dismissed":
+                    result["message"] = (f"REFUTED: {verdict_info.get('evidence_reason', '')}. "
+                                         f"Your evidence did not hold up. Try a different payload or "
+                                         f"check that baseline and test responses actually differ.")
+                else:
+                    result["message"] = (f"Candidate logged: [{finding.severity_estimate}] {finding.title}. "
+                                         f"Evidence: {verdict_info.get('evidence_verdict', 'unknown')}. "
+                                         f"Awaiting operator review.")
+                return result
             except ValueError as e:
                 return {"error": f"Candidate rejected: {e}"}
         
