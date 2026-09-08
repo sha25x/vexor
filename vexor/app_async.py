@@ -114,6 +114,12 @@ try:
 except ImportError:
     BedrockLLM = None
 
+try:
+    from assessor import VulnerabilityAssessor, run_assessment
+    ASSESSOR_AVAILABLE = True
+except ImportError:
+    ASSESSOR_AVAILABLE = False
+
 
 class AsyncVexor:
     """
@@ -223,6 +229,16 @@ class AsyncVexor:
             parts.append('<running>')
         if self._session:
             parts.append(f"Session: {self._session.info.title or self._session.info.id[:12]}")
+            # Test case counts
+            tcs = self._session.memory_read("test_cases") or []
+            if tcs:
+                p = sum(1 for t in tcs if t.get("status") == "pass")
+                f = sum(1 for t in tcs if t.get("status") == "fail")
+                parts.append(f"Tests: ✓{p} ✗{f}")
+            # Vuln count
+            vulns = self._session.get_vulnerabilities()
+            if vulns:
+                parts.append(f"Vulns: {len(vulns)}")
         if self._target:
             parts.append(f"Target: {self._target}")
         parts.append("/help")
@@ -388,6 +404,90 @@ GO NOW."""
                 else:
                     cprint(("dim", "No findings yet."))
         
+        elif command == 'assess':
+            # Run vulnerability assessor on pending findings
+            if not ASSESSOR_AVAILABLE:
+                cprint(("red", "Assessor not available"))
+                return
+            if not self._session:
+                cprint(("red", "No active session"))
+                return
+            if not self.llm:
+                cprint(("red", "LLM not available"))
+                return
+            
+            cprint(("cyan", "Running assessment..."))
+            try:
+                result = await run_assessment(self._session, self.llm)
+                cprint(("green", f"Assessed {result.findings_reviewed} findings:"))
+                cprint(f"  Filed:    {len(result.filed)}")
+                cprint(f"  Dismissed: {len(result.dismissed)}")
+                cprint(f"  Probes:   {len(result.probes_requested)}")
+                if result.errors:
+                    cprint(("red", f"  Errors:   {len(result.errors)}"))
+            except Exception as e:
+                cprint(("red", f"Assessment failed: {e}"))
+        
+        elif command == 'pending':
+            # Show potential findings awaiting assessment
+            if self._session:
+                findings = self._session.memory_read("potential_findings") or []
+                pending = [f for f in findings if not f.get("verdict")]
+                if pending:
+                    cprint(("cyan", f"Pending findings ({len(pending)}):"))
+                    for f in pending[:10]:
+                        cprint(f"  [{f.get('type', 'unknown'):15}] {f.get('summary', '')[:50]}")
+                else:
+                    cprint(("dim", "No pending findings."))
+            else:
+                cprint(("red", "No active session"))
+        
+        elif command == 'model':
+            # Switch or show model with interactive selection
+            models = {
+                "1": ("opus-4", "us.anthropic.claude-opus-4-8"),
+                "2": ("sonnet-5", "us.anthropic.claude-sonnet-4-20250514-v1:0"),
+            }
+            if args and args.strip() in models:
+                _, new_model = models[args.strip()]
+                if self.llm:
+                    self.llm.config.model_id = new_model
+                    cprint(("green", "Switched to: "), new_model)
+            else:
+                cprint("")
+                cprint(("cyan", "Select model:"))
+                current = self.llm.config.model_id if self.llm else ""
+                for key, (name, model_id) in models.items():
+                    if model_id == current:
+                        cprint(f"  {key}. ", ("green", f"{name} ← current"))
+                    else:
+                        cprint(f"  {key}. {name}")
+                cprint("")
+                cprint(("dim", "Usage: /model <number>"))
+        
+        elif command == 'tests':
+            # Show test case summary
+            if self._session:
+                test_cases = self._session.memory_read("test_cases") or []
+                if test_cases:
+                    stats = {
+                        "pass": sum(1 for t in test_cases if t.get("status") == "pass"),
+                        "fail": sum(1 for t in test_cases if t.get("status") == "fail"),
+                        "pending": sum(1 for t in test_cases if t.get("status") in ("pending", "running")),
+                    }
+                    cprint(("cyan", f"Test Cases ({len(test_cases)}):"))
+                    cprint(f"  ", ("green", f"✓ {stats['pass']}"), "  ", ("red", f"✗ {stats['fail']}"), "  ", ("dim", f"○ {stats['pending']}"))
+                    cprint("")
+                    for tc in test_cases[-15:]:
+                        status = tc.get("status", "pending")
+                        icon = {"pass": "✓", "fail": "✗", "running": "◐", "pending": "○", "skipped": "−"}.get(status, "?")
+                        color = {"pass": "green", "fail": "red", "running": "yellow"}.get(status, "dim")
+                        cprint(f"  ", (color, icon), f" {tc.get('name', '')[:50]}")
+                else:
+                    cprint(("dim", "No test cases yet."))
+            else:
+                cprint(("red", "No active session"))
+        
         elif command == 'clear':
             os.system('clear' if os.name != 'nt' else 'cls')
             self.show_banner()
@@ -412,11 +512,15 @@ GO NOW."""
         cprint("")
         cprint(("bold", "Commands:"))
         cprint("  /target <domain>  Set target and start pentest")
+        cprint("  /model [name]     Show/switch model (opus, sonnet)")
         cprint("  /new [title]      Create new session (clears previous)")
         cprint("  /sessions         List sessions for current project")
         cprint("  /load <id>        Load a specific session by ID")
         cprint("  /project [name]   Show/switch project (auto-loads last session)")
-        cprint("  /vulns            Show findings")
+        cprint("  /vulns            Show confirmed vulnerabilities")
+        cprint("  /tests            Show test case summary")
+        cprint("  /pending          Show potential findings awaiting assessment")
+        cprint("  /assess           Run assessor to review pending findings")
         cprint("  /stop             Stop running agent")
         cprint("  /clear            Clear screen")
         cprint("  /quit             Exit")
@@ -552,8 +656,7 @@ GO NOW."""
                 
                 # Execute tools IN PARALLEL for speed
                 cprint("")
-                cprint(("yellow", f"═══ EXECUTING {len(tool_uses)} TOOL(S) IN PARALLEL ═══"))
-                cprint("")
+                cprint(("yellow", f"═══ EXECUTING {len(tool_uses)} TOOL(S) ═══"))
                 
                 async def execute_single_tool(tool_use):
                     """Execute a single tool and return result."""
@@ -561,7 +664,10 @@ GO NOW."""
                     tool_input = tool_use["input"]
                     tool_id = tool_use["id"]
                     
-                    cprint(("cyan", f"▶ {tool_name}"))
+                    # Show tool with key params
+                    param_summary = self._summarize_params(tool_name, tool_input)
+                    cprint("")
+                    cprint(("cyan", f"▶ {tool_name}"), ("dim", f" {param_summary}"))
                     
                     try:
                         result = await asyncio.to_thread(
@@ -569,21 +675,15 @@ GO NOW."""
                         )
                         result_str = json.dumps(result, default=str) if isinstance(result, (dict, list)) else str(result)
                         
-                        # Show brief result for bash
-                        if tool_name == "bash" and isinstance(result, dict):
-                            output = result.get("output", "")[:500]
-                            if output:
-                                cprint(("dim", "┌" + "─" * 48 + "┐"))
-                                for line in output.split('\n')[:10]:
-                                    cprint(("dim", "│ "), line[:46])
-                                cprint(("dim", "└" + "─" * 48 + "┘"))
+                        # Show concise output based on tool type
+                        self._show_tool_output(tool_name, tool_input, result)
                         
                         # Save to memory after each tool execution
                         if self._session:
                             try:
                                 self._session.memory_write(
                                     f"tool_result_{tool_name}_{iteration}",
-                                    result_str[:5000]  # Truncate for memory
+                                    result_str[:5000]
                                 )
                             except:
                                 pass
@@ -596,7 +696,7 @@ GO NOW."""
                         }
                         
                     except Exception as e:
-                        cprint("  ", ("red", f"✗ {e}"))
+                        cprint(("red", f"  ✗ Error: {e}"))
                         return {
                             "id": tool_id,
                             "name": tool_name,
@@ -898,6 +998,142 @@ Authorization: CONFIRMED
         ]
         
         return "\n".join(prompt_parts)
+    
+    def _summarize_params(self, tool_name: str, params: dict) -> str:
+        """Get a concise summary of tool params for display."""
+        if not params:
+            return ""
+        
+        # Tool-specific param display
+        if tool_name == "bash":
+            cmd = params.get("command", "")
+            return cmd[:60] + "..." if len(cmd) > 60 else cmd
+        elif tool_name == "http_request":
+            method = params.get("method", "GET")
+            url = params.get("url", "")
+            return f"{method} {url[:50]}"
+        elif tool_name in ("browser_navigate", "webfetch"):
+            return params.get("url", "")[:60]
+        elif tool_name == "browser_click":
+            return params.get("selector", "")[:40]
+        elif tool_name == "browser_fill":
+            sel = params.get("selector", "")[:20]
+            val = params.get("value", "")[:15]
+            return f"{sel} = '{val}...'" if len(params.get("value", "")) > 15 else f"{sel} = '{val}'"
+        elif tool_name == "memory_read":
+            return params.get("key", "")
+        elif tool_name == "memory_write":
+            return params.get("key", "")
+        elif tool_name == "skill":
+            action = params.get("action", "")
+            name = params.get("name", params.get("query", ""))
+            return f"{action} {name}"
+        elif tool_name == "log_test_case":
+            return f"{params.get('status', '')} - {params.get('name', '')[:30]}"
+        elif tool_name == "log_potential_finding":
+            return f"{params.get('type', '')} @ {params.get('source', '')[:30]}"
+        elif tool_name == "report_vulnerability":
+            return f"{params.get('severity', '')} - {params.get('title', '')[:30]}"
+        elif tool_name == "think":
+            obs = params.get("observation", "")
+            return obs[:50] + "..." if len(obs) > 50 else obs
+        else:
+            # Generic: show first string param
+            for k, v in params.items():
+                if isinstance(v, str) and v:
+                    return f"{k}={v[:40]}"
+            return ""
+    
+    def _show_tool_output(self, tool_name: str, params: dict, result: any):
+        """Show concise, useful output for each tool type."""
+        if isinstance(result, dict):
+            # Error handling
+            if result.get("error"):
+                cprint(("red", f"  ✗ {result['error'][:80]}"))
+                return
+            
+            # Tool-specific output
+            if tool_name == "bash":
+                output = result.get("output", "")
+                exit_code = result.get("exit_code", 0)
+                status = ("green", "✓") if exit_code == 0 else ("red", f"✗ exit={exit_code}")
+                cprint("  ", status)
+                if output.strip():
+                    lines = output.strip().split('\n')
+                    for line in lines[:8]:
+                        cprint(("dim", f"  │ {line[:70]}"))
+                    if len(lines) > 8:
+                        cprint(("dim", f"  │ ... ({len(lines) - 8} more lines)"))
+            
+            elif tool_name == "http_request":
+                status = result.get("status_code", 0)
+                if not isinstance(status, int):
+                    status = 0
+                size = result.get("content_length", len(result.get("body", "")))
+                color = "green" if 200 <= status < 300 else "yellow" if 300 <= status < 400 else "red"
+                cprint("  ", (color, f"✓ {status}"), f" ({size} bytes)")
+            
+            elif tool_name in ("browser_launch", "browser_navigate", "browser_auth"):
+                status = result.get("status", "done")
+                url = result.get("url", "")
+                cprint(("green", f"  ✓ {status}"), f" {url[:50]}" if url else "")
+            
+            elif tool_name == "browser_content":
+                title = result.get("title", "")[:40]
+                elems = len(result.get("interactive_elements", []))
+                cprint(("green", f"  ✓ "), f"'{title}' - {elems} interactive elements")
+            
+            elif tool_name == "browser_click":
+                cprint(("green", "  ✓ clicked"))
+            
+            elif tool_name in ("memory_write", "memory_read", "memory_list"):
+                if tool_name == "memory_list":
+                    keys = result if isinstance(result, list) else result.get("keys", [])
+                    cprint(("green", f"  ✓ {len(keys)} keys"))
+                elif tool_name == "memory_read":
+                    val = str(result)[:60]
+                    cprint(("green", "  ✓ "), ("dim", val))
+                else:
+                    cprint(("green", "  ✓ saved"))
+            
+            elif tool_name == "log_test_case":
+                stats = result.get("stats", {})
+                if stats:
+                    cprint(("green", f"  ✓ "), f"Tests: ✓{stats.get('pass',0)} ✗{stats.get('fail',0)} ○{stats.get('pending',0)}")
+                else:
+                    cprint(("green", "  ✓ logged"))
+            
+            elif tool_name == "log_potential_finding":
+                pending = result.get("pending_review", "?")
+                cprint(("yellow", f"  ⚠ logged"), f" ({pending} pending review)")
+            
+            elif tool_name == "report_vulnerability":
+                cprint(("red", "  🚨 VULN FILED"))
+            
+            elif tool_name == "think":
+                # Show brief thinking output
+                hypothesis = result.get("hypothesis", "")[:60]
+                if hypothesis:
+                    cprint(("cyan", f"  💭 {hypothesis}"))
+                else:
+                    cprint(("green", "  ✓"))
+            
+            elif tool_name == "skill":
+                action = params.get("action", "")
+                if action == "search":
+                    results = result.get("results", [])
+                    cprint(("green", f"  ✓ {len(results)} skills found"))
+                elif action == "load":
+                    cprint(("green", "  ✓ loaded"))
+                else:
+                    cprint(("green", "  ✓"))
+            
+            else:
+                # Generic success
+                cprint(("green", "  ✓"))
+        else:
+            # Non-dict result
+            cprint(("green", "  ✓ "), ("dim", str(result)[:60]))
     
     async def run(self):
         """Main async run loop."""

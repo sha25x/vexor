@@ -365,8 +365,32 @@ class ToolRegistry:
         # Report generation tool
         tools["generate_report"] = self._build_generate_report_tool()
         
+        # Log potential finding for Assessor review
+        tools["log_potential_finding"] = self._build_log_potential_finding_tool()
+        
+        # Log test case for tracking
+        tools["log_test_case"] = self._build_log_test_case_tool()
+        
         # Web search tool - search the internet for security research, CVEs, exploit techniques
         tools["web_search"] = self._build_web_search_tool()
+        
+        # Browser automation tools for DPoP/SSO testing
+        tools["browser_launch"] = self._build_browser_launch_tool()
+        tools["browser_navigate"] = self._build_browser_navigate_tool()
+        tools["browser_auth"] = self._build_browser_auth_tool()
+        tools["browser_dpop_sign"] = self._build_browser_dpop_sign_tool()
+        tools["browser_storage"] = self._build_browser_storage_tool()
+        tools["browser_execute"] = self._build_browser_execute_tool()
+        tools["browser_close"] = self._build_browser_close_tool()
+        
+        # Browser interaction tools for app testing
+        tools["browser_click"] = self._build_browser_click_tool()
+        tools["browser_fill"] = self._build_browser_fill_tool()
+        tools["browser_type"] = self._build_browser_type_tool()
+        tools["browser_press"] = self._build_browser_press_tool()
+        tools["browser_content"] = self._build_browser_content_tool()
+        tools["browser_screenshot"] = self._build_browser_screenshot_tool()
+        tools["browser_wait"] = self._build_browser_wait_tool()
         
         return tools
     
@@ -1622,30 +1646,66 @@ The tool returns:
             if not observation and not question:
                 return {"error": "Provide an observation or question. What did you find? What are you stuck on?"}
             
-            # 1. BUILD APPLICATION MODEL from all memory
+            # 1. BUILD APPLICATION MODEL from memory - FILTERED BY CURRENT TARGET
             app_model = {
                 "tech_stack": [],
                 "architecture": "unknown",
                 "auth_mechanism": "unknown",
                 "data_entities": [],
                 "api_style": "unknown",
-                "interesting_findings": []
+                "interesting_findings": [],
+                "current_target": None
             }
             
             all_memory = {}
+            current_target = None
             if self.session:
+                # First, get the current target
+                current_target = self.session.memory_read("target")
+                if current_target:
+                    app_model["current_target"] = current_target
+                
                 keys = self.session.memory_list()
                 for key in keys:
                     val = self.session.memory_read(key)
                     if val:
                         all_memory[key] = val
             
-            # Analyze memory to build app model
+            # Filter memory to only entries relevant to current target
+            # Skip entries that reference other domains/targets
+            filtered_memory = {}
+            target_domain = None
+            if current_target:
+                # Extract domain from target (e.g., "***REMOVED***" from "https://***REMOVED***")
+                import re
+                match = re.search(r'(?:https?://)?([^/]+)', str(current_target))
+                if match:
+                    target_domain = match.group(1).lower()
+            
             for key, value in all_memory.items():
                 val_str = json.dumps(value) if not isinstance(value, str) else value
                 val_lower = val_str.lower()
+                key_lower = key.lower()
                 
-                # Detect tech stack
+                # Skip if key explicitly references a different target
+                # e.g., "magento_*" keys when target is ***REMOVED***
+                if target_domain:
+                    # Check if key or value references another known platform/domain
+                    other_platforms = ["magento", "wordpress", "drupal", "shopify", "woocommerce"]
+                    is_other_platform = any(p in key_lower for p in other_platforms)
+                    
+                    # Only skip if it's clearly about another platform AND doesn't mention current target
+                    if is_other_platform and target_domain not in val_lower:
+                        continue
+                
+                filtered_memory[key] = value
+            
+            # Analyze FILTERED memory to build app model
+            for key, value in filtered_memory.items():
+                val_str = json.dumps(value) if not isinstance(value, str) else value
+                val_lower = val_str.lower()
+                
+                # Detect tech stack - only from filtered memory
                 if "magento" in val_lower:
                     if "Magento" not in app_model["tech_stack"]:
                         app_model["tech_stack"].append("Magento")
@@ -1660,11 +1720,13 @@ The tool returns:
                     app_model["auth_mechanism"] = "Bearer/JWT"
                 if "oauth" in val_lower:
                     app_model["auth_mechanism"] = "OAuth"
+                if "dpop" in val_lower:
+                    app_model["auth_mechanism"] = "DPoP"
                 if "token" in key.lower() or "secret" in key.lower() or "key" in key.lower():
                     app_model["interesting_findings"].append(key)
                 
                 # Extract tech indicators
-                for tech in ["php", "java", "node", "python", "ruby", "asp.net", "wordpress", "drupal", "laravel", "spring", "express", "django", "rails"]:
+                for tech in ["php", "java", "node", "python", "ruby", "asp.net", "wordpress", "drupal", "laravel", "spring", "express", "django", "rails", "***REMOVED***", "solar", "enlighten"]:
                     if tech in val_lower and tech.title() not in app_model["tech_stack"]:
                         app_model["tech_stack"].append(tech.title())
             
@@ -1765,30 +1827,37 @@ The tool returns:
                 }
                 investigation_angle = "Gather more context about this finding before proceeding."
             
-            # 3. ASSESS INVESTIGATION DEPTH
+            # 3. ASSESS INVESTIGATION DEPTH (using filtered memory)
             depth_assessment = {
                 "superficially_tested": [],
                 "deeply_investigated": [],
                 "not_yet_explored": []
             }
             
-            # Check what's in memory to assess depth
-            for key in all_memory.keys():
+            # Check what's in FILTERED memory to assess depth
+            for key in filtered_memory.keys():
                 key_lower = key.lower()
                 if "probe" in key_lower or "check" in key_lower or "test" in key_lower:
                     # Determine if it was deep or superficial based on value size/complexity
-                    val = all_memory[key]
+                    val = filtered_memory[key]
                     val_str = json.dumps(val) if not isinstance(val, str) else val
                     if len(val_str) > 500:  # Substantial findings = deep
                         depth_assessment["deeply_investigated"].append(key)
                     else:
                         depth_assessment["superficially_tested"].append(key)
             
-            # Suggest unexplored areas based on app model
+            # Suggest unexplored areas based on app model AND current target
             if "Magento" in app_model["tech_stack"]:
                 possible_areas = ["magento_admin_api", "magento_graphql", "magento_customer_data", "magento_payment_flow", "magento_extensions"]
                 for area in possible_areas:
-                    if not any(area in k.lower() for k in all_memory.keys()):
+                    if not any(area in k.lower() for k in filtered_memory.keys()):
+                        depth_assessment["not_yet_explored"].append(area)
+            
+            # Add target-specific unexplored areas
+            if target_domain and "***REMOVED***" in target_domain:
+                ***REMOVED*** = ["enlighten_api", "solar_monitoring", "installer_portal", "homeowner_auth", "device_provisioning"]
+                for area in ***REMOVED***:
+                    if not any(area in k.lower() for k in filtered_memory.keys()):
                         depth_assessment["not_yet_explored"].append(area)
             
             # 4. SKILL RECOMMENDATION
@@ -2414,58 +2483,67 @@ The tool automatically analyzes the request and selects appropriate testers base
     # ========================================================================
     
     def _build_burp_import_tool(self) -> Tool:
-        """Build tool for importing Burp Suite proxy history."""
+        """Build tool for importing Burp Suite proxy history via MCP."""
         
         def handler(params: Dict[str, Any]) -> Dict[str, Any]:
-            regex = params.get("regex")
-            count = params.get("count", 20)
+            host_filter = params.get("host_filter")
+            count = params.get("count", 50)
             offset = params.get("offset", 0)
             
-            # Check if Burp API is available
-            burp_api_url = os.environ.get("BURP_API_URL", "http://127.0.0.1:1337")
+            # Use MCP endpoint (port 9876)
+            burp_mcp_url = os.environ.get("BURP_MCP_URL", "http://127.0.0.1:9876")
             
             try:
-                # Try to connect to Burp REST API
                 import urllib.request
                 import urllib.error
                 
-                # Build URL
-                history_url = f"{burp_api_url}/burp/proxy/history"
-                if regex:
-                    history_url += f"?regex={urllib.parse.quote(regex)}"
+                # MCP tool call format
+                call_url = f"{burp_mcp_url}/mcp/tools/call"
                 
-                req = urllib.request.Request(history_url)
+                payload = json.dumps({
+                    "name": "proxy_history",
+                    "arguments": {
+                        "limit": count,
+                        "offset": offset,
+                        **({"host": host_filter} if host_filter else {})
+                    }
+                }).encode()
+                
+                req = urllib.request.Request(call_url, data=payload, method='POST')
+                req.add_header('Content-Type', 'application/json')
                 req.add_header('Accept', 'application/json')
                 
                 with urllib.request.urlopen(req, timeout=30) as response:
                     data = json.loads(response.read())
                     
-                    entries = data.get("messages", [])
-                    paginated = entries[offset:offset + count]
+                    if "error" in data:
+                        return {"error": data["error"]}
+                    
+                    entries = data.get("history", data.get("content", []))
                     
                     imported = 0
-                    for entry in paginated:
+                    for entry in entries:
                         try:
-                            # Extract raw request from Burp format
                             raw_request = entry.get("request", "")
                             response_text = entry.get("response", "")
                             
                             if raw_request and self.session:
-                                # Parse basic info
+                                # Parse basic info from raw request
                                 lines = raw_request.split('\n')
                                 first_line = lines[0] if lines else ""
                                 parts = first_line.split(' ')
                                 method = parts[0] if parts else "GET"
                                 path = parts[1] if len(parts) > 1 else "/"
                                 
-                                # Add to session
                                 self.session.add_request({
                                     "method": method,
                                     "normalized_path": path,
                                     "raw_request": raw_request,
                                     "processed_response": response_text[:10000] if response_text else None,
-                                    "response_status": entry.get("status_code"),
-                                    "response_content_type": entry.get("content_type"),
+                                    "response_status": entry.get("statusCode", entry.get("status_code")),
+                                    "response_content_type": entry.get("contentType", entry.get("content_type")),
+                                    "host": entry.get("host", ""),
+                                    "url": entry.get("url", ""),
                                 })
                                 imported += 1
                         except Exception:
@@ -2474,18 +2552,18 @@ The tool automatically analyzes the request and selects appropriate testers base
                     return {
                         "imported": imported,
                         "total_available": len(entries),
-                        "message": f"Imported {imported} request(s) from Burp proxy history."
+                        "message": f"Imported {imported} request(s) from Burp proxy history via MCP."
                     }
                     
             except urllib.error.URLError as e:
                 return {
-                    "error": f"Burp Suite API not available at {burp_api_url}",
-                    "message": "Make sure Burp Suite is running with the REST API extension enabled.\n\nAlternatively, export requests manually and use /test command.",
+                    "error": f"Burp MCP server not available at {burp_mcp_url}",
+                    "message": "Make sure Burp Suite is running with the MCP extension enabled on port 9876.",
                     "details": str(e)
                 }
             except Exception as e:
                 return {
-                    "error": f"Failed to import from Burp: {str(e)}"
+                    "error": f"Failed to import from Burp MCP: {str(e)}"
                 }
         
         return Tool(
@@ -2494,17 +2572,17 @@ The tool automatically analyzes the request and selects appropriate testers base
             input_schema={
                 "type": "object",
                 "properties": {
-                    "regex": {
+                    "host_filter": {
                         "type": "string",
-                        "description": "Regex to filter proxy history entries. Omit to import all."
+                        "description": "Filter by host (e.g., 'api.example.com'). Omit to import all."
                     },
                     "count": {
                         "type": "integer",
-                        "description": "Maximum number of history entries to import per call. Default 20."
+                        "description": "Maximum number of history entries to import. Default 50."
                     },
                     "offset": {
                         "type": "integer",
-                        "description": "Offset into proxy history for pagination. Default 0."
+                        "description": "Offset for pagination. Default 0."
                     }
                 }
             },
@@ -2516,7 +2594,7 @@ The tool automatically analyzes the request and selects appropriate testers base
     # ========================================================================
     
     def _build_burp_send_request_tool(self) -> Tool:
-        """Build tool for sending requests through Burp Suite."""
+        """Build tool for sending requests through Burp Suite via MCP."""
         
         def handler(params: Dict[str, Any]) -> Dict[str, Any]:
             content = params.get("content", "")
@@ -2529,47 +2607,53 @@ The tool automatically analyzes the request and selects appropriate testers base
             if not target_hostname:
                 return {"error": "target_hostname is required"}
             
-            # Check if Burp API is available
-            burp_api_url = os.environ.get("BURP_API_URL", "http://127.0.0.1:1337")
+            # Use MCP endpoint (port 9876)
+            burp_mcp_url = os.environ.get("BURP_MCP_URL", "http://127.0.0.1:9876")
             
             try:
                 import urllib.request
                 import urllib.error
                 
-                # Send request through Burp
-                send_url = f"{burp_api_url}/burp/send"
+                # MCP tool call format
+                call_url = f"{burp_mcp_url}/mcp/tools/call"
                 
                 payload = json.dumps({
-                    "request": content,
-                    "host": target_hostname,
-                    "port": target_port,
-                    "useHttps": uses_https
+                    "name": "http_request",
+                    "arguments": {
+                        "request": content,
+                        "host": target_hostname,
+                        "port": target_port,
+                        "useHttps": uses_https
+                    }
                 }).encode()
                 
-                req = urllib.request.Request(send_url, data=payload, method='POST')
+                req = urllib.request.Request(call_url, data=payload, method='POST')
                 req.add_header('Content-Type', 'application/json')
                 req.add_header('Accept', 'application/json')
                 
                 with urllib.request.urlopen(req, timeout=60) as response:
                     result = json.loads(response.read())
                     
+                    if "error" in result:
+                        return {"error": result["error"]}
+                    
                     return {
-                        "status": result.get("status_code"),
+                        "status": result.get("statusCode", result.get("status_code")),
                         "response": result.get("response", ""),
                         "headers": result.get("headers", {}),
-                        "message": f"Request sent through Burp to {target_hostname}"
+                        "message": f"Request sent through Burp MCP to {target_hostname}"
                     }
                     
             except urllib.error.URLError as e:
-                # Fall back to direct request if Burp not available
+                # Suggest fallback
                 return {
-                    "error": f"Burp Suite API not available at {burp_api_url}",
-                    "message": "Burp Suite is not connected. Use http_request or bash/curl as fallback.",
+                    "error": f"Burp MCP server not available at {burp_mcp_url}",
+                    "message": "Burp Suite MCP is not connected. Use http_request or bash/curl as fallback.",
                     "details": str(e)
                 }
             except Exception as e:
                 return {
-                    "error": f"Failed to send through Burp: {str(e)}"
+                    "error": f"Failed to send through Burp MCP: {str(e)}"
                 }
         
         return Tool(
@@ -2991,6 +3075,264 @@ Results from all agents are saved to session memory and aggregated in the respon
         )
     
     # ========================================================================
+    # Log Potential Finding Tool - For Assessor Review
+    # ========================================================================
+    
+    def _build_log_potential_finding_tool(self) -> Tool:
+        """Build tool to log potential findings for Assessor review."""
+        
+        LOG_FINDING_DESCRIPTION = """Log a potential security finding for Assessor review.
+
+DO NOT use report_vulnerability for unconfirmed findings. Use THIS tool instead.
+
+The Assessor agent will review your findings and decide:
+- FILE: Confirmed vulnerability → report it
+- DISMISS: False positive → archive it
+- INVESTIGATE: Need more evidence → sends probe back to you
+
+WHEN TO USE:
+- Found something suspicious but not 100% certain it's exploitable
+- Found hardcoded secrets but haven't verified they're valid
+- Discovered interesting behavior that needs deeper investigation
+- Any potential vulnerability BEFORE the 3-gate confirmation
+
+PARAMETERS:
+- type: Category (hardcoded_secret, sqli, xss, idor, ssrf, auth_bypass, info_disclosure, etc.)
+- summary: Brief description (1-2 sentences)
+- evidence: Raw evidence (file content, response snippet, etc.)
+- source: Where found (file path, endpoint, URL)
+- severity_guess: Your initial severity estimate (optional)
+- context: Additional context as key-value pairs (optional)
+
+The Assessor runs periodically to review accumulated findings.
+"""
+        
+        def handler(params: Dict[str, Any]) -> Dict[str, Any]:
+            finding_type = params.get("type", "unknown")
+            summary = params.get("summary", "")
+            evidence = params.get("evidence", "")
+            source = params.get("source", "")
+            severity_guess = params.get("severity_guess")
+            context = params.get("context")
+            
+            if not summary:
+                return {"error": "summary is required"}
+            if not evidence:
+                return {"error": "evidence is required - include what you found"}
+            if not source:
+                return {"error": "source is required - where did you find this?"}
+            
+            # Generate finding ID
+            finding_id = f"finding_{datetime.now().strftime('%Y%m%d_%H%M%S')}_{finding_type[:10]}"
+            
+            # Build finding object
+            finding = {
+                "id": finding_id,
+                "type": finding_type,
+                "summary": summary,
+                "evidence": evidence[:5000],  # Truncate very long evidence
+                "source": source,
+                "iteration": getattr(self, '_current_iteration', 0),
+                "timestamp": datetime.now().isoformat(),
+                "severity_guess": severity_guess,
+                "context": context,
+                "verdict": None,  # Assessor will fill this
+                "verdict_reason": None,
+                "probe_id": None
+            }
+            
+            # Store in session memory
+            if self.session:
+                # Get existing findings
+                findings = self.session.memory_read("potential_findings") or []
+                
+                # Check for duplicate (same source + type within last 10 findings)
+                for existing in findings[-10:]:
+                    if existing.get("source") == source and existing.get("type") == finding_type:
+                        if existing.get("summary", "")[:50] == summary[:50]:
+                            return {
+                                "logged": False,
+                                "duplicate": True,
+                                "existing_id": existing.get("id"),
+                                "message": "Similar finding already logged. Assessor will review."
+                            }
+                
+                # Add new finding
+                findings.append(finding)
+                self.session.memory_write("potential_findings", findings)
+                
+                # Count pending findings
+                pending_count = sum(1 for f in findings if not f.get("verdict"))
+                
+                return {
+                    "logged": True,
+                    "id": finding_id,
+                    "type": finding_type,
+                    "pending_review": pending_count,
+                    "message": f"Finding logged for Assessor review. {pending_count} findings pending."
+                }
+            
+            # No session - store in tool memory (non-persistent)
+            if not hasattr(self, '_pending_findings'):
+                self._pending_findings = []
+            self._pending_findings.append(finding)
+            
+            return {
+                "logged": True,
+                "id": finding_id,
+                "warning": "No session - finding stored in memory only (not persistent)"
+            }
+        
+        return Tool(
+            name="log_potential_finding",
+            description=LOG_FINDING_DESCRIPTION,
+            input_schema={
+                "type": "object",
+                "properties": {
+                    "type": {
+                        "type": "string",
+                        "description": "Finding category (hardcoded_secret, sqli, xss, idor, ssrf, auth_bypass, info_disclosure, rce, etc.)"
+                    },
+                    "summary": {
+                        "type": "string",
+                        "description": "Brief description of the potential finding"
+                    },
+                    "evidence": {
+                        "type": "string",
+                        "description": "Raw evidence (file content, response, command output)"
+                    },
+                    "source": {
+                        "type": "string",
+                        "description": "Where this was found (file path, endpoint, URL)"
+                    },
+                    "severity_guess": {
+                        "type": "string",
+                        "enum": ["critical", "high", "medium", "low", "info"],
+                        "description": "Your initial severity estimate"
+                    },
+                    "context": {
+                        "type": "object",
+                        "description": "Additional context as key-value pairs"
+                    }
+                },
+                "required": ["type", "summary", "evidence", "source"]
+            },
+            handler=handler
+        )
+
+    # ========================================================================
+    # Log Test Case Tool - For Test Tracking
+    # ========================================================================
+    
+    def _build_log_test_case_tool(self) -> Tool:
+        """Build tool to log test cases for tracking."""
+        
+        LOG_TEST_DESCRIPTION = """Log a test case with its execution status.
+
+Use this to document what you're testing and the result. Failed tests should
+be followed up with log_potential_finding or report_vulnerability.
+
+PARAMETERS:
+- name: Short test name (e.g., "IDOR on /api/users/{id}")
+- category: Test category (auth, idor, xss, sqli, ssrf, csrf, access_control, injection, crypto, config)
+- status: pending | running | pass | fail | skipped
+- endpoint: The endpoint/file being tested (optional)
+- notes: Additional notes about the test (optional)
+
+WORKFLOW:
+1. Log test as 'running' when you start
+2. Update to 'pass' or 'fail' when complete
+3. If 'fail' → log_potential_finding with the evidence
+
+This helps track test coverage and results.
+"""
+        
+        def handler(params: Dict[str, Any]) -> Dict[str, Any]:
+            name = params.get("name", "")
+            category = params.get("category", "other")
+            status = params.get("status", "pending")
+            endpoint = params.get("endpoint")
+            notes = params.get("notes")
+            
+            if not name:
+                return {"error": "name is required"}
+            
+            if status not in ("pending", "running", "pass", "fail", "skipped"):
+                return {"error": "status must be: pending, running, pass, fail, or skipped"}
+            
+            # Generate test case ID
+            tc_id = f"tc_{datetime.now().strftime('%H%M%S')}_{category[:5]}"
+            
+            test_case = {
+                "id": tc_id,
+                "name": name,
+                "category": category,
+                "status": status,
+                "endpoint": endpoint,
+                "notes": notes,
+                "timestamp": datetime.now().isoformat(),
+            }
+            
+            if self.session:
+                test_cases = self.session.memory_read("test_cases") or []
+                
+                # Check if updating existing test (same name)
+                for i, tc in enumerate(test_cases):
+                    if tc.get("name") == name:
+                        test_cases[i] = {**tc, **test_case, "id": tc["id"]}
+                        self.session.memory_write("test_cases", test_cases)
+                        return {"updated": True, "id": tc["id"], "status": status}
+                
+                test_cases.append(test_case)
+                self.session.memory_write("test_cases", test_cases)
+                
+                # Count stats
+                stats = {
+                    "total": len(test_cases),
+                    "pass": sum(1 for t in test_cases if t.get("status") == "pass"),
+                    "fail": sum(1 for t in test_cases if t.get("status") == "fail"),
+                    "pending": sum(1 for t in test_cases if t.get("status") in ("pending", "running")),
+                }
+                
+                return {"logged": True, "id": tc_id, "stats": stats}
+            
+            return {"logged": True, "id": tc_id, "warning": "No session"}
+        
+        return Tool(
+            name="log_test_case",
+            description=LOG_TEST_DESCRIPTION,
+            input_schema={
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "description": "Short test name"
+                    },
+                    "category": {
+                        "type": "string",
+                        "enum": ["auth", "idor", "xss", "sqli", "ssrf", "csrf", "access_control", "injection", "crypto", "config", "other"],
+                        "description": "Test category"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": ["pending", "running", "pass", "fail", "skipped"],
+                        "description": "Test status"
+                    },
+                    "endpoint": {
+                        "type": "string",
+                        "description": "Endpoint or file being tested"
+                    },
+                    "notes": {
+                        "type": "string",
+                        "description": "Additional notes"
+                    }
+                },
+                "required": ["name", "category", "status"]
+            },
+            handler=handler
+        )
+
+    # ========================================================================
     # Report Generation Tool
     # ========================================================================
     
@@ -3368,6 +3710,611 @@ Parameters:
                 "url": url,
                 "error": f"Failed to fetch: {str(e)}"
             }
+    
+    # ========================================================================
+    # Browser Automation Tools (DPoP/SSO Testing)
+    # ========================================================================
+    
+    def _build_browser_launch_tool(self) -> Tool:
+        """Build browser launch tool."""
+        
+        BROWSER_LAUNCH_DESCRIPTION = """Launch a browser for DPoP/SSO testing.
+
+This tool launches a real Chromium browser that you can use to:
+1. Authenticate to apps with SSO/DPoP (manual login)
+2. Capture DPoP key pairs created during auth
+3. Sign arbitrary DPoP proofs using the captured keys (Oracle Attack)
+4. Access cookies, localStorage, sessionStorage
+
+The browser stays open across tool calls, maintaining auth state.
+
+PARAMETERS:
+- headless: Run without UI (default: false - you need UI for manual login)
+- proxy: Optional proxy URL (e.g., "http://127.0.0.1:8080" to route through Burp)
+
+WHEN TO USE:
+- Testing DPoP-protected APIs (need browser's crypto to sign proofs)
+- SSO flows that can't be captured via Burp
+- Apps with anti-bot protections
+- When you need to maintain authenticated browser state
+
+WORKFLOW:
+1. browser_launch → Opens browser
+2. browser_navigate url="https://app.com/login" → Go to login page
+3. browser_auth → Wait for manual authentication
+4. browser_dpop_sign method="GET" url="https://api.com/resource" → Sign DPoP proof
+5. Use the proof in http_request tool
+"""
+        
+        def handler(params: Dict[str, Any]) -> Dict[str, Any]:
+            headless = params.get("headless", False)
+            proxy = params.get("proxy")
+            
+            from browser import get_browser, run_browser_async
+            
+            browser = get_browser()
+            browser.headless = headless
+            
+            return run_browser_async(browser.launch(proxy=proxy))
+        
+        return Tool(
+            name="browser_launch",
+            description=BROWSER_LAUNCH_DESCRIPTION,
+            input_schema={
+                "type": "object",
+                "properties": {
+                    "headless": {
+                        "type": "boolean",
+                        "description": "Run without UI (default: false)"
+                    },
+                    "proxy": {
+                        "type": "string",
+                        "description": "Proxy URL (e.g., http://127.0.0.1:8080 for Burp)"
+                    }
+                }
+            },
+            handler=handler
+        )
+    
+    def _build_browser_navigate_tool(self) -> Tool:
+        """Build browser navigation tool."""
+        
+        def handler(params: Dict[str, Any]) -> Dict[str, Any]:
+            url = params.get("url", "")
+            wait_for = params.get("wait_for", "networkidle")
+            
+            if not url:
+                return {"error": "url is required"}
+            
+            from browser import get_browser, run_browser_async
+            
+            browser = get_browser()
+            if not browser.state.launched:
+                return {"error": "Browser not launched. Call browser_launch first."}
+            
+            return run_browser_async(browser.navigate(url, wait_for))
+        
+        return Tool(
+            name="browser_navigate",
+            description="Navigate the browser to a URL. Use after browser_launch.",
+            input_schema={
+                "type": "object",
+                "properties": {
+                    "url": {
+                        "type": "string",
+                        "description": "URL to navigate to"
+                    },
+                    "wait_for": {
+                        "type": "string",
+                        "enum": ["load", "domcontentloaded", "networkidle"],
+                        "description": "Wait condition (default: networkidle)"
+                    }
+                },
+                "required": ["url"]
+            },
+            handler=handler
+        )
+    
+    def _build_browser_auth_tool(self) -> Tool:
+        """Build browser auth waiting tool."""
+        
+        BROWSER_AUTH_DESCRIPTION = """Wait for user to complete authentication in the browser.
+
+The browser window is visible so the user can:
+1. Enter username/password
+2. Complete MFA (TOTP, SMS, push)
+3. Handle SSO redirects (SAML, OIDC)
+4. Approve consent screens
+
+After auth completes, this tool:
+- Captures all cookies (including httpOnly)
+- Extracts localStorage and sessionStorage
+- Identifies auth tokens (Bearer, JWT, etc.)
+- Searches for DPoP keys
+
+PARAMETERS:
+- indicator_selector: CSS selector that appears after login (e.g., ".dashboard", "#user-menu")
+- indicator_url_pattern: URL pattern that indicates success (e.g., "/dashboard", "/home")
+- timeout: Max seconds to wait (default: 300 = 5 minutes)
+
+TIP: Use one of the indicators so the tool knows when auth is complete.
+"""
+        
+        def handler(params: Dict[str, Any]) -> Dict[str, Any]:
+            selector = params.get("indicator_selector")
+            url_pattern = params.get("indicator_url_pattern")
+            timeout = params.get("timeout", 300)
+            
+            from browser import get_browser, run_browser_async
+            
+            browser = get_browser()
+            if not browser.state.launched:
+                return {"error": "Browser not launched. Call browser_launch first."}
+            
+            async def wait_auth():
+                result = await browser.wait_for_auth(
+                    indicator_selector=selector,
+                    indicator_url_pattern=url_pattern,
+                    timeout=timeout
+                )
+                
+                # Also search for DPoP keys
+                dpop_result = await browser.find_dpop_key()
+                if dpop_result.get("likely_location"):
+                    result["dpop"] = dpop_result
+                
+                return result
+            
+            return run_browser_async(wait_auth())
+        
+        return Tool(
+            name="browser_auth",
+            description=BROWSER_AUTH_DESCRIPTION,
+            input_schema={
+                "type": "object",
+                "properties": {
+                    "indicator_selector": {
+                        "type": "string",
+                        "description": "CSS selector that appears after successful auth"
+                    },
+                    "indicator_url_pattern": {
+                        "type": "string",
+                        "description": "URL pattern indicating auth success (e.g., /dashboard)"
+                    },
+                    "timeout": {
+                        "type": "integer",
+                        "description": "Max seconds to wait (default: 300)"
+                    }
+                }
+            },
+            handler=handler
+        )
+    
+    def _build_browser_dpop_sign_tool(self) -> Tool:
+        """Build DPoP signing tool (Oracle Attack)."""
+        
+        DPOP_SIGN_DESCRIPTION = """Sign a DPoP proof using the browser's crypto (Oracle Attack).
+
+This is the key capability for DPoP testing. The browser holds a non-extractable
+private key, but we can still USE it to sign arbitrary proofs by calling
+crypto.subtle.sign() through the page context.
+
+HOW IT WORKS:
+1. User authenticates → browser creates DPoP key pair
+2. The private key is stored with extractable=false (can't export)
+3. But we CAN call sign() with the key handle
+4. We generate a DPoP proof for ANY method+URL combination
+5. The resource server accepts it because the signature is valid
+
+PARAMETERS:
+- method: HTTP method (GET, POST, PUT, DELETE, etc.) — REQUIRED
+- url: Target URL for the proof — REQUIRED
+- access_token: Optional access token (creates 'ath' claim for token binding)
+- nonce: Optional server nonce (from DPoP-Nonce header)
+
+RETURNS:
+- dpop_proof: The signed JWT to use in the DPoP header
+- usage: How to use it in requests
+
+EXAMPLE:
+1. Sign proof: browser_dpop_sign method="GET" url="https://api.example.com/users"
+2. Use in request: http_request method="GET" url="https://api.example.com/users" headers={"DPoP": "<proof>"}
+"""
+        
+        def handler(params: Dict[str, Any]) -> Dict[str, Any]:
+            method = params.get("method", "")
+            url = params.get("url", "")
+            access_token = params.get("access_token")
+            nonce = params.get("nonce")
+            
+            if not method:
+                return {"error": "method is required (GET, POST, etc.)"}
+            if not url:
+                return {"error": "url is required"}
+            
+            from browser import get_browser, run_browser_async
+            
+            browser = get_browser()
+            if not browser.state.launched:
+                return {"error": "Browser not launched. Call browser_launch first."}
+            
+            async def sign():
+                # First try to find the key if not already found
+                if not browser.state.dpop_key_location:
+                    await browser.find_dpop_key()
+                
+                return await browser.sign_dpop_proof(
+                    method=method,
+                    url=url,
+                    access_token=access_token,
+                    nonce=nonce
+                )
+            
+            return run_browser_async(sign())
+        
+        return Tool(
+            name="browser_dpop_sign",
+            description=DPOP_SIGN_DESCRIPTION,
+            input_schema={
+                "type": "object",
+                "properties": {
+                    "method": {
+                        "type": "string",
+                        "description": "HTTP method (GET, POST, PUT, DELETE, etc.)"
+                    },
+                    "url": {
+                        "type": "string",
+                        "description": "Target URL for the DPoP proof"
+                    },
+                    "access_token": {
+                        "type": "string",
+                        "description": "Access token to bind (creates 'ath' claim)"
+                    },
+                    "nonce": {
+                        "type": "string",
+                        "description": "Server nonce from DPoP-Nonce header"
+                    }
+                },
+                "required": ["method", "url"]
+            },
+            handler=handler
+        )
+    
+    def _build_browser_storage_tool(self) -> Tool:
+        """Build browser storage access tool."""
+        
+        def handler(params: Dict[str, Any]) -> Dict[str, Any]:
+            storage_type = params.get("type", "all")
+            domain = params.get("domain")
+            
+            from browser import get_browser, run_browser_async
+            
+            browser = get_browser()
+            if not browser.state.launched:
+                return {"error": "Browser not launched. Call browser_launch first."}
+            
+            async def get_storage():
+                result = {}
+                
+                if storage_type in ["all", "cookies"]:
+                    cookies = await browser.get_cookies(domain)
+                    result["cookies"] = cookies
+                
+                if storage_type in ["all", "localStorage", "sessionStorage"]:
+                    storage = await browser.get_storage()
+                    if storage_type == "all":
+                        result["localStorage"] = storage.get("localStorage", {})
+                        result["sessionStorage"] = storage.get("sessionStorage", {})
+                    elif storage_type == "localStorage":
+                        result["localStorage"] = storage.get("localStorage", {})
+                    elif storage_type == "sessionStorage":
+                        result["sessionStorage"] = storage.get("sessionStorage", {})
+                
+                return result
+            
+            return run_browser_async(get_storage())
+        
+        return Tool(
+            name="browser_storage",
+            description="Get browser storage (cookies, localStorage, sessionStorage). Use after authentication to capture tokens.",
+            input_schema={
+                "type": "object",
+                "properties": {
+                    "type": {
+                        "type": "string",
+                        "enum": ["all", "cookies", "localStorage", "sessionStorage"],
+                        "description": "Storage type to retrieve (default: all)"
+                    },
+                    "domain": {
+                        "type": "string",
+                        "description": "Filter cookies by domain"
+                    }
+                }
+            },
+            handler=handler
+        )
+    
+    def _build_browser_execute_tool(self) -> Tool:
+        """Build browser JavaScript execution tool."""
+        
+        def handler(params: Dict[str, Any]) -> Dict[str, Any]:
+            script = params.get("script", "")
+            
+            if not script:
+                return {"error": "script is required"}
+            
+            from browser import get_browser, run_browser_async
+            
+            browser = get_browser()
+            if not browser.state.launched:
+                return {"error": "Browser not launched. Call browser_launch first."}
+            
+            return run_browser_async(browser.execute_js(script))
+        
+        return Tool(
+            name="browser_execute",
+            description="Execute JavaScript in the browser page context. Use for custom extraction or manipulation.",
+            input_schema={
+                "type": "object",
+                "properties": {
+                    "script": {
+                        "type": "string",
+                        "description": "JavaScript code to execute (can be async)"
+                    }
+                },
+                "required": ["script"]
+            },
+            handler=handler
+        )
+    
+    def _build_browser_close_tool(self) -> Tool:
+        """Build browser close tool."""
+        
+        def handler(params: Dict[str, Any]) -> Dict[str, Any]:
+            from browser import get_browser, run_browser_async
+            
+            browser = get_browser()
+            result = run_browser_async(browser.close())
+            
+            # Reset the global instance
+            import browser as browser_module
+            browser_module._browser_instance = None
+            
+            return result
+        
+        return Tool(
+            name="browser_close",
+            description="Close the browser and release resources. Call when done with browser testing.",
+            input_schema={
+                "type": "object",
+                "properties": {}
+            },
+            handler=handler
+        )
+    
+    def _build_browser_click_tool(self) -> Tool:
+        """Build browser click tool."""
+        
+        def handler(params: Dict[str, Any]) -> Dict[str, Any]:
+            selector = params.get("selector", "")
+            if not selector:
+                return {"error": "selector is required"}
+            
+            from browser import get_browser, run_browser_async
+            browser = get_browser()
+            if not browser.state.launched:
+                return {"error": "Browser not launched"}
+            
+            return run_browser_async(browser.click(selector))
+        
+        return Tool(
+            name="browser_click",
+            description="Click an element in the browser by CSS selector. Examples: '#submit', 'button.login', '[data-testid=\"login\"]'",
+            input_schema={
+                "type": "object",
+                "properties": {
+                    "selector": {
+                        "type": "string",
+                        "description": "CSS selector for the element to click"
+                    }
+                },
+                "required": ["selector"]
+            },
+            handler=handler
+        )
+    
+    def _build_browser_fill_tool(self) -> Tool:
+        """Build browser fill tool."""
+        
+        def handler(params: Dict[str, Any]) -> Dict[str, Any]:
+            selector = params.get("selector", "")
+            value = params.get("value", "")
+            if not selector:
+                return {"error": "selector is required"}
+            
+            from browser import get_browser, run_browser_async
+            browser = get_browser()
+            if not browser.state.launched:
+                return {"error": "Browser not launched"}
+            
+            return run_browser_async(browser.fill(selector, value))
+        
+        return Tool(
+            name="browser_fill",
+            description="Fill an input field with text (clears existing content first). Use for forms, search boxes, etc.",
+            input_schema={
+                "type": "object",
+                "properties": {
+                    "selector": {
+                        "type": "string",
+                        "description": "CSS selector for the input field"
+                    },
+                    "value": {
+                        "type": "string",
+                        "description": "Text to fill in the field"
+                    }
+                },
+                "required": ["selector", "value"]
+            },
+            handler=handler
+        )
+    
+    def _build_browser_type_tool(self) -> Tool:
+        """Build browser type tool (keystroke simulation)."""
+        
+        def handler(params: Dict[str, Any]) -> Dict[str, Any]:
+            selector = params.get("selector", "")
+            text = params.get("text", "")
+            if not selector or not text:
+                return {"error": "selector and text are required"}
+            
+            from browser import get_browser, run_browser_async
+            browser = get_browser()
+            if not browser.state.launched:
+                return {"error": "Browser not launched"}
+            
+            return run_browser_async(browser.type_text(selector, text))
+        
+        return Tool(
+            name="browser_type",
+            description="Type text into an element by simulating keystrokes (doesn't clear existing content). Slower but more realistic than fill.",
+            input_schema={
+                "type": "object",
+                "properties": {
+                    "selector": {
+                        "type": "string",
+                        "description": "CSS selector for the element"
+                    },
+                    "text": {
+                        "type": "string",
+                        "description": "Text to type"
+                    }
+                },
+                "required": ["selector", "text"]
+            },
+            handler=handler
+        )
+    
+    def _build_browser_press_tool(self) -> Tool:
+        """Build browser key press tool."""
+        
+        def handler(params: Dict[str, Any]) -> Dict[str, Any]:
+            key = params.get("key", "")
+            selector = params.get("selector")
+            if not key:
+                return {"error": "key is required"}
+            
+            from browser import get_browser, run_browser_async
+            browser = get_browser()
+            if not browser.state.launched:
+                return {"error": "Browser not launched"}
+            
+            return run_browser_async(browser.press_key(key, selector))
+        
+        return Tool(
+            name="browser_press",
+            description="Press a keyboard key. Keys: Enter, Tab, Escape, ArrowUp, ArrowDown, Backspace, etc.",
+            input_schema={
+                "type": "object",
+                "properties": {
+                    "key": {
+                        "type": "string",
+                        "description": "Key to press (Enter, Tab, Escape, ArrowDown, etc.)"
+                    },
+                    "selector": {
+                        "type": "string",
+                        "description": "Optional: CSS selector to focus first"
+                    }
+                },
+                "required": ["key"]
+            },
+            handler=handler
+        )
+    
+    def _build_browser_content_tool(self) -> Tool:
+        """Build browser content extraction tool."""
+        
+        def handler(params: Dict[str, Any]) -> Dict[str, Any]:
+            from browser import get_browser, run_browser_async
+            browser = get_browser()
+            if not browser.state.launched:
+                return {"error": "Browser not launched"}
+            
+            return run_browser_async(browser.get_page_content())
+        
+        return Tool(
+            name="browser_content",
+            description="Get the current page content: title, URL, visible text, and interactive elements (buttons, links, inputs) with their selectors.",
+            input_schema={
+                "type": "object",
+                "properties": {}
+            },
+            handler=handler
+        )
+    
+    def _build_browser_screenshot_tool(self) -> Tool:
+        """Build browser screenshot tool."""
+        
+        def handler(params: Dict[str, Any]) -> Dict[str, Any]:
+            path = params.get("path")
+            
+            from browser import get_browser, run_browser_async
+            browser = get_browser()
+            if not browser.state.launched:
+                return {"error": "Browser not launched"}
+            
+            return run_browser_async(browser.screenshot(path))
+        
+        return Tool(
+            name="browser_screenshot",
+            description="Take a screenshot of the current browser page. Saved to ~/.vexor/screenshots/ by default.",
+            input_schema={
+                "type": "object",
+                "properties": {
+                    "path": {
+                        "type": "string",
+                        "description": "Optional: custom path for screenshot"
+                    }
+                }
+            },
+            handler=handler
+        )
+    
+    def _build_browser_wait_tool(self) -> Tool:
+        """Build browser wait for selector tool."""
+        
+        def handler(params: Dict[str, Any]) -> Dict[str, Any]:
+            selector = params.get("selector", "")
+            timeout = params.get("timeout", 30000)
+            if not selector:
+                return {"error": "selector is required"}
+            
+            from browser import get_browser, run_browser_async
+            browser = get_browser()
+            if not browser.state.launched:
+                return {"error": "Browser not launched"}
+            
+            return run_browser_async(browser.wait_for_selector(selector, timeout))
+        
+        return Tool(
+            name="browser_wait",
+            description="Wait for an element to appear on the page. Use before clicking elements that load dynamically.",
+            input_schema={
+                "type": "object",
+                "properties": {
+                    "selector": {
+                        "type": "string",
+                        "description": "CSS selector to wait for"
+                    },
+                    "timeout": {
+                        "type": "integer",
+                        "description": "Max milliseconds to wait (default: 30000)"
+                    }
+                },
+                "required": ["selector"]
+            },
+            handler=handler
+        )
 
 
 # ============================================================================
