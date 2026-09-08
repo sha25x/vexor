@@ -31,6 +31,7 @@ Usage:
 """
 
 import json
+import logging
 import os
 import re
 import ssl
@@ -48,6 +49,41 @@ try:
     BOTO3_AVAILABLE = True
 except ImportError:
     BOTO3_AVAILABLE = False
+
+logger = logging.getLogger(__name__)
+
+
+# ============================================================================
+# Refusal Detection (observability only — no reframe, no retry)
+# ============================================================================
+
+# ponytail: one function, conservative patterns, log-only. Keeps the model's
+# response intact — the agent loop decides what to do with the signal.
+_REFUSAL_PATTERNS = [
+    "I can't help with",
+    "I can't assist with",
+    "I'm not able to",
+    "I cannot help with",
+    "I cannot assist with",
+    "I'm unable to",
+    "I apologize, but I",
+    "against my guidelines",
+    "I'm not going to",
+    "I must decline",
+    "I won't be able to",
+]
+
+
+def is_refusal(text: str) -> bool:
+    """Detect model refusal in the opening of response text.
+    
+    Only checks the first 500 chars to avoid false positives on mid-conversation
+    hedging like "I can't determine the SQL version from this response."
+    """
+    if not text:
+        return False
+    opening = text.strip()[:500].lower()
+    return any(p.lower() in opening for p in _REFUSAL_PATTERNS)
 
 
 # ============================================================================
@@ -176,29 +212,10 @@ class BedrockLLM:
         self.call_count = 0
     
     def _load_api_key(self) -> Optional[str]:
-        """Load API key from environment or .env file."""
-        # Check environment variable first
-        api_key = os.getenv('AWS_BEARER_TOKEN_BEDROCK')
-        if api_key:
-            return api_key
-        
-        # Try to load from .env file
-        env_paths = [
-            Path.cwd() / '.env',
-            Path(__file__).parent.parent / '.env',
-        ]
-        
-        for env_path in env_paths:
-            if env_path.exists():
-                try:
-                    content = env_path.read_text().strip()
-                    if 'BEDROCK_API=' in content:
-                        api_key = content.split('BEDROCK_API=', 1)[1].split('\n')[0].strip()
-                        return api_key
-                except Exception:
-                    pass
-        
-        return None
+        """Load API key from environment. Expects load_dotenv() called at startup."""
+        # ponytail: app_async.py calls load_dotenv() before we're imported,
+        # so .env vars are already in os.environ. No custom parsing needed.
+        return os.getenv('AWS_BEARER_TOKEN_BEDROCK') or os.getenv('BEDROCK_API')
     
     def _http_invoke(
         self,
@@ -517,7 +534,7 @@ class BedrockLLM:
         return body
     
     def _extract_text(self, response: Dict[str, Any]) -> str:
-        """Extract text content from response."""
+        """Extract text content from response, log refusals for observability."""
         content = response.get("content", [])
         text_parts = []
         
@@ -527,7 +544,17 @@ class BedrockLLM:
             elif isinstance(block, str):
                 text_parts.append(block)
         
-        return "".join(text_parts)
+        text = "".join(text_parts)
+        
+        # Observability: log refusals but don't alter the response
+        if is_refusal(text):
+            logger.warning(
+                "MODEL_REFUSAL model=%s text=%.200s",
+                self.config.model_id,
+                text.strip(),
+            )
+        
+        return text
     
     def _track_usage(self, input_tokens: int, output_tokens: int):
         """Track token usage and costs."""
