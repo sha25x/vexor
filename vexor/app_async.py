@@ -318,6 +318,85 @@ class AsyncVexor:
         cprint(("dim", "Input is ALWAYS available - even during agent execution."))
         cprint("")
     
+    def _verify_finding(self, args: str):
+        """Verify a candidate finding via VERDICT-style evidence discipline.
+        
+        Replays baseline + test requests and checks:
+        1. Negative control (baseline) matches original status
+        2. Two positive replays (test) reproduce exploit stably
+        """
+        if not self._finding_store:
+            cprint(("dim", "No finding store active."))
+            return
+        if not self._receipt_store:
+            cprint(("dim", "No receipt store active."))
+            return
+        if not args:
+            cprint(("yellow", "Usage: /verify <finding_id>"))
+            return
+        
+        fid = args.split()[0]
+        f = self._finding_store.get(fid)
+        if not f:
+            cprint(("red", f"Finding not found: {fid}"))
+            return
+        
+        baseline = self._receipt_store.get(f.baseline_receipt_id)
+        test = self._receipt_store.get(f.test_receipt_id)
+        if not baseline or not test:
+            cprint(("red", f"Receipt(s) not found: baseline={f.baseline_receipt_id} test={f.test_receipt_id}"))
+            cprint(("dim", "Receipts only live in memory for the current session."))
+            return
+        
+        # Import what we need
+        try:
+            from evidence import check_evidence_discipline, Receipt
+            from http_client import make_request
+        except ImportError:
+            from .evidence import check_evidence_discipline, Receipt
+            from .http_client import make_request
+        
+        cprint(("cyan", f"Verifying: [{f.severity_estimate}] {f.title}"))
+        cprint(("dim", f"  Baseline: {baseline.method} {baseline.url} -> {baseline.status}"))
+        cprint(("dim", f"  Test:     {test.method} {test.url} -> {test.status}"))
+        cprint("")
+        
+        def replay_fn(method, url, headers, body):
+            """Replay via make_request, capture as receipt."""
+            result = make_request(method=method, url=url, headers=headers or {},
+                                  body=body, follow_redirects=False, timeout=15)
+            rid = self._receipt_store.capture(
+                method=method, url=url,
+                request_headers=headers or {}, request_body=body,
+                status=result.get("status", 0),
+                response_headers=result.get("headers", {}),
+                response_body=result.get("body", result.get("content", "")),
+                tool_name="verify_replay",
+            )
+            return self._receipt_store.get(rid)
+        
+        verdict = check_evidence_discipline(baseline, test, replay_fn=replay_fn)
+        
+        status_colors = {"confirmed": "green", "suspected": "yellow", "refuted": "red"}
+        cprint((status_colors.get(verdict.status, "dim"), f"  VERDICT: {verdict.status.upper()}"))
+        cprint(f"  Reason:  {verdict.reason}")
+        
+        if verdict.negative_control:
+            cprint(("dim", f"  Neg ctrl: status={verdict.negative_control.status}"))
+        if verdict.replay_1:
+            cprint(("dim", f"  Replay 1: status={verdict.replay_1.status}"))
+        if verdict.replay_2:
+            cprint(("dim", f"  Replay 2: status={verdict.replay_2.status}"))
+        
+        # Update StructuredContext with verification result
+        if self._structured_context:
+            self._structured_context.add_fact(
+                "verified" if verdict.status == "confirmed" else "refuted",
+                fid, f"{verdict.status}: {verdict.reason[:80]}",
+                confidence=0.95 if verdict.status == "confirmed" else 0.3,
+                source_tool="verify",
+            )
+
     def get_prompt(self):
         """Get the prompt based on current state."""
         if self._agent_running:
@@ -480,6 +559,11 @@ class AsyncVexor:
                 if self._session:
                     self._session.memory_write("target", self._target)
                     self._session.memory_write("authorization", "confirmed")
+                # Initialize StructuredContext with target
+                if self._structured_context:
+                    self._structured_context.target = self._target
+                    self._structured_context.goal = f"Security assessment of {self._target}"
+                    self._structured_context.current_phase = "recon"
                 cprint(("green", "Target set: "), self._target)
                 cprint(("cyan", "Starting pentest..."))
                 
@@ -678,6 +762,26 @@ GO NOW."""
         elif command in ('engage', 'engagement'):
             self._load_engagement(args.strip() if args else None)
         
+        elif command == 'verify':
+            self._verify_finding(args.strip() if args else "")
+        
+        elif command == 'phase':
+            if not self._structured_context:
+                cprint(("dim", "No structured context active."))
+                return
+            if not args or args.strip() not in ("recon", "exploit", "report"):
+                cprint(("yellow", f"Current phase: {self._structured_context.current_phase}"))
+                cprint(("dim", "Usage: /phase <recon|exploit|report>"))
+                return
+            new_phase = args.strip()
+            old_phase = self._structured_context.current_phase
+            self._structured_context.current_phase = new_phase
+            self._structured_context.mark_task_done(f"Phase complete: {old_phase}")
+            if self._session:
+                self._structured_context.save_to_session(self._session)
+            cprint(("green", f"Phase: {old_phase} -> {new_phase}"))
+            cprint(("dim", "Next agent run will use phase-specific instructions."))
+        
         else:
             cprint(("yellow", f"Unknown command: /{command}"))
     
@@ -700,6 +804,8 @@ GO NOW."""
         cprint("  /candidate <id>   Show candidate detail")
         cprint("  /confirm <id>     Confirm a candidate finding")
         cprint("  /dismiss <id> <r> Dismiss a candidate with reason")
+        cprint("  /verify <id>      Replay-verify a finding (neg control + 2 positive replays)")
+        cprint("  /phase [phase]    Show/set phase (recon -> exploit -> report)")
         cprint("  /tests            Show test case summary")
         cprint("  /pending          Show potential findings awaiting assessment")
         cprint("  /assess           Run assessor to review pending findings")
@@ -824,6 +930,13 @@ GO NOW."""
                 receipt_store=self._receipt_store,
             )
             cprint(("green", "Finding store: candidate workflow active"))
+        
+        # Initialize StructuredContext with engagement info
+        if self._structured_context:
+            hosts = eng.get("allowed_hosts", [])
+            self._structured_context.target = hosts[0] if hosts else ""
+            self._structured_context.goal = f"Security assessment of {eng.get('id', 'unnamed')}"
+            self._structured_context.current_phase = "recon"
         
         # Rebuild tool registry with new boundaries
         self._tool_registry = None  # force rebuild on next access
@@ -1423,10 +1536,61 @@ Authorization: CONFIRMED
             "But for vulnerability investigation, go DEEP on one thing at a time.",
             "",
             "You are AUTONOMOUS, INTUITIVE, and THOROUGH. Understand first, then attack.",
+            self._phase_prompt(),
             context
         ]
         
         return "\n".join(prompt_parts)
+    
+    # ponytail: phase prompts are just strings, not a framework.
+    # Tool allow-lists per phase when this proves insufficient.
+    _PHASE_PROMPTS = {
+        "recon": """
+## CURRENT PHASE: RECON
+Your job is to MAP the target — discover endpoints, technologies, auth flows,
+and attack surface. Do NOT attempt exploitation yet.
+
+Deliverables before advancing to exploit phase:
+- List of discovered endpoints (via http_request, curl, nmap)
+- Technology stack identification (server headers, frameworks, CMS)
+- Authentication mechanism(s) found
+- Interesting parameters, hidden paths, API endpoints
+
+When you believe recon is complete, say "Recon complete" and summarize what
+you found. The operator will advance to exploit phase with /phase exploit.
+""",
+        "exploit": """
+## CURRENT PHASE: EXPLOIT
+Your job is to TEST the attack surface discovered during recon. Use the
+intelligence already in your context — do NOT re-discover endpoints.
+
+For each promising lead:
+1. Send a BASELINE request (note the receipt_id)
+2. Send a TEST/exploit request (note the receipt_id)
+3. If there's a clear differential, use log_candidate_finding
+
+Focus on HIGH-VALUE targets first (auth bypass, IDOR, injection).
+When you've exhausted promising leads, say "Exploitation complete."
+The operator will advance to report phase with /phase report.
+""",
+        "report": """
+## CURRENT PHASE: REPORT
+Your job is to COMPILE findings into a structured report. Do NOT run new tests.
+
+Use generate_report to produce the final assessment report from:
+- Candidate findings (already logged via log_candidate_finding)
+- Verified findings (confirmed via /verify)
+- Test coverage summary
+
+The operator will review and /confirm or /dismiss each finding.
+""",
+    }
+    
+    def _phase_prompt(self) -> str:
+        if not self._structured_context:
+            return ""
+        phase = self._structured_context.current_phase
+        return self._PHASE_PROMPTS.get(phase, "")
     
     def _summarize_params(self, tool_name: str, params: dict) -> str:
         """Get a concise summary of tool params for display."""

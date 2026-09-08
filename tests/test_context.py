@@ -123,5 +123,72 @@ class TestPersistence(unittest.TestCase):
         assert StructuredContext.load_from_session(EmptySession()) is None
 
 
+class TestContextWiring(unittest.TestCase):
+    """Test that ToolRegistry writes to StructuredContext at chokepoints."""
+
+    def test_receipt_capture_writes_endpoint_fact(self):
+        from vexor.evidence import ReceiptStore
+        from vexor.tools import ToolRegistry
+
+        rs = ReceiptStore()
+        ctx = StructuredContext(target="https://app.test")
+        tr = ToolRegistry(receipt_store=rs, structured_context=ctx)
+
+        result = {"status": 200, "headers": {"Server": "nginx/1.21"}, "body": "ok"}
+        tr._capture_receipt(result, "GET", "https://app.test/api/users")
+
+        assert result.get("receipt_id") == "r-0001"
+        assert "endpoint:GET /api/users" in ctx.facts
+        assert "technology:server" in ctx.facts
+        assert ctx.facts["technology:server"].value == "nginx/1.21"
+
+    def test_log_candidate_writes_vuln_fact(self):
+        from vexor.evidence import ReceiptStore
+        from vexor.findings import FindingStore
+        from vexor.tools import ToolRegistry
+
+        rs = ReceiptStore()
+        rs.capture("GET", "https://app.test/", {}, None, 200, {}, "baseline")
+        rs.capture("GET", "https://app.test/?q=x", {}, None, 200, {}, "<script>")
+        ctx = StructuredContext()
+        fs = FindingStore(receipt_store=rs)
+        tr = ToolRegistry(finding_store=fs, structured_context=ctx, receipt_store=rs)
+
+        tool = tr.get_tool("log_candidate_finding")
+        result = tool.handler({
+            "title": "XSS", "severity_estimate": "high",
+            "endpoint": "https://app.test/",
+            "attack_vector": "reflected XSS",
+            "baseline_receipt_id": "r-0001", "test_receipt_id": "r-0002",
+            "baseline_excerpt": "normal", "test_excerpt": "script",
+            "observable_difference": "script reflected",
+            "replay_request": {"method": "GET", "url": "https://app.test/?q=x"},
+        })
+        assert result.get("logged") is True
+        fid = result["id"]
+        assert f"vulnerability:{fid}" in ctx.facts
+        assert "Tested reflected XSS" in ctx.completed_tasks[-1]
+
+
+class TestPhasePrompts(unittest.TestCase):
+    def test_default_phase_is_recon(self):
+        ctx = StructuredContext()
+        assert ctx.current_phase == "recon"
+
+    def test_phase_transitions(self):
+        ctx = StructuredContext()
+        ctx.current_phase = "exploit"
+        assert ctx.current_phase == "exploit"
+        ctx.mark_task_done("Phase complete: recon")
+        assert "Phase complete: recon" in ctx.completed_tasks
+
+    def test_phase_survives_persistence(self):
+        ctx = StructuredContext()
+        ctx.current_phase = "report"
+        d = ctx.to_dict()
+        ctx2 = StructuredContext.from_dict(d)
+        assert ctx2.current_phase == "report"
+
+
 if __name__ == "__main__":
     unittest.main()

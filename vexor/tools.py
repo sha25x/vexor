@@ -328,8 +328,9 @@ class ToolRegistry:
     def _capture_receipt(self, result: Dict[str, Any], method: str, url: str,
                          headers: Dict[str, str] = None, body: str = None,
                          tool_name: str = "") -> Dict[str, Any]:
-        """Capture an HTTP result as a receipt. Mutates result to add receipt_id."""
-        if self.receipt_store and isinstance(result, dict) and "error" not in result:
+        """Capture an HTTP result as a receipt. Mutates result to add receipt_id.
+        Also writes endpoint fact to StructuredContext."""
+        if self.receipt_store is not None and isinstance(result, dict) and "error" not in result:
             rid = self.receipt_store.capture(
                 method=method, url=result.get("url", url),
                 request_headers=headers or {},
@@ -340,6 +341,29 @@ class ToolRegistry:
                 tool_name=tool_name,
             )
             result["receipt_id"] = rid
+            # ponytail: accumulate endpoint facts from HTTP responses
+            if self.structured_context:
+                try:
+                    from urllib.parse import urlparse
+                    parsed = urlparse(result.get("url", url))
+                    path = parsed.path or "/"
+                    status = result.get("status", 0)
+                    # Record endpoint with status as the value
+                    self.structured_context.add_fact(
+                        "endpoint", f"{method} {path}",
+                        f"status={status}", confidence=0.3,
+                        source_tool=tool_name,
+                    )
+                    # High-value: record server header as technology fact
+                    resp_headers = result.get("headers", {})
+                    server = resp_headers.get("Server") or resp_headers.get("server", "")
+                    if server:
+                        self.structured_context.add_fact(
+                            "technology", "server", server,
+                            confidence=0.8, source_tool=tool_name,
+                        )
+                except Exception:
+                    pass
         return result
 
     def _check_scope(self, url: str, operation: str) -> Optional[Dict[str, Any]]:
@@ -868,6 +892,15 @@ The finding is created as a CANDIDATE. Only the operator can confirm or dismiss 
                 return {"error": "FindingStore not configured"}
             try:
                 finding = self.finding_store.log_candidate(params)
+                # Record vulnerability fact in StructuredContext
+                if self.structured_context:
+                    self.structured_context.add_fact(
+                        "vulnerability", finding.id,
+                        f"[{finding.severity_estimate}] {finding.title} @ {finding.endpoint}",
+                        confidence=0.7, source_tool="log_candidate_finding",
+                    )
+                    self.structured_context.mark_task_done(
+                        f"Tested {finding.attack_vector} on {finding.endpoint}")
                 return {
                     "logged": True,
                     "id": finding.id,
@@ -3147,6 +3180,14 @@ This helps track test coverage and results.
                 "notes": notes,
                 "timestamp": datetime.now().isoformat(),
             }
+            
+            # Accumulate into StructuredContext
+            if self.structured_context and endpoint:
+                if status == "pass":
+                    self.structured_context.mark_task_done(f"{category}: {name}")
+                    self.structured_context.tested_techniques.add(f"{endpoint}:{category}")
+                elif status == "fail":
+                    self.structured_context.tested_techniques.add(f"{endpoint}:{category}")
             
             if self.session:
                 test_cases = self.session.memory_read("test_cases") or []
