@@ -4147,7 +4147,7 @@ WORKFLOW:
             headless = params.get("headless", False)
             proxy = params.get("proxy")
             
-            from browser import get_browser, run_browser_async
+            from .browser import get_browser, run_browser_async
             
             browser = get_browser()
             browser.headless = headless
@@ -4188,7 +4188,7 @@ WORKFLOW:
             if scope_err:
                 return scope_err
             
-            from browser import get_browser, run_browser_async
+            from .browser import get_browser, run_browser_async
             
             browser = get_browser()
             if not browser.state.launched:
@@ -4247,7 +4247,7 @@ TIP: Use one of the indicators so the tool knows when auth is complete.
             url_pattern = params.get("indicator_url_pattern")
             timeout = params.get("timeout", 300)
             
-            from browser import get_browser, run_browser_async
+            from .browser import get_browser, run_browser_async
             
             browser = get_browser()
             if not browser.state.launched:
@@ -4334,7 +4334,7 @@ EXAMPLE:
             if not url:
                 return {"error": "url is required"}
             
-            from browser import get_browser, run_browser_async
+            from .browser import get_browser, run_browser_async
             
             browser = get_browser()
             if not browser.state.launched:
@@ -4389,7 +4389,7 @@ EXAMPLE:
             storage_type = params.get("type", "all")
             domain = params.get("domain")
             
-            from browser import get_browser, run_browser_async
+            from .browser import get_browser, run_browser_async
             
             browser = get_browser()
             if not browser.state.launched:
@@ -4445,7 +4445,7 @@ EXAMPLE:
             if not script:
                 return {"error": "script is required"}
             
-            from browser import get_browser, run_browser_async
+            from .browser import get_browser, run_browser_async
             
             browser = get_browser()
             if not browser.state.launched:
@@ -4473,7 +4473,7 @@ EXAMPLE:
         """Build browser close tool."""
         
         def handler(params: Dict[str, Any]) -> Dict[str, Any]:
-            from browser import get_browser, run_browser_async
+            from .browser import get_browser, run_browser_async
             
             browser = get_browser()
             result = run_browser_async(browser.close())
@@ -4502,7 +4502,7 @@ EXAMPLE:
             if not selector:
                 return {"error": "selector is required"}
             
-            from browser import get_browser, run_browser_async
+            from .browser import get_browser, run_browser_async
             browser = get_browser()
             if not browser.state.launched:
                 return {"error": "Browser not launched"}
@@ -4534,7 +4534,7 @@ EXAMPLE:
             if not selector:
                 return {"error": "selector is required"}
             
-            from browser import get_browser, run_browser_async
+            from .browser import get_browser, run_browser_async
             browser = get_browser()
             if not browser.state.launched:
                 return {"error": "Browser not launched"}
@@ -4570,7 +4570,7 @@ EXAMPLE:
             if not selector or not text:
                 return {"error": "selector and text are required"}
             
-            from browser import get_browser, run_browser_async
+            from .browser import get_browser, run_browser_async
             browser = get_browser()
             if not browser.state.launched:
                 return {"error": "Browser not launched"}
@@ -4606,7 +4606,7 @@ EXAMPLE:
             if not key:
                 return {"error": "key is required"}
             
-            from browser import get_browser, run_browser_async
+            from .browser import get_browser, run_browser_async
             browser = get_browser()
             if not browser.state.launched:
                 return {"error": "Browser not launched"}
@@ -4637,7 +4637,7 @@ EXAMPLE:
         """Build browser content extraction tool."""
         
         def handler(params: Dict[str, Any]) -> Dict[str, Any]:
-            from browser import get_browser, run_browser_async
+            from .browser import get_browser, run_browser_async
             browser = get_browser()
             if not browser.state.launched:
                 return {"error": "Browser not launched"}
@@ -4660,7 +4660,7 @@ EXAMPLE:
         def handler(params: Dict[str, Any]) -> Dict[str, Any]:
             path = params.get("path")
             
-            from browser import get_browser, run_browser_async
+            from .browser import get_browser, run_browser_async
             browser = get_browser()
             if not browser.state.launched:
                 return {"error": "Browser not launched"}
@@ -4691,7 +4691,7 @@ EXAMPLE:
             if not selector:
                 return {"error": "selector is required"}
             
-            from browser import get_browser, run_browser_async
+            from .browser import get_browser, run_browser_async
             browser = get_browser()
             if not browser.state.launched:
                 return {"error": "Browser not launched"}
