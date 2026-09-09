@@ -212,6 +212,8 @@ class AsyncVexor:
         if self._skill_loader is None and SkillLoader and self.skill_path.exists():
             self._skill_loader = SkillLoader(self.skill_path)
             self._skill_loader.build_index()
+            # ponytail: warm up MiniLM + embeddings now so first stitch isn't 15s
+            self._skill_loader._ensure_semantic_index()
         return self._skill_loader
     
     @property
