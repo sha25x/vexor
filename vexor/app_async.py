@@ -688,23 +688,31 @@ GO NOW."""
                 cprint(("dim", "Usage: /model <number>"))
         
         elif command == 'tests':
-            # Show test case summary
+            # Show test case summary with verification status
             if self._session:
                 test_cases = self._session.memory_read("test_cases") or []
                 if test_cases:
-                    stats = {
-                        "pass": sum(1 for t in test_cases if t.get("status") == "pass"),
-                        "fail": sum(1 for t in test_cases if t.get("status") == "fail"),
-                        "pending": sum(1 for t in test_cases if t.get("status") in ("pending", "running")),
-                    }
+                    n_pass = sum(1 for t in test_cases if t.get("status") == "pass")
+                    n_fail = sum(1 for t in test_cases if t.get("status") == "fail")
+                    n_pend = sum(1 for t in test_cases if t.get("status") in ("pending", "running"))
+                    n_unverified = sum(1 for t in test_cases if not t.get("verified", True)
+                                       and t.get("status") in ("pass", "fail"))
                     cprint(("cyan", f"Test Cases ({len(test_cases)}):"))
-                    cprint(f"  ", ("green", f"✓ {stats['pass']}"), "  ", ("red", f"✗ {stats['fail']}"), "  ", ("dim", f"○ {stats['pending']}"))
+                    cprint(f"  ", ("green", f"pass {n_pass}"), "  ",
+                           ("red", f"fail {n_fail}"), "  ", ("dim", f"pending {n_pend}"))
+                    if n_unverified:
+                        cprint(("yellow", f"  {n_unverified} UNVERIFIED (no receipt — may be hallucinated)"))
                     cprint("")
                     for tc in test_cases[-15:]:
                         status = tc.get("status", "pending")
+                        verified = tc.get("verified", True)
                         icon = {"pass": "✓", "fail": "✗", "running": "◐", "pending": "○", "skipped": "−"}.get(status, "?")
                         color = {"pass": "green", "fail": "red", "running": "yellow"}.get(status, "dim")
-                        cprint(f"  ", (color, icon), f" {tc.get('name', '')[:50]}")
+                        # ponytail: ? suffix = unverified claim, operator knows at a glance
+                        tag = "?" if (status in ("pass", "fail") and not verified) else ""
+                        rid = tc.get("receipt_id", "")
+                        rid_hint = f"  [{rid}]" if rid else ""
+                        cprint(f"  ", (color, f"{icon}{tag}"), f" {tc.get('name', '')[:45]}{rid_hint}")
                 else:
                     cprint(("dim", "No test cases yet."))
             else:

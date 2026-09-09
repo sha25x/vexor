@@ -3339,21 +3339,27 @@ The Assessor runs periodically to review accumulated findings.
         LOG_TEST_DESCRIPTION = """Log a test case with its execution status.
 
 Use this to document what you're testing and the result. Failed tests should
-be followed up with log_potential_finding or report_vulnerability.
+be followed up with log_candidate_finding with the evidence.
 
 PARAMETERS:
 - name: Short test name (e.g., "IDOR on /api/users/{id}")
 - category: Test category (auth, idor, xss, sqli, ssrf, csrf, access_control, injection, crypto, config)
 - status: pending | running | pass | fail | skipped
 - endpoint: The endpoint/file being tested (optional)
+- receipt_id: REQUIRED for pass/fail — the receipt_id from http_request that proves the result
+- expected_status: The HTTP status you expected (e.g., 200, 401, 403)
+- actual_status: The HTTP status you actually got
 - notes: Additional notes about the test (optional)
+
+ANTI-HALLUCINATION: When status is 'pass' or 'fail', you MUST provide receipt_id.
+The operator can replay this receipt to verify your claim. Tests without receipts
+are flagged as unverified.
 
 WORKFLOW:
 1. Log test as 'running' when you start
-2. Update to 'pass' or 'fail' when complete
-3. If 'fail' → log_potential_finding with the evidence
-
-This helps track test coverage and results.
+2. Make the http_request, note the receipt_id from the response
+3. Update to 'pass' or 'fail' WITH the receipt_id
+4. If 'fail' → log_candidate_finding with the evidence
 """
         
         def handler(params: Dict[str, Any]) -> Dict[str, Any]:
@@ -3362,12 +3368,29 @@ This helps track test coverage and results.
             status = params.get("status", "pending")
             endpoint = params.get("endpoint")
             notes = params.get("notes")
+            receipt_id = params.get("receipt_id")
+            expected_status = params.get("expected_status")
+            actual_status = params.get("actual_status")
             
             if not name:
                 return {"error": "name is required"}
             
             if status not in ("pending", "running", "pass", "fail", "skipped"):
                 return {"error": "status must be: pending, running, pass, fail, or skipped"}
+            
+            # Anti-hallucination: require receipt_id for conclusive results
+            verified = True
+            if status in ("pass", "fail") and not receipt_id:
+                verified = False
+            
+            # Validate receipt_id actually exists
+            if receipt_id and self.receipt_store is not None:
+                r = self.receipt_store.get(receipt_id)
+                if not r:
+                    return {"error": f"receipt_id {receipt_id} not found — did you use http_request?"}
+                # Auto-fill actual_status from receipt if not provided
+                if not actual_status:
+                    actual_status = r.status
             
             # Generate test case ID
             tc_id = f"tc_{datetime.now().strftime('%H%M%S')}_{category[:5]}"
@@ -3379,6 +3402,10 @@ This helps track test coverage and results.
                 "status": status,
                 "endpoint": endpoint,
                 "notes": notes,
+                "receipt_id": receipt_id,
+                "expected_status": expected_status,
+                "actual_status": actual_status,
+                "verified": verified,
                 "timestamp": datetime.now().isoformat(),
             }
             
@@ -3411,11 +3438,18 @@ This helps track test coverage and results.
                     "pass": sum(1 for t in test_cases if t.get("status") == "pass"),
                     "fail": sum(1 for t in test_cases if t.get("status") == "fail"),
                     "pending": sum(1 for t in test_cases if t.get("status") in ("pending", "running")),
+                    "unverified": sum(1 for t in test_cases if not t.get("verified", True)),
                 }
                 
-                return {"logged": True, "id": tc_id, "stats": stats}
+                result = {"logged": True, "id": tc_id, "stats": stats}
+                if not verified:
+                    result["warning"] = "UNVERIFIED — no receipt_id. Use http_request and provide receipt_id to ground this claim."
+                return result
             
-            return {"logged": True, "id": tc_id, "warning": "No session"}
+            result = {"logged": True, "id": tc_id, "warning": "No session"}
+            if not verified:
+                result["warning"] = "UNVERIFIED — no receipt_id."
+            return result
         
         return Tool(
             name="log_test_case",
@@ -3440,6 +3474,18 @@ This helps track test coverage and results.
                     "endpoint": {
                         "type": "string",
                         "description": "Endpoint or file being tested"
+                    },
+                    "receipt_id": {
+                        "type": "string",
+                        "description": "Receipt ID from http_request proving the result. REQUIRED for pass/fail."
+                    },
+                    "expected_status": {
+                        "type": "integer",
+                        "description": "HTTP status you expected (e.g., 200, 401, 403)"
+                    },
+                    "actual_status": {
+                        "type": "integer",
+                        "description": "HTTP status you actually got (auto-filled from receipt if omitted)"
                     },
                     "notes": {
                         "type": "string",
