@@ -2,6 +2,9 @@
 """Vexor launcher — ./vxr (TUI) or ./vxr --cli (headless)"""
 import sys, os
 
+if sys.version_info < (3, 9):
+    sys.exit("Vexor requires Python 3.9+. You're running " + sys.version)
+
 # Ensure the repo root is on sys.path so `import vexor` works
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 

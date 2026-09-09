@@ -16,5 +16,8 @@ python-dotenv>=1.0.0
 # Optional: For future ChromaDB semantic search integration
 # chromadb>=0.4.0
 
+# CLI prompt
+prompt_toolkit>=3.0.0
+
 # Native terminal dashboard
 textual==8.2.7
