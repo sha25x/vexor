@@ -322,7 +322,9 @@ class VexorTUI(App):
             return
         self._finding_snapshot = snapshot
         view = self.query_one("#finding-list", ListView)
-        view.clear()
+        # ponytail: remove_children is synchronous, clear() returns AwaitRemove
+        # which causes DuplicateIds when appending in same sync frame
+        view.remove_children()
         sev_icon = {"critical": "🔴", "high": "🟠", "medium": "🟡", "low": "🟢", "info": "⚪"}
         for f in findings:
             icon = sev_icon.get(f.severity_estimate, "•")
@@ -333,7 +335,7 @@ class VexorTUI(App):
                 label = f"{icon} [dim]{title}[/dim]"
             else:
                 label = f"{icon} {title}"
-            view.append(ListItem(Label(label, markup=True), id=item_id))
+            view.mount(ListItem(Label(label, markup=True), id=item_id))
 
 
 if __name__ == "__main__":
