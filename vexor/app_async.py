@@ -1456,7 +1456,22 @@ GO NOW."""
                         parts.append(f"- [{f.severity_estimate}] {f.title} @ {f.endpoint}")
                     parts.append("DO NOT re-test these.")
         
-        # 3. Instructions
+        # 3. Test case results from prior runs
+        try:
+            test_cases = self._session.memory_read("test_cases") or []
+            concluded = [t for t in test_cases if t.get("status") in ("pass", "fail")]
+            if concluded:
+                parts.append(f"\n### Test Results ({len(concluded)} completed)")
+                for tc in concluded[-25:]:
+                    v = "" if tc.get("verified", True) else " UNVERIFIED"
+                    rid = f" [{tc.get('receipt_id')}]" if tc.get("receipt_id") else ""
+                    parts.append(f"- {tc['status'].upper()} {tc.get('name','')}"
+                                 f" -> {tc.get('actual_status','?')}{rid}{v}")
+                parts.append("DO NOT repeat these tests.")
+        except Exception:
+            pass
+
+        # 4. Instructions
         parts.append("\n### YOUR TASK NOW:")
         parts.append("Pick up where you left off. Do NOT re-test confirmed findings.")
         parts.append("If a finding is proven but not formally reported, use log_candidate_finding.")
