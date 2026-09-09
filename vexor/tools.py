@@ -352,22 +352,88 @@ class ToolRegistry:
         except Exception:
             return False
 
-    def _send_via_burp(self, method: str, url: str, headers: Dict[str, str],
-                       body: Optional[str], timeout: int) -> Optional[Dict[str, Any]]:
-        """Send request through Burp MCP-over-SSE. Returns result dict or None on failure.
+    def _call_burp_mcp(self, tool_name: str, arguments: Dict[str, Any],
+                       timeout: int = 30) -> Optional[str]:
+        """Call any Burp MCP tool via SSE + JSON-RPC. Returns raw text content or None.
 
-        Protocol: raw socket to Burp SSE → get session endpoint → POST JSON-RPC
-        → read result from SSE stream. ponytail: stdlib only, raw sockets because
+        ponytail: single transport for all Burp tools. Raw sockets because
         http.client chokes on chunked SSE.
         """
         import socket
+        burp_parsed = urllib.parse.urlparse(self._burp_url)
+        burp_host = burp_parsed.hostname or "127.0.0.1"
+        burp_port = burp_parsed.port or 9876
 
+        try:
+            # 1. SSE handshake → get session endpoint
+            sse_sock = socket.create_connection((burp_host, burp_port), timeout=timeout)
+            sse_sock.sendall(f"GET / HTTP/1.1\r\nHost: {burp_host}:{burp_port}\r\n\r\n".encode())
+            init_data = sse_sock.recv(4096).decode("utf-8", errors="ignore")
+            session_path = None
+            for line in init_data.split("\n"):
+                if line.startswith("data:"):
+                    session_path = line[5:].strip()
+                    break
+            if not session_path:
+                sse_sock.close()
+                return None
+
+            # 2. POST JSON-RPC
+            rpc_body = json.dumps({
+                "jsonrpc": "2.0", "id": 1,
+                "method": "tools/call",
+                "params": {"name": tool_name, "arguments": arguments}
+            })
+            post_sock = socket.create_connection((burp_host, burp_port), timeout=timeout)
+            post_sock.sendall((
+                f"POST {session_path} HTTP/1.1\r\n"
+                f"Host: {burp_host}:{burp_port}\r\n"
+                f"Content-Type: application/json\r\n"
+                f"Content-Length: {len(rpc_body)}\r\n"
+                f"\r\n{rpc_body}"
+            ).encode())
+            post_sock.recv(4096)
+            post_sock.close()
+
+            # 3. Read SSE result
+            # ponytail: SSE is chunked, so double-newline can be \r\n\r\n not \n\n
+            sse_sock.settimeout(timeout)
+            result_data = b""
+            while len(result_data) < 262144:
+                try:
+                    chunk = sse_sock.recv(4096)
+                    if not chunk:
+                        break
+                    result_data += chunk
+                    if b"data:" in result_data and (b"\n\n" in result_data or b"\r\n\r\n" in result_data):
+                        break
+                except socket.timeout:
+                    break
+            sse_sock.close()
+
+            # Parse JSON-RPC result from SSE (strip chunk framing)
+            text = result_data.decode("utf-8", errors="ignore")
+            for line in text.split("\n"):
+                line = line.strip()
+                if line.startswith("data:") and "{" in line:
+                    data = line[5:].strip()
+                    if data.startswith("{"):
+                        rpc_result = json.loads(data)
+                        content = rpc_result.get("result", {}).get("content", [])
+                        if content:
+                            return content[0].get("text", "")
+            return None
+        except Exception:
+            return None
+
+    def _send_via_burp(self, method: str, url: str, headers: Dict[str, str],
+                       body: Optional[str], timeout: int) -> Optional[Dict[str, Any]]:
+        """Send HTTP request through Burp. Delegates to _call_burp_mcp."""
         parsed = urllib.parse.urlparse(url)
         hostname = parsed.hostname or ""
         port = parsed.port or (443 if parsed.scheme == "https" else 80)
         uses_https = parsed.scheme == "https"
 
-        # Build raw HTTP/1.1 request for Burp to send
         path = parsed.path or "/"
         if parsed.query:
             path += "?" + parsed.query
@@ -378,122 +444,212 @@ class ToolRegistry:
         if body:
             raw += body
 
-        burp_parsed = urllib.parse.urlparse(self._burp_url)
-        burp_host = burp_parsed.hostname or "127.0.0.1"
-        burp_port = burp_parsed.port or 9876
+        response_text = self._call_burp_mcp("send_http1_request", {
+            "content": raw, "targetHostname": hostname,
+            "targetPort": port, "usesHttps": uses_https,
+        }, timeout)
+        if not response_text:
+            return None
 
-        try:
-            # 1. Open SSE connection, get session endpoint
-            sse_sock = socket.create_connection((burp_host, burp_port), timeout=timeout)
-            sse_sock.sendall(f"GET / HTTP/1.1\r\nHost: {burp_host}:{burp_port}\r\n\r\n".encode())
-            init_data = sse_sock.recv(4096).decode("utf-8", errors="ignore")
+        # Parse Burp's HttpRequestResponse format
+        resp_part = response_text
+        if "httpResponse=" in resp_part:
+            resp_part = resp_part.split("httpResponse=", 1)[1]
+            if ", messageAnnotations=" in resp_part:
+                resp_part = resp_part.split(", messageAnnotations=")[0]
 
-            session_path = None
-            for line in init_data.split("\n"):
-                if line.startswith("data:"):
-                    session_path = line[5:].strip()
-                    break
-            if not session_path:
-                sse_sock.close()
-                return None
-
-            # 2. POST JSON-RPC tool call on a separate connection
-            rpc_body = json.dumps({
-                "jsonrpc": "2.0", "id": 1,
-                "method": "tools/call",
-                "params": {
-                    "name": "send_http1_request",
-                    "arguments": {
-                        "content": raw, "targetHostname": hostname,
-                        "targetPort": port, "usesHttps": uses_https,
-                    }
-                }
-            })
-            post_sock = socket.create_connection((burp_host, burp_port), timeout=timeout)
-            post_req = (f"POST {session_path} HTTP/1.1\r\n"
-                        f"Host: {burp_host}:{burp_port}\r\n"
-                        f"Content-Type: application/json\r\n"
-                        f"Content-Length: {len(rpc_body)}\r\n"
-                        f"\r\n{rpc_body}")
-            post_sock.sendall(post_req.encode())
-            post_sock.recv(4096)  # drain response
-            post_sock.close()
-
-            # 3. Read result from SSE stream
-            sse_sock.settimeout(timeout)
-            result_data = b""
-            while len(result_data) < 262144:
-                try:
-                    chunk = sse_sock.recv(4096)
-                    if not chunk:
-                        break
-                    result_data += chunk
-                    # SSE events end with double-newline; look for data: line
-                    if b"data:" in result_data and b"\n\n" in result_data:
-                        break
-                except socket.timeout:
-                    break
-            sse_sock.close()
-
-            # Parse SSE event for JSON-RPC result
-            text = result_data.decode("utf-8", errors="ignore")
-            data_line = ""
-            for line in text.split("\n"):
-                line = line.strip()
-                if line.startswith("data:"):
-                    candidate = line[5:].strip()
-                    if candidate.startswith("{"):
-                        data_line = candidate
-                        break
-
-            if not data_line:
-                return None
-
-            rpc_result = json.loads(data_line)
-            content = rpc_result.get("result", {}).get("content", [])
-            if not content:
-                return None
-
-            response_text = content[0].get("text", "") if content else ""
-            if not response_text:
-                return None
-
-            # Parse Burp's response format:
-            # "HttpRequestResponse{httpRequest=..., httpResponse=..., messageAnnotations=...}"
-            resp_part = response_text
-            if "httpResponse=" in resp_part:
-                resp_part = resp_part.split("httpResponse=", 1)[1]
-                if ", messageAnnotations=" in resp_part:
-                    resp_part = resp_part.split(", messageAnnotations=")[0]
-
-            status_code = 0
-            resp_headers = {}
-            resp_body = ""
-            if resp_part.startswith("HTTP/"):
-                parts = resp_part.split("\r\n\r\n", 1)
-                header_block = parts[0]
-                resp_body = parts[1] if len(parts) > 1 else ""
-                header_lines_list = header_block.split("\r\n")
-                if header_lines_list:
+        status_code = 0
+        resp_headers = {}
+        resp_body = ""
+        if resp_part.startswith("HTTP/"):
+            parts = resp_part.split("\r\n\r\n", 1)
+            header_block = parts[0]
+            resp_body = parts[1] if len(parts) > 1 else ""
+            for i, hl in enumerate(header_block.split("\r\n")):
+                if i == 0:
                     try:
-                        status_code = int(header_lines_list[0].split(" ", 2)[1])
+                        status_code = int(hl.split(" ", 2)[1])
                     except (IndexError, ValueError):
                         pass
-                    for hl in header_lines_list[1:]:
-                        if ": " in hl:
-                            k, v = hl.split(": ", 1)
-                            resp_headers[k] = v
+                elif ": " in hl:
+                    k, v = hl.split(": ", 1)
+                    resp_headers[k] = v
 
-            return {
-                "status": status_code,
-                "headers": resp_headers,
-                "body": resp_body,
-                "url": url,
-                "via": "burp",
-            }
+        return {
+            "status": status_code, "headers": resp_headers,
+            "body": resp_body, "url": url, "via": "burp",
+        }
 
-        except Exception:
-            return None
+    def _build_burp_mcp_tools(self) -> List[Tool]:
+        """Hardcoded Burp MCP tools for cold-start. Returns list of Tool objects.
+
+        ponytail: tool defs are static, handlers close over _call_burp_mcp.
+        Only high-value tools — skip encoding utils (stdlib), config setters,
+        editor manipulation.
+        """
+        tools = []
+
+        # ── Scanner Issues ──
+        def _scanner_issues(params):
+            text = self._call_burp_mcp("get_scanner_issues", {
+                "count": params.get("count", 50),
+                "offset": params.get("offset", 0),
+            })
+            return {"result": text} if text else {"error": "Burp scanner unavailable"}
+
+        tools.append(Tool(
+            name="burp_scanner_issues",
+            description="Get issues found by Burp's passive/active scanner. Free vuln intel — check this before manual testing.",
+            input_schema={
+                "type": "object",
+                "properties": {
+                    "count": {"type": "integer", "description": "Max issues to return (default 50)"},
+                    "offset": {"type": "integer", "description": "Pagination offset (default 0)"},
+                },
+            },
+            handler=_scanner_issues,
+        ))
+
+        # ── Proxy History ──
+        def _proxy_history(params):
+            text = self._call_burp_mcp("get_proxy_http_history", {
+                "count": params.get("count", 50),
+                "offset": params.get("offset", 0),
+            })
+            return {"result": text} if text else {"error": "Burp proxy history unavailable"}
+
+        tools.append(Tool(
+            name="burp_proxy_history",
+            description="Get recent items from Burp proxy history. Useful during recon to see what traffic has been captured.",
+            input_schema={
+                "type": "object",
+                "properties": {
+                    "count": {"type": "integer", "description": "Max items (default 50)"},
+                    "offset": {"type": "integer", "description": "Pagination offset (default 0)"},
+                },
+            },
+            handler=_proxy_history,
+        ))
+
+        # ── Proxy History Regex ──
+        def _proxy_history_regex(params):
+            text = self._call_burp_mcp("get_proxy_http_history_regex", {
+                "count": params.get("count", 50),
+                "offset": params.get("offset", 0),
+                "regex": params.get("regex", ".*"),
+            })
+            return {"result": text} if text else {"error": "Burp proxy history unavailable"}
+
+        tools.append(Tool(
+            name="burp_proxy_history_regex",
+            description="Search Burp proxy history with a regex filter. Find specific endpoints or response patterns.",
+            input_schema={
+                "type": "object",
+                "properties": {
+                    "regex": {"type": "string", "description": "Java regex to filter history"},
+                    "count": {"type": "integer", "description": "Max items (default 50)"},
+                    "offset": {"type": "integer", "description": "Pagination offset (default 0)"},
+                },
+                "required": ["regex"],
+            },
+            handler=_proxy_history_regex,
+        ))
+
+        # ── Collaborator: Generate Payload ──
+        def _collab_generate(params):
+            text = self._call_burp_mcp("generate_collaborator_payload", {
+                "customData": params.get("custom_data", ""),
+            })
+            return {"result": text} if text else {"error": "Burp Collaborator unavailable"}
+
+        tools.append(Tool(
+            name="burp_collaborator_generate",
+            description="Generate a Burp Collaborator payload URL for OOB testing (SSRF, blind XXE, blind SQLi). Inject this into requests, then poll with burp_collaborator_poll.",
+            input_schema={
+                "type": "object",
+                "properties": {
+                    "custom_data": {"type": "string", "description": "Optional tag to identify this payload"},
+                },
+            },
+            handler=_collab_generate,
+        ))
+
+        # ── Collaborator: Poll Interactions ──
+        def _collab_poll(params):
+            text = self._call_burp_mcp("get_collaborator_interactions", {
+                "payloadId": params.get("payload_id", ""),
+            })
+            return {"result": text} if text else {"error": "No interactions or Collaborator unavailable"}
+
+        tools.append(Tool(
+            name="burp_collaborator_poll",
+            description="Poll Burp Collaborator for OOB interactions (DNS, HTTP, SMTP). Use after injecting a collaborator payload.",
+            input_schema={
+                "type": "object",
+                "properties": {
+                    "payload_id": {"type": "string", "description": "Payload ID from burp_collaborator_generate"},
+                },
+            },
+            handler=_collab_poll,
+        ))
+
+        # ── Create Repeater Tab ──
+        def _repeater(params):
+            text = self._call_burp_mcp("create_repeater_tab", {
+                "content": params.get("content", ""),
+                "targetHostname": params.get("target_hostname", ""),
+                "targetPort": params.get("target_port", 443),
+                "usesHttps": params.get("uses_https", True),
+                "tabName": params.get("tab_name", ""),
+            })
+            return {"result": text or "Sent to Repeater"}
+
+        tools.append(Tool(
+            name="burp_create_repeater",
+            description="Send a raw HTTP request to Burp Repeater for manual operator investigation. Use when you find something interesting the operator should explore.",
+            input_schema={
+                "type": "object",
+                "properties": {
+                    "content": {"type": "string", "description": "Raw HTTP request (with \\r\\n line endings)"},
+                    "target_hostname": {"type": "string", "description": "Target host"},
+                    "target_port": {"type": "integer", "description": "Target port (default 443)"},
+                    "uses_https": {"type": "boolean", "description": "Use HTTPS (default true)"},
+                    "tab_name": {"type": "string", "description": "Name for the Repeater tab"},
+                },
+                "required": ["content", "target_hostname"],
+            },
+            handler=_repeater,
+        ))
+
+        # ── Send to Intruder ──
+        def _intruder(params):
+            text = self._call_burp_mcp("send_to_intruder", {
+                "content": params.get("content", ""),
+                "targetHostname": params.get("target_hostname", ""),
+                "targetPort": params.get("target_port", 443),
+                "usesHttps": params.get("uses_https", True),
+                "tabName": params.get("tab_name", ""),
+            })
+            return {"result": text or "Sent to Intruder"}
+
+        tools.append(Tool(
+            name="burp_send_to_intruder",
+            description="Send a raw HTTP request to Burp Intruder for fuzzing. Mark payload positions with \u00a7 markers.",
+            input_schema={
+                "type": "object",
+                "properties": {
+                    "content": {"type": "string", "description": "Raw HTTP request with \u00a7payload\u00a7 markers"},
+                    "target_hostname": {"type": "string", "description": "Target host"},
+                    "target_port": {"type": "integer", "description": "Target port (default 443)"},
+                    "uses_https": {"type": "boolean", "description": "Use HTTPS (default true)"},
+                    "tab_name": {"type": "string", "description": "Name for the Intruder tab"},
+                },
+                "required": ["content", "target_hostname"],
+            },
+            handler=_intruder,
+        ))
+
+        return tools
 
     def _send_request(self, method: str, url: str, headers: Dict[str, str] = None,
                       body: str = None, follow_redirects: bool = True,
@@ -645,6 +801,10 @@ class ToolRegistry:
         # Burp Suite integration tools
         tools["burp_import_history"] = self._build_burp_import_tool()
         tools["burp_send_request"] = self._build_burp_send_request_tool()
+        # Hardcoded Burp MCP tools — cold-start, always available when Burp is up
+        if self._burp_available:
+            for t in self._build_burp_mcp_tools():
+                tools[t.name] = t
         
         # Strategic brain tool - threat modeling and engagement planning
         tools["think"] = self._build_think_tool()
