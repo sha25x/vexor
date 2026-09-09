@@ -319,12 +319,23 @@ class VexorTUI(App):
         if snapshot == self._finding_snapshot:
             return
         self._finding_snapshot = snapshot
+        
         view = self.query_one("#finding-list", ListView)
-        # ponytail: remove_children is synchronous, clear() returns AwaitRemove
-        # which causes DuplicateIds when appending in same sync frame
-        view.remove_children()
+        
+        # ponytail: get current widget IDs to avoid duplicates
+        existing_ids = {child.id for child in view.children}
+        new_ids = {f.id for f in findings}
+        
+        # Remove widgets that are no longer in findings
+        for child in list(view.children):
+            if child.id not in new_ids:
+                child.remove()
+        
+        # Add new findings (skip if already exists)
         sev_icon = {"critical": "🔴", "high": "🟠", "medium": "🟡", "low": "🟢", "info": "⚪"}
         for f in findings:
+            if f.id in existing_ids:
+                continue  # already mounted
             icon = sev_icon.get(f.severity_estimate, "•")
             title = _esc(f.title[:28])
             if f.status.value == "dismissed":
