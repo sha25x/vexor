@@ -1674,12 +1674,30 @@ WORKFLOW per endpoint per skill:
 After each batch, check: "What endpoints and skills have I NOT tested yet?"
 Use skill action="suggest" to find skills you missed based on current findings.
 
+### Step 4: Browser validation for client-side findings
+XSS, CSRF, DOM issues, and client-side crypto MUST be validated in the browser.
+Do NOT report these based on http_request output alone — the response body
+containing a payload does NOT prove it executes.
+
+WORKFLOW for client-side:
+1. http_request with payload → get receipt_id (proves reflection/injection)
+2. browser_navigate to the same URL or browser_execute the JS
+3. Confirm execution: alert fired, DOM changed, cookie exfiltrated, form submitted
+4. ONLY THEN log_test_case with browser_verified=true
+
+Tools: browser_launch → browser_navigate → browser_execute (run JS to confirm)
+       browser_content (read rendered DOM), browser_screenshot (visual proof)
+
+This applies to: xss, csrf, crypto categories. The tool will REJECT these
+without browser_verified=true.
+
 DO NOT:
 - Skip an endpoint because it "looks safe"
 - Stop after finding one vuln on an endpoint — test ALL applicable skills
 - Move on without logging the test case (pass or fail)
 - Guess payloads — load the skill first
 - Freestyle or brainstorm — load skill, read checklist, execute
+- Report client-side vulns without browser validation
 
 CRITICAL: Check the CONTEXT DIGEST injected every 3 iterations. It shows how
 many endpoints still have ZERO attack tests. You are NOT done until that count

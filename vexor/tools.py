@@ -3751,7 +3751,17 @@ WORKFLOW:
                 # Auto-fill actual_status from receipt if not provided
                 if not actual_status:
                     actual_status = r.status
-            
+
+            # ponytail: client-side categories need browser validation, not just http_request
+            _CLIENT_SIDE = {"xss", "csrf", "crypto"}
+            browser_verified = params.get("browser_verified", False)
+            if category in _CLIENT_SIDE and status == "fail" and not browser_verified:
+                return {
+                    "error": f"Client-side finding ({category}) requires browser validation. "
+                    "Use browser_execute or browser_navigate to confirm the behavior "
+                    "renders/executes in the DOM, then re-log with browser_verified=true."
+                }
+
             # Generate test case ID
             tc_id = f"tc_{datetime.now().strftime('%H%M%S')}_{category[:5]}"
             
@@ -3850,6 +3860,10 @@ WORKFLOW:
                     "notes": {
                         "type": "string",
                         "description": "Additional notes"
+                    },
+                    "browser_verified": {
+                        "type": "boolean",
+                        "description": "Set true for client-side findings (xss, csrf, crypto) after confirming via browser_execute/browser_navigate. Required for fail status on these categories."
                     }
                 },
                 "required": ["name", "category", "status"]
