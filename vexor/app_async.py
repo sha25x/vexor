@@ -797,6 +797,32 @@ GO NOW."""
         elif command == 'verify':
             self._verify_finding(args.strip() if args else "")
         
+        elif command == 'report':
+            # Directly extract findings from memory and write markdown — no LLM needed
+            target = args.strip() if args else self._target or "unknown"
+            try:
+                from .reporter import generate_report_tool
+            except ImportError:
+                from reporter import generate_report_tool
+
+            result = generate_report_tool(
+                session=self._session,
+                target=target,
+                formats=["md"],
+                finding_store=self._finding_store,
+                budget=self._budget,
+                credential_store=self._credential_store,
+                structured_context=self._structured_context,
+                receipt_store=self._receipt_store,
+            )
+            if "error" in result:
+                cprint(("red", f"Report failed: {result['error']}"))
+            else:
+                md_path = result.get("files", {}).get("md", "")
+                summary = result.get("summary", {})
+                cprint(("green", f"Report saved: {md_path}"))
+                cprint(("dim", f"  Confirmed: {summary.get('confirmed_findings',0)}  Dismissed: {summary.get('dismissed_findings',0)}  Risk: {summary.get('risk_level','?')}"))
+
         elif command == 'phase':
             if not self._structured_context:
                 cprint(("dim", "No structured context active."))
@@ -848,6 +874,7 @@ GO NOW."""
         cprint("  /tests            Show test case summary")
         cprint("  /pending          Show potential findings awaiting assessment")
         cprint("  /assess           Run assessor to review pending findings")
+        cprint("  /report [target]  Generate pentest report (switches to report phase)")
         cprint("")
         cprint(("bold", "Session:"))
         cprint("  /new [title]      Create new session (clears previous)")
