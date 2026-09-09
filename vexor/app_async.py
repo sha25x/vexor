@@ -54,6 +54,12 @@ def set_output_listener(listener: Optional[Callable[[tuple], None]]):
     _output_listener = listener
 
 
+def _escape_markup(text: str) -> str:
+    """Escape Rich markup characters in text to prevent MarkupError."""
+    # Rich uses [ ] for markup; escape them so literal brackets render correctly
+    return str(text).replace("[", r"\[").replace("]", r"\]")
+
+
 def cprint(*parts):
     """Print colored output using rich (copyable text) or fallback to plain print."""
     if _output_listener:
@@ -72,9 +78,11 @@ def cprint(*parts):
                     'dim': 'dim', 'gray': 'dim', 'bold': 'bold', 'white': 'white',
                 }
                 style = style_map.get(color, color)
-                text_parts.append(f"[{style}]{text}[/{style}]")
+                # Escape text to prevent MarkupError from literal [ ] in content
+                escaped = _escape_markup(text)
+                text_parts.append(f"[{style}]{escaped}[/{style}]")
             else:
-                text_parts.append(str(part))
+                text_parts.append(_escape_markup(str(part)))
         _console.print("".join(text_parts), highlight=False)
     else:
         # Fallback: plain print (always copyable)
