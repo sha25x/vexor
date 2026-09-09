@@ -203,12 +203,16 @@ class VexorTUI(App):
         cost = s["total_cost_usd"]
         tok_in = s["total_input_tokens"]
         tok_out = s["total_output_tokens"]
+        c_read = s.get("cache_read_tokens", 0)
+        c_write = s.get("cache_write_tokens", 0)
         calls = s["call_count"]
-        model = s["model_id"].split(".")[-1][:24]  # trim prefix noise
+        model = s["model_id"].split(".")[-1][:24]
+        cache_line = f"  cache  {c_read:,}r / {c_write:,}w\n" if c_read or c_write else ""
         self.query_one("#cost-text", Static).update(
             f"[bold green]${cost:.4f}[/bold green]\n"
             f"  in  {tok_in:,}\n"
             f"  out {tok_out:,}\n"
+            f"{cache_line}"
             f"  calls {calls}\n"
             f"  {model}"
         )

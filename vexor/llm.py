@@ -111,7 +111,7 @@ class LLMConfig:
     max_retries: int = 3
     timeout: int = 300  # 5 minutes for complex analysis
     
-    # Cost tracking
+    # Cost tracking (includes prompt caching)
     track_costs: bool = True
     
     @classmethod
@@ -205,9 +205,11 @@ class BedrockLLM:
         else:
             raise RuntimeError("No authentication method available. Need API key or boto3.")
         
-        # Cost tracking
+        # Cost tracking (includes prompt caching)
         self.total_input_tokens = 0
         self.total_output_tokens = 0
+        self.total_cache_read_tokens = 0
+        self.total_cache_write_tokens = 0
         self.total_cost = 0.0
         self.call_count = 0
     
@@ -237,10 +239,7 @@ class BedrockLLM:
                 
                 # Track usage
                 usage = result.get('usage', {})
-                self._track_usage(
-                    usage.get('input_tokens', 0),
-                    usage.get('output_tokens', 0)
-                )
+                self._track_usage(usage)
                 self.call_count += 1
                 
                 return result
@@ -447,10 +446,7 @@ class BedrockLLM:
                 # Track usage at end
                 usage = chunk.get("usage", {})
                 if usage:
-                    self._track_usage(
-                        usage.get("input_tokens", 0),
-                        usage.get("output_tokens", 0)
-                    )
+                    self._track_usage(usage)
     
     def _invoke(
         self,
@@ -487,10 +483,7 @@ class BedrockLLM:
             
             # Track usage
             usage = result.get("usage", {})
-            self._track_usage(
-                usage.get("input_tokens", 0),
-                usage.get("output_tokens", 0)
-            )
+            self._track_usage(usage)
             
             self.call_count += 1
             
@@ -556,32 +549,48 @@ class BedrockLLM:
         
         return text
     
-    def _track_usage(self, input_tokens: int, output_tokens: int):
-        """Track token usage and costs."""
+    def _track_usage(self, usage: dict):
+        """Track token usage and costs including prompt caching."""
+        input_tokens = usage.get("input_tokens", 0)
+        output_tokens = usage.get("output_tokens", 0)
+        cache_read = usage.get("cache_read_input_tokens", 0)
+        cache_write = usage.get("cache_creation_input_tokens", 0)
+
         self.total_input_tokens += input_tokens
         self.total_output_tokens += output_tokens
-        
+        self.total_cache_read_tokens += cache_read
+        self.total_cache_write_tokens += cache_write
+
         if self.config.track_costs:
-            pricing = self.PRICING.get(self.config.model_id, {"input": 3.0, "output": 15.0})
-            input_cost = (input_tokens / 1_000_000) * pricing["input"]
-            output_cost = (output_tokens / 1_000_000) * pricing["output"]
-            self.total_cost += input_cost + output_cost
-    
+            p = self.PRICING.get(self.config.model_id, {"input": 3.0, "output": 15.0})
+            # Non-cached input tokens = total input - cache_read (already counted)
+            # Cache reads are 10% of input price, cache writes are 125% of input price
+            regular_input = max(0, input_tokens - cache_read)
+            self.total_cost += (
+                (regular_input / 1_000_000) * p["input"]
+                + (cache_read / 1_000_000) * p["input"] * 0.1
+                + (cache_write / 1_000_000) * p["input"] * 1.25
+                + (output_tokens / 1_000_000) * p["output"]
+            )
+
     def get_usage_stats(self) -> Dict[str, Any]:
         """Get usage statistics."""
         return {
             "total_input_tokens": self.total_input_tokens,
             "total_output_tokens": self.total_output_tokens,
-            "total_tokens": self.total_input_tokens + self.total_output_tokens,
+            "cache_read_tokens": self.total_cache_read_tokens,
+            "cache_write_tokens": self.total_cache_write_tokens,
             "total_cost_usd": round(self.total_cost, 4),
             "call_count": self.call_count,
             "model_id": self.config.model_id,
         }
-    
+
     def reset_usage(self):
         """Reset usage tracking."""
         self.total_input_tokens = 0
         self.total_output_tokens = 0
+        self.total_cache_read_tokens = 0
+        self.total_cache_write_tokens = 0
         self.total_cost = 0.0
         self.call_count = 0
 
