@@ -102,5 +102,50 @@ class TestBurpSendRequestFallback(unittest.TestCase):
         self.assertIn("/login", call_args[1]["url"])
 
 
+class TestBurpSendRequestBodyForwarding(unittest.TestCase):
+    """Regression: body and headers must be forwarded to _send_via_burp."""
+
+    def test_body_forwarded_to_burp(self):
+        tr = ToolRegistry(config={})
+        tr._burp_available = True
+
+        captured = {}
+        def fake_send_via_burp(method, url, headers, body, timeout):
+            captured.update(method=method, url=url, headers=headers, body=body)
+            return {"status": 200, "headers": {}, "body": "ok", "url": url, "via": "burp"}
+
+        with patch.object(tr, "_send_via_burp", side_effect=fake_send_via_burp):
+            tool = tr.get_tool("burp_send_request")
+            tool.handler({
+                "content": "POST /api/orders HTTP/1.1\r\nHost: shop.test\r\nContent-Type: application/json\r\n\r\n{\"item\":1,\"qty\":5}",
+                "target_hostname": "shop.test",
+                "target_port": 443,
+                "uses_https": True,
+            })
+
+        self.assertEqual(captured["method"], "POST")
+        self.assertEqual(captured["body"], '{"item":1,"qty":5}')
+        self.assertEqual(captured["headers"]["Content-Type"], "application/json")
+        self.assertEqual(captured["headers"]["Host"], "shop.test")
+
+    def test_no_body_sends_none(self):
+        tr = ToolRegistry(config={})
+        tr._burp_available = True
+
+        captured = {}
+        def fake_send_via_burp(method, url, headers, body, timeout):
+            captured.update(body=body)
+            return {"status": 200, "headers": {}, "body": "ok", "url": url, "via": "burp"}
+
+        with patch.object(tr, "_send_via_burp", side_effect=fake_send_via_burp):
+            tool = tr.get_tool("burp_send_request")
+            tool.handler({
+                "content": "GET /health HTTP/1.1\r\nHost: shop.test\r\n\r\n",
+                "target_hostname": "shop.test",
+            })
+
+        self.assertIsNone(captured["body"])
+
+
 if __name__ == "__main__":
     unittest.main()

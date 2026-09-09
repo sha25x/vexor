@@ -3053,48 +3053,39 @@ skills below as your methodology reference. Follow the confirmation protocol str
                 return budget_err
             
             scheme = "https" if uses_https else "http"
-            req_method = content.split()[0] if content.split() else "GET"
-            
-            # Try Burp MCP first — reuse _send_via_burp which speaks SSE
-            if self._burp_available:
-                # Extract path from raw request for the URL
-                first_line_b = content.split("\r\n")[0] if "\r\n" in content else content.split("\n")[0]
-                parts_b = first_line_b.split()
-                path_b = parts_b[1] if len(parts_b) >= 2 else "/"
-                burp_url = f"{scheme}://{target_hostname}:{target_port}{path_b}"
-                burp_result = self._send_via_burp(req_method, burp_url, {}, None, 60)
-                if burp_result is not None:
-                    return self._capture_receipt(
-                        burp_result, req_method, burp_url,
-                        {}, None, "burp_send_request")
-            
-            # Fallback: parse raw HTTP request, send via requests lib
-            # Extract path from first line: "GET /path HTTP/1.1"
-            first_line = content.split("\r\n")[0] if "\r\n" in content else content.split("\n")[0]
-            parts = first_line.split()
-            path = parts[1] if len(parts) >= 2 else "/"
-            fallback_url = f"{scheme}://{target_hostname}:{target_port}{path}"
-            
-            # Parse headers from raw request
+            sep = "\r\n" if "\r\n" in content else "\n"
+            dsep = sep + sep
+            first_line = content.split(sep)[0]
+            fl_parts = first_line.split()
+            req_method = fl_parts[0] if fl_parts else "GET"
+            path = fl_parts[1] if len(fl_parts) >= 2 else "/"
+            req_url = f"{scheme}://{target_hostname}:{target_port}{path}"
+
+            # Parse headers and body from raw request — shared by both paths
             raw_headers = {}
-            header_section = content.split("\r\n\r\n")[0] if "\r\n\r\n" in content else content.split("\n\n")[0]
-            for line in header_section.split("\r\n" if "\r\n" in header_section else "\n")[1:]:
+            header_section = content.split(dsep)[0] if dsep in content else content
+            for line in header_section.split(sep)[1:]:
                 if ": " in line:
                     k, v = line.split(": ", 1)
                     raw_headers[k] = v
-            
-            # Parse body
-            raw_body = None
-            if "\r\n\r\n" in content:
-                raw_body = content.split("\r\n\r\n", 1)[1] or None
-            elif "\n\n" in content:
-                raw_body = content.split("\n\n", 1)[1] or None
-            
-            result = make_request(method=req_method, url=fallback_url, headers=raw_headers,
+            raw_body = content.split(dsep, 1)[1] if dsep in content else None
+            if raw_body == "":
+                raw_body = None
+
+            # Try Burp MCP first
+            if self._burp_available:
+                burp_result = self._send_via_burp(req_method, req_url, raw_headers, raw_body, 60)
+                if burp_result is not None:
+                    return self._capture_receipt(
+                        burp_result, req_method, req_url,
+                        raw_headers, raw_body, "burp_send_request")
+
+            # Fallback: send via requests lib
+            result = make_request(method=req_method, url=req_url, headers=raw_headers,
                                   body=raw_body, timeout=60)
             result["via"] = "fallback"
             result["message"] = "Burp unavailable — sent via requests lib"
-            return self._capture_receipt(result, req_method, fallback_url, raw_headers, raw_body,
+            return self._capture_receipt(result, req_method, req_url, raw_headers, raw_body,
                                          "burp_send_request")
         
         return Tool(
