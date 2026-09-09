@@ -1847,10 +1847,9 @@ The operator will review findings and /dismiss any false positives.
 
         return "\n".join(lines)
 
-    # ponytail: static skill lists per phase. No dynamic search needed —
-    # recon always wants these, exploit loads dynamically via coverage gap.
-    _PHASE_SKILLS = {
-        "recon": ["recon-methodology", "wstg-recon-config", "wstg-info-01", "wstg-info-02"],
+    # Search queries per phase — fed to _skills_for_category (same as exploit).
+    _PHASE_SKILL_QUERIES = {
+        "recon": ["reconnaissance", "information gathering", "fingerprinting", "enumeration"],
     }
 
     def _phase_prompt(self) -> str:
@@ -1860,14 +1859,20 @@ The operator will review findings and /dismiss any false positives.
         return self._PHASE_PROMPTS.get(phase, "")
 
     def _phase_skill_block(self) -> str:
-        """Embed phase-specific skills into prompt. Recon gets skills upfront."""
+        """Search skill_loader for phase-relevant skills, embed them."""
         if not self._structured_context:
             return ""
-        phase = self._structured_context.current_phase
-        names = self._PHASE_SKILLS.get(phase, [])
-        if not names:
+        queries = self._PHASE_SKILL_QUERIES.get(self._structured_context.current_phase, [])
+        if not queries:
             return ""
-        return self._build_skill_block(names)
+        names = []
+        for q in queries:
+            names.extend(self._skills_for_category(q, limit=2))
+        # dedupe, cap, skip already-injected
+        fresh = list(dict.fromkeys(n for n in names if n not in self._injected_skills))
+        if not fresh:
+            return ""
+        return self._build_skill_block(fresh[:4])
     
     def _summarize_params(self, tool_name: str, params: dict) -> str:
         """Get a concise summary of tool params for display."""
