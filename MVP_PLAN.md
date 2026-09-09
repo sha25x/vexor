@@ -5,8 +5,8 @@
 Ship a **supervised assistant for authorized web/API security assessments**.
 
 The operator defines scope and budget. Vexor performs bounded, scope-checked
-testing and produces evidence-backed **candidate findings**. Only an operator
-can confirm or dismiss a finding.
+testing and produces evidence-backed findings that are filed immediately.
+The operator can `/dismiss` any false positive.
 
 Not in this MVP:
 

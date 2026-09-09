@@ -569,18 +569,31 @@ GO NOW."""
                 cprint(("dim", "Current target: "), self._target or "not set")
         
         elif command in ('vulns', 'v', 'findings'):
+            shown = False
+            if self._finding_store:
+                confirmed = self._finding_store.list_by_status(FindingStatus.CONFIRMED)
+                dismissed = self._finding_store.list_by_status(FindingStatus.DISMISSED)
+                if confirmed:
+                    cprint(("cyan", f"Filed findings ({len(confirmed)}):"))
+                    for f in confirmed:
+                        sev_color = {"critical": "red", "high": "red", "medium": "yellow"}.get(f.severity_estimate, "green")
+                        cprint(f"  ", (sev_color, f"{f.severity_estimate.upper():8}"), f" {f.id}  {f.title}")
+                    shown = True
+                if dismissed:
+                    cprint(("dim", f"Dismissed ({len(dismissed)}):"))
+                    for f in dismissed:
+                        cprint(("dim", f"  ~~{f.title}~~ — {f.dismiss_reason or 'no reason'}"))
+                    shown = True
             if self._session:
                 vulns = self._session.get_vulnerabilities()
                 if vulns:
+                    cprint(("cyan", f"Legacy findings ({len(vulns)}):"))
                     for v in vulns[:20]:
-                        if v.severity in ('critical', 'high'):
-                            cprint("  ", ("red", f"{v.severity.upper():8}"), f" {v.title}")
-                        elif v.severity == 'medium':
-                            cprint("  ", ("yellow", f"{v.severity.upper():8}"), f" {v.title}")
-                        else:
-                            cprint("  ", ("green", f"{v.severity.upper():8}"), f" {v.title}")
-                else:
-                    cprint(("dim", "No findings yet."))
+                        sev_color = "red" if v.severity in ('critical', 'high') else ("yellow" if v.severity == 'medium' else "green")
+                        cprint("  ", (sev_color, f"{v.severity.upper():8}"), f" {v.title}")
+                    shown = True
+            if not shown:
+                cprint(("dim", "No findings yet."))
         
         elif command == 'assess':
             # Run vulnerability assessor on pending findings
@@ -772,33 +785,45 @@ GO NOW."""
         cprint(("bold", "Vexor Help"))
         cprint(("cyan", "═" * 50))
         cprint("")
-        cprint(("bold", "Commands:"))
+        cprint(("bold", "Engagement:"))
+        cprint("  /engage <file>    Load engagement config (scope, budget, creds)")
         cprint("  /target <domain>  Set target and start pentest")
-        cprint("  /model [name]     Show/switch model (opus, sonnet)")
+        cprint("  /phase [phase]    Show/set phase (recon -> exploit -> report)")
+        cprint("")
+        cprint(("bold", "Findings:"))
+        cprint("  /vulns            List all filed and dismissed findings")
+        cprint("  /finding <id>     Show finding detail (evidence, receipts)")
+        cprint("  /dismiss <id> <r> Dismiss a finding as false positive")
+        cprint("  /verify <id>      Replay-verify a finding (neg control + 2 replays)")
+        cprint("")
+        cprint(("bold", "Assessment:"))
+        cprint("  /tests            Show test case summary")
+        cprint("  /pending          Show potential findings awaiting assessment")
+        cprint("  /assess           Run assessor to review pending findings")
+        cprint("")
+        cprint(("bold", "Session:"))
         cprint("  /new [title]      Create new session (clears previous)")
         cprint("  /sessions         List sessions for current project")
         cprint("  /load <id>        Load a specific session by ID")
         cprint("  /project [name]   Show/switch project (auto-loads last session)")
-        cprint("  /vulns            Show filed findings")
-        cprint("  /finding <id>     Show finding detail")
-        cprint("  /dismiss <id> <r> Dismiss a finding with reason")
-        cprint("  /verify <id>      Replay-verify a finding (neg control + 2 positive replays)")
-        cprint("  /phase [phase]    Show/set phase (recon -> exploit -> report)")
-        cprint("  /tests            Show test case summary")
-        cprint("  /pending          Show potential findings awaiting assessment")
-        cprint("  /assess           Run assessor to review pending findings")
-        cprint("  /engage <file>    Load engagement config (scope, budget, creds)")
+        cprint("  /model [name]     Show/switch model (opus, sonnet)")
+        cprint("  /status           Show engagement status, budget, findings count")
+        cprint("")
+        cprint(("bold", "Control:"))
         cprint("  /stop             Stop running agent")
         cprint("  /clear            Clear screen")
         cprint("  /quit             Exit")
         cprint("")
-        cprint(("bold", "Session Persistence:"))
-        cprint("  Sessions are automatically saved and restored per project.")
-        cprint("  Target and memory are preserved across restarts.")
+        cprint(("bold", "Aliases:"))
+        cprint("  /h, /?            Help")
+        cprint("  /q, /exit         Quit")
+        cprint("  /n                New session")
+        cprint("  /v, /findings     Same as /vulns")
+        cprint("  /proj             Same as /project")
+        cprint("  /engagement       Same as /engage")
         cprint("")
         cprint(("bold", "During Agent Execution:"))
-        cprint("  Just type normally - your input becomes steering guidance.")
-        cprint("  The agent will adjust based on your input.")
+        cprint("  Type normally — your input steers the running agent.")
         cprint("")
     
     def _load_engagement(self, path: Optional[str] = None):
