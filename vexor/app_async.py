@@ -1251,6 +1251,7 @@ GO NOW."""
             cprint(("green", "─" * 40))
             cprint(("green", "ready"), " › type a command or target to continue")
             # Save end-of-run state so next "Continue" knows exactly where we stopped
+            usage = self.llm.get_usage_stats() if self.llm else {}
             if self._session:
                 try:
                     self._session.memory_write("_agent_last_run", json.dumps({
@@ -1258,6 +1259,22 @@ GO NOW."""
                         "iterations": iteration,
                         "last_thought": last_text[:500],
                         "timestamp": datetime.now().isoformat(),
+                        "usage": usage,
+                    }))
+                    # Cumulative cost across all runs in this session
+                    prev = json.loads(self._session.memory_read("_session_cost") or "{}")
+                    self._session.memory_write("_session_cost", json.dumps({
+                        "total_cost_usd": round(
+                            prev.get("total_cost_usd", 0) + usage.get("total_cost_usd", 0), 4),
+                        "total_input_tokens": (
+                            prev.get("total_input_tokens", 0) + usage.get("total_input_tokens", 0)),
+                        "total_output_tokens": (
+                            prev.get("total_output_tokens", 0) + usage.get("total_output_tokens", 0)),
+                        "cache_read_tokens": (
+                            prev.get("cache_read_tokens", 0) + usage.get("cache_read_tokens", 0)),
+                        "cache_write_tokens": (
+                            prev.get("cache_write_tokens", 0) + usage.get("cache_write_tokens", 0)),
+                        "total_calls": prev.get("total_calls", 0) + usage.get("call_count", 0),
                     }))
                 except Exception:
                     pass

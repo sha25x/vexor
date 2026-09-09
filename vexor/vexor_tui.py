@@ -208,8 +208,21 @@ class VexorTUI(App):
         calls = s["call_count"]
         model = s["model_id"].split(".")[-1][:24]
         cache_line = f"  cache  {c_read:,}r / {c_write:,}w\n" if c_read or c_write else ""
+        # Session cumulative (persisted across runs)
+        session_line = ""
+        try:
+            import json
+            sess = self.vexor._session
+            raw = sess.memory_read("_session_cost") if sess else None
+            if raw:
+                sc = json.loads(raw) if isinstance(raw, str) else raw
+                session_total = sc.get("total_cost_usd", 0)
+                if session_total:
+                    session_line = f"\n[dim]session  ${session_total + cost:.4f}[/dim]"
+        except Exception:
+            pass
         self.query_one("#cost-text", Static).update(
-            f"[bold green]${cost:.4f}[/bold green]\n"
+            f"[bold green]${cost:.4f}[/bold green]{session_line}\n"
             f"  in  {tok_in:,}\n"
             f"  out {tok_out:,}\n"
             f"{cache_line}"
