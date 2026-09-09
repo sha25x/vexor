@@ -181,7 +181,9 @@ class VexorTUI(App):
                 await self.vexor.handle_input(f"/dismiss {self.selected_finding_id}")
 
     def on_list_view_selected(self, event: ListView.Selected):
-        self.selected_finding_id = event.item.id
+        # Strip 'f-' prefix added for Textual ID compliance
+        raw_id = event.item.id
+        self.selected_finding_id = raw_id[2:] if raw_id.startswith("f-") else raw_id
         store = self.vexor._finding_store
         if not store:
             return
@@ -325,11 +327,13 @@ class VexorTUI(App):
         for f in findings:
             icon = sev_icon.get(f.severity_estimate, "•")
             title = _esc(f.title[:28])
+            # Textual IDs can't start with a number; prefix with 'f-'
+            item_id = f"f-{f.id}"
             if f.status.value == "dismissed":
                 label = f"{icon} [dim]{title}[/dim]"
             else:
                 label = f"{icon} {title}"
-            view.append(ListItem(Label(label, markup=True), id=f.id))
+            view.append(ListItem(Label(label, markup=True), id=item_id))
 
 
 if __name__ == "__main__":
