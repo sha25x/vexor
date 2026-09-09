@@ -316,6 +316,7 @@ class ToolRegistry:
         self.credential_store = credential_store  # CredentialStore instance, None = no redaction
         self.receipt_store = receipt_store  # ReceiptStore instance, None = no capture
         self.structured_context = structured_context  # StructuredContext instance, None = no accumulation
+        self.subagent_orchestrator = None
         
         # Audit log for scope denials and budget events
         self.audit_log: List[Dict[str, Any]] = []
@@ -2428,7 +2429,10 @@ skills below as your methodology reference. Follow the confirmation protocol str
                 return {"mode": "auto", "message": "No applicable testers for this request"}
 
             # Step 2: build SubAgentTasks — prompt is assembled dynamically
-            from subagent import SubAgentTask, SubAgentOrchestrator
+            try:
+                from .subagent import SubAgentTask, SubAgentOrchestrator
+            except ImportError:
+                from subagent import SubAgentTask, SubAgentOrchestrator
             import uuid as _uuid
 
             # Parse target from the raw request
@@ -2476,6 +2480,7 @@ skills below as your methodology reference. Follow the confirmation protocol str
                 tool_registry=self,  # scope/budget/Burp/receipts enforced
                 session=self.session,
             )
+            self.subagent_orchestrator = orchestrator
 
             import asyncio as _asyncio
             try:
@@ -3404,8 +3409,12 @@ Results from all agents are saved to session memory and aggregated in the respon
                         return {"error": f"Task '{task.get('name', 'unnamed')}' target out of scope: {scope_err['host']}"}
             
             try:
-                from subagent import SubAgentOrchestrator, SubAgentTask
-                from llm import create_llm
+                try:
+                    from .subagent import SubAgentOrchestrator, SubAgentTask
+                    from .llm import create_llm
+                except ImportError:
+                    from subagent import SubAgentOrchestrator, SubAgentTask
+                    from llm import create_llm
                 
                 # Get or create LLM
                 llm = create_llm()
@@ -3416,6 +3425,7 @@ Results from all agents are saved to session memory and aggregated in the respon
                     tool_registry=self,
                     session=self.session
                 )
+                self.subagent_orchestrator = orchestrator
                 
                 # Build tasks
                 tasks = None

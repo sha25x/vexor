@@ -1,175 +1,172 @@
-import os
 import asyncio
+import threading
 from pathlib import Path
-from datetime import datetime
-import json
 
+from rich.text import Text
 from textual.app import App, ComposeResult
-from textual.containers import Horizontal, Vertical, Container
-from textual.widgets import Header, Footer, RichLog, Input, Static, Label
-from textual.reactive import reactive
+from textual.containers import Horizontal, Vertical
+from textual.widgets import Button, Footer, Header, Input, Label, ListItem, ListView, RichLog, Static
 
-from vexor.app_async import AsyncVexor
-import vexor.app_async
-import vexor.subagent
+from vexor.app_async import AsyncVexor, set_output_listener
+
 
 class VexorTUI(App):
+    TITLE = "Vexor Security Agent"
     CSS = """
-    Screen {
-        layout: vertical;
-    }
-    #main-container {
-        layout: horizontal;
-        height: 1fr;
-    }
-    .pane {
-        width: 1fr;
-        height: 1fr;
-        border: solid $accent;
-        padding: 0 1;
-    }
-    #left-pane {
-        width: 25%;
-        border-title-color: $success;
-    }
-    #center-pane {
-        width: 50%;
-        border-title-color: $accent;
-    }
-    #right-pane {
-        width: 25%;
-        border-title-color: $warning;
-    }
-    #input-bar {
-        dock: bottom;
-    }
+    #main { height: 1fr; }
+    .pane { height: 1fr; border: solid $accent; padding: 0 1; }
+    #engagement { width: 24%; border-title-color: $success; }
+    #activity { width: 52%; border-title-color: $accent; }
+    #evidence { width: 24%; border-title-color: $warning; }
+    #candidate-list { height: 1fr; }
+    #receipt { height: 12; border: round $secondary; }
+    #actions { height: 3; }
+    #input-bar { dock: bottom; }
+    Button { min-width: 10; margin-right: 1; }
     """
+
+    def __init__(self):
+        super().__init__()
+        self.vexor = AsyncVexor(project="tui")
+        self.selected_finding_id = None
+        self._finding_snapshot = None
 
     def compose(self) -> ComposeResult:
         yield Header()
-        with Container(id="main-container"):
-            with Vertical(id="left-pane", classes="pane"):
-                yield Static("Loading Scope...", id="scope-status")
-                yield Static("\nLoading Tasks...", id="tasks-status")
-            with Vertical(id="center-pane", classes="pane"):
-                yield RichLog(id="main-log", highlight=True, markup=True, wrap=True)
-            with Vertical(id="right-pane", classes="pane"):
-                yield Static("Loading Context...", id="context-status")
-                yield RichLog(id="findings-log", highlight=True, markup=True)
-        yield Input(placeholder="Enter command (e.g. /target example.com, /pentest) or chat...", id="input-bar")
+        with Horizontal(id="main"):
+            with Vertical(id="engagement", classes="pane"):
+                yield Static(id="engagement-status")
+                yield Static(id="agent-status")
+            with Vertical(id="activity", classes="pane"):
+                yield RichLog(id="event-log", highlight=True, markup=True, wrap=True)
+            with Vertical(id="evidence", classes="pane"):
+                yield ListView(id="candidate-list")
+                yield Static("Select a finding to inspect evidence.", id="receipt")
+                with Horizontal(id="actions"):
+                    yield Button("Confirm", id="confirm", variant="success")
+                    yield Button("Dismiss", id="dismiss", variant="warning")
+                    yield Button("Stop", id="stop", variant="error")
+        yield Input(placeholder="Command or steering message…", id="input-bar")
         yield Footer()
 
     async def on_mount(self):
-        self.query_one("#left-pane").border_title = "SCOPE & TASKS"
-        self.query_one("#center-pane").border_title = "AGENT STREAM"
-        self.query_one("#right-pane").border_title = "FINDINGS & CONTEXT"
-        
-        self.vexor = AsyncVexor(project="tui")
-        
-        # Monkey-patch cprint to write to the RichLog
-        def tui_cprint(*parts):
-            text = ""
-            for p in parts:
-                if isinstance(p, tuple):
-                    style, msg = p
-                    # Map simple styles to rich tags
-                    style_map = {'dim': 'dim', 'bold': 'bold'}
-                    color = style_map.get(style, style)
-                    text += f"[{color}]{msg}[/{color}]"
-                else:
-                    text += str(p)
-            # Route to center pane
-            try:
-                self.call_from_thread(self.query_one("#main-log").write, text)
-            except:
-                pass
-                
-        vexor.app_async.cprint = tui_cprint
-        vexor.subagent.cprint = tui_cprint
-        
-        # Run initialization (lifted from AsyncVexor.run)
+        self.query_one("#engagement").border_title = "ENGAGEMENT"
+        self.query_one("#activity").border_title = "LIVE EXECUTION"
+        self.query_one("#evidence").border_title = "FINDINGS & EVIDENCE"
+        set_output_listener(self._receive_output)
         await self._init_vexor()
-        
-        # Start periodic UI updates
-        self.set_interval(1.0, self.update_ui)
+        self.set_interval(1, self.refresh_state)
         self.query_one("#input-bar").focus()
+
+    def on_unmount(self):
+        set_output_listener(None)
 
     async def _init_vexor(self):
         v = self.vexor
-        main_log = self.query_one("#main-log")
-        
-        # Session loading
         if v.session_manager:
-            existing = list(v.session_manager.list_sessions(limit=1))
-            if existing:
-                v._session = v.session_manager.get_session(existing[0].id)
-                if v._session:
-                    v._update_tool_registry()
-                    try:
-                        saved_target = v._session.memory_read("target")
-                        if saved_target:
-                            v._target = saved_target
-                    except:
-                        pass
+            sessions = list(v.session_manager.list_sessions(limit=1))
+            v._session = v.session_manager.get_session(sessions[0].id) if sessions else None
             if not v._session:
                 v._session = v.session_manager.create_session(title="Interactive")
-                v._update_tool_registry()
-
-        # Engagement config
-        for candidate in ["engagement.json", "engagement.yaml", ".vexor/engagement.yaml"]:
+            v._update_tool_registry()
+            saved_target = v._session.memory_read("target")
+            if saved_target:
+                v._target = saved_target
+        for candidate in ("engagement.json", "engagement.yaml", ".vexor/engagement.yaml"):
             if Path(candidate).exists():
                 v._load_engagement(candidate)
                 break
-                
-        main_log.write("[green]✓ Initialization complete.[/green] Ready for commands.")
+        self._write_event((("green", "Ready."),))
 
-    async def on_input_submitted(self, message: Input.Submitted):
-        cmd = message.value
-        message.input.value = ""
-        self.query_one("#main-log").write(f"\n[bold white]> {cmd}[/bold white]")
-        # Run handle_input in background task so UI stays responsive
-        asyncio.create_task(self.vexor.handle_input(cmd))
+    def _receive_output(self, parts):
+        if threading.current_thread() is threading.main_thread():
+            self._write_event(parts)
+        else:
+            self.call_from_thread(self._write_event, parts)
 
-    def update_ui(self):
-        # Update Scope & Tasks (Left Pane)
-        scope_text = "[bold cyan]SCOPE POLICY[/bold cyan]\n"
-        if hasattr(self.vexor, '_tool_registry') and self.vexor._tool_registry and self.vexor._tool_registry.scope_policy:
-            scope_text += "\n".join(f"✓ {h}" for h in self.vexor._tool_registry.scope_policy.allowed_hosts) or "None defined"
+    def _write_event(self, parts):
+        styles = {"dim": "dim", "bold": "bold", "gray": "dim"}
+        text = Text()
+        for part in parts:
+            if isinstance(part, tuple):
+                text.append(str(part[1]), style=styles.get(part[0], part[0]))
+            else:
+                text.append(str(part))
+        self.query_one("#event-log", RichLog).write(text)
+
+    async def on_input_submitted(self, event: Input.Submitted):
+        command = event.value.strip()
+        event.input.value = ""
+        if not command:
+            return
+        self._write_event((("bold", f"> {command}"),))
+        await self.vexor.handle_input(command)
+
+    async def on_button_pressed(self, event: Button.Pressed):
+        if event.button.id == "stop":
+            await self.vexor.handle_input("/stop")
+        elif not self.selected_finding_id:
+            self.notify("Select a candidate finding first.", severity="warning")
         else:
-            scope_text += "No scope loaded."
-            
-        budget_text = "\n\n[bold cyan]BUDGET[/bold cyan]\n"
-        if hasattr(self.vexor, '_budget') and self.vexor._budget:
-            b = self.vexor._budget
-            budget_text += f"Reqs: {b.http_requests_made} / {b.max_http_requests}\n"
-            budget_text += f"Time: {int(b.elapsed_time.total_seconds())}s / {int(b.max_duration.total_seconds())}s\n"
-            budget_text += f"Tokens: {b.tokens_used} / {b.max_tokens}"
-        else:
-            budget_text += "No budget limits."
-            
-        self.query_one("#scope-status").update(scope_text + budget_text)
-        
-        # Update Context & Findings (Right Pane)
-        ctx = self.vexor._structured_context
-        if ctx:
-            eps = [f.key for f in ctx.facts.values() if f.category == "endpoint"]
-            ctx_text = f"[bold cyan]DISCOVERED ENDPOINTS ({len(eps)})[/bold cyan]\n"
-            for ep in eps[:10]:
-                ctx_text += f"- {ep.split()[-1]}\n"
-            if len(eps) > 10:
-                ctx_text += f"...and {len(eps)-10} more\n"
-            self.query_one("#context-status").update(ctx_text)
-            
-            # Findings
-            if hasattr(self.vexor, '_tool_registry') and self.vexor._tool_registry and self.vexor._tool_registry.finding_store:
-                vulns = self.vexor._tool_registry.finding_store._findings.values()
-                f_log = self.query_one("#findings-log")
-                f_log.clear()
-                f_log.write("[bold red]CONFIRMED VULNERABILITIES[/bold red]")
-                for v in vulns:
-                    if v.status.value == "confirmed":
-                        f_log.write(f"[red]🚨 {v.severity.upper()}:[/red] {v.title}\n  {v.endpoint}")
-        
+            command = "confirm" if event.button.id == "confirm" else "dismiss"
+            await self.vexor.handle_input(f"/{command} {self.selected_finding_id}")
+
+    def on_list_view_selected(self, event: ListView.Selected):
+        self.selected_finding_id = event.item.id
+        finding = self.vexor._finding_store.get(self.selected_finding_id)
+        receipts = self.vexor._receipt_store
+        baseline = receipts.get(finding.baseline_receipt_id) if receipts else None
+        test = receipts.get(finding.test_receipt_id) if receipts else None
+        body = (test.response_body if test else finding.test_excerpt)[:1200]
+        self.query_one("#receipt", Static).update(
+            f"{finding.status.value.upper()} · {finding.severity_estimate.upper()}\n"
+            f"{finding.endpoint}\n\n{finding.observable_difference}\n\n"
+            f"Baseline: {finding.baseline_receipt_id} ({baseline.status if baseline else 'expired'})\n"
+            f"Test: {finding.test_receipt_id} ({test.status if test else 'expired'})\n\n{body}"
+        )
+
+    def refresh_state(self):
+        self._refresh_engagement()
+        self._refresh_agents()
+        self._refresh_findings()
+
+    def _refresh_engagement(self):
+        scope = self.vexor._scope_policy
+        budget = self.vexor._budget.summary if self.vexor._budget else None
+        hosts = "\n".join(f"• {host}" for host in scope.allowed_hosts) if scope else "No scope loaded"
+        budget_text = "No budget loaded"
+        if budget:
+            budget_text = (
+                f"HTTP {budget['http_requests']}/{budget['max_http_requests']}\n"
+                f"Turns {budget['agent_turns']} + {budget['subagent_turns']}\n"
+                f"Workers {budget['active_subagents']}/{budget['max_parallel_tasks']}\n"
+                f"Time {int(budget['elapsed_seconds'])}/{budget['max_duration_seconds']}s"
+            )
+        self.query_one("#engagement-status", Static).update(f"[bold]SCOPE[/bold]\n{hosts}\n\n[bold]BUDGET[/bold]\n{budget_text}")
+
+    def _refresh_agents(self):
+        registry = self.vexor._tool_registry
+        orchestrator = registry.subagent_orchestrator if registry else None
+        workers = orchestrator.get_status().values() if orchestrator else ()
+        lines = [f"[bold]MAIN AGENT[/bold] {'RUNNING' if self.vexor._agent_running else 'IDLE'}", "", "[bold]SUB-AGENTS[/bold]"]
+        lines.extend(f"• {worker['name']}: {worker['status']} ({worker['findings']} findings)" for worker in workers)
+        if not orchestrator:
+            lines.append("None active")
+        self.query_one("#agent-status", Static).update("\n".join(lines))
+
+    def _refresh_findings(self):
+        store = self.vexor._finding_store
+        findings = store.list_by_status() if store else []
+        snapshot = tuple((f.id, f.status.value, f.title) for f in findings)
+        if snapshot == self._finding_snapshot:
+            return
+        self._finding_snapshot = snapshot
+        view = self.query_one("#candidate-list", ListView)
+        view.clear()
+        for finding in findings:
+            label = f"[{finding.status.value}] {finding.severity_estimate}: {finding.title}"
+            view.append(ListItem(Label(label), id=finding.id))
+
+
 if __name__ == "__main__":
-    app = VexorTUI()
-    app.run()
+    VexorTUI().run()

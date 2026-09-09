@@ -27,17 +27,20 @@ except ImportError:
 # Import cprint for live output
 sys.path.insert(0, str(Path(__file__).parent))
 try:
-    from app_async import cprint
+    from .app_async import cprint
 except ImportError:
-    def cprint(*parts):
-        """Fallback cprint."""
-        text = ""
-        for part in parts:
-            if isinstance(part, tuple):
-                text += str(part[1])
-            else:
-                text += str(part)
-        print(text)
+    try:
+        from app_async import cprint
+    except ImportError:
+        def cprint(*parts):
+            """Fallback cprint."""
+            text = ""
+            for part in parts:
+                if isinstance(part, tuple):
+                    text += str(part[1])
+                else:
+                    text += str(part)
+            print(text)
 
 log = logging.getLogger("vexor.subagent")
 

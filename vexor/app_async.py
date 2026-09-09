@@ -35,37 +35,28 @@ from prompt_toolkit.formatted_text import FormattedText
 from prompt_toolkit import print_formatted_text as pft
 
 
+_output_listener: Optional[Callable[[tuple], None]] = None
+
+
+def set_output_listener(listener: Optional[Callable[[tuple], None]]):
+    global _output_listener
+    _output_listener = listener
+
+
 def cprint(*parts):
-    """
-    Print with colors using prompt_toolkit's print_formatted_text.
-    Works correctly inside patch_stdout() context.
-    
-    Usage:
-        cprint("plain text")
-        cprint(("green", "green text"))
-        cprint("prefix ", ("red", "red part"), " suffix")
-    """
-    formatted_parts = []
-    for part in parts:
-        if isinstance(part, tuple):
-            style, text = part
-            # Map simple color names to prompt_toolkit styles
-            style_map = {
-                'red': 'ansired',
-                'green': 'ansigreen', 
-                'yellow': 'ansiyellow',
-                'blue': 'ansiblue',
-                'magenta': 'ansimagenta',
-                'cyan': 'ansicyan',
-                'dim': 'ansigray',
-                'gray': 'ansigray',
-                'bold': 'bold',
-                'white': 'ansiwhite',
-            }
-            formatted_parts.append((style_map.get(style, style), str(text)))
-        else:
-            formatted_parts.append(('', str(part)))
-    
+    """Print colored output, or deliver it to a registered UI listener."""
+    if _output_listener:
+        _output_listener(parts)
+        return
+    style_map = {
+        'red': 'ansired', 'green': 'ansigreen', 'yellow': 'ansiyellow',
+        'blue': 'ansiblue', 'magenta': 'ansimagenta', 'cyan': 'ansicyan',
+        'dim': 'ansigray', 'gray': 'ansigray', 'bold': 'bold', 'white': 'ansiwhite',
+    }
+    formatted_parts = [
+        (style_map.get(part[0], part[0]), str(part[1])) if isinstance(part, tuple) else ('', str(part))
+        for part in parts
+    ]
     pft(FormattedText(formatted_parts))
 
 
@@ -94,72 +85,39 @@ sys.path.insert(0, str(Path(__file__).parent))
 
 # Import Vexor components
 try:
-    from tools import ToolRegistry
-    TOOLS_AVAILABLE = True
-except ImportError:
-    TOOLS_AVAILABLE = False
-
-try:
-    from session import SessionManager, Session
-except ImportError:
-    SessionManager = None
-    Session = None
-
-try:
-    from skill_loader import SkillLoader
-except ImportError:
-    SkillLoader = None
-
-try:
-    from llm import BedrockLLM, is_refusal
-except ImportError:
-    BedrockLLM = None
-    is_refusal = None
-
-try:
-    from assessor import VulnerabilityAssessor, run_assessment
-    ASSESSOR_AVAILABLE = True
-except ImportError:
-    ASSESSOR_AVAILABLE = False
-
-try:
-    from budget import ExecutionBudget, BudgetExhausted
-except ImportError:
-    ExecutionBudget = None
-    BudgetExhausted = Exception
-
-try:
-    from scope import ScopePolicy
-except ImportError:
-    ScopePolicy = None
-
-try:
-    from findings import FindingStore, FindingStatus
-except ImportError:
-    FindingStore = None
-    FindingStatus = None
-
-try:
-    from credentials import CredentialStore, CredentialRef
-except ImportError:
-    CredentialStore = None
-    CredentialRef = None
-
-try:
-    from evidence import ReceiptStore
+    from .tools import ToolRegistry
+    from .session import SessionManager, Session
+    from .skill_loader import SkillLoader
+    from .llm import BedrockLLM, is_refusal
+    from .assessor import VulnerabilityAssessor, run_assessment
+    from .budget import ExecutionBudget, BudgetExhausted
+    from .scope import ScopePolicy
+    from .findings import FindingStore, FindingStatus
+    from .credentials import CredentialStore, CredentialRef
+    from .evidence import ReceiptStore
+    from .context import StructuredContext
+    TOOLS_AVAILABLE = ASSESSOR_AVAILABLE = True
 except ImportError:
     try:
-        from .evidence import ReceiptStore
+        from tools import ToolRegistry
+        from session import SessionManager, Session
+        from skill_loader import SkillLoader
+        from llm import BedrockLLM, is_refusal
+        from assessor import VulnerabilityAssessor, run_assessment
+        from budget import ExecutionBudget, BudgetExhausted
+        from scope import ScopePolicy
+        from findings import FindingStore, FindingStatus
+        from credentials import CredentialStore, CredentialRef
+        from evidence import ReceiptStore
+        from context import StructuredContext
+        TOOLS_AVAILABLE = ASSESSOR_AVAILABLE = True
     except ImportError:
-        ReceiptStore = None
-
-try:
-    from context import StructuredContext
-except ImportError:
-    try:
-        from .context import StructuredContext
-    except ImportError:
-        StructuredContext = None
+        ToolRegistry = SessionManager = Session = SkillLoader = BedrockLLM = None
+        is_refusal = VulnerabilityAssessor = run_assessment = ExecutionBudget = None
+        BudgetExhausted = Exception
+        ScopePolicy = FindingStore = FindingStatus = CredentialStore = CredentialRef = None
+        ReceiptStore = StructuredContext = None
+        TOOLS_AVAILABLE = ASSESSOR_AVAILABLE = False
 
 
 class AsyncVexor:

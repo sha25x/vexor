@@ -92,6 +92,9 @@ class ReceiptStore:
     def get(self, rid: str) -> Optional[Receipt]:
         return self._receipts.get(rid)
 
+    def latest(self) -> Optional[Receipt]:
+        return next(reversed(self._receipts.values()), None)
+
     def __contains__(self, rid: str) -> bool:
         return rid in self._receipts
 
