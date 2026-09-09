@@ -19,6 +19,7 @@ class VexorTUI(App):
     .panel { border: solid $accent; padding: 0 1; }
     #status-panel { height: auto; border-title-color: $success; }
     #cost-panel { height: auto; border-title-color: $warning; }
+    #tests-panel { height: auto; max-height: 40%; overflow-y: auto; border-title-color: $accent; }
     #findings-panel { height: 1fr; border-title-color: $error; }
     #finding-list { height: 1fr; }
     #receipt { height: 10; border: round $secondary; overflow-y: auto; }
@@ -47,6 +48,8 @@ class VexorTUI(App):
                     yield Static(id="status-text")
                 with Vertical(id="cost-panel", classes="panel"):
                     yield Static("No LLM calls yet.", id="cost-text")
+                with Vertical(id="tests-panel", classes="panel"):
+                    yield Static("No tests yet.", id="tests-text")
                 with Vertical(id="findings-panel", classes="panel"):
                     yield ListView(id="finding-list")
                     yield Static("", id="receipt")
@@ -61,6 +64,7 @@ class VexorTUI(App):
         self.query_one("#activity").add_class("idle")
         self.query_one("#status-panel").border_title = "STATUS"
         self.query_one("#cost-panel").border_title = "COST"
+        self.query_one("#tests-panel").border_title = "TESTS"
         self.query_one("#findings-panel").border_title = "FINDINGS"
         self.query_one("#input-bar", Input).set_class(True, "idle")
         set_output_listener(self._receive_output)
@@ -143,6 +147,7 @@ class VexorTUI(App):
     def refresh_state(self):
         self._refresh_status()
         self._refresh_cost()
+        self._refresh_tests()
         self._refresh_findings()
         self._refresh_input_state()
 
@@ -229,6 +234,30 @@ class VexorTUI(App):
             f"  calls {calls}\n"
             f"  {model}"
         )
+
+    def _refresh_tests(self):
+        sess = self.vexor._session
+        if not sess:
+            return
+        cases = sess.memory_read("test_cases") or []
+        if not cases:
+            return
+        # ponytail: render inline, no widget tree — just a Static update
+        icon = {"pass": "[green]PASS[/green]", "fail": "[red]FAIL[/red]",
+                "running": "[yellow]RUN[/yellow]", "pending": "[dim]PEND[/dim]",
+                "skipped": "[dim]SKIP[/dim]"}
+        total = len(cases)
+        passed = sum(1 for t in cases if t.get("status") == "pass")
+        failed = sum(1 for t in cases if t.get("status") == "fail")
+        pending = total - passed - failed
+        lines = [f"[bold]{passed}[/bold][green]P[/green] "
+                 f"[bold]{failed}[/bold][red]F[/red] "
+                 f"[bold]{pending}[/bold][dim]other[/dim]  ({total} total)"]
+        for tc in cases[-15:]:  # ponytail: cap at 15 most recent
+            s = icon.get(tc.get("status", "pending"), "[dim]?[/dim]")
+            name = tc.get("name", "?")[:30]
+            lines.append(f"  {s} {name}")
+        self.query_one("#tests-text", Static).update("\n".join(lines))
 
     def _refresh_findings(self):
         store = self.vexor._finding_store
