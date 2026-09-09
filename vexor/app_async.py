@@ -1198,10 +1198,12 @@ GO NOW."""
                 # than a separate user message — avoids role-alternation issues.
                 if self._structured_context and iteration % 3 == 0:
                     digest = self._structured_context.render(max_chars=1500)
-                    # Build untested coverage gap if in exploit phase
+                    phase = self._structured_context.current_phase
                     gap = ""
-                    if self._structured_context.current_phase == "exploit":
+                    if phase == "exploit":
                         gap = self._build_coverage_gap()
+                    elif phase == "recon":
+                        gap = self._phase_skill_block()
                     # ponytail: debug — show loaded skills at stitch time
                     loaded = list(self._tool_registry._loaded_skills.keys()) if hasattr(self._tool_registry, '_loaded_skills') else []
                     log.info(f"[STITCH iter={iteration}] phase={self._structured_context.current_phase} "
@@ -1585,6 +1587,7 @@ Authorization: CONFIRMED
             "",
             "You are AUTONOMOUS, INTUITIVE, and THOROUGH. Understand first, then attack.",
             self._phase_prompt(),
+            self._phase_skill_block(),
             context
         ]
         
@@ -1595,17 +1598,38 @@ Authorization: CONFIRMED
     _PHASE_PROMPTS = {
         "recon": """
 ## CURRENT PHASE: RECON
-Your job is to MAP the target — discover endpoints, technologies, auth flows,
-and attack surface. Do NOT attempt exploitation yet.
+MAP the target. Do NOT exploit yet.
 
-Deliverables before advancing to exploit phase:
-- List of discovered endpoints (via http_request, curl, nmap)
-- Technology stack identification (server headers, frameworks, CMS)
-- Authentication mechanism(s) found
-- Interesting parameters, hidden paths, API endpoints
+### Step 1: Load recon skills FIRST
+  skill action="load" name="recon-methodology"
+  skill action="load" name="wstg-recon-config"
+Follow the methodology — it has the exact commands and sequence.
 
-When you believe recon is complete, say "Recon complete" and summarize what
-you found. The operator will advance to exploit phase with /phase exploit.
+### Step 2: OSINT via web_search
+Before touching the target, gather intelligence passively:
+  web_search query="site:target.com filetype:pdf OR filetype:doc"
+  web_search query="target.com inurl:admin OR inurl:api"
+  web_search query="target.com CVE vulnerability"
+  web_search query="target.com technology stack"
+Research every technology you find — search for its known CVEs.
+
+### Step 3: Active recon via parallel_recon or bash
+  parallel_recon target="target.com" tasks="dns_full,subdomain_enum,web_recon,port_scan"
+Or run individual commands from the loaded skill.
+
+### Step 4: Crawl the application via http_request
+- Hit /, /robots.txt, /sitemap.xml, /.well-known/, common API paths
+- Follow links, note every endpoint, parameter, auth flow
+- Read JS files for hardcoded secrets, API endpoints, internal paths
+
+### Deliverables before moving to exploit:
+- All discovered endpoints (with parameters)
+- Technology stack (server, framework, CMS, JS libs — with versions)
+- Authentication mechanism(s) and session handling
+- Subdomains and open ports
+- Known CVEs for detected tech (from web_search)
+
+When done, say "Recon complete" and summarize. Operator advances with /phase exploit.
 """,
         "exploit": """
 ## CURRENT PHASE: EXPLOIT — BE METHODICAL AND AGGRESSIVE
@@ -1823,11 +1847,27 @@ The operator will review findings and /dismiss any false positives.
 
         return "\n".join(lines)
 
+    # ponytail: static skill lists per phase. No dynamic search needed —
+    # recon always wants these, exploit loads dynamically via coverage gap.
+    _PHASE_SKILLS = {
+        "recon": ["recon-methodology", "wstg-recon-config", "wstg-info-01", "wstg-info-02"],
+    }
+
     def _phase_prompt(self) -> str:
         if not self._structured_context:
             return ""
         phase = self._structured_context.current_phase
         return self._PHASE_PROMPTS.get(phase, "")
+
+    def _phase_skill_block(self) -> str:
+        """Embed phase-specific skills into prompt. Recon gets skills upfront."""
+        if not self._structured_context:
+            return ""
+        phase = self._structured_context.current_phase
+        names = self._PHASE_SKILLS.get(phase, [])
+        if not names:
+            return ""
+        return self._build_skill_block(names)
     
     def _summarize_params(self, tool_name: str, params: dict) -> str:
         """Get a concise summary of tool params for display."""
