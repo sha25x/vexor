@@ -94,8 +94,8 @@ def is_refusal(text: str) -> bool:
 class LLMConfig:
     """LLM configuration with sensible defaults for security testing."""
     
-    # Model selection - Claude Opus 4.8 with US geo inference
-    model_id: str = "us.anthropic.claude-opus-4-8"
+    # Model selection - Claude Sonnet 4.6 (use BEDROCK_MODEL_ID env var to override)
+    model_id: str = "us.anthropic.claude-sonnet-4-6"
     
     # Inference parameters
     max_tokens: int = 8192
@@ -172,6 +172,10 @@ class BedrockLLM:
         "anthropic.claude-opus-4-8": {"input": 15.0, "output": 75.0},
         "us.anthropic.claude-opus-4-6-v1": {"input": 15.0, "output": 75.0},
         "anthropic.claude-opus-4-6-v1": {"input": 15.0, "output": 75.0},
+        "us.anthropic.claude-sonnet-4-6": {"input": 3.0, "output": 15.0},
+        "anthropic.claude-sonnet-4-6": {"input": 3.0, "output": 15.0},
+        "eu.anthropic.claude-sonnet-4-6": {"input": 3.0, "output": 15.0},
+        "global.anthropic.claude-sonnet-4-6": {"input": 3.0, "output": 15.0},
         "us.anthropic.claude-sonnet-4-20250514-v1:0": {"input": 3.0, "output": 15.0},
         "anthropic.claude-3-haiku-20240307-v1:0": {"input": 0.25, "output": 1.25},
     }
@@ -565,9 +569,13 @@ class BedrockLLM:
 
         if self.config.track_costs:
             p = self.PRICING.get(self.config.model_id, {"input": 3.0, "output": 15.0})
-            # Non-cached input tokens = total input - cache_read (already counted)
-            # Cache reads are 10% of input price, cache writes are 125% of input price
-            regular_input = max(0, input_tokens - cache_read)
+            # Anthropic's input_tokens = regular + cache_read + cache_write combined.
+            # Each bucket has a different rate:
+            #   regular input:  1x input price
+            #   cache read:     0.1x input price
+            #   cache write:    1.25x input price
+            # Subtract both cache buckets so we don't double-bill them.
+            regular_input = max(0, input_tokens - cache_read - cache_write)
             self.total_cost += (
                 (regular_input / 1_000_000) * p["input"]
                 + (cache_read / 1_000_000) * p["input"] * 0.1
