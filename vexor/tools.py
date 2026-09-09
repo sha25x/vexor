@@ -334,59 +334,164 @@ class ToolRegistry:
         self._tools = self._build_tools()
     
     def _probe_burp(self) -> bool:
-        """Check if Burp MCP is reachable. Called once at init.
-        ponytail: 0.5s timeout — fast fail when Burp isn't running."""
+        """Check if Burp MCP-over-SSE is reachable. Called once at init.
+
+        ponytail: SSE is chunked-encoded, http.client.read() hangs.
+        Raw socket recv with 2s timeout is the simplest probe.
+        """
+        import socket
         try:
-            r = make_request("GET", self._burp_url, timeout=0.5)
-            return r.get("status", 0) != 0
+            bp = urllib.parse.urlparse(self._burp_url)
+            host = bp.hostname or "127.0.0.1"
+            port = bp.port or 9876
+            s = socket.create_connection((host, port), timeout=2)
+            s.sendall(f"GET / HTTP/1.1\r\nHost: {host}:{port}\r\n\r\n".encode())
+            data = s.recv(4096)
+            s.close()
+            return b"endpoint" in data and b"sessionId" in data
         except Exception:
             return False
 
     def _send_via_burp(self, method: str, url: str, headers: Dict[str, str],
                        body: Optional[str], timeout: int) -> Optional[Dict[str, Any]]:
-        """Send request through Burp MCP. Returns result dict or None on failure."""
+        """Send request through Burp MCP-over-SSE. Returns result dict or None on failure.
+
+        Protocol: raw socket to Burp SSE → get session endpoint → POST JSON-RPC
+        → read result from SSE stream. ponytail: stdlib only, raw sockets because
+        http.client chokes on chunked SSE.
+        """
+        import socket
+
         parsed = urllib.parse.urlparse(url)
         hostname = parsed.hostname or ""
         port = parsed.port or (443 if parsed.scheme == "https" else 80)
         uses_https = parsed.scheme == "https"
 
-        # Build raw HTTP/1.1 request for Burp
+        # Build raw HTTP/1.1 request for Burp to send
         path = parsed.path or "/"
         if parsed.query:
             path += "?" + parsed.query
         h = dict(headers) if headers else {}
-        h.setdefault("Host", hostname)
+        h.setdefault("Host", hostname if port in (80, 443) else f"{hostname}:{port}")
         header_lines = "\r\n".join(f"{k}: {v}" for k, v in h.items())
         raw = f"{method.upper()} {path} HTTP/1.1\r\n{header_lines}\r\n\r\n"
         if body:
             raw += body
 
-        call_url = f"{self._burp_url}/mcp/tools/call"
-        resp = make_request(
-            method="POST", url=call_url,
-            headers={"Content-Type": "application/json", "Accept": "application/json"},
-            body=json.dumps({
-                "name": "send_http1_request",
-                "arguments": {"content": raw, "targetHostname": hostname,
-                              "targetPort": port, "usesHttps": uses_https}
-            }),
-            timeout=timeout,
-        )
-        if resp.get("status", 0) == 0:
-            # Burp went away mid-session — mark unavailable, caller will fallback
-            self._burp_available = False
-            return None
+        burp_parsed = urllib.parse.urlparse(self._burp_url)
+        burp_host = burp_parsed.hostname or "127.0.0.1"
+        burp_port = burp_parsed.port or 9876
+
         try:
-            data = json.loads(resp["body"])
-            if "error" in data:
+            # 1. Open SSE connection, get session endpoint
+            sse_sock = socket.create_connection((burp_host, burp_port), timeout=timeout)
+            sse_sock.sendall(f"GET / HTTP/1.1\r\nHost: {burp_host}:{burp_port}\r\n\r\n".encode())
+            init_data = sse_sock.recv(4096).decode("utf-8", errors="ignore")
+
+            session_path = None
+            for line in init_data.split("\n"):
+                if line.startswith("data:"):
+                    session_path = line[5:].strip()
+                    break
+            if not session_path:
+                sse_sock.close()
                 return None
+
+            # 2. POST JSON-RPC tool call on a separate connection
+            rpc_body = json.dumps({
+                "jsonrpc": "2.0", "id": 1,
+                "method": "tools/call",
+                "params": {
+                    "name": "send_http1_request",
+                    "arguments": {
+                        "content": raw, "targetHostname": hostname,
+                        "targetPort": port, "usesHttps": uses_https,
+                    }
+                }
+            })
+            post_sock = socket.create_connection((burp_host, burp_port), timeout=timeout)
+            post_req = (f"POST {session_path} HTTP/1.1\r\n"
+                        f"Host: {burp_host}:{burp_port}\r\n"
+                        f"Content-Type: application/json\r\n"
+                        f"Content-Length: {len(rpc_body)}\r\n"
+                        f"\r\n{rpc_body}")
+            post_sock.sendall(post_req.encode())
+            post_sock.recv(4096)  # drain response
+            post_sock.close()
+
+            # 3. Read result from SSE stream
+            sse_sock.settimeout(timeout)
+            result_data = b""
+            while len(result_data) < 262144:
+                try:
+                    chunk = sse_sock.recv(4096)
+                    if not chunk:
+                        break
+                    result_data += chunk
+                    # SSE events end with double-newline; look for data: line
+                    if b"data:" in result_data and b"\n\n" in result_data:
+                        break
+                except socket.timeout:
+                    break
+            sse_sock.close()
+
+            # Parse SSE event for JSON-RPC result
+            text = result_data.decode("utf-8", errors="ignore")
+            data_line = ""
+            for line in text.split("\n"):
+                line = line.strip()
+                if line.startswith("data:"):
+                    candidate = line[5:].strip()
+                    if candidate.startswith("{"):
+                        data_line = candidate
+                        break
+
+            if not data_line:
+                return None
+
+            rpc_result = json.loads(data_line)
+            content = rpc_result.get("result", {}).get("content", [])
+            if not content:
+                return None
+
+            response_text = content[0].get("text", "") if content else ""
+            if not response_text:
+                return None
+
+            # Parse Burp's response format:
+            # "HttpRequestResponse{httpRequest=..., httpResponse=..., messageAnnotations=...}"
+            resp_part = response_text
+            if "httpResponse=" in resp_part:
+                resp_part = resp_part.split("httpResponse=", 1)[1]
+                if ", messageAnnotations=" in resp_part:
+                    resp_part = resp_part.split(", messageAnnotations=")[0]
+
+            status_code = 0
+            resp_headers = {}
+            resp_body = ""
+            if resp_part.startswith("HTTP/"):
+                parts = resp_part.split("\r\n\r\n", 1)
+                header_block = parts[0]
+                resp_body = parts[1] if len(parts) > 1 else ""
+                header_lines_list = header_block.split("\r\n")
+                if header_lines_list:
+                    try:
+                        status_code = int(header_lines_list[0].split(" ", 2)[1])
+                    except (IndexError, ValueError):
+                        pass
+                    for hl in header_lines_list[1:]:
+                        if ": " in hl:
+                            k, v = hl.split(": ", 1)
+                            resp_headers[k] = v
+
             return {
-                "status": data.get("statusCode", data.get("status_code", 0)),
-                "headers": data.get("headers", {}),
-                "body": data.get("response", ""),
+                "status": status_code,
+                "headers": resp_headers,
+                "body": resp_body,
                 "url": url,
                 "via": "burp",
             }
+
         except Exception:
             return None
 
@@ -2683,38 +2788,18 @@ The tool automatically analyzes the request and selects appropriate testers base
             scheme = "https" if uses_https else "http"
             req_method = content.split()[0] if content.split() else "GET"
             
-            # Try Burp MCP first
+            # Try Burp MCP first — reuse _send_via_burp which speaks SSE
             if self._burp_available:
-                call_url = f"{self._burp_url}/mcp/tools/call"
-                resp = make_request(
-                    method="POST", url=call_url,
-                    headers={"Content-Type": "application/json", "Accept": "application/json"},
-                    body=json.dumps({
-                        "name": "send_http1_request",
-                        "arguments": {"content": content, "targetHostname": target_hostname,
-                                      "targetPort": target_port, "usesHttps": uses_https}
-                    }),
-                    timeout=60,
-                )
-                if resp.get("status", 0) != 0:
-                    try:
-                        data = json.loads(resp["body"])
-                        if "error" not in data:
-                            burp_result = {
-                                "status": data.get("statusCode", data.get("status_code", 0)),
-                                "headers": data.get("headers", {}),
-                                "body": data.get("response", ""),
-                                "url": f"{scheme}://{target_hostname}:{target_port}/",
-                                "via": "burp",
-                            }
-                            return self._capture_receipt(
-                                burp_result, req_method,
-                                f"{scheme}://{target_hostname}:{target_port}/",
-                                {}, None, "burp_send_request")
-                    except Exception:
-                        pass
-                # Burp failed — mark unavailable and fall through
-                self._burp_available = False
+                # Extract path from raw request for the URL
+                first_line_b = content.split("\r\n")[0] if "\r\n" in content else content.split("\n")[0]
+                parts_b = first_line_b.split()
+                path_b = parts_b[1] if len(parts_b) >= 2 else "/"
+                burp_url = f"{scheme}://{target_hostname}:{target_port}{path_b}"
+                burp_result = self._send_via_burp(req_method, burp_url, {}, None, 60)
+                if burp_result is not None:
+                    return self._capture_receipt(
+                        burp_result, req_method, burp_url,
+                        {}, None, "burp_send_request")
             
             # Fallback: parse raw HTTP request, send via requests lib
             # Extract path from first line: "GET /path HTTP/1.1"
