@@ -661,12 +661,20 @@ class ToolRegistry:
         requests lib is the fallback when Burp isn't running.
         """
         if self._burp_available:
+            log.debug(f"[HTTP] Attempting Burp route for {method} {url}")
             result = self._send_via_burp(method, url, headers or {}, body, timeout)
             if result is not None:
+                log.debug(f"[HTTP] Burp success: status={result.get('status')}")
+                result["via"] = "burp"
                 return result
             # Burp failed — fall through to requests lib
-        return make_request(method=method, url=url, headers=headers, body=body,
+            log.debug(f"[HTTP] Burp failed, falling back to requests")
+        else:
+            log.debug(f"[HTTP] Burp unavailable, using requests for {method} {url}")
+        result = make_request(method=method, url=url, headers=headers, body=body,
                             follow_redirects=follow_redirects, timeout=timeout)
+        result["via"] = "requests"
+        return result
 
     def _capture_receipt(self, result: Dict[str, Any], method: str, url: str,
                          headers: Dict[str, str] = None, body: str = None,
