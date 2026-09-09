@@ -662,7 +662,8 @@ def generate_report_tool(session, target: str, formats: List[str] = None,
                          finding_store=None, budget=None, credential_store=None,
                          structured_context=None, receipt_store=None) -> Dict[str, Any]:
     """Generate report from session data."""
-    generator = ReportGenerator()
+    # ponytail: save to cwd so reports land where the user ran vexor
+    generator = ReportGenerator(output_dir=Path.cwd())
     
     vulnerabilities = session.get_vulnerabilities() if hasattr(session, 'get_vulnerabilities') else []
     

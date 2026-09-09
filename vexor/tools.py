@@ -3894,7 +3894,7 @@ PARAMETERS:
 - formats: Array of formats to generate: ["md", "json", "html"] (default: all)
 - include_recon: Include reconnaissance data (default: true)
 
-The report is saved to ~/.vexor/reports/ and the path is returned.
+The report is saved to the current working directory and the path is returned.
 
 WHEN TO USE:
 - After completing a pentest engagement
