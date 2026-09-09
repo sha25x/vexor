@@ -137,10 +137,16 @@ class StructuredContext:
                 sections.append(block)
                 budget -= len(block)
 
-        # 5. Failed approaches (compact)
+        # 5. Already tested — grouped by endpoint so LLM sees coverage gaps
         if self.tested_techniques:
-            techs = ", ".join(list(self.tested_techniques)[:20])
-            block = f"### Already Tested ({len(self.tested_techniques)} techniques)\n{techs}\nDo NOT repeat these."
+            by_endpoint: Dict[str, List[str]] = {}
+            for t in self.tested_techniques:
+                ep, _, tech = t.rpartition(":")
+                by_endpoint.setdefault(ep or t, []).append(tech or "?")
+            lines = [f"### Already Tested ({len(self.tested_techniques)} checks) — DO NOT REPEAT"]
+            for ep, techs in sorted(by_endpoint.items())[:25]:
+                lines.append(f"- {ep}: {', '.join(sorted(techs))}")
+            block = "\n".join(lines)
             if budget - len(block) > 0:
                 sections.append(block)
 
