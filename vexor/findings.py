@@ -36,7 +36,8 @@ class CandidateFinding:
     replay_request: dict
     task_id: str
     credential_id: Optional[str] = None
-    id: str = field(default_factory=lambda: uuid.uuid4().hex[:12])
+    # ponytail: prefix with 'f' so ID is valid for Textual widgets (can't start with digit)
+    id: str = field(default_factory=lambda: f"f{uuid.uuid4().hex[:11]}")
     created_at: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
     status: FindingStatus = FindingStatus.CONFIRMED
     dismiss_reason: Optional[str] = None
