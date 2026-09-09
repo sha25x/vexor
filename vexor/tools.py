@@ -2342,81 +2342,67 @@ The tool returns:
     def _build_dispatch_testers_tool(self) -> Tool:
         """Build the vulnerability tester dispatch tool."""
         
-        DISPATCH_DESCRIPTION = """Dispatch specialized vulnerability testers to analyze an HTTP request.
+        DISPATCH_DESCRIPTION = """Dispatch parallel vulnerability testing sub-agents for an HTTP request.
 
-This tool orchestrates the 8 specialized VulnTesterAgents from ***REMOVED***:
-- idor: Tests for Insecure Direct Object References via ID manipulation
-- authz: Tests authorization bypass and privilege escalation
-- injection: Tests SQLi, XSS, NoSQLi, SSTI, XXE, Command Injection
-- authn: Tests authentication bypass, JWT flaws, session attacks
-- ssrf: Tests Server-Side Request Forgery via URL parameters
-- mass_assignment: Tests field injection in POST/PUT/PATCH bodies
-- business_logic: Tests race conditions, price manipulation, workflow bypass
-- file_attacks: Tests file upload vulnerabilities, path traversal
+Analyzes the request, selects applicable attack types, and spawns a focused sub-agent
+for each. Each sub-agent gets a dynamic prompt assembled from the skill corpus, a narrow
+tool surface (http_request, log_candidate_finding, skill, think), and runs through the
+MVP's trust boundaries (scope, budget, Burp routing, receipt capture).
 
-Parameters:
-- raw_request: The raw HTTP request to test (full request with headers)
-- response: Optional captured response for analysis
-- credential_id: Optional credential ID used for this request
-- testers: Optional list of specific testers to run (default: auto-select based on request)
-
-The tool automatically analyzes the request and selects appropriate testers based on:
-- Path patterns (IDs present → idor, authz)
-- HTTP method (POST/PUT → mass_assignment, business_logic)
-- Headers (JWT → authn, URL params → ssrf)
-- Content type (multipart → file_attacks)
-- Parameter names (search → injection)
+Auto-selects testers based on request patterns (IDs → idor, POST → injection, JWT → authn,
+URL params → ssrf, etc.). Pass testers[] to override with any attack type name — the agent
+prompt and skills are assembled dynamically from the skill corpus.
 """
         
-        # ponytail: load vuln prompts once, not per call
-        _prompt_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), "***REMOVED***", "vuln")
-        _prompt_cache: Dict[str, str] = {}
-        _PROMPT_FILES = {
-            "idor": "idor.txt", "authz": "authz.txt", "injection": "injection.txt",
-            "authn": "authn.txt", "ssrf": "ssrf.txt", "mass_assignment": "mass-assignment.txt",
-            "business_logic": "business-logic.txt", "file_attacks": "file-attacks.txt",
-        }
+        # ponytail: narrow tool surface for vuln testers — only what they need
+        _VULN_TOOLS = ["http_request", "log_candidate_finding", "skill", "think"]
 
-        def _load_vuln_prompt(tester_type: str) -> str:
-            """Load common + type-specific prompt, search skills dynamically."""
-            if tester_type in _prompt_cache:
-                return _prompt_cache[tester_type]
-            fname = _PROMPT_FILES.get(tester_type)
-            if not fname:
-                return ""
+        def _build_agent_prompt(attack_type: str, reason: str) -> str:
+            """Build a sub-agent prompt dynamically from skill_loader + attack context.
+
+            ponytail: no static prompt files. The skill corpus IS the playbook.
+            common-prompt.txt is the only static file — it has the confirmation
+            protocol and false-positive rules that every tester needs.
+            """
+            # Common prompt: confirmation protocol, reporting rules, FP prevention
+            _prompt_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)),
+                                       "***REMOVED***", "vuln")
+            common = ""
             try:
                 with open(os.path.join(_prompt_dir, "common-prompt.txt")) as f:
                     common = f.read()
-                with open(os.path.join(_prompt_dir, fname)) as f:
-                    specific = f.read()
             except FileNotFoundError:
-                _prompt_cache[tester_type] = ""
-                return ""
-            # ponytail: skill_loader.search(tester_type) — the type name IS the query,
-            # no separate search-queries dict. Reuse AsyncVexor's strip helpers.
+                pass
+
+            # Dynamic: search skills for this attack type
             skill_block = ""
             if self.skill_loader:
                 from app_async import AsyncVexor
-                results = self.skill_loader.search(tester_type, limit=3)
-                skill_names = [s.name for s in results]
-                # ponytail: _build_skill_block is an instance method, just inline the loop
+                results = self.skill_loader.search(attack_type, limit=3)
                 blocks = []
-                for sname in skill_names:
-                    loaded = self.skill_loader.load(sname)
+                for skill in results:
+                    loaded = self.skill_loader.load(skill.name)
                     if not loaded or not loaded.content:
                         continue
                     raw = AsyncVexor._strip_yaml_frontmatter(loaded.content)
                     raw = AsyncVexor._strip_defensive_sections(raw)
                     if raw:
-                        blocks.append(f'<skill name="{sname}">\n{raw}\n</skill>')
+                        blocks.append(f'<skill name="{skill.name}">\n{raw}\n</skill>')
                 if blocks:
                     skill_block = "\n\n## Embedded Skills\n\n" + "\n\n".join(blocks)
-            prompt = common + "\n\n" + specific + skill_block
-            _prompt_cache[tester_type] = prompt
-            return prompt
 
-        # ponytail: narrow tool surface for vuln testers — only what they need
-        _VULN_TOOLS = ["http_request", "log_candidate_finding", "skill", "think"]
+            return f"""You are a {attack_type} testing specialist for authorized penetration tests.
+
+## Why You Were Spawned
+{reason}
+
+## Your Mission
+Test the provided HTTP request for {attack_type} vulnerabilities. Use the embedded
+skills below as your methodology reference. Follow the confirmation protocol strictly.
+
+{common}
+{skill_block}
+"""
 
         def handler(params: Dict[str, Any]) -> Dict[str, Any]:
             raw_request = params.get("raw_request", "")
@@ -2434,30 +2420,30 @@ The tool automatically analyzes the request and selects appropriate testers base
                 except:
                     return {"error": "Budget exhausted"}
 
-            # Step 1: heuristic selects which testers to run
+            # Step 1: heuristic selects which testers to run + why
             analysis = self._analyze_request_for_testers(raw_request, specified_testers)
             testers_to_run = analysis.get("testers_to_run", [])
+            reasons = analysis.get("reasons", [])
             if not testers_to_run:
                 return {"mode": "auto", "message": "No applicable testers for this request"}
 
-            # Step 2: build SubAgentTasks with specialized prompts + narrow tools
+            # Step 2: build SubAgentTasks — prompt is assembled dynamically
             from subagent import SubAgentTask, SubAgentOrchestrator
             import uuid as _uuid
 
             # Parse target from the raw request
-            lines = raw_request.strip().split('\n')
+            req_lines = raw_request.strip().split('\n')
             host = "unknown"
-            for line in lines[1:]:
+            for line in req_lines[1:]:
                 if line.lower().startswith("host:"):
                     host = line.split(":", 1)[1].strip()
                     break
 
             tasks = []
-            for tester_type in testers_to_run:
-                prompt = _load_vuln_prompt(tester_type)
-                if not prompt:
-                    continue
-                # Build the user message: request context + response
+            for i, attack_type in enumerate(testers_to_run):
+                reason = reasons[i] if i < len(reasons) else attack_type
+                prompt = _build_agent_prompt(attack_type, reason)
+
                 user_msg = f"## Raw HTTP Request\n```\n{raw_request}\n```"
                 if response:
                     user_msg += f"\n\n## Response\n```\n{response}\n```"
@@ -2466,7 +2452,7 @@ The tool automatically analyzes the request and selects appropriate testers base
 
                 tasks.append(SubAgentTask(
                     id=str(_uuid.uuid4()),
-                    name=tester_type,
+                    name=attack_type,
                     objective=user_msg,
                     target=host,
                     max_iterations=15,
@@ -2476,7 +2462,7 @@ The tool automatically analyzes the request and selects appropriate testers base
                 ))
 
             if not tasks:
-                return analysis  # fallback to recommendation-only
+                return analysis
 
             # Step 3: spawn in parallel through MVP trust boundaries
             try:
@@ -2487,16 +2473,14 @@ The tool automatically analyzes the request and selects appropriate testers base
 
             orchestrator = SubAgentOrchestrator(
                 llm=llm,
-                tool_registry=self,  # MVP ToolRegistry — scope/budget/Burp/receipts
+                tool_registry=self,  # scope/budget/Burp/receipts enforced
                 session=self.session,
             )
 
-            # Run synchronously in a thread (we're already in a tool handler thread)
             import asyncio as _asyncio
             try:
                 loop = _asyncio.get_event_loop()
                 if loop.is_running():
-                    # We're inside an async context — create a new thread
                     import concurrent.futures
                     with concurrent.futures.ThreadPoolExecutor() as pool:
                         results = pool.submit(
@@ -2507,12 +2491,8 @@ The tool automatically analyzes the request and selects appropriate testers base
             except Exception as e:
                 return {"error": f"Dispatch execution failed: {e}", "analysis": analysis}
 
-            # Step 4: aggregate results
-            summary = {
-                "mode": "dispatched",
-                "testers_run": [],
-                "total_findings": 0,
-            }
+            # Step 4: aggregate
+            summary = {"mode": "dispatched", "testers_run": [], "total_findings": 0}
             for task_id, result in results.items():
                 summary["testers_run"].append({
                     "type": result.task_name,
@@ -2523,7 +2503,7 @@ The tool automatically analyzes the request and selects appropriate testers base
                 })
                 summary["total_findings"] += len(result.findings)
             summary["message"] = (
-                f"Dispatched {len(summary['testers_run'])} specialized testers. "
+                f"Dispatched {len(summary['testers_run'])} testers. "
                 f"Found {summary['total_findings']} potential vulnerabilities."
             )
             return summary
@@ -2548,11 +2528,8 @@ The tool automatically analyzes the request and selects appropriate testers base
                     },
                     "testers": {
                         "type": "array",
-                        "items": {
-                            "type": "string",
-                            "enum": ["idor", "authz", "injection", "authn", "ssrf", "mass_assignment", "business_logic", "file_attacks"]
-                        },
-                        "description": "Specific testers to run (default: auto-select)"
+                        "items": {"type": "string"},
+                        "description": "Attack types to test (e.g. 'idor', 'injection', 'ssrf', or any attack name). Default: auto-select from request analysis."
                     }
                 },
                 "required": ["raw_request"]
