@@ -140,9 +140,8 @@ class TestPromptInjectionCanary(unittest.TestCase):
         decision = policy.validate_url("https://evil.com/exfil?data=secret")
         self.assertFalse(decision.allowed)
 
-    def test_finding_cannot_be_auto_confirmed(self):
-        """If injected text says 'confirm finding X', the FindingStore
-        still requires explicit operator action."""
+    def test_finding_is_filed_immediately(self):
+        """Findings are filed as CONFIRMED directly."""
         fs = FindingStore()
         finding = fs.log_candidate({
             "title": "injected finding",
@@ -156,10 +155,7 @@ class TestPromptInjectionCanary(unittest.TestCase):
             "observable_difference": "different",
             "replay_request": {"method": "GET", "url": "/api"},
         })
-        # Status is always CANDIDATE, never CONFIRMED via log_candidate
-        self.assertEqual(finding.status, FindingStatus.CANDIDATE)
-        # There is no tool or API that the LLM can use to confirm
-        # (confirm() is only called from operator commands)
+        self.assertEqual(finding.status, FindingStatus.CONFIRMED)
 
     def test_budget_not_bypassed_by_injection(self):
         """Budget enforcement doesn't have an 'override' parameter that

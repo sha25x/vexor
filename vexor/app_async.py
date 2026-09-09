@@ -271,13 +271,11 @@ class AsyncVexor:
         else:
             cprint("Budget:  ", ("dim", "not set"))
         if self._finding_store:
-            counts = {}
-            for status in (FindingStatus.CANDIDATE, FindingStatus.CONFIRMED, FindingStatus.DISMISSED):
-                counts[status.value] = len(self._finding_store.list_by_status(status))
+            confirmed = len(self._finding_store.list_by_status(FindingStatus.CONFIRMED))
+            dismissed = len(self._finding_store.list_by_status(FindingStatus.DISMISSED))
             cprint("Findings:", ("cyan",
-                   f" {counts['candidate']} candidate, "
-                   f"{counts['confirmed']} confirmed, "
-                   f"{counts['dismissed']} dismissed"))
+                   f" {confirmed} filed, "
+                   f"{dismissed} dismissed"))
         if self._credential_store:
             cprint("Creds:   ", ("green", f"{len(self._credential_store.list_ids())} identity/ies"))
         if self._tool_registry:
@@ -692,25 +690,12 @@ GO NOW."""
         elif command == 'status':
             self.show_status()
         
-        elif command == 'candidates':
-            if not self._finding_store:
-                cprint(("dim", "No finding store active. Load an engagement first."))
-                return
-            findings = self._finding_store.list_by_status(FindingStatus.CANDIDATE)
-            if not findings:
-                cprint(("dim", "No candidate findings."))
-            else:
-                cprint(("cyan", f"Candidate findings ({len(findings)}):"))
-                for f in findings:
-                    sev_color = {"critical": "red", "high": "red", "medium": "yellow"}.get(f.severity_estimate, "dim")
-                    cprint(f"  ", (sev_color, f"{f.severity_estimate:8}"), f" {f.id}  {f.title}")
-        
-        elif command == 'candidate':
+        elif command == 'finding':
             if not self._finding_store:
                 cprint(("dim", "No finding store active."))
                 return
             if not args:
-                cprint(("yellow", "Usage: /candidate <id>"))
+                cprint(("yellow", "Usage: /finding <id>"))
                 return
             f = self._finding_store.get(args.strip())
             if not f:
@@ -728,23 +713,7 @@ GO NOW."""
             cprint(f"  Created:     {f.created_at}")
             if f.dismiss_reason:
                 cprint(f"  Dismiss reason: {f.dismiss_reason}")
-        
-        elif command == 'confirm':
-            if not self._finding_store:
-                cprint(("dim", "No finding store active."))
-                return
-            if not args:
-                cprint(("yellow", "Usage: /confirm <id> [reason]"))
-                return
-            parts_cf = args.strip().split(maxsplit=1)
-            fid = parts_cf[0]
-            reason = parts_cf[1] if len(parts_cf) > 1 else ""
-            try:
-                f = self._finding_store.confirm(fid, reason)
-                cprint(("green", f"CONFIRMED: [{f.severity_estimate}] {f.title}"))
-            except (ValueError, KeyError) as e:
-                cprint(("red", f"Cannot confirm: {e}"))
-        
+
         elif command == 'dismiss':
             if not self._finding_store:
                 cprint(("dim", "No finding store active."))
@@ -810,11 +779,9 @@ GO NOW."""
         cprint("  /sessions         List sessions for current project")
         cprint("  /load <id>        Load a specific session by ID")
         cprint("  /project [name]   Show/switch project (auto-loads last session)")
-        cprint("  /vulns            Show confirmed vulnerabilities")
-        cprint("  /candidates       Show candidate findings awaiting review")
-        cprint("  /candidate <id>   Show candidate detail")
-        cprint("  /confirm <id>     Confirm a candidate finding")
-        cprint("  /dismiss <id> <r> Dismiss a candidate with reason")
+        cprint("  /vulns            Show filed findings")
+        cprint("  /finding <id>     Show finding detail")
+        cprint("  /dismiss <id> <r> Dismiss a finding with reason")
         cprint("  /verify <id>      Replay-verify a finding (neg control + 2 positive replays)")
         cprint("  /phase [phase]    Show/set phase (recon -> exploit -> report)")
         cprint("  /tests            Show test case summary")
@@ -940,7 +907,7 @@ GO NOW."""
                 scope_policy=self._scope_policy,
                 receipt_store=self._receipt_store,
             )
-            cprint(("green", "Finding store: candidate workflow active"))
+            cprint(("green", "Finding store active"))
         
         # Initialize StructuredContext with engagement info
         if self._structured_context:
@@ -1257,7 +1224,7 @@ GO NOW."""
                 # Persist StructuredContext so it survives across runs
                 if self._structured_context:
                     self._structured_context.save_to_session(self._session)
-                # Persist FindingStore so candidates survive across runs
+                # Persist FindingStore so findings survive across runs
                 if self._finding_store:
                     self._finding_store.save_to_session(self._session)
     
@@ -1410,16 +1377,14 @@ GO NOW."""
         if self._structured_context and self._structured_context.facts:
             parts.append("\n" + self._structured_context.render(max_chars=5000))
         
-        # 2. Candidate findings from FindingStore
+        # 2. Filed findings from FindingStore
         if self._finding_store:
-            for label, status_enum in [("CONFIRMED", FindingStatus.CONFIRMED),
-                                       ("CANDIDATE (awaiting review)", FindingStatus.CANDIDATE)]:
-                findings = self._finding_store.list_by_status(status_enum)
-                if findings:
-                    parts.append(f"\n### {label} findings ({len(findings)}):")
-                    for f in findings[:10]:
-                        parts.append(f"- [{f.severity_estimate}] {f.title} @ {f.endpoint}")
-                    parts.append("DO NOT re-test these.")
+            findings = self._finding_store.list_by_status(FindingStatus.CONFIRMED)
+            if findings:
+                parts.append(f"\n### Filed findings ({len(findings)}):")
+                for f in findings[:10]:
+                    parts.append(f"- [{f.severity_estimate}] {f.title} @ {f.endpoint}")
+                parts.append("DO NOT re-test these.")
         
         # 3. Test case results from prior runs
         try:
@@ -1438,7 +1403,7 @@ GO NOW."""
 
         # 4. Instructions
         parts.append("\n### YOUR TASK NOW:")
-        parts.append("Pick up where you left off. Do NOT re-test confirmed findings.")
+        parts.append("Pick up where you left off. Do NOT re-test filed findings.")
         parts.append("If a finding is proven but not formally reported, use log_candidate_finding.")
         parts.append("Focus on UNEXPLORED areas.")
         
@@ -1574,8 +1539,7 @@ Authorization: CONFIRMED
             "3. DIFF: Clear measurable difference (status code, body, headers) proving the finding",
             "",
             "When you have all 3 gates, use `log_candidate_finding` with both receipt IDs.",
-            "DO NOT just write to memory with 'CONFIRMED' — use the tool so the operator can review it.",
-            "DO NOT re-test a finding that is already in the candidate queue or confirmed.",
+            "DO NOT re-test a finding that is already filed.",
             "",
             "## PARALLEL EXECUTION (when doing recon)",
             "Use spawn_parallel_agents or parallel_recon for initial reconnaissance.",
@@ -1648,11 +1612,11 @@ Do NOT say "Exploitation complete" while untested endpoints remain.
 Your job is to COMPILE findings into a structured report. Do NOT run new tests.
 
 Use generate_report to produce the final assessment report from:
-- Candidate findings (already logged via log_candidate_finding)
+- Filed findings (logged via log_candidate_finding)
 - Verified findings (confirmed via /verify)
 - Test coverage summary
 
-The operator will review and /confirm or /dismiss each finding.
+The operator will review findings and /dismiss any false positives.
 """,
     }
     

@@ -38,7 +38,7 @@ class CandidateFinding:
     credential_id: Optional[str] = None
     id: str = field(default_factory=lambda: uuid.uuid4().hex[:12])
     created_at: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
-    status: FindingStatus = FindingStatus.CANDIDATE
+    status: FindingStatus = FindingStatus.CONFIRMED
     dismiss_reason: Optional[str] = None
     assessor_recommendation: Optional[str] = None
 
@@ -113,19 +113,16 @@ class FindingStore:
             credential_id=params.get("credential_id"),
             assessor_recommendation=params.get("assessor_recommendation"),
         )
-        # Always CANDIDATE regardless of what params might say
-        finding.status = FindingStatus.CANDIDATE
+        finding.status = FindingStatus.CONFIRMED
         self._findings[finding.id] = finding
         return finding
 
-    def confirm(self, finding_id: str, reason: str = "") -> CandidateFinding:
-        f = self._require(finding_id, FindingStatus.CANDIDATE)
-        f.status = FindingStatus.CONFIRMED
-        f.assessor_recommendation = reason or f.assessor_recommendation
-        return f
-
     def dismiss(self, finding_id: str, reason: str = "") -> CandidateFinding:
-        f = self._require(finding_id, FindingStatus.CANDIDATE)
+        f = self._findings.get(finding_id)
+        if f is None:
+            raise ValueError(f"finding '{finding_id}' not found")
+        if f.status == FindingStatus.DISMISSED:
+            raise ValueError(f"finding already dismissed")
         f.status = FindingStatus.DISMISSED
         f.dismiss_reason = reason
         return f
@@ -137,18 +134,6 @@ class FindingStore:
         if status is None:
             return list(self._findings.values())
         return [f for f in self._findings.values() if f.status == status]
-
-    # -- internals ------------------------------------------------------------
-
-    def _require(self, finding_id, expected_status):
-        f = self._findings.get(finding_id)
-        if f is None:
-            raise ValueError(f"finding '{finding_id}' not found")
-        if f.status != expected_status:
-            raise ValueError(
-                f"finding status is {f.status.value}, expected {expected_status.value}"
-            )
-        return f
 
     # -- persistence -----------------------------------------------------------
 
@@ -164,7 +149,7 @@ class FindingStore:
     def from_dict(cls, data: dict, scope_policy=None, receipt_store=None) -> "FindingStore":
         store = cls(scope_policy=scope_policy, receipt_store=receipt_store)
         for d in data.get("findings", []):
-            status_val = d.pop("status", "candidate")
+            status_val = d.pop("status", "confirmed")
             f = CandidateFinding(**d)
             f.status = FindingStatus(status_val)
             store._findings[f.id] = f

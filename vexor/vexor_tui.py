@@ -18,7 +18,7 @@ class VexorTUI(App):
     #engagement { width: 24%; border-title-color: $success; }
     #activity { width: 52%; border-title-color: $accent; }
     #evidence { width: 24%; border-title-color: $warning; }
-    #candidate-list { height: 1fr; }
+    #finding-list { height: 1fr; }
     #receipt { height: 12; border: round $secondary; }
     #actions { height: 3; }
     #input-bar { dock: bottom; }
@@ -40,10 +40,9 @@ class VexorTUI(App):
             with Vertical(id="activity", classes="pane"):
                 yield RichLog(id="event-log", highlight=True, markup=True, wrap=True)
             with Vertical(id="evidence", classes="pane"):
-                yield ListView(id="candidate-list")
+                yield ListView(id="finding-list")
                 yield Static("Select a finding to inspect evidence.", id="receipt")
                 with Horizontal(id="actions"):
-                    yield Button("Confirm", id="confirm", variant="success")
                     yield Button("Dismiss", id="dismiss", variant="warning")
                     yield Button("Stop", id="stop", variant="error")
         yield Input(placeholder="Command or steering message…", id="input-bar")
@@ -105,11 +104,11 @@ class VexorTUI(App):
     async def on_button_pressed(self, event: Button.Pressed):
         if event.button.id == "stop":
             await self.vexor.handle_input("/stop")
-        elif not self.selected_finding_id:
-            self.notify("Select a candidate finding first.", severity="warning")
-        else:
-            command = "confirm" if event.button.id == "confirm" else "dismiss"
-            await self.vexor.handle_input(f"/{command} {self.selected_finding_id}")
+        elif event.button.id == "dismiss":
+            if not self.selected_finding_id:
+                self.notify("Select a finding first.", severity="warning")
+            else:
+                await self.vexor.handle_input(f"/dismiss {self.selected_finding_id}")
 
     def on_list_view_selected(self, event: ListView.Selected):
         self.selected_finding_id = event.item.id
@@ -161,7 +160,7 @@ class VexorTUI(App):
         if snapshot == self._finding_snapshot:
             return
         self._finding_snapshot = snapshot
-        view = self.query_one("#candidate-list", ListView)
+        view = self.query_one("#finding-list", ListView)
         view.clear()
         for finding in findings:
             label = f"[{finding.status.value}] {finding.severity_estimate}: {finding.title}"

@@ -463,9 +463,8 @@ class VulnerabilityAssessor:
     
     async def _file_vulnerability(self, finding_id: str, severity: str, reason: str):
         """File a vulnerability from an assessed finding.
-        
-        When FindingStore is active, the assessor creates a candidate with its
-        recommendation attached. The operator must still /confirm it.
+
+        When FindingStore is active, files directly via log_candidate.
         When no FindingStore, falls back to legacy session.add_vulnerability().
         """
         # Get the finding details
@@ -479,7 +478,7 @@ class VulnerabilityAssessor:
         if not finding:
             return
         
-        # MVP path: route through FindingStore as a candidate with assessor recommendation
+        # MVP path: route through FindingStore
         if self.finding_store:
             try:
                 candidate = self.finding_store.log_candidate({
@@ -495,8 +494,7 @@ class VulnerabilityAssessor:
                     "replay_request": finding.get("context", {}).get("replay_request", {"note": "see original finding"}),
                     "task_id": finding_id,
                 })
-                # Attach assessor recommendation (not confirmation — operator must /confirm)
-                candidate.assessor_recommendation = f"ASSESSOR RECOMMENDS FILE [{severity}]: {reason}"
+                candidate.assessor_recommendation = f"ASSESSOR [{severity}]: {reason}"
             except (ValueError, Exception):
                 pass  # Validation failure — fall through to legacy path
             return

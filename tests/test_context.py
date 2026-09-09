@@ -246,9 +246,9 @@ class TestAutoVerifyStitch(unittest.TestCase):
             "observable_difference": "401 vs 200",
             "replay_request": {"method": "GET", "url": "https://app.test/admin"},
         })
-        # Real differential: stays as suspected candidate
+        # Real differential: stays as suspected, filed immediately
         assert result["evidence_verdict"] == "suspected"
-        assert result["status"] == "candidate"
+        assert result["status"] == "confirmed"
 
 
 class TestPhaseEnforcement(unittest.TestCase):

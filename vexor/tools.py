@@ -765,7 +765,7 @@ class ToolRegistry:
         # Core tools
         tools["bash"] = self._build_bash_tool()
         tools["http_request"] = self._build_http_request_tool()
-        # If FindingStore is wired, replace direct vuln reporting with candidate-only tool
+        # If FindingStore is wired, use evidence-backed finding tool instead of direct vuln reporting
         if self.finding_store:
             tools["log_candidate_finding"] = self._build_log_candidate_finding_tool()
         else:
@@ -1235,13 +1235,12 @@ class ToolRegistry:
     # ========================================================================
     
     def _build_log_candidate_finding_tool(self) -> Tool:
-        """Build the evidence-backed candidate finding tool.
-        
-        The LLM can ONLY create candidate findings. It cannot confirm them.
-        Confirmation requires explicit operator action via /confirm <id>.
+        """Build the evidence-backed finding tool.
+
+        Findings are filed directly. The operator dismisses false positives.
         """
-        
-        LOG_CANDIDATE_DESC = """Log a candidate security finding with evidence.
+
+        LOG_CANDIDATE_DESC = """Log a security finding with evidence.
 
 You MUST provide:
 - title, severity_estimate, endpoint, attack_vector
@@ -1253,7 +1252,7 @@ You MUST provide:
 - replay_request: dict with method, url, headers, body for replay
 - credential_id: reference ID (NOT the secret itself)
 
-The finding is created as a CANDIDATE. Only the operator can confirm or dismiss it.
+The finding is filed immediately. The operator can /dismiss false positives.
 """
         
         def handler(params: Dict[str, Any]) -> Dict[str, Any]:
@@ -2362,7 +2361,7 @@ prompt and skills are assembled dynamically from the skill corpus.
             """Build a sub-agent prompt dynamically from skill_loader + attack context.
 
             ponytail: no static prompt files. The skill corpus IS the playbook.
-            common-prompt.txt is the only static file — it has the confirmation
+            common-prompt.txt is the only static file — it has the evidence
             protocol and false-positive rules that every tester needs.
             """
             # Common prompt: confirmation protocol, reporting rules, FP prevention
@@ -3557,7 +3556,7 @@ WHEN TO USE:
 - Found something suspicious but not 100% certain it's exploitable
 - Found hardcoded secrets but haven't verified they're valid
 - Discovered interesting behavior that needs deeper investigation
-- Any potential vulnerability BEFORE the 3-gate confirmation
+- Any potential vulnerability BEFORE the 3-gate evidence protocol
 
 PARAMETERS:
 - type: Category (hardcoded_secret, sqli, xss, idor, ssrf, auth_bypass, info_disclosure, etc.)

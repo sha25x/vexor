@@ -179,7 +179,7 @@ class TestReceiptStoreWithFindingStore(unittest.TestCase):
             "observable_difference": "script reflected",
             "replay_request": {"method": "GET", "url": "https://app.test/?q=x"},
         })
-        assert f.status.value == "candidate"
+        assert f.status.value == "confirmed"
 
     def test_finding_store_rejects_unknown_receipt(self):
         from vexor.findings import FindingStore
@@ -202,9 +202,9 @@ class TestReceiptStoreWithFindingStore(unittest.TestCase):
 
 
 class TestReportSeparatesFindings(unittest.TestCase):
-    """Gate 3: report separates confirmed/candidate/dismissed sections."""
+    """Report separates confirmed/dismissed sections."""
 
-    def test_format_findings_markdown_three_sections(self):
+    def test_format_findings_markdown_sections(self):
         from vexor.reporter import format_findings_markdown
 
         confirmed = [{"severity": "high", "title": "SQLi", "endpoint": "/api",
@@ -216,12 +216,12 @@ class TestReportSeparatesFindings(unittest.TestCase):
 
         md = format_findings_markdown(confirmed, candidates, dismissed)
         self.assertIn("## Confirmed Findings", md)
-        self.assertIn("## Candidate Findings", md)
         self.assertIn("## Dismissed Findings", md)
-        # Confirmed appears before candidates
-        self.assertLess(md.index("Confirmed"), md.index("Candidate"))
-        # Candidates before dismissed
-        self.assertLess(md.index("Candidate"), md.index("Dismissed"))
+        # Both confirmed and candidates merged into Confirmed
+        self.assertIn("SQLi", md)
+        self.assertIn("XSS", md)
+        # Confirmed appears before dismissed
+        self.assertLess(md.index("Confirmed"), md.index("Dismissed"))
 
 
 if __name__ == "__main__":

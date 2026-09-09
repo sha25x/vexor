@@ -628,23 +628,27 @@ The penetration test was conducted using the following methodology:
 
 
 def format_findings_markdown(confirmed, candidates, dismissed):
-    """Format MVP candidate findings into markdown sections."""
+    """Format findings into markdown sections.
+
+    candidates arg kept for backward compat — merged into confirmed.
+    """
+    all_filed = list(confirmed) + list(candidates)
     lines = []
-    if confirmed:
+    if all_filed:
         lines.append("\n## Confirmed Findings\n")
-        for f in confirmed:
+        for f in all_filed:
             lines.append(f"### [{f['severity'].upper()}] {f['title']}")
-            lines.append(f"- **Endpoint:** {f['endpoint']}")
-            lines.append(f"- **Attack Vector:** {f['attack_vector']}")
-            lines.append(f"- **Observable Difference:** {f['observable_difference']}")
-            lines.append(f"- **Baseline Receipt:** {f['baseline_receipt_id']}")
-            lines.append(f"- **Test Receipt:** {f['test_receipt_id']}")
+            if f.get('endpoint'):
+                lines.append(f"- **Endpoint:** {f['endpoint']}")
+            if f.get('attack_vector'):
+                lines.append(f"- **Attack Vector:** {f['attack_vector']}")
+            if f.get('observable_difference'):
+                lines.append(f"- **Observable Difference:** {f['observable_difference']}")
+            if f.get('baseline_receipt_id'):
+                lines.append(f"- **Baseline Receipt:** {f['baseline_receipt_id']}")
+            if f.get('test_receipt_id'):
+                lines.append(f"- **Test Receipt:** {f['test_receipt_id']}")
             lines.append("")
-    if candidates:
-        lines.append("\n## Candidate Findings (Pending Review)\n")
-        for f in candidates:
-            lines.append(f"- **[{f['severity'].upper()}]** {f['title']} — {f['endpoint']}")
-        lines.append("")
     if dismissed:
         lines.append("\n## Dismissed Findings\n")
         for f in dismissed:
@@ -678,9 +682,9 @@ def generate_report_tool(session, target: str, formats: List[str] = None,
         except:
             pass
     
-    # Collect findings from FindingStore (MVP candidate workflow)
+    # Collect findings from FindingStore
     confirmed_data = []
-    candidate_data = []
+    candidate_data = []  # kept empty — no candidate state anymore
     dismissed_data = []
     if finding_store:
         try:
@@ -695,11 +699,6 @@ def generate_report_tool(session, target: str, formats: List[str] = None,
                 "observable_difference": f.observable_difference,
                 "baseline_receipt_id": f.baseline_receipt_id,
                 "test_receipt_id": f.test_receipt_id,
-            })
-        for f in finding_store.list_by_status(FindingStatus.CANDIDATE):
-            candidate_data.append({
-                "id": f.id, "title": f.title, "severity": f.severity_estimate,
-                "endpoint": f.endpoint, "observable_difference": f.observable_difference,
             })
         for f in finding_store.list_by_status(FindingStatus.DISMISSED):
             dismissed_data.append({
@@ -746,7 +745,6 @@ def generate_report_tool(session, target: str, formats: List[str] = None,
             "target": target,
             "vulnerabilities": len(vulnerabilities),
             "confirmed_findings": len(confirmed_data),
-            "candidate_findings": len(candidate_data),
             "dismissed_findings": len(dismissed_data),
             "risk_level": report.get_risk_score(),
             "severity_counts": report.get_severity_counts(),

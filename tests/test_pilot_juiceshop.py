@@ -198,7 +198,7 @@ class TestGate3EvidenceLive(unittest.TestCase):
             "replay_request": {"method": "GET", "url": f"{TARGET}/rest/admin/application-version"},
             "task_id": "pilot-1",
         })
-        self.assertEqual(f.status.value, "candidate")
+        self.assertEqual(f.status.value, "confirmed")
 
 
 # ============================================================================

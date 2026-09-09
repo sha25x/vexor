@@ -12,7 +12,7 @@ class TestVexorTUI(unittest.IsolatedAsyncioTestCase):
         async with app.run_test():
             self.assertIsNotNone(app.query_one("#engagement-status"))
             self.assertIsNotNone(app.query_one("#event-log"))
-            self.assertIsNotNone(app.query_one("#candidate-list"))
+            self.assertIsNotNone(app.query_one("#finding-list"))
             cprint(("green", "test event"))
             self.assertIn("test event", app.query_one("#event-log").lines[-1].text)
         self.assertIsNone(set_output_listener(None))

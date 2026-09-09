@@ -23,10 +23,10 @@ def _valid_params(**overrides):
 
 
 class TestCandidateCreation(unittest.TestCase):
-    def test_valid_candidate_has_status_candidate(self):
+    def test_valid_finding_has_status_confirmed(self):
         store = FindingStore()
         f = store.log_candidate(_valid_params())
-        self.assertEqual(f.status, FindingStatus.CANDIDATE)
+        self.assertEqual(f.status, FindingStatus.CONFIRMED)
         self.assertEqual(len(f.id), 12)
 
     def test_missing_baseline_receipt_id(self):
@@ -62,11 +62,11 @@ class TestCandidateCreation(unittest.TestCase):
         with self.assertRaises(ValueError):
             store.log_candidate(_valid_params(replay_request=bad_replay))
 
-    def test_status_always_candidate_on_creation(self):
-        """Even if caller somehow passes status, log_candidate forces CANDIDATE."""
+    def test_status_always_confirmed_on_creation(self):
+        """log_candidate files as CONFIRMED directly."""
         store = FindingStore()
         f = store.log_candidate(_valid_params())
-        self.assertEqual(f.status, FindingStatus.CANDIDATE)
+        self.assertEqual(f.status, FindingStatus.CONFIRMED)
 
 
 class TestStateTransitions(unittest.TestCase):
@@ -74,19 +74,15 @@ class TestStateTransitions(unittest.TestCase):
         self.store = FindingStore()
         self.finding = self.store.log_candidate(_valid_params())
 
-    def test_confirm(self):
-        f = self.store.confirm(self.finding.id, reason="verified manually")
-        self.assertEqual(f.status, FindingStatus.CONFIRMED)
-
     def test_dismiss_with_reason(self):
         f = self.store.dismiss(self.finding.id, reason="false positive")
         self.assertEqual(f.status, FindingStatus.DISMISSED)
         self.assertEqual(f.dismiss_reason, "false positive")
 
-    def test_confirm_dismissed_raises(self):
+    def test_dismiss_already_dismissed_raises(self):
         self.store.dismiss(self.finding.id, reason="nope")
         with self.assertRaises(ValueError):
-            self.store.confirm(self.finding.id)
+            self.store.dismiss(self.finding.id, reason="again")
 
 
 class TestListByStatus(unittest.TestCase):
@@ -94,9 +90,9 @@ class TestListByStatus(unittest.TestCase):
         store = FindingStore()
         f1 = store.log_candidate(_valid_params(title="one"))
         f2 = store.log_candidate(_valid_params(title="two"))
-        store.confirm(f1.id)
+        store.dismiss(f1.id, "fp")
         self.assertEqual(len(store.list_by_status(FindingStatus.CONFIRMED)), 1)
-        self.assertEqual(len(store.list_by_status(FindingStatus.CANDIDATE)), 1)
+        self.assertEqual(len(store.list_by_status(FindingStatus.DISMISSED)), 1)
         self.assertEqual(len(store.list_by_status()), 2)
 
 
@@ -104,7 +100,6 @@ class TestFindingStorePersistence(unittest.TestCase):
     def test_round_trip(self):
         store = FindingStore()
         f1 = store.log_candidate(_valid_params(title="XSS in search"))
-        store.confirm(f1.id, "operator verified")
         f2 = store.log_candidate(_valid_params(title="IDOR on users"))
         store.dismiss(f2.id, "false positive")
 
