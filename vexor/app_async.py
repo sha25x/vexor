@@ -1222,28 +1222,39 @@ GO NOW."""
             log.error(f"Agent error: {e}", exc_info=True)
         finally:
             self._agent_running = False
+            # Extract last assistant text — always needed for memory and sometimes for display
+            last_text = ""
+            try:
+                for msg in reversed(messages):
+                    if msg.get("role") == "assistant":
+                        content = msg.get("content", "")
+                        if isinstance(content, str):
+                            last_text = content.strip()
+                        elif isinstance(content, list):
+                            for block in content:
+                                if isinstance(block, dict) and block.get("type") == "text":
+                                    last_text = block.get("text", "").strip()
+                                    break
+                        break
+            except Exception:
+                pass
+
+            # When stopped/cancelled/budget-exhausted the natural print didn't run —
+            # show the last thing the agent said so the handover is readable.
+            if completion_state != "completed" and last_text:
+                cprint(("cyan", "─" * 40))
+                cprint(("dim", f"Last agent response ({completion_state}):"))
+                cprint(last_text)
+
             cprint(("green", "─" * 40))
             cprint(("green", "ready"), " › type a command or target to continue")
             # Save end-of-run state so next "Continue" knows exactly where we stopped
             if self._session:
                 try:
-                    # Extract last assistant text as the "what I was thinking" context
-                    last_text = ""
-                    for msg in reversed(messages):
-                        if msg.get("role") == "assistant":
-                            content = msg.get("content", "")
-                            if isinstance(content, str):
-                                last_text = content[:500]
-                            elif isinstance(content, list):
-                                for block in content:
-                                    if isinstance(block, dict) and block.get("type") == "text":
-                                        last_text = block.get("text", "")[:500]
-                                        break
-                            break
                     self._session.memory_write("_agent_last_run", json.dumps({
                         "completion": completion_state,
                         "iterations": iteration,
-                        "last_thought": last_text,
+                        "last_thought": last_text[:500],
                         "timestamp": datetime.now().isoformat(),
                     }))
                 except Exception:
