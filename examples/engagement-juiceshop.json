@@ -1,0 +1,18 @@
+{
+  "engagement": {
+    "id": "juice-shop-heroku",
+    "allowed_hosts": [
+      "juice-shop.herokuapp.com"
+    ],
+    "allow_subdomains": false,
+    "excluded_hosts": []
+  },
+  "budget": {
+    "max_agent_turns": 50,
+    "max_http_requests": 200,
+    "max_duration_seconds": 1800,
+    "max_subagent_turns": 10,
+    "max_parallel_tasks": 3
+  },
+  "credentials": []
+}
