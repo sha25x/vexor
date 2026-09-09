@@ -1240,19 +1240,20 @@ GO NOW."""
                         "content": content_val
                     })
                 
-                # Stitch: inject accumulated context every 5 iterations so the
-                # LLM sees what it's learned mid-run, not just on resume.
+                # Stitch: inject accumulated context every 3 iterations so the
+                # LLM sees what it's learned and what's LEFT to test.
                 # ponytail: append a text block to tool_result_content rather
                 # than a separate user message — avoids role-alternation issues.
-                if self._structured_context and iteration % 5 == 0:
-                    ctx_facts = self._structured_context.facts
-                    ctx_failed = self._structured_context.failed_approaches
-                    if ctx_facts or ctx_failed:
-                        digest = self._structured_context.render(max_chars=1500)
-                        tool_result_content.append({
-                            "type": "text",
-                            "text": f"\n[CONTEXT DIGEST — iteration {iteration}]\n{digest}"
-                        })
+                if self._structured_context and iteration % 3 == 0:
+                    digest = self._structured_context.render(max_chars=1500)
+                    # Build untested coverage gap if in exploit phase
+                    gap = ""
+                    if self._structured_context.current_phase == "exploit":
+                        gap = self._build_coverage_gap()
+                    tool_result_content.append({
+                        "type": "text",
+                        "text": f"\n[CONTEXT DIGEST — iteration {iteration}]\n{digest}{gap}"
+                    })
                 
                 messages.append({"role": "user", "content": tool_result_content})
         
@@ -1641,18 +1642,39 @@ When you believe recon is complete, say "Recon complete" and summarize what
 you found. The operator will advance to exploit phase with /phase exploit.
 """,
         "exploit": """
-## CURRENT PHASE: EXPLOIT
-Your job is to TEST the attack surface discovered during recon. Use the
-intelligence already in your context — do NOT re-discover endpoints.
+## CURRENT PHASE: EXPLOIT — BE METHODICAL AND AGGRESSIVE
 
-For each promising lead:
-1. Send a BASELINE request (note the receipt_id)
-2. Send a TEST/exploit request (note the receipt_id)
-3. If there's a clear differential, use log_candidate_finding
+### Step 1: Load skills for the vulnerability classes you're testing
+Before testing a category, ALWAYS load the relevant WSTG skill first:
+  skill action="search" query="sql injection"  → find the skill
+  skill action="load" name="wstg-inpv-05"      → load it for payloads & checklist
+  skill action="chain" name="wstg-inpv-05"     → find related skills to chain
 
-Focus on HIGH-VALUE targets first (auth bypass, IDOR, injection).
-When you've exhausted promising leads, say "Exploitation complete."
-The operator will advance to report phase with /phase report.
+The skills contain EXACT payloads, checklists, and chaining guidance. DO NOT
+guess payloads from memory — load the skill and use what it says.
+
+### Step 2: For EVERY endpoint, run EVERY applicable skill
+WORKFLOW per endpoint per skill:
+1. Load the skill if not already loaded
+2. BASELINE request → save receipt_id
+3. TEST request using payloads FROM THE SKILL → save receipt_id
+4. If differential exists → log_candidate_finding immediately
+5. Log the test with log_test_case regardless of outcome (pass or fail)
+6. Check skill's chains_with → load and test chained skills too
+7. Move to NEXT skill on same endpoint, then NEXT endpoint
+
+### Step 3: Track coverage
+After each batch, check: "What endpoints and skills have I NOT tested yet?"
+Use skill action="suggest" to find skills you missed based on current findings.
+
+DO NOT:
+- Skip an endpoint because it "looks safe"
+- Stop after finding one vuln on an endpoint — test ALL applicable skills
+- Move on without logging the test case (pass or fail)
+- Guess payloads — load the skill first
+- Freestyle or brainstorm — load skill, read checklist, execute
+
+When the matrix is complete, say "Exploitation complete."
 """,
         "report": """
 ## CURRENT PHASE: REPORT
@@ -1667,6 +1689,38 @@ The operator will review and /confirm or /dismiss each finding.
 """,
     }
     
+    # ponytail: no new class — reads facts + tested_techniques already in StructuredContext
+    def _build_coverage_gap(self) -> str:
+        """Return a string showing what endpoints haven't been fully tested.
+        
+        Doesn't hardcode categories — just shows what's been tested per
+        endpoint so the LLM can see gaps and load the right skills.
+        """
+        ctx = self._structured_context
+        if not ctx:
+            return ""
+        endpoints = [f.key for f in ctx.facts.values() if f.category == "endpoint"]
+        if not endpoints:
+            return ""
+        tested = {}  # endpoint -> set of techniques
+        for t in ctx.tested_techniques:
+            ep, _, tech = t.rpartition(":")
+            if ep:
+                tested.setdefault(ep, set()).add(tech)
+        untested = [ep for ep in endpoints if len(tested.get(ep, set())) < 3]
+        if not untested:
+            return "\n\nGood coverage so far. Use `skill action=\"suggest\"` to find missed attack chains."
+        lines = ["\n\n### LOW COVERAGE — load skills and test these endpoints:"]
+        for ep in untested[:15]:
+            done = tested.get(ep, set())
+            if done:
+                lines.append(f"- {ep}: only tested {', '.join(sorted(done))} — load more skills")
+            else:
+                lines.append(f"- {ep}: UNTESTED — search skills and start testing")
+        lines.append(f"\n{len(untested)} endpoints need more testing. "
+                     "Use `skill action=\"search\"` to find applicable skills, then execute.")
+        return "\n".join(lines)
+
     def _phase_prompt(self) -> str:
         if not self._structured_context:
             return ""
