@@ -255,7 +255,7 @@ class VexorTUI(App):
                  f"[bold]{pending}[/bold][dim]other[/dim]  ({total} total)"]
         for tc in cases[-15:]:  # ponytail: cap at 15 most recent
             s = icon.get(tc.get("status", "pending"), "[dim]?[/dim]")
-            name = tc.get("name", "?")[:30]
+            name = tc.get("name", "?")[:50]
             lines.append(f"  {s} {name}")
         self.query_one("#tests-text", Static).update("\n".join(lines))
 

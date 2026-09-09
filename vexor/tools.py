@@ -3691,28 +3691,35 @@ The Assessor runs periodically to review accumulated findings.
         
         LOG_TEST_DESCRIPTION = """Log a test case with its execution status.
 
-Use this to document what you're testing and the result. Failed tests should
-be followed up with log_candidate_finding with the evidence.
+Failed tests should be followed up with log_candidate_finding with the evidence.
+
+NAME FORMAT — descriptive, human-readable, specific to the endpoint and technique:
+  GOOD: "Unauthenticated access to GET /api/v1/users"
+  GOOD: "IDOR via user_id param on GET /systems/:id/sites"
+  GOOD: "SQLi UNION in search param on POST /api/search"
+  GOOD: "Privilege escalation user→admin on PUT /api/roles"
+  BAD:  "XSS test"
+  BAD:  "Auth check"
+  BAD:  "Test 1"
 
 PARAMETERS:
-- name: Short test name (e.g., "IDOR on /api/users/{id}")
-- category: Test category (auth, idor, xss, sqli, ssrf, csrf, access_control, injection, crypto, config)
+- name: Descriptive test name — WHAT you tested, WHERE, and HOW
+- category: auth, idor, xss, sqli, ssrf, csrf, access_control, injection, crypto, config
 - status: pending | running | pass | fail | skipped
-- endpoint: The endpoint/file being tested (optional)
-- receipt_id: REQUIRED for pass/fail — the receipt_id from http_request that proves the result
-- expected_status: The HTTP status you expected (e.g., 200, 401, 403)
-- actual_status: The HTTP status you actually got
-- notes: Additional notes about the test (optional)
+- endpoint: The endpoint being tested
+- receipt_id: REQUIRED for pass/fail — the receipt_id from http_request
+- expected_status: HTTP status expected (e.g., 401, 403)
+- actual_status: HTTP status received
+- notes: Additional context (optional)
 
-ANTI-HALLUCINATION: When status is 'pass' or 'fail', you MUST provide receipt_id.
-The operator can replay this receipt to verify your claim. Tests without receipts
+ANTI-HALLUCINATION: pass/fail requires receipt_id. Tests without receipts
 are flagged as unverified.
 
 WORKFLOW:
-1. Log test as 'running' when you start
-2. Make the http_request, note the receipt_id from the response
-3. Update to 'pass' or 'fail' WITH the receipt_id
-4. If 'fail' → log_candidate_finding with the evidence
+1. Log as 'running' when you start
+2. http_request → note receipt_id
+3. Update to 'pass' or 'fail' WITH receipt_id
+4. If 'fail' → log_candidate_finding
 """
         
         def handler(params: Dict[str, Any]) -> Dict[str, Any]:
