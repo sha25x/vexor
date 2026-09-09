@@ -1250,6 +1250,10 @@ GO NOW."""
                     gap = ""
                     if self._structured_context.current_phase == "exploit":
                         gap = self._build_coverage_gap()
+                    # ponytail: debug — show loaded skills at stitch time
+                    loaded = list(self._tool_registry._loaded_skills.keys()) if hasattr(self._tool_registry, '_loaded_skills') else []
+                    log.info(f"[STITCH iter={iteration}] phase={self._structured_context.current_phase} "
+                             f"skills_loaded={loaded} gap_len={len(gap)}")
                     tool_result_content.append({
                         "type": "text",
                         "text": f"\n[CONTEXT DIGEST — iteration {iteration}]\n{digest}{gap}"

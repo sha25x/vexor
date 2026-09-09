@@ -1769,7 +1769,9 @@ The finding is created as a CANDIDATE. Only the operator can confirm or dismiss 
         
         def handler(params: Dict[str, Any]) -> Dict[str, Any]:
             action = params.get("action", "load")
-            
+            # ponytail: debug log — confirms whether LLM is calling skills at all
+            print(f"[SKILL] action={action} name={params.get('name','')} query={params.get('query','')} cwe={params.get('cwe','')}")
+
             if action == "list":
                 if params.get("loaded"):
                     # List loaded skills
