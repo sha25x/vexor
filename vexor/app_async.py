@@ -1222,6 +1222,8 @@ GO NOW."""
             log.error(f"Agent error: {e}", exc_info=True)
         finally:
             self._agent_running = False
+            cprint(("green", "─" * 40))
+            cprint(("green", "ready"), " › type a command or target to continue")
             # Save end-of-run state so next "Continue" knows exactly where we stopped
             if self._session:
                 try:

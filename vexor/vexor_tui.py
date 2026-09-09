@@ -17,11 +17,14 @@ class VexorTUI(App):
     .pane { height: 1fr; border: solid $accent; padding: 0 1; }
     #engagement { width: 24%; border-title-color: $success; }
     #activity { width: 52%; border-title-color: $accent; }
+    #activity.idle { border-title-color: $success; }
     #evidence { width: 24%; border-title-color: $warning; }
     #finding-list { height: 1fr; }
     #receipt { height: 12; border: round $secondary; }
     #actions { height: 3; }
     #input-bar { dock: bottom; }
+    #input-bar.idle { border: tall $success; }
+    #input-bar.running { border: tall $warning; }
     Button { min-width: 10; margin-right: 1; }
     """
 
@@ -30,6 +33,7 @@ class VexorTUI(App):
         self.vexor = AsyncVexor(project="tui")
         self.selected_finding_id = None
         self._finding_snapshot = None
+        self._last_running_state = None  # track to avoid redundant updates
 
     def compose(self) -> ComposeResult:
         yield Header()
@@ -55,7 +59,12 @@ class VexorTUI(App):
         set_output_listener(self._receive_output)
         await self._init_vexor()
         self.set_interval(1, self.refresh_state)
-        self.query_one("#input-bar").focus()
+        inp = self.query_one("#input-bar", Input)
+        inp.placeholder = "Command or message — type /help for commands…"
+        inp.set_class(True, "idle")
+        self.query_one("#activity").add_class("idle")
+        self.query_one("#activity").border_title = "LIVE EXECUTION  [ready]"
+        inp.focus()
 
     def on_unmount(self):
         set_output_listener(None)
@@ -128,6 +137,28 @@ class VexorTUI(App):
         self._refresh_engagement()
         self._refresh_agents()
         self._refresh_findings()
+        self._refresh_input_state()
+
+    def _refresh_input_state(self):
+        running = self.vexor._agent_running
+        if running == self._last_running_state:
+            return
+        self._last_running_state = running
+        inp = self.query_one("#input-bar", Input)
+        activity = self.query_one("#activity")
+        if running:
+            inp.placeholder = "Agent running — type to steer, /stop to halt…"
+            inp.set_class(True, "running")
+            inp.set_class(False, "idle")
+            activity.border_title = "LIVE EXECUTION  [running]"
+            activity.remove_class("idle")
+        else:
+            inp.placeholder = "Command or message — type /help for commands…"
+            inp.set_class(True, "idle")
+            inp.set_class(False, "running")
+            activity.border_title = "LIVE EXECUTION  [ready]"
+            activity.add_class("idle")
+            self._write_event((("green", "— ready —"),))
 
     def _refresh_engagement(self):
         scope = self.vexor._scope_policy
