@@ -435,6 +435,9 @@ class ToolRegistry:
                         f"status={status}", confidence=0.3,
                         source_tool=tool_name,
                     )
+                    # ponytail: auto-track that this endpoint was tested,
+                    # so coverage gap works without LLM calling log_test_case
+                    self.structured_context.tested_techniques.add(f"{method} {path}:http_tested")
                     # High-value: record server header as technology fact
                     resp_headers = result.get("headers", {})
                     server = resp_headers.get("Server") or resp_headers.get("server", "")
@@ -1035,6 +1038,9 @@ The finding is created as a CANDIDATE. Only the operator can confirm or dismiss 
                     )
                     self.structured_context.mark_task_done(
                         f"Tested {finding.attack_vector} on {finding.endpoint}")
+                    # Auto-track so coverage gap knows this was tested
+                    self.structured_context.tested_techniques.add(
+                        f"{finding.endpoint}:{finding.attack_vector}")
                 
                 result = {
                     "logged": True,
