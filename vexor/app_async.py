@@ -1674,7 +1674,10 @@ DO NOT:
 - Guess payloads — load the skill first
 - Freestyle or brainstorm — load skill, read checklist, execute
 
-When the matrix is complete, say "Exploitation complete."
+CRITICAL: Check the CONTEXT DIGEST injected every 3 iterations. It shows how
+many endpoints still have ZERO attack tests. You are NOT done until that count
+is 0. If it says "45/47 ENDPOINTS NEED TESTING", you have 45 more to go.
+Do NOT say "Exploitation complete" while untested endpoints remain.
 """,
         "report": """
 ## CURRENT PHASE: REPORT
@@ -1693,8 +1696,8 @@ The operator will review and /confirm or /dismiss each finding.
     def _build_coverage_gap(self) -> str:
         """Return a string showing what endpoints haven't been fully tested.
         
-        Doesn't hardcode categories — just shows what's been tested per
-        endpoint so the LLM can see gaps and load the right skills.
+        ponytail: http_tested doesn't count — it just means we hit the endpoint.
+        Only real attack techniques (sqli, xss, idor, etc.) count toward coverage.
         """
         ctx = self._structured_context
         if not ctx:
@@ -1702,23 +1705,26 @@ The operator will review and /confirm or /dismiss each finding.
         endpoints = [f.key for f in ctx.facts.values() if f.category == "endpoint"]
         if not endpoints:
             return ""
-        tested = {}  # endpoint -> set of techniques
+        tested = {}  # endpoint -> set of real attack techniques
         for t in ctx.tested_techniques:
             ep, _, tech = t.rpartition(":")
-            if ep:
+            if ep and tech != "http_tested":  # http_tested is just "we hit it"
                 tested.setdefault(ep, set()).add(tech)
+        # An endpoint needs at least 3 real attack techniques tested
         untested = [ep for ep in endpoints if len(tested.get(ep, set())) < 3]
         if not untested:
             return "\n\nGood coverage so far. Use `skill action=\"suggest\"` to find missed attack chains."
-        lines = ["\n\n### LOW COVERAGE — load skills and test these endpoints:"]
-        for ep in untested[:15]:
+        lines = [f"\n\n### {len(untested)}/{len(endpoints)} ENDPOINTS NEED TESTING — you are NOT done:"]
+        for ep in untested[:20]:
             done = tested.get(ep, set())
             if done:
-                lines.append(f"- {ep}: only tested {', '.join(sorted(done))} — load more skills")
+                lines.append(f"- {ep}: only tested {', '.join(sorted(done))} — need sqli, xss, idor, auth_bypass etc.")
             else:
-                lines.append(f"- {ep}: UNTESTED — search skills and start testing")
-        lines.append(f"\n{len(untested)} endpoints need more testing. "
-                     "Use `skill action=\"search\"` to find applicable skills, then execute.")
+                lines.append(f"- {ep}: ZERO attack tests — load skills and start NOW")
+        if len(untested) > 20:
+            lines.append(f"  ...and {len(untested) - 20} more untested endpoints")
+        lines.append(f"\nDO NOT say 'exploitation complete' until this list is empty. "
+                     "Pick the next untested endpoint and load a skill for it.")
         return "\n".join(lines)
 
     def _phase_prompt(self) -> str:
