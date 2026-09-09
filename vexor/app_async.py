@@ -29,10 +29,21 @@ warnings.filterwarnings("ignore")
 # Prompt toolkit for async input
 from prompt_toolkit import PromptSession
 from prompt_toolkit.history import InMemoryHistory
-from prompt_toolkit.patch_stdout import patch_stdout
 from prompt_toolkit.styles import Style as PTStyle
-from prompt_toolkit.formatted_text import FormattedText
-from prompt_toolkit import print_formatted_text as pft
+
+# Rich for markdown rendering and copyable output
+try:
+    from rich.console import Console
+    from rich.markdown import Markdown
+    from rich.theme import Theme
+    _console = Console(theme=Theme({
+        "info": "cyan", "warning": "yellow", "error": "red bold",
+        "success": "green", "dim": "dim", "bold": "bold",
+    }))
+    RICH_AVAILABLE = True
+except ImportError:
+    _console = None
+    RICH_AVAILABLE = False
 
 
 _output_listener: Optional[Callable[[tuple], None]] = None
@@ -44,20 +55,44 @@ def set_output_listener(listener: Optional[Callable[[tuple], None]]):
 
 
 def cprint(*parts):
-    """Print colored output, or deliver it to a registered UI listener."""
+    """Print colored output using rich (copyable text) or fallback to plain print."""
     if _output_listener:
         _output_listener(parts)
         return
-    style_map = {
-        'red': 'ansired', 'green': 'ansigreen', 'yellow': 'ansiyellow',
-        'blue': 'ansiblue', 'magenta': 'ansimagenta', 'cyan': 'ansicyan',
-        'dim': 'ansigray', 'gray': 'ansigray', 'bold': 'bold', 'white': 'ansiwhite',
-    }
-    formatted_parts = [
-        (style_map.get(part[0], part[0]), str(part[1])) if isinstance(part, tuple) else ('', str(part))
-        for part in parts
-    ]
-    pft(FormattedText(formatted_parts))
+    
+    if RICH_AVAILABLE and _console:
+        # Convert parts to rich markup
+        text_parts = []
+        for part in parts:
+            if isinstance(part, tuple) and len(part) == 2:
+                color, text = part
+                style_map = {
+                    'red': 'red', 'green': 'green', 'yellow': 'yellow',
+                    'blue': 'blue', 'magenta': 'magenta', 'cyan': 'cyan',
+                    'dim': 'dim', 'gray': 'dim', 'bold': 'bold', 'white': 'white',
+                }
+                style = style_map.get(color, color)
+                text_parts.append(f"[{style}]{text}[/{style}]")
+            else:
+                text_parts.append(str(part))
+        _console.print("".join(text_parts), highlight=False)
+    else:
+        # Fallback: plain print (always copyable)
+        text = "".join(str(p[1]) if isinstance(p, tuple) else str(p) for p in parts)
+        print(text)
+
+
+def mprint(markdown_text: str):
+    """Print markdown content with proper rendering. Fully copyable."""
+    # ponytail: route through listener for TUI compatibility
+    if _output_listener:
+        # Send as cyan text block for TUI
+        _output_listener((("cyan", markdown_text),))
+        return
+    if RICH_AVAILABLE and _console:
+        _console.print(Markdown(markdown_text))
+    else:
+        print(markdown_text)
 
 
 # Setup
@@ -96,6 +131,7 @@ try:
     from .credentials import CredentialStore, CredentialRef
     from .evidence import ReceiptStore
     from .context import StructuredContext
+    from .memory import ***REMOVED***
     TOOLS_AVAILABLE = ASSESSOR_AVAILABLE = True
 except ImportError:
     try:
@@ -110,13 +146,14 @@ except ImportError:
         from credentials import CredentialStore, CredentialRef
         from evidence import ReceiptStore
         from context import StructuredContext
+        from memory import ***REMOVED***
         TOOLS_AVAILABLE = ASSESSOR_AVAILABLE = True
     except ImportError:
         ToolRegistry = SessionManager = Session = SkillLoader = BedrockLLM = None
         is_refusal = VulnerabilityAssessor = run_assessment = ExecutionBudget = None
         BudgetExhausted = Exception
         ScopePolicy = FindingStore = FindingStatus = CredentialStore = CredentialRef = None
-        ReceiptStore = StructuredContext = None
+        ReceiptStore = StructuredContext = ***REMOVED*** = None
         TOOLS_AVAILABLE = ASSESSOR_AVAILABLE = False
 
 
@@ -155,6 +192,9 @@ class AsyncVexor:
         self._credential_store = None  # CredentialStore, loaded from engagement config
         self._receipt_store = ReceiptStore() if ReceiptStore else None
         self._structured_context = StructuredContext() if StructuredContext else None
+        
+        # Semantic memory for context retrieval (ChromaDB via ***REMOVED***)
+        self._memory = ***REMOVED***(self.palace_path, project=project) if ***REMOVED*** else None
         
         # Prompt session
         self._prompt_session = None
@@ -979,7 +1019,12 @@ GO NOW."""
         
         # Build resume context so the agent doesn't forget what it was doing
         effective_message = self._build_resume_message(user_message)
-        messages = [{"role": "user", "content": effective_message}]
+        
+        # ponytail: load conversation history so LLM sees prior turns.
+        # This enables NL continuity — "test those 3 curls" works because
+        # the LLM remembers what "those" refers to from earlier messages.
+        messages = self._load_conversation_history()
+        messages.append({"role": "user", "content": effective_message})
         
         if self._session:
             self._session.add_message("user", user_message)
@@ -1013,15 +1058,18 @@ GO NOW."""
                 if steering_msgs:
                     steering_text = "\n".join(steering_msgs)
                     cprint("")
-                    cprint(("magenta", "📨 STEERING APPLIED"))
+                    cprint(("magenta", "═" * 50))
+                    cprint(("magenta", "📨 STEERING APPLIED — LLM will see this:"))
+                    cprint(("yellow", f"   {steering_text[:200]}{'...' if len(steering_text) > 200 else ''}"))
+                    cprint(("magenta", "═" * 50))
                     
                     if messages[-1]["role"] == "assistant":
                         messages.append({
                             "role": "user",
-                            "content": f"[USER STEERING - MANDATORY]\n{steering_text}\n\nYou MUST adjust your approach based on this guidance. Continue."
+                            "content": f"[USER STEERING - MANDATORY - STOP AND READ]\n{steering_text}\n\nYou MUST adjust your approach based on this guidance. Acknowledge the steering before continuing."
                         })
                     else:
-                        messages[-1]["content"] += f"\n\n[USER STEERING - MANDATORY]\n{steering_text}"
+                        messages[-1]["content"] += f"\n\n[USER STEERING - MANDATORY - STOP AND READ]\n{steering_text}"
                 
                 # Call LLM (in thread to not block)
                 cprint(("dim", f"Iteration {iteration}..."))
@@ -1053,12 +1101,14 @@ GO NOW."""
                             "id": tool_use.get("toolUseId") or tool_use.get("id")
                         })
                 
-                # Show text (plain)
+                # Show text with markdown rendering (copyable)
+                # ponytail: make LLM thinking/response clearly visible
                 if text_content.strip():
                     cprint("")
-                    cprint(("cyan", "─" * 40))
-                    cprint(text_content.strip())
-                    cprint(("cyan", "─" * 40))
+                    cprint(("cyan", "━" * 50))
+                    cprint(("bold", "🤖 AGENT RESPONSE:"))
+                    mprint(text_content.strip())
+                    cprint(("cyan", "━" * 50))
                     cprint("")
                 
                 # Refusal observability: log when model declines a task
@@ -1398,6 +1448,56 @@ GO NOW."""
         else:
             raise RuntimeError("No LLM client")
     
+    def _load_conversation_history(self, limit: int = 20) -> list:
+        """Load recent conversation history from session for multi-turn continuity.
+        
+        ponytail: This is the key to natural language commands working.
+        When user pastes 3 curls and then says "test the second one",
+        the LLM needs to see the prior turn to know what "the second one" means.
+        """
+        if not self._session:
+            return []
+        
+        try:
+            msgs = self._session.get_messages(limit=limit)
+            # Convert to API format, alternating user/assistant
+            history = []
+            for m in msgs:
+                # Skip if same role as last (API requires alternation)
+                if history and history[-1]["role"] == m.role:
+                    # Merge into previous message
+                    history[-1]["content"] += f"\n\n{m.content}"
+                else:
+                    history.append({"role": m.role, "content": m.content})
+            return history
+        except Exception as e:
+            log.warning(f"Failed to load conversation history: {e}")
+            return []
+    
+    def _semantic_search_context(self, query: str, limit: int = 5) -> str:
+        """Search ***REMOVED*** for relevant past findings/requests.
+        
+        ponytail: this uses the ChromaDB that session.py writes to but
+        was never being read. Now we query it to inject relevant context.
+        """
+        if not self._memory:
+            return ""
+        try:
+            results = self._memory.search(query, n_results=limit)
+            if not results:
+                return ""
+            lines = ["\n### Relevant Past Context (semantic search):"]
+            for r in results:
+                relevance = r.get("relevance", 0)
+                if relevance < 0.3:  # skip low relevance
+                    continue
+                content = r.get("content", "")[:200]
+                lines.append(f"- [{r.get('type', '?')}] {content}")
+            return "\n".join(lines) if len(lines) > 1 else ""
+        except Exception as e:
+            log.debug(f"Semantic search failed: {e}")
+            return ""
+    
     def _build_resume_message(self, user_message: str) -> str:
         """Inject accumulated context into the user message on continuation.
         
@@ -1414,6 +1514,11 @@ GO NOW."""
             "continue testing", "keep testing", "continue the assessment",
         )
         if not is_continuation:
+            # For non-continuations, still do semantic search on the user message
+            # to inject relevant past context
+            semantic_ctx = self._semantic_search_context(user_message, limit=3)
+            if semantic_ctx:
+                return f"{user_message}\n{semantic_ctx}"
             return user_message
         
         parts = [user_message]
@@ -1458,13 +1563,19 @@ GO NOW."""
         except Exception:
             pass
 
-        # 4. Instructions
+        # 4. Semantic search for relevant past findings
+        if self._target:
+            semantic_ctx = self._semantic_search_context(self._target, limit=5)
+            if semantic_ctx:
+                parts.append(semantic_ctx)
+
+        # 5. Instructions
         parts.append("\n### YOUR TASK NOW:")
         parts.append("Pick up where you left off. Do NOT re-test filed findings.")
         parts.append("If a finding is proven but not formally reported, use log_candidate_finding.")
         parts.append("Focus on UNEXPLORED areas.")
         
-        # 4. Budget remaining
+        # 6. Budget remaining
         if self._budget:
             s = self._budget.summary
             parts.append(f"\nBudget: {s['max_agent_turns'] - s['agent_turns']} turns, "
@@ -1589,6 +1700,32 @@ Authorization: CONFIRMED
             "6. CONTEXT IS INJECTED - Prior findings and intelligence are in your context. Do NOT waste a turn on memory_list.",
             "7. USE SKILLS - Load relevant skills before investigating a vulnerability type",
             "",
+            "## TOOL SELECTION — CHOOSE THE RIGHT TOOL",
+            "",
+            "**http_request** (default for most testing):",
+            "- Standard REST API calls with auth tokens in headers",
+            "- IDOR, SQLi, command injection, broken access control",
+            "- Any test where you send HTTP and check the response",
+            "- Captures receipts for evidence, respects scope/budget",
+            "",
+            "**browser_* tools** (REQUIRED for these scenarios):",
+            "- DPoP (Demonstrating Proof of Possession) — needs browser-side key generation and proof signing",
+            "- OAuth/OIDC flows with redirects, cookies, and state parameters",
+            "- Client-side crypto (WebCrypto API, signing in JavaScript)",
+            "- mTLS with client certificates managed by browser",
+            "- Testing SPA behavior, DOM-based XSS, client-side validation bypass",
+            "- Anything requiring JavaScript execution to complete the auth flow",
+            "",
+            "**Decision tree**:",
+            "1. Does the endpoint use DPoP tokens? → browser_launch → browser_dpop_sign",
+            "2. Does auth require OAuth redirect dance? → browser_launch → browser_auth",
+            "3. Is it client-side crypto/signing? → browser_launch → browser_execute",
+            "4. Standard Bearer/API key auth? → http_request (default)",
+            "",
+            "**bash** (non-HTTP only):",
+            "- nmap, nuclei, ffuf, file operations",
+            "- NEVER use bash/curl for HTTP to target — bypasses scope/budget/receipts",
+            "",
             "## 3-Gate Protocol (before reporting ANY finding)",
             "Every http_request response includes a receipt_id. Use these IDs for evidence:",
             "1. BASELINE: Normal request → note the receipt_id (e.g., r-0012)",
@@ -1630,21 +1767,35 @@ Before touching the target, gather intelligence passively:
   web_search query="target.com technology stack"
 Research every technology you find — search for its known CVEs.
 
-### Step 3: Active recon via parallel_recon or bash
-  parallel_recon target="target.com" tasks="dns_full,subdomain_enum,web_recon,port_scan"
-Or run individual commands from the loaded skill.
+### Step 3: Infrastructure recon — USE parallel_recon
+  parallel_recon target="TARGET_DOMAIN" tasks="dns_full,subdomain_enum,web_recon,port_scan"
 
-### Step 4: Crawl the application via http_request
-- Hit /, /robots.txt, /sitemap.xml, /.well-known/, common API paths
-- Follow links, note every endpoint, parameter, auth flow
-- Read JS files for hardcoded secrets, API endpoints, internal paths
+Available tasks: dns_full, subdomain_enum, web_recon, port_scan, tech_detect, ssl_check
+
+### Step 4: Application recon — USE spawn_parallel_agents (MANDATORY)
+⚠️ MANDATORY: Run these 3 agents IN PARALLEL to map the application surface:
+
+  spawn_parallel_agents tasks=[
+    {"name": "api_mapper", "prompt": "Crawl TARGET and map ALL API endpoints. For each endpoint note: method, path, parameters, auth requirements. Check /api/, /v1/, /graphql, swagger/openapi endpoints. Output a structured list."},
+    {"name": "js_crawler", "prompt": "Find ALL JavaScript files on TARGET. For each JS file: extract hardcoded API endpoints, secrets, AWS keys, internal paths, API keys, tokens. Check inline scripts too. Output findings."},
+    {"name": "auth_analyzer", "prompt": "Analyze authentication on TARGET. Identify: login endpoints, session handling (cookies/JWT/etc), OAuth flows, password reset, MFA. Note token formats and expiry. Output auth map."}
+  ]
+
+Wait for all 3 agents to complete before proceeding. Their outputs become your attack surface map.
+
+### Step 5: Consolidate findings
+After parallel agents complete:
+- Merge API endpoints from api_mapper + js_crawler
+- Note which endpoints need auth (from auth_analyzer)
+- Identify high-value targets: admin panels, user data endpoints, payment flows
+- Save consolidated map with memory_write key="attack_surface"
 
 ### Deliverables before moving to exploit:
-- All discovered endpoints (with parameters)
+- All discovered endpoints (with parameters) — from parallel agents
 - Technology stack (server, framework, CMS, JS libs — with versions)
 - Authentication mechanism(s) and session handling
+- Secrets/keys found in JS files
 - Subdomains and open ports
-- Known CVEs for detected tech (from web_search)
 
 When done, say "Recon complete" and summarize. Operator advances with /phase exploit.
 """,
@@ -2114,32 +2265,31 @@ The operator will review findings and /dismiss any false positives.
             style=style,
         )
         
-        # Main loop with patch_stdout to handle async output
-        with patch_stdout():
-            while True:
-                try:
-                    # Get input (non-blocking for agent output)
-                    user_input = await self._prompt_session.prompt_async(
-                        self.get_prompt,
-                        bottom_toolbar=self.get_toolbar,
-                    )
+        # Main loop — no patch_stdout so text is selectable/copyable
+        while True:
+            try:
+                # Get input (non-blocking for agent output)
+                user_input = await self._prompt_session.prompt_async(
+                    self.get_prompt,
+                    bottom_toolbar=self.get_toolbar,
+                )
+                
+                if user_input:
+                    await self.handle_input(user_input)
                     
-                    if user_input:
-                        await self.handle_input(user_input)
-                        
-                except KeyboardInterrupt:
-                    if self._agent_running:
-                        if self._agent_task:
-                            self._agent_task.cancel()
-                        cprint("")
-                        cprint(("yellow", "Agent interrupted."))
-                    else:
-                        cprint("")
-                        cprint(("dim", "Use /quit to exit"))
-                except EOFError:
-                    break
-                except SystemExit:
-                    break
+            except KeyboardInterrupt:
+                if self._agent_running:
+                    if self._agent_task:
+                        self._agent_task.cancel()
+                    cprint("")
+                    cprint(("yellow", "Agent interrupted."))
+                else:
+                    cprint("")
+                    cprint(("dim", "Use /quit to exit"))
+            except EOFError:
+                break
+            except SystemExit:
+                break
 
 
 def main():

@@ -170,6 +170,8 @@ class BedrockLLM:
     PRICING = {
         "us.anthropic.claude-opus-4-8": {"input": 15.0, "output": 75.0},
         "anthropic.claude-opus-4-8": {"input": 15.0, "output": 75.0},
+        "us.anthropic.claude-opus-4-6-v1": {"input": 15.0, "output": 75.0},
+        "anthropic.claude-opus-4-6-v1": {"input": 15.0, "output": 75.0},
         "us.anthropic.claude-sonnet-4-20250514-v1:0": {"input": 3.0, "output": 15.0},
         "anthropic.claude-3-haiku-20240307-v1:0": {"input": 0.25, "output": 1.25},
     }

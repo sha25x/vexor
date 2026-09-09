@@ -19,5 +19,8 @@ python-dotenv>=1.0.0
 # CLI prompt
 prompt_toolkit>=3.0.0
 
+# Rich markdown rendering (copyable output)
+rich>=13.0.0
+
 # Native terminal dashboard
 textual==8.2.7
