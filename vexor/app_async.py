@@ -12,6 +12,7 @@ This version uses asyncio + prompt_toolkit for:
 import os
 import sys
 import json
+import re
 import asyncio
 import logging
 import uuid
@@ -212,8 +213,6 @@ class AsyncVexor:
         if self._skill_loader is None and SkillLoader and self.skill_path.exists():
             self._skill_loader = SkillLoader(self.skill_path)
             self._skill_loader.build_index()
-            # ponytail: warm up MiniLM + embeddings now so first stitch isn't 15s
-            self._skill_loader._ensure_semantic_index()
         return self._skill_loader
     
     @property
@@ -1699,10 +1698,22 @@ The operator will review and /confirm or /dismiss each finding.
 """,
     }
     
-    # ── Dynamic skill injection via MiniLM semantic search ──────────────
-    # ponytail: no static map. Build a query from untested endpoints,
-    # semantic_search the 7000+ skill index, embed top-K into the stitch.
-    # The LLM never has to decide to load skills — they just appear.
+    # ── Deterministic skill injection (***REMOVED*** pattern) ─────────────
+    # ponytail: heuristic picks attack categories per endpoint, static map
+    # picks skills per category. No semantic search — it drifts into CIS/MITRE
+    # garbage because the query is generic and the 7660-skill corpus is 70% noise.
+
+    # Mirrors agents.py AGENT_SKILL_MAP — attack category → WSTG skill names
+    _CATEGORY_SKILL_MAP = {
+        "idor":            ["wstg-athz-04"],
+        "injection":       ["wstg-inpv-05", "wstg-inpv-06"],
+        "authz":           ["wstg-athz-02", "wstg-athz-03"],
+        "authn":           ["wstg-athn-01", "wstg-athn-03"],
+        "ssrf":            ["wstg-inpv-19"],
+        "mass_assignment": ["wstg-inpv-21"],
+        "business_logic":  ["wstg-busl-01"],
+        "file_attacks":    ["wstg-inpv-12"],
+    }
 
     @staticmethod
     def _strip_yaml_frontmatter(content: str) -> str:
@@ -1721,30 +1732,46 @@ The operator will review and /confirm or /dismiss each finding.
                 "", content)
         return content.strip()
 
-    def _semantic_pick_skills(self, untested_endpoints: list, max_skills: int = 3) -> list:
-        """Use MiniLM semantic search to find skills for untested endpoints.
+    @staticmethod
+    def _categorize_endpoint(endpoint: str) -> list:
+        """Heuristic: pick attack categories for an endpoint string.
 
-        Builds a natural-language query from endpoint paths, searches the
-        7000+ skill index, returns top-K skill names (rotating to avoid repeats).
+        Mirrors ***REMOVED*** _select_testers but works on endpoint strings
+        like 'GET /api/Users' instead of full raw HTTP requests.
         """
-        loader = getattr(self._tool_registry, 'skill_loader', None)
-        if not loader:
-            return []
-        # Build a query from the first few untested endpoints
-        # e.g. "test /api/Users /rest/user/login /api/Feedbacks for injection auth bypass IDOR XSS"
-        sample_eps = [ep.split()[-1] for ep in untested_endpoints[:10]]  # just the paths
-        query = f"web application security test {' '.join(sample_eps)} injection authentication bypass IDOR XSS SSRF"
-        try:
-            results = loader.semantic_search(query, limit=max_skills + len(self._injected_skills))
-        except Exception:
-            # Fallback to keyword search
-            results = loader.search("injection authentication bypass", limit=max_skills)
-        # Filter already-injected, pick fresh
-        fresh = [s for s in results if s.name not in self._injected_skills]
-        if not fresh:
-            self._injected_skills.clear()
-            fresh = results
-        return [s.name for s in fresh[:max_skills]]
+        parts = endpoint.split()
+        method = parts[0] if parts else "GET"
+        path = parts[-1] if parts else "/"
+        path_lower = path.lower()
+
+        cats = []
+        # IDs in path → IDOR
+        if re.search(r'/\d+', path) or re.search(r'/[a-f0-9-]{36}', path_lower):
+            cats.append("idor")
+        # Input endpoints → injection
+        if method in ("POST", "PUT", "PATCH") or "?" in path or \
+           any(p in path_lower for p in ("search", "q=", "filter", "query")):
+            cats.append("injection")
+        # Auth endpoints → authn
+        if any(p in path_lower for p in ("/login", "/auth", "/token", "/register", "/password", "/reset")):
+            cats.append("authn")
+        # URL params → SSRF
+        if any(p in path_lower for p in ("url=", "redirect", "callback", "webhook")):
+            cats.append("ssrf")
+        # POST/PUT with likely body → mass assignment
+        if method in ("POST", "PUT", "PATCH"):
+            cats.append("mass_assignment")
+        # Financial-looking → business logic
+        if any(p in path_lower for p in ("order", "basket", "cart", "payment", "coupon",
+                                          "wallet", "price", "amount", "balance", "deluxe")):
+            cats.append("business_logic")
+        # File paths → file attacks
+        if any(p in path_lower for p in ("/upload", "/file", "/ftp", "multipart")):
+            cats.append("file_attacks")
+        # Everything with auth context → authz (default for most API endpoints)
+        if any(p in path_lower for p in ("/api/", "/rest/", "/user", "/admin", "/profile")):
+            cats.append("authz")
+        return cats
 
     def _build_skill_block(self, skill_names: list) -> str:
         """Load skills by name, strip defensive content, return embeddable text."""
@@ -1763,15 +1790,17 @@ The operator will review and /confirm or /dismiss each finding.
                 self._injected_skills.add(name)
         if not blocks:
             return ""
-        return ("\n\n## AUTO-EMBEDDED SKILLS — use these payloads NOW:\n\n"
+        return ("\n\n## EMBEDDED ATTACK SKILLS — use these payloads NOW:\n\n"
                 + "\n\n".join(blocks))
 
-    # ponytail: no new class — reads facts + tested_techniques already in StructuredContext
     def _build_coverage_gap(self) -> str:
-        """Return untested endpoints + auto-injected skill content.
+        """Return untested endpoints with per-endpoint attack instructions + embedded skills.
 
-        ponytail: http_tested doesn't count. Only real attack techniques matter.
-        Skills are selected dynamically via MiniLM semantic search over 7000+ skills.
+        ponytail: mirrors ***REMOVED*** orchestrator pattern:
+        1. Heuristic categorizes each endpoint (like _select_testers)
+        2. Static skill map picks WSTG skills per category (like AGENT_SKILL_MAP)
+        3. Skills for untested categories are embedded in the stitch
+        http_tested doesn't count — only real attack techniques matter.
         """
         ctx = self._structured_context
         if not ctx:
@@ -1779,34 +1808,58 @@ The operator will review and /confirm or /dismiss each finding.
         endpoints = [f.key for f in ctx.facts.values() if f.category == "endpoint"]
         if not endpoints:
             return ""
-        tested = {}
+
+        tested = {}  # endpoint → set of tested attack categories
         for t in ctx.tested_techniques:
             ep, _, tech = t.rpartition(":")
             if ep and tech != "http_tested":
                 tested.setdefault(ep, set()).add(tech)
-        untested = [ep for ep in endpoints if len(tested.get(ep, set())) < 3]
-        if not untested:
-            return "\n\nGood coverage so far. Use `skill action=\"suggest\"` to find missed attack chains."
-        lines = [f"\n\n### {len(untested)}/{len(endpoints)} ENDPOINTS NEED TESTING — you are NOT done:"]
-        for ep in untested[:20]:
-            done = tested.get(ep, set())
-            if done:
-                lines.append(f"- {ep}: only tested {', '.join(sorted(done))} — need sqli, xss, idor, auth_bypass etc.")
-            else:
-                lines.append(f"- {ep}: ZERO attack tests — start NOW")
-        if len(untested) > 20:
-            lines.append(f"  ...and {len(untested) - 20} more untested endpoints")
-        lines.append(f"\nDO NOT say 'exploitation complete' until this list is empty. "
-                     "Pick the next untested endpoint and use the embedded skill payloads below.")
 
-        # Dynamic skill injection via semantic search
-        skill_names = self._semantic_pick_skills(untested)
-        skill_block = self._build_skill_block(skill_names)
+        # For each endpoint: which categories should be tested but haven't been?
+        ep_gaps = {}  # endpoint → list of untested categories
+        for ep in endpoints:
+            needed_cats = self._categorize_endpoint(ep)
+            done = tested.get(ep, set())
+            # ponytail: fuzzy match — "sqli" counts as "injection", "xss" counts too
+            _ALIASES = {"sqli": "injection", "xss": "injection", "nosqli": "injection",
+                        "ssti": "injection", "cmdi": "injection", "xxe": "injection",
+                        "auth_bypass": "authn", "jwt": "authn",
+                        "privilege_escalation": "authz", "broken_access": "authz"}
+            normalized_done = set()
+            for d in done:
+                normalized_done.add(_ALIASES.get(d, d))
+            missing = [c for c in needed_cats if c not in normalized_done]
+            if missing:
+                ep_gaps[ep] = missing
+
+        if not ep_gaps:
+            return "\n\nGood coverage so far. Use `skill action=\"suggest\"` to find missed attack chains."
+
+        lines = [f"\n\n### {len(ep_gaps)}/{len(endpoints)} ENDPOINTS NEED TESTING — you are NOT done:"]
+        # Collect all needed skill names across all gaps
+        needed_skills = set()
+        for ep, missing_cats in list(ep_gaps.items())[:20]:
+            cat_str = ", ".join(missing_cats)
+            lines.append(f"- {ep}: needs [{cat_str}]")
+            for cat in missing_cats:
+                needed_skills.update(self._CATEGORY_SKILL_MAP.get(cat, []))
+        if len(ep_gaps) > 20:
+            lines.append(f"  ...and {len(ep_gaps) - 20} more untested endpoints")
+        lines.append(f"\nDO NOT say 'exploitation complete' until this list is empty. "
+                     "Pick the next untested endpoint and run the attack categories listed.")
+
+        # Embed skills for needed categories (skip already-injected, cap at 3)
+        fresh_skills = [s for s in needed_skills if s not in self._injected_skills]
+        if not fresh_skills:
+            # All injected at least once — reset so we re-inject the most needed
+            self._injected_skills.clear()
+            fresh_skills = list(needed_skills)
+        skill_block = self._build_skill_block(fresh_skills[:3])
         if skill_block:
-            log.info(f"[SKILL-INJECT] semantic search → auto-embedded {skill_names} for {len(untested)} untested endpoints")
+            log.info(f"[SKILL-INJECT] heuristic → embedded {fresh_skills[:3]} for {len(ep_gaps)} endpoints")
             lines.append(skill_block)
         else:
-            log.info(f"[SKILL-INJECT] no skills loaded (wanted {skill_names})")
+            log.info(f"[SKILL-INJECT] no skills loaded (wanted {fresh_skills[:3]})")
 
         return "\n".join(lines)
 

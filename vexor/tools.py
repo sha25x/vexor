@@ -2377,33 +2377,11 @@ The tool automatically analyzes the request and selects appropriate testers base
             if not raw_request:
                 return {"error": "raw_request is required"}
             
-            # Try to use the full agent orchestrator if available
-            try:
-                from agents import WebProxyOrchestrator
-                from llm import BedrockLLM, create_llm
-                
-                # Create orchestrator with session
-                llm = create_llm()
-                orchestrator = WebProxyOrchestrator(
-                    llm=llm,
-                    session=self.session,
-                    skill_loader=self.skill_loader
-                )
-                
-                # Process the request
-                result = orchestrator.process_request(
-                    raw_request=raw_request,
-                    response=response,
-                    credential_id=credential_id
-                )
-                
-                return result
-                
-            except ImportError:
-                # Fallback: just analyze and return recommended testers
-                return self._analyze_request_for_testers(raw_request, specified_testers)
-            except Exception as e:
-                return {"error": f"Dispatch failed: {str(e)}"}
+            # ponytail: don't import ***REMOVED***'s WebProxyOrchestrator — its
+            # VulnTesterAgents use their own HTTPClient, bypassing scope, budget,
+            # Burp routing, and receipt capture. Instead, return structured attack
+            # plan so the main agent runs the tests through our trust boundaries.
+            return self._analyze_request_for_testers(raw_request, specified_testers)
         
         return Tool(
             name="dispatch_testers",
