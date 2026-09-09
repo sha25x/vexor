@@ -430,6 +430,68 @@ class SkillLoader:
         skill_names = self._category_index.get(cat_lower, set())
         return [self._skills[name] for name in skill_names]
     
+    # ── Semantic search via MiniLM embeddings ────────────────────────────
+    # ponytail: embed skill descriptions once, cosine-search at query time.
+    # ~80MB model, cached in ~/.cache/huggingface after first load.
+    _semantic_model = None
+    _semantic_embeddings = None  # numpy array (N, 384)
+    _semantic_names = None       # list of skill names aligned to rows
+
+    def _ensure_semantic_index(self):
+        """Build the embedding index on first call. Lazy — no cost if never used."""
+        if self._semantic_embeddings is not None:
+            return
+        self.build_index()
+        try:
+            from sentence_transformers import SentenceTransformer
+            import numpy as np
+        except ImportError:
+            return  # graceful degrade — keyword search still works
+
+        if self._semantic_model is None:
+            SkillLoader._semantic_model = SentenceTransformer(
+                "sentence-transformers/all-MiniLM-L6-v2"
+            )
+        # Build description corpus — name + description + tags
+        names = []
+        texts = []
+        for name, skill in self._skills.items():
+            if not skill.description:
+                continue
+            text = f"{name} {skill.description} {' '.join(str(t) for t in skill.tags if t)}"
+            names.append(name)
+            texts.append(text)
+        if not texts:
+            return
+        self._semantic_embeddings = self._semantic_model.encode(
+            texts, batch_size=256, show_progress_bar=False, normalize_embeddings=True
+        )
+        self._semantic_names = names
+
+    def semantic_search(self, query: str, limit: int = 5) -> List[Skill]:
+        """Search skills by semantic similarity using MiniLM embeddings.
+
+        Returns top-K skills whose descriptions are closest to the query.
+        Falls back to keyword search() if MiniLM isn't available.
+        """
+        self._ensure_semantic_index()
+        if self._semantic_embeddings is None or self._semantic_model is None:
+            return self.search(query, limit=limit)
+
+        import numpy as np
+        q_emb = self._semantic_model.encode(
+            [query], normalize_embeddings=True
+        )
+        scores = np.dot(self._semantic_embeddings, q_emb.T).flatten()
+        top_idx = np.argsort(scores)[::-1][:limit]
+        results = []
+        for idx in top_idx:
+            name = self._semantic_names[idx]
+            skill = self._skills.get(name)
+            if skill:
+                results.append(skill)
+        return results
+
     def get_skill(self, name: str) -> Optional[Skill]:
         """Get skill metadata by name."""
         self.build_index()
