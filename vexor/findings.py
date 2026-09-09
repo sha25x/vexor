@@ -91,10 +91,17 @@ class FindingStore:
         self._check_scope(params.get("endpoint", ""))
         self._check_replay_secrets(params.get("replay_request", {}))
 
+        # ponytail: dedup by endpoint+title — don't file the same finding twice
+        ep = params.get("endpoint", "")
+        title = params.get("title", "")
+        for existing in self._findings.values():
+            if existing.endpoint == ep and existing.title == title:
+                return existing  # already filed
+
         finding = CandidateFinding(
-            title=params.get("title", ""),
+            title=title,
             severity_estimate=params.get("severity_estimate", ""),
-            endpoint=params.get("endpoint", ""),
+            endpoint=ep,
             attack_vector=params.get("attack_vector", ""),
             baseline_receipt_id=params["baseline_receipt_id"],
             test_receipt_id=params["test_receipt_id"],
