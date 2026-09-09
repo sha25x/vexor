@@ -1,3 +1,4 @@
+import os
 import threading
 from pathlib import Path
 
@@ -7,6 +8,18 @@ from textual.containers import Horizontal, Vertical
 from textual.widgets import Button, Footer, Header, Input, Label, ListItem, ListView, RichLog, Static
 
 from vexor.app_async import AsyncVexor, set_output_listener
+
+
+def _has_llm_auth() -> bool:
+    """Check if any Bedrock/AWS auth method is available."""
+    if os.environ.get("AWS_BEARER_TOKEN_BEDROCK") or os.environ.get("BEDROCK_API"):
+        return True
+    try:
+        import boto3
+        boto3.Session().get_credentials()
+        return True
+    except Exception:
+        return False
 
 
 class VexorTUI(App):
@@ -37,6 +50,7 @@ class VexorTUI(App):
         self._finding_snapshot = None
         self._last_running_state = None
         self._last_orchestrator = None  # sticky — survives after run ends
+        self._awaiting_token = False
 
     def compose(self) -> ComposeResult:
         yield Header()
@@ -66,11 +80,23 @@ class VexorTUI(App):
         self.query_one("#cost-panel").border_title = "COST"
         self.query_one("#tests-panel").border_title = "TESTS"
         self.query_one("#findings-panel").border_title = "FINDINGS"
-        self.query_one("#input-bar", Input).set_class(True, "idle")
+        inp = self.query_one("#input-bar", Input)
+        inp.set_class(True, "idle")
         set_output_listener(self._receive_output)
+
+        if not _has_llm_auth():
+            self._awaiting_token = True
+            self._write_event((("yellow", "No Bedrock credentials found."),))
+            self._write_event((("dim", "Paste your AWS_BEARER_TOKEN_BEDROCK below to continue,"),))
+            self._write_event((("dim", "or set AWS_PROFILE / boto3 creds and restart."),))
+            inp.placeholder = "Paste Bedrock token here…"
+            inp.password = True
+            inp.focus()
+            return
+
         await self._init_vexor()
         self.set_interval(1, self.refresh_state)
-        self.query_one("#input-bar").focus()
+        inp.focus()
 
     def on_unmount(self):
         set_output_listener(None)
@@ -113,6 +139,30 @@ class VexorTUI(App):
         event.input.value = ""
         if not command:
             return
+
+        # Token entry flow
+        if self._awaiting_token:
+            os.environ["AWS_BEARER_TOKEN_BEDROCK"] = command
+            self._awaiting_token = False
+            inp = self.query_one("#input-bar", Input)
+            inp.password = False
+            inp.placeholder = "Command or message — type /help for commands…"
+            self._write_event((("green", "Token set."),))
+            # ponytail: reinit LLM so it picks up the new env var
+            self.vexor._llm = None
+            await self._init_vexor()
+            self.set_interval(1, self.refresh_state)
+            return
+
+        # /token command — switch to token entry mode mid-session
+        if command == "/token":
+            self._awaiting_token = True
+            inp = self.query_one("#input-bar", Input)
+            inp.password = True
+            inp.placeholder = "Paste Bedrock token here…"
+            self._write_event((("dim", "Paste new Bedrock token below…"),))
+            return
+
         self._write_event((("bold", f"> {command}"),))
         await self.vexor.handle_input(command)
 
