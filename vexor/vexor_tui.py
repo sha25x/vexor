@@ -1,4 +1,3 @@
-import asyncio
 import threading
 from pathlib import Path
 
@@ -14,18 +13,20 @@ class VexorTUI(App):
     TITLE = "Vexor Security Agent"
     CSS = """
     #main { height: 1fr; }
-    .pane { height: 1fr; border: solid $accent; padding: 0 1; }
-    #engagement { width: 24%; border-title-color: $success; }
-    #activity { width: 52%; border-title-color: $accent; }
+    #activity { width: 70%; height: 1fr; border: solid $accent; padding: 0 1; }
     #activity.idle { border-title-color: $success; }
-    #evidence { width: 24%; border-title-color: $warning; }
+    #sidebar { width: 30%; height: 1fr; }
+    .panel { border: solid $accent; padding: 0 1; }
+    #status-panel { height: auto; border-title-color: $success; }
+    #cost-panel { height: auto; border-title-color: $warning; }
+    #findings-panel { height: 1fr; border-title-color: $error; }
     #finding-list { height: 1fr; }
-    #receipt { height: 12; border: round $secondary; }
+    #receipt { height: 10; border: round $secondary; overflow-y: auto; }
     #actions { height: 3; }
     #input-bar { dock: bottom; }
     #input-bar.idle { border: tall $success; }
     #input-bar.running { border: tall $warning; }
-    Button { min-width: 10; margin-right: 1; }
+    Button { min-width: 9; margin-right: 1; }
     """
 
     def __init__(self):
@@ -33,38 +34,39 @@ class VexorTUI(App):
         self.vexor = AsyncVexor(project="tui")
         self.selected_finding_id = None
         self._finding_snapshot = None
-        self._last_running_state = None  # track to avoid redundant updates
+        self._last_running_state = None
+        self._last_orchestrator = None  # sticky — survives after run ends
 
     def compose(self) -> ComposeResult:
         yield Header()
         with Horizontal(id="main"):
-            with Vertical(id="engagement", classes="pane"):
-                yield Static(id="engagement-status")
-                yield Static(id="agent-status")
             with Vertical(id="activity", classes="pane"):
                 yield RichLog(id="event-log", highlight=True, markup=True, wrap=True)
-            with Vertical(id="evidence", classes="pane"):
-                yield ListView(id="finding-list")
-                yield Static("Select a finding to inspect evidence.", id="receipt")
-                with Horizontal(id="actions"):
-                    yield Button("Dismiss", id="dismiss", variant="warning")
-                    yield Button("Stop", id="stop", variant="error")
-        yield Input(placeholder="Command or steering message…", id="input-bar")
+            with Vertical(id="sidebar"):
+                with Vertical(id="status-panel", classes="panel"):
+                    yield Static(id="status-text")
+                with Vertical(id="cost-panel", classes="panel"):
+                    yield Static("No LLM calls yet.", id="cost-text")
+                with Vertical(id="findings-panel", classes="panel"):
+                    yield ListView(id="finding-list")
+                    yield Static("", id="receipt")
+                    with Horizontal(id="actions"):
+                        yield Button("Dismiss", id="dismiss", variant="warning")
+                        yield Button("Stop", id="stop", variant="error")
+        yield Input(placeholder="Command or message — type /help for commands…", id="input-bar")
         yield Footer()
 
     async def on_mount(self):
-        self.query_one("#engagement").border_title = "ENGAGEMENT"
-        self.query_one("#activity").border_title = "LIVE EXECUTION"
-        self.query_one("#evidence").border_title = "FINDINGS & EVIDENCE"
+        self.query_one("#activity").border_title = "LIVE EXECUTION  [ready]"
+        self.query_one("#activity").add_class("idle")
+        self.query_one("#status-panel").border_title = "STATUS"
+        self.query_one("#cost-panel").border_title = "COST"
+        self.query_one("#findings-panel").border_title = "FINDINGS"
+        self.query_one("#input-bar", Input).set_class(True, "idle")
         set_output_listener(self._receive_output)
         await self._init_vexor()
         self.set_interval(1, self.refresh_state)
-        inp = self.query_one("#input-bar", Input)
-        inp.placeholder = "Command or message — type /help for commands…"
-        inp.set_class(True, "idle")
-        self.query_one("#activity").add_class("idle")
-        self.query_one("#activity").border_title = "LIVE EXECUTION  [ready]"
-        inp.focus()
+        self.query_one("#input-bar").focus()
 
     def on_unmount(self):
         set_output_listener(None)
@@ -121,21 +123,26 @@ class VexorTUI(App):
 
     def on_list_view_selected(self, event: ListView.Selected):
         self.selected_finding_id = event.item.id
-        finding = self.vexor._finding_store.get(self.selected_finding_id)
+        store = self.vexor._finding_store
+        if not store:
+            return
+        finding = store.get(self.selected_finding_id)
+        if not finding:
+            return
         receipts = self.vexor._receipt_store
         baseline = receipts.get(finding.baseline_receipt_id) if receipts else None
-        test = receipts.get(finding.test_receipt_id) if receipts else None
-        body = (test.response_body if test else finding.test_excerpt)[:1200]
+        test_r = receipts.get(finding.test_receipt_id) if receipts else None
+        body = (test_r.response_body if test_r else finding.test_excerpt)[:600]
         self.query_one("#receipt", Static).update(
-            f"{finding.status.value.upper()} · {finding.severity_estimate.upper()}\n"
-            f"{finding.endpoint}\n\n{finding.observable_difference}\n\n"
-            f"Baseline: {finding.baseline_receipt_id} ({baseline.status if baseline else 'expired'})\n"
-            f"Test: {finding.test_receipt_id} ({test.status if test else 'expired'})\n\n{body}"
+            f"[bold]{finding.status.value.upper()} · {finding.severity_estimate.upper()}[/bold]\n"
+            f"{finding.endpoint}\n{finding.observable_difference}\n\n{body}"
         )
 
+    # ── refresh cycle ─────────────────────────────────────────────────────────
+
     def refresh_state(self):
-        self._refresh_engagement()
-        self._refresh_agents()
+        self._refresh_status()
+        self._refresh_cost()
         self._refresh_findings()
         self._refresh_input_state()
 
@@ -160,42 +167,67 @@ class VexorTUI(App):
             activity.add_class("idle")
             self._write_event((("green", "— ready —"),))
 
-    def _refresh_engagement(self):
-        scope = self.vexor._scope_policy
-        budget = self.vexor._budget.summary if self.vexor._budget else None
-        hosts = "\n".join(f"• {host}" for host in scope.allowed_hosts) if scope else "No scope loaded"
-        budget_text = "No budget loaded"
-        if budget:
-            budget_text = (
-                f"HTTP {budget['http_requests']}/{budget['max_http_requests']}\n"
-                f"Turns {budget['agent_turns']} + {budget['subagent_turns']}\n"
-                f"Workers {budget['active_subagents']}/{budget['max_parallel_tasks']}\n"
-                f"Time {int(budget['elapsed_seconds'])}/{budget['max_duration_seconds']}s"
-            )
-        self.query_one("#engagement-status", Static).update(f"[bold]SCOPE[/bold]\n{hosts}\n\n[bold]BUDGET[/bold]\n{budget_text}")
+    def _refresh_status(self):
+        v = self.vexor
+        # Scope
+        scope = v._scope_policy
+        hosts = "\n".join(f"  {h}" for h in scope.allowed_hosts) if scope else "  none"
+        target = v._target or "not set"
+        phase = (v._structured_context.current_phase if v._structured_context else "—") or "—"
 
-    def _refresh_agents(self):
-        registry = self.vexor._tool_registry
-        orchestrator = registry.subagent_orchestrator if registry else None
-        workers = orchestrator.get_status().values() if orchestrator else ()
-        lines = [f"[bold]MAIN AGENT[/bold] {'RUNNING' if self.vexor._agent_running else 'IDLE'}", "", "[bold]SUB-AGENTS[/bold]"]
-        lines.extend(f"• {worker['name']}: {worker['status']} ({worker['findings']} findings)" for worker in workers)
-        if not orchestrator:
-            lines.append("None active")
-        self.query_one("#agent-status", Static).update("\n".join(lines))
+        # Agent + subagents
+        reg = v._tool_registry
+        orch = (reg.subagent_orchestrator if reg else None) or self._last_orchestrator
+        if reg and reg.subagent_orchestrator:
+            self._last_orchestrator = reg.subagent_orchestrator
+        main_state = "RUNNING" if v._agent_running else "idle"
+        agent_lines = [f"  main  {main_state}"]
+        if orch:
+            for w in orch.get_status().values():
+                icon = "▶" if w["status"] == "running" else ("✓" if w["status"] == "completed" else "✗")
+                agent_lines.append(f"  {icon} {w['name'][:18]}  {w['findings']}f")
+
+        lines = (
+            f"[bold]TARGET[/bold]  {target}\n"
+            f"[bold]PHASE[/bold]   {phase}\n"
+            f"[bold]SCOPE[/bold]\n{hosts}\n\n"
+            f"[bold]AGENTS[/bold]\n" + "\n".join(agent_lines)
+        )
+        self.query_one("#status-text", Static).update(lines)
+
+    def _refresh_cost(self):
+        llm = self.vexor.llm
+        if not llm:
+            return
+        s = llm.get_usage_stats()
+        cost = s["total_cost_usd"]
+        tok_in = s["total_input_tokens"]
+        tok_out = s["total_output_tokens"]
+        calls = s["call_count"]
+        model = s["model_id"].split(".")[-1][:24]  # trim prefix noise
+        self.query_one("#cost-text", Static).update(
+            f"[bold green]${cost:.4f}[/bold green]\n"
+            f"  in  {tok_in:,}\n"
+            f"  out {tok_out:,}\n"
+            f"  calls {calls}\n"
+            f"  {model}"
+        )
 
     def _refresh_findings(self):
         store = self.vexor._finding_store
         findings = store.list_by_status() if store else []
-        snapshot = tuple((f.id, f.status.value, f.title) for f in findings)
+        snapshot = tuple((f.id, f.status.value) for f in findings)
         if snapshot == self._finding_snapshot:
             return
         self._finding_snapshot = snapshot
         view = self.query_one("#finding-list", ListView)
         view.clear()
-        for finding in findings:
-            label = f"[{finding.status.value}] {finding.severity_estimate}: {finding.title}"
-            view.append(ListItem(Label(label), id=finding.id))
+        sev_icon = {"critical": "🔴", "high": "🟠", "medium": "🟡", "low": "🟢", "info": "⚪"}
+        for f in findings:
+            icon = sev_icon.get(f.severity_estimate, "•")
+            dim = " dim" if f.status.value == "dismissed" else ""
+            label = f"{icon}[{dim}] {f.title[:28]}[/]"
+            view.append(ListItem(Label(label, markup=True), id=f.id))
 
 
 if __name__ == "__main__":

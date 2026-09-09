@@ -10,7 +10,8 @@ class TestVexorTUI(unittest.IsolatedAsyncioTestCase):
         app = VexorTUI()
         app._init_vexor = AsyncMock()
         async with app.run_test():
-            self.assertIsNotNone(app.query_one("#engagement-status"))
+            self.assertIsNotNone(app.query_one("#status-text"))
+            self.assertIsNotNone(app.query_one("#cost-text"))
             self.assertIsNotNone(app.query_one("#event-log"))
             self.assertIsNotNone(app.query_one("#finding-list"))
             cprint(("green", "test event"))
