@@ -10,6 +10,11 @@ from textual.widgets import Button, Footer, Header, Input, Label, ListItem, List
 from vexor.app_async import AsyncVexor, set_output_listener
 
 
+def _esc(text: str) -> str:
+    """Escape Rich markup brackets in user content."""
+    return str(text).replace("[", r"\[").replace("]", r"\]")
+
+
 def _has_llm_auth() -> bool:
     """Check if any Bedrock/AWS auth method is available."""
     if os.environ.get("AWS_BEARER_TOKEN_BEDROCK") or os.environ.get("BEDROCK_API"):
@@ -189,7 +194,7 @@ class VexorTUI(App):
         body = (test_r.response_body if test_r else finding.test_excerpt)[:600]
         self.query_one("#receipt", Static).update(
             f"[bold]{finding.status.value.upper()} · {finding.severity_estimate.upper()}[/bold]\n"
-            f"{finding.endpoint}\n{finding.observable_difference}\n\n{body}"
+            f"{_esc(finding.endpoint)}\n{_esc(finding.observable_difference)}\n\n{_esc(body)}"
         )
 
     # ── refresh cycle ─────────────────────────────────────────────────────────
@@ -226,8 +231,8 @@ class VexorTUI(App):
         v = self.vexor
         # Scope
         scope = v._scope_policy
-        hosts = "\n".join(f"  {h}" for h in scope.allowed_hosts) if scope else "  none"
-        target = v._target or "not set"
+        hosts = "\n".join(f"  {_esc(h)}" for h in scope.allowed_hosts) if scope else "  none"
+        target = _esc(v._target) if v._target else "not set"
         phase = (v._structured_context.current_phase if v._structured_context else "—") or "—"
 
         # Agent + subagents
@@ -303,7 +308,7 @@ class VexorTUI(App):
         lines = [f"[green]✓{passed}[/green]  [red]✗{failed}[/red]  [dim]○{pending}[/dim]  ({total})"]
         for tc in cases[-15:]:
             s = _ico.get(tc.get("status", "pending"), "[dim]?[/dim]")
-            name = tc.get("name", "?")[:50]
+            name = _esc(tc.get("name", "?")[:50])
             lines.append(f"  {s} {name}")
         self.query_one("#tests-text", Static).update("\n".join(lines))
 
@@ -319,8 +324,11 @@ class VexorTUI(App):
         sev_icon = {"critical": "🔴", "high": "🟠", "medium": "🟡", "low": "🟢", "info": "⚪"}
         for f in findings:
             icon = sev_icon.get(f.severity_estimate, "•")
-            dim = " dim" if f.status.value == "dismissed" else ""
-            label = f"{icon}[{dim}] {f.title[:28]}[/]"
+            title = _esc(f.title[:28])
+            if f.status.value == "dismissed":
+                label = f"{icon} [dim]{title}[/dim]"
+            else:
+                label = f"{icon} {title}"
             view.append(ListItem(Label(label, markup=True), id=f.id))
 
 
