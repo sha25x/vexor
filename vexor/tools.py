@@ -2368,6 +2368,56 @@ The tool automatically analyzes the request and selects appropriate testers base
 - Parameter names (search → injection)
 """
         
+        # ponytail: load vuln prompts once, not per call
+        _prompt_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), "***REMOVED***", "vuln")
+        _prompt_cache: Dict[str, str] = {}
+        _PROMPT_FILES = {
+            "idor": "idor.txt", "authz": "authz.txt", "injection": "injection.txt",
+            "authn": "authn.txt", "ssrf": "ssrf.txt", "mass_assignment": "mass-assignment.txt",
+            "business_logic": "business-logic.txt", "file_attacks": "file-attacks.txt",
+        }
+
+        def _load_vuln_prompt(tester_type: str) -> str:
+            """Load common + type-specific prompt, search skills dynamically."""
+            if tester_type in _prompt_cache:
+                return _prompt_cache[tester_type]
+            fname = _PROMPT_FILES.get(tester_type)
+            if not fname:
+                return ""
+            try:
+                with open(os.path.join(_prompt_dir, "common-prompt.txt")) as f:
+                    common = f.read()
+                with open(os.path.join(_prompt_dir, fname)) as f:
+                    specific = f.read()
+            except FileNotFoundError:
+                _prompt_cache[tester_type] = ""
+                return ""
+            # ponytail: skill_loader.search(tester_type) — the type name IS the query,
+            # no separate search-queries dict. Reuse AsyncVexor's strip helpers.
+            skill_block = ""
+            if self.skill_loader:
+                from app_async import AsyncVexor
+                results = self.skill_loader.search(tester_type, limit=3)
+                skill_names = [s.name for s in results]
+                # ponytail: _build_skill_block is an instance method, just inline the loop
+                blocks = []
+                for sname in skill_names:
+                    loaded = self.skill_loader.load(sname)
+                    if not loaded or not loaded.content:
+                        continue
+                    raw = AsyncVexor._strip_yaml_frontmatter(loaded.content)
+                    raw = AsyncVexor._strip_defensive_sections(raw)
+                    if raw:
+                        blocks.append(f'<skill name="{sname}">\n{raw}\n</skill>')
+                if blocks:
+                    skill_block = "\n\n## Embedded Skills\n\n" + "\n\n".join(blocks)
+            prompt = common + "\n\n" + specific + skill_block
+            _prompt_cache[tester_type] = prompt
+            return prompt
+
+        # ponytail: narrow tool surface for vuln testers — only what they need
+        _VULN_TOOLS = ["http_request", "log_candidate_finding", "skill", "think"]
+
         def handler(params: Dict[str, Any]) -> Dict[str, Any]:
             raw_request = params.get("raw_request", "")
             response = params.get("response")
@@ -2377,11 +2427,106 @@ The tool automatically analyzes the request and selects appropriate testers base
             if not raw_request:
                 return {"error": "raw_request is required"}
             
-            # ponytail: don't import ***REMOVED***'s WebProxyOrchestrator — its
-            # VulnTesterAgents use their own HTTPClient, bypassing scope, budget,
-            # Burp routing, and receipt capture. Instead, return structured attack
-            # plan so the main agent runs the tests through our trust boundaries.
-            return self._analyze_request_for_testers(raw_request, specified_testers)
+            # Budget gate
+            if self.budget:
+                try:
+                    self.budget.check_deadline()
+                except:
+                    return {"error": "Budget exhausted"}
+
+            # Step 1: heuristic selects which testers to run
+            analysis = self._analyze_request_for_testers(raw_request, specified_testers)
+            testers_to_run = analysis.get("testers_to_run", [])
+            if not testers_to_run:
+                return {"mode": "auto", "message": "No applicable testers for this request"}
+
+            # Step 2: build SubAgentTasks with specialized prompts + narrow tools
+            from subagent import SubAgentTask, SubAgentOrchestrator
+            import uuid as _uuid
+
+            # Parse target from the raw request
+            lines = raw_request.strip().split('\n')
+            host = "unknown"
+            for line in lines[1:]:
+                if line.lower().startswith("host:"):
+                    host = line.split(":", 1)[1].strip()
+                    break
+
+            tasks = []
+            for tester_type in testers_to_run:
+                prompt = _load_vuln_prompt(tester_type)
+                if not prompt:
+                    continue
+                # Build the user message: request context + response
+                user_msg = f"## Raw HTTP Request\n```\n{raw_request}\n```"
+                if response:
+                    user_msg += f"\n\n## Response\n```\n{response}\n```"
+                if credential_id:
+                    user_msg += f"\n\n## Credential Context\nUsing credential: {credential_id}"
+
+                tasks.append(SubAgentTask(
+                    id=str(_uuid.uuid4()),
+                    name=tester_type,
+                    objective=user_msg,
+                    target=host,
+                    max_iterations=15,
+                    priority=1,
+                    system_prompt=prompt,
+                    tool_names=_VULN_TOOLS,
+                ))
+
+            if not tasks:
+                return analysis  # fallback to recommendation-only
+
+            # Step 3: spawn in parallel through MVP trust boundaries
+            try:
+                from llm import create_llm
+                llm = create_llm()
+            except ImportError:
+                return {"error": "LLM not available for sub-agents"}
+
+            orchestrator = SubAgentOrchestrator(
+                llm=llm,
+                tool_registry=self,  # MVP ToolRegistry — scope/budget/Burp/receipts
+                session=self.session,
+            )
+
+            # Run synchronously in a thread (we're already in a tool handler thread)
+            import asyncio as _asyncio
+            try:
+                loop = _asyncio.get_event_loop()
+                if loop.is_running():
+                    # We're inside an async context — create a new thread
+                    import concurrent.futures
+                    with concurrent.futures.ThreadPoolExecutor() as pool:
+                        results = pool.submit(
+                            lambda: _asyncio.run(orchestrator.run_parallel_tasks(host, tasks, max_concurrent=4))
+                        ).result(timeout=300)
+                else:
+                    results = loop.run_until_complete(orchestrator.run_parallel_tasks(host, tasks, max_concurrent=4))
+            except Exception as e:
+                return {"error": f"Dispatch execution failed: {e}", "analysis": analysis}
+
+            # Step 4: aggregate results
+            summary = {
+                "mode": "dispatched",
+                "testers_run": [],
+                "total_findings": 0,
+            }
+            for task_id, result in results.items():
+                summary["testers_run"].append({
+                    "type": result.task_name,
+                    "status": result.status.value,
+                    "iterations": result.iterations,
+                    "findings": len(result.findings),
+                    "duration": round(result.duration_seconds, 1),
+                })
+                summary["total_findings"] += len(result.findings)
+            summary["message"] = (
+                f"Dispatched {len(summary['testers_run'])} specialized testers. "
+                f"Found {summary['total_findings']} potential vulnerabilities."
+            )
+            return summary
         
         return Tool(
             name="dispatch_testers",

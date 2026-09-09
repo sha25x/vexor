@@ -60,6 +60,9 @@ class SubAgentTask:
     constraints: List[str] = field(default_factory=list)
     max_iterations: int = 20
     priority: int = 1  # 1 = highest
+    # ponytail: optional overrides for specialized agents (vuln testers)
+    system_prompt: Optional[str] = None  # replaces generic prompt if set
+    tool_names: Optional[List[str]] = None  # restrict to these tools if set
 
 
 @dataclass
@@ -170,8 +173,14 @@ You have {self.task.max_iterations} iterations maximum. Work efficiently.
         self._log("STARTED", "bold")
         self._log(f"Objective: {self.task.objective[:60]}...")
         
-        tools = self.tool_registry.get_tools_for_bedrock()
-        system = self._build_system_prompt()
+        # ponytail: use task overrides for specialized agents (vuln testers get
+        # focused prompt + narrow tool surface), fall back to generic for recon
+        if self.task.tool_names:
+            all_tools = {t["name"]: t for t in self.tool_registry.get_tools_for_bedrock()}
+            tools = [all_tools[n] for n in self.task.tool_names if n in all_tools]
+        else:
+            tools = self.tool_registry.get_tools_for_bedrock()
+        system = self.task.system_prompt or self._build_system_prompt()
         
         # Initial message
         initial_prompt = f"""Execute your task NOW.

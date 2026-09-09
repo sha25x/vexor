@@ -1698,22 +1698,22 @@ The operator will review and /confirm or /dismiss each finding.
 """,
     }
     
-    # ── Deterministic skill injection (***REMOVED*** pattern) ─────────────
-    # ponytail: heuristic picks attack categories per endpoint, static map
-    # picks skills per category. No semantic search — it drifts into CIS/MITRE
-    # garbage because the query is generic and the 7660-skill corpus is 70% noise.
+    # ── Skill injection (***REMOVED*** pattern) ────────────────────────────
+    # ponytail: heuristic picks attack categories per endpoint, skill_loader.search
+    # picks skills per category. Cached per category so search runs once.
+    _category_skill_cache: Dict[str, list] = {}  # category → [skill_name, ...]
 
-    # Mirrors agents.py AGENT_SKILL_MAP — attack category → WSTG skill names
-    _CATEGORY_SKILL_MAP = {
-        "idor":            ["wstg-athz-04"],
-        "injection":       ["wstg-inpv-05", "wstg-inpv-06"],
-        "authz":           ["wstg-athz-02", "wstg-athz-03"],
-        "authn":           ["wstg-athn-01", "wstg-athn-03"],
-        "ssrf":            ["wstg-inpv-19"],
-        "mass_assignment": ["wstg-inpv-21"],
-        "business_logic":  ["wstg-busl-01"],
-        "file_attacks":    ["wstg-inpv-12"],
-    }
+    def _skills_for_category(self, category: str, limit: int = 2) -> list:
+        """Search skill_loader for skills matching an attack category. Cached."""
+        if category in self._category_skill_cache:
+            return self._category_skill_cache[category]
+        loader = getattr(self._tool_registry, 'skill_loader', None)
+        if not loader:
+            return []
+        results = loader.search(category, limit=limit)
+        names = [s.name for s in results]
+        self._category_skill_cache[category] = names
+        return names
 
     @staticmethod
     def _strip_yaml_frontmatter(content: str) -> str:
@@ -1842,7 +1842,7 @@ The operator will review and /confirm or /dismiss each finding.
             cat_str = ", ".join(missing_cats)
             lines.append(f"- {ep}: needs [{cat_str}]")
             for cat in missing_cats:
-                needed_skills.update(self._CATEGORY_SKILL_MAP.get(cat, []))
+                needed_skills.update(self._skills_for_category(cat))
         if len(ep_gaps) > 20:
             lines.append(f"  ...and {len(ep_gaps) - 20} more untested endpoints")
         lines.append(f"\nDO NOT say 'exploitation complete' until this list is empty. "
