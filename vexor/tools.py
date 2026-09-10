@@ -799,6 +799,7 @@ class ToolRegistry:
         tools["memory_read"] = self._build_memory_read_tool()
         tools["memory_search"] = self._build_memory_search_tool()
         tools["memory_list"] = self._build_memory_list_tool()
+        tools["write_file"] = self._build_write_file_tool()
         
         # VulnTester dispatch tool (orchestrates specialized security testers)
         tools["dispatch_testers"] = self._build_dispatch_testers_tool()
@@ -2237,6 +2238,60 @@ The finding is filed immediately. The operator can /dismiss false positives.
             input_schema={
                 "type": "object",
                 "properties": {}
+            },
+            handler=handler
+        )
+    
+    def _build_write_file_tool(self) -> Tool:
+        """Build write_file tool for exporting data to files."""
+        
+        def handler(params: Dict[str, Any]) -> Dict[str, Any]:
+            path = params.get("path")
+            content = params.get("content")
+            
+            if not path:
+                return {"error": "path is required"}
+            if content is None:
+                return {"error": "content is required"}
+            
+            # Resolve path relative to session directory if session exists
+            from pathlib import Path
+            file_path = Path(path).expanduser()
+            
+            # Security: prevent writing outside reasonable locations
+            # ponytail: simple allow-list, not complex path traversal detection
+            allowed_prefixes = [
+                Path.home(),
+                Path.cwd(),
+                Path("/tmp"),
+            ]
+            resolved = file_path.resolve()
+            if not any(str(resolved).startswith(str(p.resolve())) for p in allowed_prefixes):
+                return {"error": f"Cannot write outside home, cwd, or /tmp: {path}"}
+            
+            try:
+                # Create parent directories if needed
+                file_path.parent.mkdir(parents=True, exist_ok=True)
+                
+                # If content is dict/list, serialize as JSON
+                if isinstance(content, (dict, list)):
+                    content = json.dumps(content, indent=2)
+                
+                file_path.write_text(str(content))
+                return {"success": True, "path": str(file_path), "bytes": len(str(content))}
+            except Exception as e:
+                return {"error": f"Write failed: {e}"}
+        
+        return Tool(
+            name="write_file",
+            description="Write content to a file. Use for exporting Postman collections, reports, or any large data that would exceed response limits. Content can be string, dict, or list (auto-serialized to JSON).",
+            input_schema={
+                "type": "object",
+                "properties": {
+                    "path": {"type": "string", "description": "File path (absolute, or relative to cwd). Supports ~ for home."},
+                    "content": {"description": "Content to write. Dicts/lists are auto-serialized as JSON."}
+                },
+                "required": ["path", "content"]
             },
             handler=handler
         )
