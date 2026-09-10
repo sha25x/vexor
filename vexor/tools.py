@@ -22,6 +22,8 @@ Usage:
 import json
 import logging
 import os
+
+log = logging.getLogger("vexor.tools")
 import re
 import subprocess
 import urllib.parse
