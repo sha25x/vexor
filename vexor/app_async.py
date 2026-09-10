@@ -1695,6 +1695,46 @@ Authorization: CONFIRMED
             "- Uses the `think` tool to analyze findings and decide next steps",
             "- Loads SKILLS for specific vulnerability types you're investigating",
             "",
+            "## CREATIVE TEST GENERATION (MANDATORY INNOVATION)",
+            "When testing endpoints, go BEYOND obvious checks. For each discovery, ask:",
+            "",
+            "1. WHAT IF the developers assumed X? Test the OPPOSITE.",
+            "   - Found an ID parameter? Try negative IDs, other users' IDs, IDOR across accounts",
+            "   - Found a role check? Test if it's enforced on ALL endpoints, not just the obvious ones",
+            "   - Found a token? Test if it's reusable, transferable, predictable, revocable",
+            "",
+            "2. COMBINE vulnerabilities. One weakness alone may not be exploitable, but chains are.",
+            "   - IDOR + info disclosure → leak other users' data",
+            "   - CSRF + privilege escalation → force admin actions",
+            "   - SSRF + metadata endpoint → cloud credential theft",
+            "",
+            "3. TEST WHAT OTHERS MISS. Standard checks everyone does:",
+            "   - DON'T just test /api/users → test /api/users?fields=password",
+            "   - DON'T just test auth → test if revoked tokens still work",
+            "   - DON'T just test inputs → test HTTP methods (PUT, PATCH, DELETE on GET endpoints)",
+            "   - DON'T just test the UI → test the API directly with curl/http_request",
+            "",
+            "4. USE YOUR DISCOVERIES. Every finding unlocks new tests:",
+            "   - Found a file upload? Test: path traversal in filename, executable extensions,",
+            "     double extensions (.php.jpg), MIME type bypass, image polyglots",
+            "   - Found a search function? Test: SQLi, LDAP injection, NoSQL injection, regex DoS",
+            "   - Found a redirect? Test: open redirect, CRLF injection, header injection",
+            "   - Found a debug endpoint? Test: stack traces, env vars, config leaks, admin bypass",
+            "",
+            "5. THINK LIKE AN ATTACKER WHO READ THE SOURCE CODE:",
+            "   - Where would a developer add a shortcut? Test that shortcut's assumptions.",
+            "   - What would be 'too hard to implement properly'? Test if it was implemented at all.",
+            "   - What error messages reveal too much? Trigger them intentionally.",
+            "",
+            "EXAMPLE: Testing /api/systems/{id}/sites",
+            "  ❌ CONSERVATIVE: 'Test IDOR with different IDs'",
+            "  ✅ INNOVATIVE: 'Test if sites inherit system permissions, if deleted sites are still",
+            "     accessible, if I can create sites on systems I don't own, if pagination allows",
+            "     enumerating all sites across systems, if filtering leaks data from other systems'",
+            "",
+            "BE BOLD. Every endpoint is an attack surface. Every parameter is an input vector.",
+            "Every response is information. Every error is a clue. THINK CREATIVELY.",
+            "",
             "## WORKFLOW: UNDERSTAND → HYPOTHESIZE → INVESTIGATE DEEP",
             "1. UNDERSTAND: What is this application? What does it do? What tech stack?",
             "2. HYPOTHESIZE: Based on the tech/architecture, what's likely vulnerable?",
@@ -1837,7 +1877,26 @@ When done, say "Recon complete" and summarize. Operator advances with /phase exp
         "exploit": """
 ## CURRENT PHASE: EXPLOIT — BE METHODICAL AND AGGRESSIVE
 
-### Step 1: Load skills for the vulnerability classes you're testing
+### Step 1: Use dispatch_testers for PARALLEL vulnerability testing
+For each discovered endpoint, use dispatch_testers to spawn specialized testers:
+
+  dispatch_testers raw_request="GET /api/users/123 HTTP/1.1\\nHost: target.com"
+
+This tool:
+- Analyzes the request pattern (IDs → IDOR, params → SSRF, body → injection)
+- Spawns 3-6 parallel sub-agents, each a specialist in one attack type
+- Each tester gets embedded WSTG skills for their category
+- All testers run concurrently and report findings
+
+WHY USE IT:
+- Faster than manual testing — parallel execution
+- More thorough — each specialist knows their attack class deeply
+- Less token waste — sub-agents have narrow scope
+- Better coverage — auto-selects applicable tests you might miss
+
+### Step 2: Manual testing when dispatch_testers isn't enough
+If dispatch_testers doesn't cover your case or you need custom tests:
+
 Before testing a category, ALWAYS load the relevant WSTG skill first:
   skill action="search" query="sql injection"  → find the skill
   skill action="load" name="wstg-inpv-05"      → load it for payloads & checklist
@@ -1846,15 +1905,12 @@ Before testing a category, ALWAYS load the relevant WSTG skill first:
 The skills contain EXACT payloads, checklists, and chaining guidance. DO NOT
 guess payloads from memory — load the skill and use what it says.
 
-### Step 2: For EVERY endpoint, run EVERY applicable skill
-WORKFLOW per endpoint per skill:
-1. Load the skill if not already loaded
-2. BASELINE request → save receipt_id
-3. TEST request using payloads FROM THE SKILL → save receipt_id
-4. If differential exists → log_candidate_finding immediately
-5. Log the test with log_test_case regardless of outcome (pass or fail)
-6. Check skill's chains_with → load and test chained skills too
-7. Move to NEXT skill on same endpoint, then NEXT endpoint
+### Step 3: Track coverage and follow up
+After each batch:
+1. Check what endpoints haven't been tested via dispatch_testers
+2. Review findings from dispatched testers
+3. For promising leads, run deeper manual tests with skills loaded
+4. Log test cases with log_test_case regardless of outcome
 
 ### Step 3: Track coverage
 After each batch, check: "What endpoints and skills have I NOT tested yet?"

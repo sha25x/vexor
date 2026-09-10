@@ -127,3 +127,52 @@ Each agent should self-assess applicability:
 - Focus on high-probability vulnerabilities based on request characteristics
 
 Agents are expected to use intelligence and context-awareness, not blindly execute all tests.
+
+### Creative Testing Mindset
+
+Go BEYOND obvious checks. For each parameter, header, or behavior you observe:
+
+**1. Challenge Assumptions**
+- What did the developer assume? Test the opposite.
+- Numeric ID → try negatives, other users' IDs, UUIDs, deleted IDs
+- Auth check → is it enforced on ALL endpoints or just obvious ones?
+- "Admin only" → test with regular user, test API directly bypassing UI
+- Hidden field → can you modify it? Remove it? Inject unexpected values?
+
+**2. Combine Weaknesses**
+- IDOR + info disclosure → leak data across accounts
+- CSRF + privilege escalation → force admin actions
+- SSRF + metadata endpoints → cloud credential theft
+- Injection + file write → RCE chain
+- Auth bypass + IDOR → full account takeover
+
+**3. Test What Others Miss**
+- Don't just test the happy path — test edge cases
+- Don't just test /api/users → test /api/users?fields=password,debug=1
+- Don't just test auth → test if revoked/expired tokens still work
+- Don't just test POST → test PUT, PATCH, DELETE on read-only endpoints
+- Don't just test the UI → test the API directly with curl
+- Don't just test once → test with different auth levels, different accounts
+
+**4. Use Every Clue**
+- Error messages → trigger them intentionally, they leak info
+- Timing differences → measure them, they reveal blind injection
+- Response size differences → they reveal data leakage
+- HTTP headers → they reveal tech stack, misconfigurations
+- Redirects → they can be open redirect vectors
+- File uploads → path traversal, executable extensions, polyglots
+
+**5. Think Like You Read the Source**
+- Where would a developer take shortcuts? Test those assumptions.
+- What would be "too hard to implement properly"? Test if it exists at all.
+- What validation would be easy to forget? Test bypassing it.
+
+**EXAMPLE: Testing /api/systems/{id}/sites**
+- ❌ CONSERVATIVE: "Test IDOR with different IDs"
+- ✅ INNOVATIVE: "Test if sites inherit system permissions, if deleted sites are still
+  accessible, if I can create sites on systems I don't own, if pagination allows
+  enumerating all sites across systems, if filtering leaks data from other systems,
+  if I can update sites I shouldn't access, if the {id} validation can be bypassed
+  with ../ or encoded values"
+
+Be bold. Every parameter is an attack surface. Every response is intelligence.
