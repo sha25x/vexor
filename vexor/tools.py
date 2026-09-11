@@ -2423,11 +2423,14 @@ prompt and skills are assembled dynamically from the skill corpus.
         _VULN_TOOLS = ["http_request", "log_candidate_finding", "skill", "think"]
 
         def _build_agent_prompt(attack_type: str, reason: str) -> str:
-            """Build a sub-agent prompt dynamically from skill_loader + attack context.
-
-            ponytail: no static prompt files. The skill corpus IS the playbook.
-            common-prompt.txt is the only static file — it has the evidence
-            protocol and false-positive rules that every tester needs.
+            """Build a sub-agent prompt from specialist prompts + embedded skills.
+            
+            ***REMOVED*** pattern: Pre-written specialist prompts for each vuln type,
+            not generic "you are a tester" templates. These contain:
+            - Testing strategies and patterns
+            - Self-assessment criteria
+            - Edge cases and bypass techniques
+            - Example payloads and workflows
             """
             # Common prompt: confirmation protocol, reporting rules, FP prevention
             _prompt_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)),
@@ -2438,8 +2441,48 @@ prompt and skills are assembled dynamically from the skill corpus.
                     common = f.read()
             except FileNotFoundError:
                 pass
+            
+            # Specialist prompt: detailed methodology for this attack type
+            # Map attack_type to filename (e.g., "sql injection" → "injection.txt")
+            type_to_file = {
+                "idor": "idor.txt",
+                "idors": "idor.txt",
+                "injection": "injection.txt",
+                "sql injection": "injection.txt",
+                "sqli": "injection.txt",
+                "xss": "injection.txt",
+                "ssrf": "ssrf.txt",
+                "authz": "authz.txt",
+                "authorization": "authz.txt",
+                "broken access control": "authz.txt",
+                "authn": "authn.txt",
+                "authentication": "authn.txt",
+                "business logic": "business-logic.txt",
+                "mass assignment": "mass-assignment.txt",
+                "file upload": "file-attacks.txt",
+                "file attacks": "file-attacks.txt",
+            }
+            
+            specialist = ""
+            # Normalize attack_type for matching
+            attack_key = attack_type.lower().replace("-", " ").replace("_", " ")
+            filename = type_to_file.get(attack_key)
+            
+            # Fallback: try direct filename match (e.g., "injection" → "injection.txt")
+            if not filename:
+                for key, val in type_to_file.items():
+                    if key in attack_key or attack_key in key:
+                        filename = val
+                        break
+            
+            if filename:
+                try:
+                    with open(os.path.join(_prompt_dir, filename)) as f:
+                        specialist = f.read()
+                except FileNotFoundError:
+                    pass
 
-            # Dynamic: search skills for this attack type
+            # Dynamic: search skills for this attack type (supplementary)
             skill_block = ""
             if self.skill_loader:
                 from app_async import AsyncVexor
@@ -2456,7 +2499,15 @@ prompt and skills are assembled dynamically from the skill corpus.
                 if blocks:
                     skill_block = "\n\n## Embedded Skills\n\n" + "\n\n".join(blocks)
 
-            return f"""You are a {attack_type} testing specialist for authorized penetration tests.
+            # Assemble: common protocol + specialist methodology + supplementary skills
+            parts = []
+            
+            if specialist:
+                # ***REMOVED*** pattern: full specialist prompt with detailed methodology
+                parts.append(specialist)
+            else:
+                # Fallback: generic prompt (we should never get here for known attack types)
+                parts.append(f"""You are a {attack_type} testing specialist for authorized penetration tests.
 
 ## Why You Were Spawned
 {reason}
@@ -2464,10 +2515,15 @@ prompt and skills are assembled dynamically from the skill corpus.
 ## Your Mission
 Test the provided HTTP request for {attack_type} vulnerabilities. Use the embedded
 skills below as your methodology reference. Follow the confirmation protocol strictly.
-
-{common}
-{skill_block}
-"""
+""")
+            
+            if common:
+                parts.append("\n\n---\n\n## Confirmation Protocol (MANDATORY)\n\n" + common)
+            
+            if skill_block:
+                parts.append(skill_block)
+            
+            return "\n\n".join(parts)
 
         def handler(params: Dict[str, Any]) -> Dict[str, Any]:
             raw_request = params.get("raw_request", "")
