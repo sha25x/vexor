@@ -4032,6 +4032,8 @@ WHEN TO USE:
             if not target:
                 return {"error": "target is required"}
             
+            log.info(f"[REPORT] Generating report for target={target} formats={formats}")
+            
             try:
                 try:
                     from .reporter import generate_report_tool
@@ -4050,6 +4052,7 @@ WHEN TO USE:
                     receipt_store=self.receipt_store,
                 )
                 
+                log.info(f"[REPORT] Generated successfully: {result.get('report_id')}")
                 return result
                 
             except ImportError as e:

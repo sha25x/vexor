@@ -1,0 +1,32 @@
+{
+  "report_id": "7d529f94",
+  "title": "Penetration Test Report - qa2.***REMOVED***",
+  "target": "qa2.***REMOVED***",
+  "scope": [
+    "qa2.***REMOVED***"
+  ],
+  "start_time": "2026-09-11T16:31:48.147129",
+  "end_time": null,
+  "executive_summary": "A penetration test was conducted against **qa2.***REMOVED***** to identify security vulnerabilities.\n\n**Overall Risk Level: INFO**\n\n**Findings Summary:**\n- Critical: 0\n- High: 0\n- Medium: 0\n- Low: 0\n- Informational: 0\n\n**Total Vulnerabilities: 0**",
+  "risk_level": "INFO",
+  "severity_counts": {
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "low": 0,
+    "info": 0
+  },
+  "vulnerabilities": [],
+  "recon": {
+    "dns_records": {},
+    "subdomains": [],
+    "open_ports": [],
+    "technologies": [],
+    "endpoints": [],
+    "js_files": [],
+    "secrets_found": [],
+    "certificates": []
+  },
+  "agents_used": [],
+  "generated_at": "2026-09-11T16:31:48.147881"
+}
