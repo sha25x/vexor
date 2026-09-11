@@ -1950,10 +1950,29 @@ Do NOT say "Exploitation complete" while untested endpoints remain.
 ## CURRENT PHASE: REPORT
 Your job is to COMPILE findings into a structured report. Do NOT run new tests.
 
-Use generate_report to produce the final assessment report from:
+### CRITICAL: Use generate_report tool
+DO NOT write the report content in your response — it will get truncated.
+
+Instead, call the tool:
+  generate_report target="target.com"
+
+The tool:
+- Reads all findings from session
+- Generates Markdown, JSON, and HTML reports
+- Writes files to disk (avoids token limits)
+- Returns paths to the generated reports
+
+### What the tool includes:
 - Filed findings (logged via log_candidate_finding)
 - Verified findings (confirmed via /verify)
 - Test coverage summary
+- Reconnaissance data
+- Executive summary
+
+### Workflow:
+1. Call generate_report target="your-target.com"
+2. Report the paths returned to the user
+3. DONE — do NOT output the report content
 
 The operator will review findings and /dismiss any false positives.
 """,
