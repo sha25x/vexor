@@ -666,6 +666,7 @@ def generate_report_tool(session, target: str, formats: List[str] = None,
     generator = ReportGenerator(output_dir=Path.cwd())
     
     vulnerabilities = session.get_vulnerabilities() if hasattr(session, 'get_vulnerabilities') else []
+    log.info(f"[REPORT] session.get_vulnerabilities() returned {len(vulnerabilities)} vulns")
     
     # ponytail: StructuredContext facts use keys like "endpoint:x", "technology:y"
     # which don't match create_report's expected keys (subdomains, open_ports, etc.).
@@ -682,12 +683,14 @@ def generate_report_tool(session, target: str, formats: List[str] = None,
                     pass
         except:
             pass
+    log.info(f"[REPORT] recon_data keys: {list(recon_data.keys())}")
     
     # Collect findings from FindingStore
     confirmed_data = []
     candidate_data = []  # kept empty — no candidate state anymore
     dismissed_data = []
     if finding_store:
+        log.info(f"[REPORT] finding_store exists, checking for findings...")
         try:
             from findings import FindingStatus
         except ImportError:
@@ -701,10 +704,14 @@ def generate_report_tool(session, target: str, formats: List[str] = None,
                 "baseline_receipt_id": f.baseline_receipt_id,
                 "test_receipt_id": f.test_receipt_id,
             })
+        log.info(f"[REPORT] confirmed_data: {len(confirmed_data)} findings")
         for f in finding_store.list_by_status(FindingStatus.DISMISSED):
             dismissed_data.append({
                 "id": f.id, "title": f.title, "dismiss_reason": f.dismiss_reason,
             })
+        log.info(f"[REPORT] dismissed_data: {len(dismissed_data)} findings")
+    else:
+        log.warning(f"[REPORT] finding_store is None - no findings will be included!")
 
     # Create report
     report = generator.create_report(
