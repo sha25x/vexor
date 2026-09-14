@@ -3,7 +3,7 @@ name: "AC-6_least-privilege"
 description: "Employ the principle of least privilege, allowing only authorized accesses for users (or processes acting on behalf of users) that are necessary to ac"
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

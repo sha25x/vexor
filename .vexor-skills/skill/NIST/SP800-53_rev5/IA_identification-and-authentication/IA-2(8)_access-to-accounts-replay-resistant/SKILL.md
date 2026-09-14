@@ -3,7 +3,7 @@ name: "IA-2(8)_access-to-accounts-replay-resistant"
 description: "Implement replay-resistant authentication mechanisms for access to [organization-defined]."
 category: "authentication"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

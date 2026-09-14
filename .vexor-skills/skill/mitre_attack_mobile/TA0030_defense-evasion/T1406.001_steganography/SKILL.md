@@ -3,7 +3,7 @@ name: "T1406.001_steganography"
 description: "Adversaries may use steganography techniques in order to prevent the detection of hidden information."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - mobile

@@ -3,7 +3,7 @@ name: "T1016.001_internet-connection-discovery"
 description: "Adversaries may check for Internet connectivity on compromised systems."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

@@ -3,7 +3,7 @@ name: "T1020_automated-exfiltration"
 description: "Adversaries may exfiltrate data, such as sensitive documents, through the use of automated processing after being gathered during Collection."
 category: "client-side"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

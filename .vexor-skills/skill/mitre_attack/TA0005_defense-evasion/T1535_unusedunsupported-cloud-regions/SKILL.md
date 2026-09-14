@@ -3,7 +3,7 @@ name: "T1535_unusedunsupported-cloud-regions"
 description: "Adversaries may create cloud instances in unused geographic service regions in order to evade detection."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

@@ -3,7 +3,7 @@ name: cis-azure-database-9.4
 description: "Ensure SQL server's Transparent Data Encryption (TDE) protector is encrypted with Customer-managed key"
 category: cis-azure-database
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, sql-database, sql-server]
 cis_id: "9.4"
 cis_benchmark: "CIS Microsoft Azure Database Services Benchmark v2.0.0"

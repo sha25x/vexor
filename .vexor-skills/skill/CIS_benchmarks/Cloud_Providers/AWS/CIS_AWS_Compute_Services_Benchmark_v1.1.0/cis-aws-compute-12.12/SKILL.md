@@ -3,7 +3,7 @@ name: cis-aws-compute-12.12
 description: "Ensure encryption in transit is enabled for Lambda environment variables"
 category: cis-compute
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, compute, lambda, serverless, encryption, transit, environment-variables, kms]
 cis_id: "12.12"
 cis_benchmark: "CIS AWS Compute Services Benchmark v1.1.0"

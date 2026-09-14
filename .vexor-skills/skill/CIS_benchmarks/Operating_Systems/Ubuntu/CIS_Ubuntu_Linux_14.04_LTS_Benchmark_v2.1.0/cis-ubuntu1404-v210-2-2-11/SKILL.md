@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 2.2.11 Ensure IMAP and POP3 server is not enabled"
 description: "Verify that dovecot IMAP/POP3 server is disabled when not required"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

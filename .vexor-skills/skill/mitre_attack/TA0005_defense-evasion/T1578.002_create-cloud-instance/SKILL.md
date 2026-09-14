@@ -3,7 +3,7 @@ name: "T1578.002_create-cloud-instance"
 description: "An adversary may create a new instance or virtual machine (VM) within the compute service of a cloud account to evade defenses."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

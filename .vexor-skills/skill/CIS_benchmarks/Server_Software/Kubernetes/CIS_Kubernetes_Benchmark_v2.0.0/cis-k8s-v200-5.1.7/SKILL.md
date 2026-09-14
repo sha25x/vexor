@@ -3,7 +3,7 @@ name: cis-k8s-v200-5.1.7
 description: "Avoid use of system:masters group (Manual)"
 category: cis-k8s
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, policies, rbac, service-accounts, system-masters, privilege-escalation]
 cis_id: "5.1.7"
 cis_benchmark: "CIS Kubernetes Benchmark v2.0.0"

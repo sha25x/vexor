@@ -3,7 +3,7 @@ name: cis-ubuntu1804-v220-4-3-6
 description: "Ensure sudo authentication timeout is configured correctly"
 category: cis-iam
 version: "2.2.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, ubuntu, linux, ubuntu-18.04, sudo, privilege-escalation]
 cis_id: "4.3.6"
 cis_benchmark: "CIS Ubuntu Linux 18.04 LTS Benchmark v2.2.0"

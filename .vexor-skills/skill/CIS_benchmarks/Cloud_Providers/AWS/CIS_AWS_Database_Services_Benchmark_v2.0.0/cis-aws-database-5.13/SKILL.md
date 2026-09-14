@@ -3,7 +3,7 @@ name: cis-aws-database-5.13
 description: "Ensure ElastiCache has automatic backups enabled"
 category: cis-database
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, database, elasticache, redis, backup, snapshots, disaster-recovery]
 cis_id: "5.13"
 cis_benchmark: "CIS AWS Database Services Benchmark v2.0.0"

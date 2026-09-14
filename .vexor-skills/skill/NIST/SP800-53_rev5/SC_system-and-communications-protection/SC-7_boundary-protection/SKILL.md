@@ -3,7 +3,7 @@ name: "SC-7_boundary-protection"
 description: "Monitor and control communications at the external managed interfaces to the system and at key internal managed interfaces within the system;"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: cis-docker-v170-5.19
 description: "Ensure that the default ulimit is overwritten at runtime if needed"
 category: cis-docker
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, docker, runtime, ulimit, resources]
 cis_id: "5.19"
 cis_benchmark: "CIS Docker Benchmark v1.7.0"

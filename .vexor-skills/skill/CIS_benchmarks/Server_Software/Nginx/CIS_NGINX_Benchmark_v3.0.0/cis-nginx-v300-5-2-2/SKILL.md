@@ -3,7 +3,7 @@ name: cis-nginx-v300-5-2-2
 description: "Ensure the maximum request body size is set correctly (Manual)"
 category: cis-nginx
 version: "3.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, nginx, web-server, reverse-proxy, request-limits, request-filtering]
 cis_id: "5.2.2"
 cis_benchmark: "CIS NGINX Benchmark v3.0.0"

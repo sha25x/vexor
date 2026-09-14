@@ -3,7 +3,7 @@ name: cis-cassandra41-3.1
 description: "Ensure the cassandra and superuser roles are separate"
 category: cis-cassandra
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, cassandra, access-control, roles, privileges, separation-of-duties]
 cis_id: "3.1"
 cis_benchmark: "CIS Apache Cassandra 4.1 Benchmark v1.0.0"

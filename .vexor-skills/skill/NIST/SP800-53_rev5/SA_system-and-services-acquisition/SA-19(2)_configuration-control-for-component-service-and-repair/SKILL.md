@@ -3,7 +3,7 @@ name: "SA-19(2)_configuration-control-for-component-service-and-repair"
 description: "Configuration Control for Component Service and Repair"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

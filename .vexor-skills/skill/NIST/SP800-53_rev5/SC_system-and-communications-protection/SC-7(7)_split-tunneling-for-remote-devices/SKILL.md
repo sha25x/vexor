@@ -3,7 +3,7 @@ name: "SC-7(7)_split-tunneling-for-remote-devices"
 description: "Prevent split tunneling for remote devices connecting to organizational systems unless the split tunnel is securely provisioned using [organization-de"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

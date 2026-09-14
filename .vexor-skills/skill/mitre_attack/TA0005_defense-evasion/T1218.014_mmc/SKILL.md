@@ -3,7 +3,7 @@ name: "T1218.014_mmc"
 description: "Adversaries may abuse mmc.exe to proxy execution of malicious .msc files."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

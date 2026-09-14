@@ -3,7 +3,7 @@ name: "CP-12_safe-mode"
 description: "When [organization-defined] are detected, enter a safe mode of operation with [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

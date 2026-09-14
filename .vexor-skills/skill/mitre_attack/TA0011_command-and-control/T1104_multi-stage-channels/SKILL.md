@@ -3,7 +3,7 @@ name: "T1104_multi-stage-channels"
 description: "Adversaries may create multiple stages for command and control that are employed under different conditions or for certain functions."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

@@ -3,7 +3,7 @@ name: "AC-3(10)_audited-override-of-access-control-mechanisms"
 description: "Employ an audited override of automated access control mechanisms under [organization-defined] by [organization-defined]."
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: "T1546.016_installer-packages"
 description: "Adversaries may establish persistence and elevate privileges by using an installer to trigger the execution of malicious content."
 category: "authorization"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

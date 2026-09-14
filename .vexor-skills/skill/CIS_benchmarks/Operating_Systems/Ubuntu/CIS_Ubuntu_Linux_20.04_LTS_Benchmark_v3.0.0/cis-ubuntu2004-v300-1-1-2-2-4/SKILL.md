@@ -3,7 +3,7 @@ name: cis-ubuntu2004-v300-1-1-2-2-4
 description: "Ensure noexec option set on /dev/shm partition"
 category: cis-storage
 version: "3.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, ubuntu, linux, ubuntu-20.04, partition]
 cis_id: "1.1.2.2.4"
 cis_benchmark: "CIS Ubuntu Linux 20.04 LTS Benchmark v3.0.0"

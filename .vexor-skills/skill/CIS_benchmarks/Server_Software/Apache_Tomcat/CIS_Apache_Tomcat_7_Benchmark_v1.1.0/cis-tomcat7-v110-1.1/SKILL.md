@@ -3,7 +3,7 @@ name: cis-tomcat7-v110-1.1
 description: "Remove extraneous files and directories"
 category: cis-tomcat
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, tomcat, tomcat-7, hardening, file-permissions, defense-in-depth]
 cis_id: "1.1"
 cis_benchmark: "CIS Apache Tomcat 7 Benchmark v1.1.0"

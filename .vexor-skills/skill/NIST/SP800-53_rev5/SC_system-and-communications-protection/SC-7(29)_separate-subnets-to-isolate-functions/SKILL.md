@@ -3,7 +3,7 @@ name: "SC-7(29)_separate-subnets-to-isolate-functions"
 description: "Implement [organization-defined] separate subnetworks to isolate the following critical system components and functions: [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

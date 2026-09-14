@@ -3,7 +3,7 @@ name: "T1102.001_dead-drop-resolver"
 description: "Adversaries may use an existing, legitimate external Web service to host information that points to additional command and control (C2) infrastructure."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

@@ -3,7 +3,7 @@ name: cis-docker-v170-3.2
 description: "Ensure that docker.service file permissions are appropriately set"
 category: cis-docker
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, docker, daemon, files, permissions]
 cis_id: "3.2"
 cis_benchmark: "CIS Docker Benchmark v1.7.0"

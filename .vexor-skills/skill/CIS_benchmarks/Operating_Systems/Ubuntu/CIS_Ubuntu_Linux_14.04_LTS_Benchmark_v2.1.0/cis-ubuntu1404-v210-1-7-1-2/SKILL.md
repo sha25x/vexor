@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 1.7.1.2 Ensure local login warning banner is confi
 description: "Verify that /etc/issue local login banner does not contain OS version information"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

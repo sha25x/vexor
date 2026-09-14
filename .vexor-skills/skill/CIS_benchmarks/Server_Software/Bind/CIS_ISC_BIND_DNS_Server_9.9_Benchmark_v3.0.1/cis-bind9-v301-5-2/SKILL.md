@@ -3,7 +3,7 @@ name: cis-bind9-v301-5-2
 description: "Securely Authenticate Dynamic Updates (Scored)"
 category: cis-bind
 version: "3.0.1"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, bind, dns, isc-bind, bind9, zone-transfers]
 cis_id: "5.2"
 cis_benchmark: "CIS ISC BIND DNS Server 9.9 Benchmark v3.0.1"

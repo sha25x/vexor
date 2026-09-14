@@ -3,7 +3,7 @@ name: "CM-9(1)_assignment-of-responsibility"
 description: "Assign responsibility for developing the configuration management process to organizational personnel that are not directly involved in system develop"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

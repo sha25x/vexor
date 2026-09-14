@@ -3,7 +3,7 @@ name: cis-ubuntu1204-v110-9-3-6
 description: "Set SSH IgnoreRhosts to Yes"
 category: cis-os-hardening
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, ubuntu, 12.04, linux, authentication, ssh, rhosts]
 cis_id: "9.3.6"
 cis_benchmark: "CIS Ubuntu 12.04 LTS Server Benchmark v1.1.0"

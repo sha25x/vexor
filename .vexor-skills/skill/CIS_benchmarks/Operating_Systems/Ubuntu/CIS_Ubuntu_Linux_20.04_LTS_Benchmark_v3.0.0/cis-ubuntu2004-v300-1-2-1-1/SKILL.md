@@ -3,7 +3,7 @@ name: cis-ubuntu2004-v300-1-2-1-1
 description: "Ensure GPG keys are configured"
 category: cis-storage
 version: "3.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, ubuntu, linux, ubuntu-20.04, package-management, gpg, integrity]
 cis_id: "1.2.1.1"
 cis_benchmark: "CIS Ubuntu Linux 20.04 LTS Benchmark v3.0.0"

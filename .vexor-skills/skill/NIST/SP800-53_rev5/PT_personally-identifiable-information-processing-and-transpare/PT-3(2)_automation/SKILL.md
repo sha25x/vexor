@@ -3,7 +3,7 @@ name: "PT-3(2)_automation"
 description: "Track processing purposes of personally identifiable information using [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

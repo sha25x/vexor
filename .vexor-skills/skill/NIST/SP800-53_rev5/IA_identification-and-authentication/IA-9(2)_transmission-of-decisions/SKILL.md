@@ -3,7 +3,7 @@ name: "IA-9(2)_transmission-of-decisions"
 description: "Transmission of Decisions"
 category: "authentication"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

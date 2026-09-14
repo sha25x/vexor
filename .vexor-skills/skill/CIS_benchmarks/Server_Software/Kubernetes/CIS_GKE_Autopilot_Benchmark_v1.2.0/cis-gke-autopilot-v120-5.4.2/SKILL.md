@@ -3,7 +3,7 @@ name: cis-gke-autopilot-v120-5.4.2
 description: "Ensure Control Plane Authorized Networks is Enabled (Automated)"
 category: cis-gke-autopilot
 version: "1.2.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gke-autopilot, kubernetes, gcp, networking, private-cluster, vpc, flow-logs, firewall]
 cis_id: "5.4.2"
 cis_benchmark: "CIS Google Kubernetes Engine (GKE) Autopilot Benchmark v1.2.0"

@@ -3,7 +3,7 @@ name: "PE-22_component-marking"
 description: "Mark [organization-defined] indicating the impact level or classification level of the information permitted to be processed, stored, or transmitted b"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

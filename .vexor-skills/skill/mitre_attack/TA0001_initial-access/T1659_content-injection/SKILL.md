@@ -3,7 +3,7 @@ name: "T1659_content-injection"
 description: "Adversaries may gain access and continuously communicate with victims by injecting malicious content into systems through online network traffic."
 category: "input-validation"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

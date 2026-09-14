@@ -3,7 +3,7 @@ name: "T1546_event-triggered-execution"
 description: "Adversaries may establish persistence and/or elevate privileges using system mechanisms that trigger execution based on specific events."
 category: "authorization"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

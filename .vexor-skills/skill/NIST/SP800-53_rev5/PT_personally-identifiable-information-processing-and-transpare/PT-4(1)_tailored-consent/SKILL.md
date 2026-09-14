@@ -3,7 +3,7 @@ name: "PT-4(1)_tailored-consent"
 description: "Provide [organization-defined] to allow individuals to tailor processing permissions to selected elements of personally identifiable information."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

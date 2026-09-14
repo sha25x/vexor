@@ -3,7 +3,7 @@ name: "ID.RA-08_idra-08"
 description: "Processes for receiving, analyzing, and responding to vulnerability disclosures are established"
 category: "information-gathering"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

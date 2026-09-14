@@ -3,7 +3,7 @@ name: "T1456_drive-by-compromise"
 description: "Adversaries may gain access to a system through a user visiting a website over the normal course of browsing."
 category: "input-validation"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - mobile

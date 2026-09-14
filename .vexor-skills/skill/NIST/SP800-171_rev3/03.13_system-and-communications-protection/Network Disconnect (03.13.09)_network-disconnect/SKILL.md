@@ -3,7 +3,7 @@ name: "Network Disconnect (03.13.09)_network-disconnect"
 description: "Network Disconnect"
 category: "configuration"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

@@ -3,7 +3,7 @@ name: cis-tomcat8-v100-2.4
 description: "Disable X-Powered-By HTTP Header and Rename the Server Value for all Connectors"
 category: cis-tomcat
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, tomcat, tomcat-8, hardening, information-leakage, x-powered-by, http-headers]
 cis_id: "2.4"
 cis_benchmark: "CIS Apache Tomcat 8 Benchmark v1.0.0"

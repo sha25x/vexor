@@ -3,7 +3,7 @@ name: "Archive and Protect Each Software Release (PS.3)_archive-and-protect-each
 description: "Preserve software releases in order to help identify, analyze, and eliminate vulnerabilities discovered in the software after release."
 category: "authorization"
 version: "1.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-218

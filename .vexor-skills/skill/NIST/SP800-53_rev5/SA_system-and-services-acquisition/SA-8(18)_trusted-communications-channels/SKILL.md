@@ -3,7 +3,7 @@ name: "SA-8(18)_trusted-communications-channels"
 description: "Implement the security design principle of trusted communications channels in [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

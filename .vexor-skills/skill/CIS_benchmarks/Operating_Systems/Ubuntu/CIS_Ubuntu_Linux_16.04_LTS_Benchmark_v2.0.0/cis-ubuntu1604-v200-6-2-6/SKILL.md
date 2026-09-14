@@ -3,7 +3,7 @@ name: cis-ubuntu1604-v200-6-2-6
 description: "Ensure users' home directories permissions are 750 or more restrictive"
 category: cis-iam
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, ubuntu, linux, ubuntu-16.04, user-management, maintenance]
 cis_id: "6.2.6"
 cis_benchmark: "CIS Ubuntu Linux 16.04 LTS Benchmark v2.0.0"

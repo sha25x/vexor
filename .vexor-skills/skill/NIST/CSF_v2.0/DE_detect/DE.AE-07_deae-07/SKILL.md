@@ -3,7 +3,7 @@ name: "DE.AE-07_deae-07"
 description: "Cyber threat intelligence and other contextual information are integrated into the analysis"
 category: "information-gathering"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

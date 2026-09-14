@@ -3,7 +3,7 @@ name: cis-aws-database-4.8
 description: "Ensure Database has delete protection enabled"
 category: cis-database
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, database, dynamodb, delete-protection, data-protection]
 cis_id: "4.8"
 cis_benchmark: "CIS AWS Database Services Benchmark v2.0.0"

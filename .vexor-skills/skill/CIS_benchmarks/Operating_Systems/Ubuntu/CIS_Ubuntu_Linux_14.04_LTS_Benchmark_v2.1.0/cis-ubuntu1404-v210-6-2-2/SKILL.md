@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 6.2.2 Ensure no legacy + entries exist in /etc/pas
 description: "Verify no legacy NIS '+' entries exist in /etc/passwd"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

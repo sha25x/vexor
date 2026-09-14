@@ -3,7 +3,7 @@ name: "T1641.001_transmitted-data-manipulation"
 description: "Adversaries may alter data en route to storage or other systems in order to manipulate external outcomes or hide activity."
 category: "business-logic"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - mobile

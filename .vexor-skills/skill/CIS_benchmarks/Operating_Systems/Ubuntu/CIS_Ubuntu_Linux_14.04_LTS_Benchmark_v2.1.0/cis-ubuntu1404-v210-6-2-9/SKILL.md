@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 6.2.9 Ensure users own their home directories"
 description: "Verify that users own their assigned home directories"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

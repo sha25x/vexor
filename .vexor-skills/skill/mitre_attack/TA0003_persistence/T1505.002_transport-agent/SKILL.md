@@ -3,7 +3,7 @@ name: "T1505.002_transport-agent"
 description: "Adversaries may abuse Microsoft transport agents to establish persistent access to systems."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

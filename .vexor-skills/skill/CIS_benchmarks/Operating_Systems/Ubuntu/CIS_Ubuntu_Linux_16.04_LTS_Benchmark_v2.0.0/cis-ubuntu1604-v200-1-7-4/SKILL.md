@@ -3,7 +3,7 @@ name: cis-ubuntu1604-v200-1-7-4
 description: "Ensure permissions on /etc/motd are configured"
 category: cis-iam
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, ubuntu, linux, ubuntu-16.04, motd, permissions, file-permissions, banner]
 cis_id: "1.7.4"
 cis_benchmark: "CIS Ubuntu Linux 16.04 LTS Benchmark v2.0.0"

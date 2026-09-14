@@ -3,7 +3,7 @@ name: cis-tomcat7-v100-10.2
 description: "Restrict access to the web administration"
 category: cis-tomcat
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, tomcat, tomcat-7, access-control]
 cis_id: "10.2"
 cis_benchmark: "CIS Apache Tomcat 7 Benchmark v1.0.0"

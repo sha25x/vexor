@@ -3,7 +3,7 @@ name: cis-k8s-v1111-1.2.4
 description: "Ensure that the --kubelet-client-certificate and --kubelet-client-key arguments are set as appropriate (Automated)"
 category: cis-k8s
 version: "1.11.1"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, control-plane, api-server, tls, kubelet, authentication]
 cis_id: "1.2.4"
 cis_benchmark: "CIS Kubernetes Benchmark v1.11.1"

@@ -3,7 +3,7 @@ name: "RC.IM-02_rcim-02"
 description: "Recovery strategies are updated"
 category: "configuration"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

@@ -3,7 +3,7 @@ name: cis-ocp-v160-2.6
 description: "Ensure that the --peer-auto-tls argument is not set to true (Manual)"
 category: cis-openshift
 version: "1.6.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, openshift, kubernetes, redhat, etcd, peer-auto-tls, certificate, tls]
 cis_id: "2.6"
 cis_benchmark: "CIS Red Hat OpenShift Container Platform Benchmark v1.6.0"

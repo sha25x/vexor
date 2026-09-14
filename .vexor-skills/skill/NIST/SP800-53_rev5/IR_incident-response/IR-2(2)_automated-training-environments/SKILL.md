@@ -3,7 +3,7 @@ name: "IR-2(2)_automated-training-environments"
 description: "Provide an incident response training environment using [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: "IA-12(2)_identity-evidence"
 description: "Require evidence of individual identification be presented to the registration authority."
 category: "authentication"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

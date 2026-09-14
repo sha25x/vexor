@@ -3,7 +3,7 @@ name: cis-ocp-v170-4.2.5
 description: "Verify that the read only port is not used or is set to 0 (Automated)"
 category: cis-openshift
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, openshift, kubernetes, redhat, worker-node, kubelet]
 cis_id: "4.2.5"
 cis_benchmark: "CIS Red Hat OpenShift Container Platform Benchmark v1.7.0"

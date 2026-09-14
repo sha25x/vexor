@@ -3,7 +3,7 @@ name: "CP-7_alternate-processing-site"
 description: "Establish an alternate processing site, including necessary agreements to permit the transfer and resumption of [organization-defined] for essentia..."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

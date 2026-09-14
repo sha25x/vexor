@@ -3,7 +3,7 @@ name: "Configuration Settings (03.04.02)_configuration-settings"
 description: "Establish, document, and implement the following configuration settings for the system that reflect the most restrictive mode consistent with opera..."
 category: "configuration"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

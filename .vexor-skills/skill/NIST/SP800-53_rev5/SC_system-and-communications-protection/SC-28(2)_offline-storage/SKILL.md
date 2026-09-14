@@ -3,7 +3,7 @@ name: "SC-28(2)_offline-storage"
 description: "Remove the following information from online storage and store offline in a secure location: [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: "SI-6(3)_report-verification-results"
 description: "Report the results of security and privacy function verification to [organization-defined]."
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: cis-azure-storage-17.12
 description: "Ensure 'Cross Tenant Replication' is not enabled"
 category: cis-azure-storage
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, storage, storage-accounts, replication]
 cis_id: "17.12"
 cis_benchmark: "CIS Microsoft Azure Storage Services Benchmark v1.0.0"

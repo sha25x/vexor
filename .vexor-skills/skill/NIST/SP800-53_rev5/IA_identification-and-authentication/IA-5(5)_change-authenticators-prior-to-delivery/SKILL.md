@@ -3,7 +3,7 @@ name: "IA-5(5)_change-authenticators-prior-to-delivery"
 description: "Require developers and installers of system components to provide unique authenticators or change default authenticators prior to delivery and install"
 category: "authentication"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

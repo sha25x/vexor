@@ -3,7 +3,7 @@ name: cis-aws-foundations-5.12
 description: "Ensure changes to network gateways are monitored"
 category: cis-monitoring
 version: "7.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, monitoring, cloudwatch, cloudtrail, metric-filters, alarms, network-gateway, internet-gateway, vpc]
 cis_id: "5.12"
 cis_benchmark: "CIS AWS Foundations Benchmark v7.0.0"

@@ -3,7 +3,7 @@ name: cis-ubuntu1204-v110-3-2
 description: "Set Permissions on bootloader config"
 category: cis-os-hardening
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, ubuntu, 12.04, linux, boot, grub, permissions, file-permissions]
 cis_id: "3.2"
 cis_benchmark: "CIS Ubuntu 12.04 LTS Server Benchmark v1.1.0"

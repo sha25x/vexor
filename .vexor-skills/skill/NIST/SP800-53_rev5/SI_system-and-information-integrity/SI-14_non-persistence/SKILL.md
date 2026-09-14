@@ -3,7 +3,7 @@ name: "SI-14_non-persistence"
 description: "Implement non-persistent [organization-defined] that are initiated in a known state and terminated [organization-defined]."
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: cis-aws-foundations-2.1.3
 description: "Ensure Organizations management account is not used for workloads"
 category: cis-iam
 version: "7.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, iam, organizations, management-account, workload-isolation]
 cis_id: "2.1.3"
 cis_benchmark: "CIS AWS Foundations Benchmark v7.0.0"

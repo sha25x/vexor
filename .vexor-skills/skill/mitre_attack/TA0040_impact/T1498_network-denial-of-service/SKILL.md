@@ -3,7 +3,7 @@ name: "T1498_network-denial-of-service"
 description: "Adversaries may perform Network Denial of Service (DoS) attacks to degrade or block the availability of targeted resources to users."
 category: "business-logic"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

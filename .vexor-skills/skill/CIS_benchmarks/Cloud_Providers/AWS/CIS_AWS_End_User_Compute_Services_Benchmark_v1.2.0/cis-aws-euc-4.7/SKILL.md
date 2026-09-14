@@ -3,7 +3,7 @@ name: cis-aws-euc-4.7
 description: "Ensure publicly shareable links is not allowed in WorkDocs"
 category: cis-end-user-compute
 version: "1.2.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, end-user-compute, workdocs, data-protection, public-sharing]
 cis_id: "4.7"
 cis_benchmark: "CIS AWS End User Compute Services Benchmark v1.2.0"

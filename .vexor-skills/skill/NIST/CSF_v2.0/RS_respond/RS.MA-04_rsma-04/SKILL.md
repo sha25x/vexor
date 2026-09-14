@@ -3,7 +3,7 @@ name: "RS.MA-04_rsma-04"
 description: "Incidents are escalated or elevated as needed"
 category: "configuration"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

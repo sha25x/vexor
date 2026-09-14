@@ -3,7 +3,7 @@ name: "SC-7(16)_prevent-discovery-of-system-components"
 description: "Prevent the discovery of specific system components that represent a managed interface."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: "AC-21(2)_information-search-and-retrieval"
 description: "Implement information search and retrieval services that enforce [organization-defined]."
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 5.2.5 Ensure SSH MaxAuthTries is set to 4 or less"
 description: "Verify SSH MaxAuthTries is set to 4 or less to limit brute force attack risk"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

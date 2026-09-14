@@ -3,7 +3,7 @@ name: cis-azure-foundations-8.1.5.2
 description: "Ensure Advanced Threat Protection Alerts for Storage Accounts Are Monitored"
 category: cis-azure-foundations
 version: "5.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, security, defender, storage, monitoring]
 cis_id: "8.1.5.2"
 cis_benchmark: "CIS Microsoft Azure Foundations Benchmark v5.0.0"

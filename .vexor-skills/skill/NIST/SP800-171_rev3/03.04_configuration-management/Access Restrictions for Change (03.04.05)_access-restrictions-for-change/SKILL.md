@@ -3,7 +3,7 @@ name: "Access Restrictions for Change (03.04.05)_access-restrictions-for-change"
 description: "Access Restrictions for Change"
 category: "configuration"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

@@ -3,7 +3,7 @@ name: cis-docker-5.25
 description: "Ensure that cgroup usage is confirmed"
 category: cis-docker
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, docker, linux, containers, runtime, cgroup]
 cis_id: "5.25"
 cis_benchmark: "CIS Docker Benchmark v1.8.0"

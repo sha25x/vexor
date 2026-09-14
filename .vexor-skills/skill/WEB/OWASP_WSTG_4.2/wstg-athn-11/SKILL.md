@@ -4,7 +4,7 @@ description: "Testing Multi-Factor Authentication (MFA)"
 category: authentication
 owasp_id: WSTG-ATHN-11
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [authentication, login, credentials, mfa, wstg, athn]
 tech_stack: []
 cwe_ids: []

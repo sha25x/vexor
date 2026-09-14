@@ -3,7 +3,7 @@ name: "T1562.012_disable-or-modify-linux-audit-system"
 description: "Adversaries may disable or modify the Linux audit system to hide malicious activity and avoid detection."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

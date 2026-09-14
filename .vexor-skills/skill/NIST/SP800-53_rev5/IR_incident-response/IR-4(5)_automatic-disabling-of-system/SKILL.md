@@ -3,7 +3,7 @@ name: "IR-4(5)_automatic-disabling-of-system"
 description: "Implement a configurable capability to automatically disable the system if [organization-defined] are detected."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: cis-azure-storage-17.11
 description: "Ensure the 'Minimum TLS version' for storage accounts is set to 'Version 1.2'"
 category: cis-azure-storage
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, storage, storage-accounts, tls]
 cis_id: "17.11"
 cis_benchmark: "CIS Microsoft Azure Storage Services Benchmark v1.0.0"

@@ -3,7 +3,7 @@ name: "PM-5(1)_inventory-of-personally-identifiable-information"
 description: "Establish, maintain, and update [organization-defined] an inventory of all systems, applications, and projects that process personally identifiable in"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

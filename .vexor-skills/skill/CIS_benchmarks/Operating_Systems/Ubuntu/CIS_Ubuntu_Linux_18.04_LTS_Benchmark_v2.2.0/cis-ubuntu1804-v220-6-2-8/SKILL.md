@@ -3,7 +3,7 @@ name: cis-ubuntu1804-v220-6-2-8
 description: "Ensure no duplicate group names exist"
 category: cis-iam
 version: "2.2.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, ubuntu, linux, ubuntu-18.04, groups]
 cis_id: "6.2.8"
 cis_benchmark: "CIS Ubuntu Linux 18.04 LTS Benchmark v2.2.0"

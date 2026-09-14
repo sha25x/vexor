@@ -3,7 +3,7 @@ name: "SA-2_allocation-of-resources"
 description: "Determine the high-level information security and privacy requirements for the system or system service in mission and business process planning;"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

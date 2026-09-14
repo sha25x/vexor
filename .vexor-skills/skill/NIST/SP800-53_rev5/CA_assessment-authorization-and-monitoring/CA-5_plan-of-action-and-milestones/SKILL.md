@@ -3,7 +3,7 @@ name: "CA-5_plan-of-action-and-milestones"
 description: "Develop a plan of action and milestones for the system to document the planned remediation actions of the organization to correct weaknesses or def..."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: "T1080_taint-shared-content"
 description: "Adversaries may deliver payloads to remote systems by adding content to shared storage locations, such as network drives or internal code repositories."
 category: "authorization"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

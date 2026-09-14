@@ -3,7 +3,7 @@ name: "T1451_sim-card-swap"
 description: "Adversaries may gain access to mobile devices through transfers or swaps from victims’ phone numbers to adversary-controlled SIM cards and mobile devices."
 category: "input-validation"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - mobile

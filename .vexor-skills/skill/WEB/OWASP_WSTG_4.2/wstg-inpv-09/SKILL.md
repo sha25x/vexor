@@ -4,7 +4,7 @@ description: "Testing for XPath Injection"
 category: input-validation
 owasp_id: WSTG-INPV-09
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [injection, input-validation, xss, sqli, wstg, inpv]
 tech_stack: [linux, windows, php, python, nodejs, ruby]
 cwe_ids: [CWE-78]

@@ -3,7 +3,7 @@ name: cis-azure-foundations-8.3.5
 description: "Ensure the Key Vault is Recoverable"
 category: cis-azure-foundations
 version: "5.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, security, key-vault, soft-delete, purge-protection]
 cis_id: "8.3.5"
 cis_benchmark: "CIS Microsoft Azure Foundations Benchmark v5.0.0"

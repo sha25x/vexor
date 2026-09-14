@@ -3,7 +3,7 @@ name: cis-tomcat7-v100-4.1
 description: "Restrict access to $CATALINA_HOME"
 category: cis-tomcat
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, tomcat, tomcat-7, file-permissions]
 cis_id: "4.1"
 cis_benchmark: "CIS Apache Tomcat 7 Benchmark v1.0.0"

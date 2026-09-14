@@ -3,7 +3,7 @@ name: "T1036.011_overwrite-process-arguments"
 description: "Adversaries may modify a process's in-memory arguments to change its name in order to appear as a legitimate or benign process."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

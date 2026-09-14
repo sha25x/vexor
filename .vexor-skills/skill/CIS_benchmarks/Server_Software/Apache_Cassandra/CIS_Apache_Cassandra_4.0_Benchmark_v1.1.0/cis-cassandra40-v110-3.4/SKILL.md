@@ -3,7 +3,7 @@ name: cis-cassandra40-v110-3.4
 description: "Ensure that Cassandra is run using a non-privileged, dedicated service account"
 category: cis-cassandra
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, cassandra, access-control, service-account, privileges]
 cis_id: "3.4"
 cis_benchmark: "CIS Apache Cassandra 4.0 Benchmark v1.1.0"

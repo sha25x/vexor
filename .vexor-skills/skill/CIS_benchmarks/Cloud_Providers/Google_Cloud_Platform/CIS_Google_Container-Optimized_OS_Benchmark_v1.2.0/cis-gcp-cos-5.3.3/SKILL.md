@@ -3,7 +3,7 @@ name: cis-gcp-cos-5.3.3
 description: "Ensure default group for the root account is GID 0"
 category: cis-gcp-cos
 version: "1.2.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gcp, container-optimized-os, shadow, user-accounts, umask]
 cis_id: "5.3.3"
 cis_benchmark: "CIS Google Container-Optimized OS Benchmark v1.2.0"

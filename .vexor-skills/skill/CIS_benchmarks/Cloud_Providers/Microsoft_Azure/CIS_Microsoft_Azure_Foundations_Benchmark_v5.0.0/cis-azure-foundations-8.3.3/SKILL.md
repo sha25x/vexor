@@ -3,7 +3,7 @@ name: cis-azure-foundations-8.3.3
 description: "Ensure that the Expiration Date is set for all Secrets in RBAC Key Vaults"
 category: cis-azure-foundations
 version: "5.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, security, key-vault, secrets, expiration]
 cis_id: "8.3.3"
 cis_benchmark: "CIS Microsoft Azure Foundations Benchmark v5.0.0"

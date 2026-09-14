@@ -3,7 +3,7 @@ name: cis-tomcat8-v110-6.6
 description: "Control the maximum size of a POST request that will be parsed for parameters (Scored)"
 category: cis-tomcat
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, tomcat, tomcat-8, hardening, connector, post-size]
 cis_id: "6.6"
 cis_benchmark: "CIS Apache Tomcat 8 Benchmark v1.1.0"

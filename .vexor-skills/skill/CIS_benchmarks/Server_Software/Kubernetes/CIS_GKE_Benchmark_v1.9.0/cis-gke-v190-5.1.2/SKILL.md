@@ -3,7 +3,7 @@ name: cis-gke-v190-5.1.2
 description: "Minimize user access to Container Image repositories (Manual)"
 category: cis-gke
 version: "1.9.0"
-author: ***REMOVED***
+author: vexor-official
 tags:
   [
     cis,

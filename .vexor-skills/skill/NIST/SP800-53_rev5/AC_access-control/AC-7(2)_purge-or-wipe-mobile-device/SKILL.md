@@ -3,7 +3,7 @@ name: "AC-7(2)_purge-or-wipe-mobile-device"
 description: "Purge or wipe information from [organization-defined] based on [organization-defined] after [organization-defined] consecutive, unsuccessful device lo"
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

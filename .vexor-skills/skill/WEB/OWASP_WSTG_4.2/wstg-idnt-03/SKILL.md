@@ -4,7 +4,7 @@ description: "Test Account Provisioning Process"
 category: identity-management
 owasp_id: WSTG-IDNT-03
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [identity, user-enum, roles, wstg, idnt]
 tech_stack: []
 cwe_ids: []

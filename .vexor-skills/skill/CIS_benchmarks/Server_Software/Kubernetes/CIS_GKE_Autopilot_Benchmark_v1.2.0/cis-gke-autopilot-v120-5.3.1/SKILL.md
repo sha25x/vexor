@@ -3,7 +3,7 @@ name: cis-gke-autopilot-v120-5.3.1
 description: "Ensure Kubernetes Secrets are encrypted using keys managed in Cloud KMS (Automated)"
 category: cis-gke-autopilot
 version: "1.2.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gke-autopilot, kubernetes, gcp, kms, encryption, cmek]
 cis_id: "5.3.1"
 cis_benchmark: "CIS Google Kubernetes Engine (GKE) Autopilot Benchmark v1.2.0"

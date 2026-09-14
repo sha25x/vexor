@@ -3,7 +3,7 @@ name: cis-gcp-cos-5.3.1.3
 description: "Ensure password expiration warning days is 7 or more"
 category: cis-gcp-cos
 version: "1.2.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gcp, container-optimized-os, shadow, password-expiration, user-accounts]
 cis_id: "5.3.1.3"
 cis_benchmark: "CIS Google Container-Optimized OS Benchmark v1.2.0"

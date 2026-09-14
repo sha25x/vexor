@@ -3,7 +3,7 @@ name: "T0871_execution-through-api"
 description: "Adversaries may attempt to leverage Application Program Interfaces (APIs) used for communication between control software and the hardware."
 category: "input-validation"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - ics

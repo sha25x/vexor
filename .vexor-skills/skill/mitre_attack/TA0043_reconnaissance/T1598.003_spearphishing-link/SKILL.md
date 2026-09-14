@@ -3,7 +3,7 @@ name: "T1598.003_spearphishing-link"
 description: "Adversaries may send spearphishing messages with a malicious link to elicit sensitive information that can be used during targeting."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

@@ -3,7 +3,7 @@ name: "AC-9(2)_successful-and-unsuccessful-logons"
 description: "Notify the user, upon successful logon, of the number of [organization-defined] during [organization-defined]."
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

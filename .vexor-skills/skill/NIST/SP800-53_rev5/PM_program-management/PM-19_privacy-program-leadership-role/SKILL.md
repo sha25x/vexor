@@ -3,7 +3,7 @@ name: "PM-19_privacy-program-leadership-role"
 description: "Appoint a senior agency official for privacy with the authority, mission, accountability, and resources to coordinate, develop, and implement, applica"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: "T0843_program-download"
 description: "Adversaries may perform a program download to transfer a user program to a controller."
 category: "authorization"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - ics

@@ -3,7 +3,7 @@ name: "T1546.005_trap"
 description: "Adversaries may establish persistence by executing malicious content triggered by an interrupt signal."
 category: "authorization"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

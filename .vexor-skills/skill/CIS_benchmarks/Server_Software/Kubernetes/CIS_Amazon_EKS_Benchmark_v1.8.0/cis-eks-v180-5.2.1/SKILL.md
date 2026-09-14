@@ -3,7 +3,7 @@ name: cis-eks-v180-5.2.1
 description: "Prefer using dedicated EKS Service Accounts (Automated)"
 category: cis-eks
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, eks, kubernetes, aws, iam, service-accounts, irsa, least-privilege]
 cis_id: "5.2.1"
 cis_benchmark: "CIS Amazon Elastic Kubernetes Service (EKS) Benchmark v1.8.0"

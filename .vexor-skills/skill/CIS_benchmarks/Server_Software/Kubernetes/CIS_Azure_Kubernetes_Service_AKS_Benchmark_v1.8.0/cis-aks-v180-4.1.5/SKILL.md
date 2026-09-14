@@ -3,7 +3,7 @@ name: cis-aks-v180-4.1.5
 description: "Ensure that default service accounts are not actively used (Manual)"
 category: cis-aks
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aks, kubernetes, azure, rbac, service-accounts, default-account, automount]
 cis_id: "4.1.5"
 cis_benchmark: "CIS Azure Kubernetes Service (AKS) Benchmark v1.8.0"

@@ -3,7 +3,7 @@ name: "SC-45_system-time-synchronization"
 description: "Synchronize system clocks within and between systems and system components."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

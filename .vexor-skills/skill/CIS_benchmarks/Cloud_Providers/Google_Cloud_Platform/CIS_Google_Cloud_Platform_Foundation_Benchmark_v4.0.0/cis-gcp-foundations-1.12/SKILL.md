@@ -3,7 +3,7 @@ name: cis-gcp-foundations-1.12
 description: "Ensure API Keys Only Exist for Active Services"
 category: cis-gcp-foundations
 version: "4.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gcp, iam, api-keys]
 cis_id: "1.12"
 cis_benchmark: "CIS Google Cloud Platform Foundation Benchmark v4.0.0"

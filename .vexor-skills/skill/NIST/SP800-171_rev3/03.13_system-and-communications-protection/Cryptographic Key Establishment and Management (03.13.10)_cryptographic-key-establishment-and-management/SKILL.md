@@ -3,7 +3,7 @@ name: "Cryptographic Key Establishment and Management (03.13.10)_cryptographic-k
 description: "Cryptographic Key Establishment and Management"
 category: "configuration"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

@@ -3,7 +3,7 @@ name: "CM-4(2)_verification-of-controls"
 description: "After system changes, verify that the impacted controls are implemented correctly, operating as intended, and producing the desired outcome with regar"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

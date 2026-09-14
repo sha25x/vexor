@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 1.1.20 Ensure sticky bit is set on all world-writa
 description: "Ensure sticky bit is set on all world-writable directories to prevent unauthorized file deletion"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

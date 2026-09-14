@@ -3,7 +3,7 @@ name: "AC-2(3)_disable-accounts"
 description: "Disable accounts within [organization-defined] when the accounts: Have expired; Are no longer associated with a user or individual; Are in violation o"
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

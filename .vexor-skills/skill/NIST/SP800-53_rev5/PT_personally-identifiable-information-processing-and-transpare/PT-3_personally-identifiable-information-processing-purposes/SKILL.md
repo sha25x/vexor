@@ -3,7 +3,7 @@ name: "PT-3_personally-identifiable-information-processing-purposes"
 description: "Identify and document the [organization-defined] for processing personally identifiable information;"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

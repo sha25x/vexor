@@ -3,7 +3,7 @@ name: "T0849_masquerading"
 description: "Adversaries may use masquerading to disguise a malicious application or executable as another file, to avoid operator and engineer suspicion."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - ics

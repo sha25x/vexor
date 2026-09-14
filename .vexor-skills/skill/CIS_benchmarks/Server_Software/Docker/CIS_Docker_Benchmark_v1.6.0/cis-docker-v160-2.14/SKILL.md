@@ -3,7 +3,7 @@ name: cis-docker-v160-2.14
 description: "Ensure containers are restricted from acquiring new privileges"
 category: cis-docker
 version: "1.6.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, docker, daemon, no-new-privileges, privilege-escalation]
 cis_id: "2.14"
 cis_benchmark: "CIS Docker Benchmark v1.6.0"

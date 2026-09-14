@@ -3,7 +3,7 @@ name: cis-eks-v160-5.4.1
 description: "Restrict Access to the Control Plane Endpoint (Automated)"
 category: cis-eks
 version: "1.6.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, eks, kubernetes, aws, networking, control-plane, endpoint, access-control]
 cis_id: "5.4.1"
 cis_benchmark: "CIS Amazon Elastic Kubernetes Service (EKS) Benchmark v1.6.0"

@@ -3,7 +3,7 @@ name: "T1218.015_electron-applications"
 description: "Adversaries may abuse components of the Electron framework to execute malicious code."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

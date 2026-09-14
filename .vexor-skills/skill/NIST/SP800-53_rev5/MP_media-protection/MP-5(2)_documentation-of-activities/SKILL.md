@@ -3,7 +3,7 @@ name: "MP-5(2)_documentation-of-activities"
 description: "Documentation of Activities"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: "SA-17(1)_formal-policy-model"
 description: "Require the developer of the system, system component, or system service to: Produce, as an integral part of the development process, a formal policy "
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

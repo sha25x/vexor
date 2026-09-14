@@ -3,7 +3,7 @@ name: cis-nginx-v300-2-2-1
 description: "Ensure that NGINX is run using a non-privileged, dedicated service account (Manual)"
 category: cis-nginx
 version: "3.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, nginx, web-server, reverse-proxy, account-security, basic-configuration]
 cis_id: "2.2.1"
 cis_benchmark: "CIS NGINX Benchmark v3.0.0"

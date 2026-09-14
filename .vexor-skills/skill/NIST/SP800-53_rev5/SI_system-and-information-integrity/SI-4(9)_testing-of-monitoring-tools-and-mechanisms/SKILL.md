@@ -3,7 +3,7 @@ name: "SI-4(9)_testing-of-monitoring-tools-and-mechanisms"
 description: "Test intrusion-monitoring tools and mechanisms [organization-defined]."
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

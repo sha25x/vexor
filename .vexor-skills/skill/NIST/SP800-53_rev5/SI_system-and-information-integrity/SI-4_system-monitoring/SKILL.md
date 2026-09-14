@@ -3,7 +3,7 @@ name: "SI-4_system-monitoring"
 description: "Monitor the system to detect: Attacks and indicators of potential attacks in accordance with the following monitoring objectives: [organization-define"
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

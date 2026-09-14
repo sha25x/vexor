@@ -3,7 +3,7 @@ name: "T1610_deploy-container"
 description: "Adversaries may deploy a container into an environment to facilitate execution or evade defenses."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

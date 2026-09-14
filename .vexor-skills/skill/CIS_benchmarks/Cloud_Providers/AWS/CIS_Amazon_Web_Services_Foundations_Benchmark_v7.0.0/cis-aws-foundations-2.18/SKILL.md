@@ -3,7 +3,7 @@ name: cis-aws-foundations-2.18
 description: "Ensure that IAM External Access Analyzer is enabled for all regions"
 category: cis-iam
 version: "7.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, iam, access-analyzer, external-access, cross-account, resource-policies]
 cis_id: "2.18"
 cis_benchmark: "CIS AWS Foundations Benchmark v7.0.0"

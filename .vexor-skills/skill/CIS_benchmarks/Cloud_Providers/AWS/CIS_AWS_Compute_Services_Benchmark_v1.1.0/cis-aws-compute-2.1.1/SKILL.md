@@ -3,7 +3,7 @@ name: cis-aws-compute-2.1.1
 description: "Ensure Consistent Naming Convention is used for Organizational AMI"
 category: cis-compute
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, compute, ec2, ami, naming-convention, inventory]
 cis_id: "2.1.1"
 cis_benchmark: "CIS AWS Compute Services Benchmark v1.1.0"

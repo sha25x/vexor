@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 5.2.9 Ensure SSH PermitEmptyPasswords is disabled"
 description: "Verify SSH PermitEmptyPasswords is set to no to prevent login with empty passwords"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

@@ -3,7 +3,7 @@ name: "T1509_non-standard-port"
 description: "Adversaries may generate network traffic using a protocol and port pairing that are typically not associated."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - mobile

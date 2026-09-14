@@ -3,7 +3,7 @@ name: cis-aws-compute-2.2.2
 description: "Ensure Public Access to EBS Snapshots is Disabled"
 category: cis-compute
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, compute, ec2, ebs, snapshots, public-access, permissions]
 cis_id: "2.2.2"
 cis_benchmark: "CIS AWS Compute Services Benchmark v1.1.0"

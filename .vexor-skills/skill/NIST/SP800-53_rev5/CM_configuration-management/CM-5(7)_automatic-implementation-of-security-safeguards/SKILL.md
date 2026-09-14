@@ -3,7 +3,7 @@ name: "CM-5(7)_automatic-implementation-of-security-safeguards"
 description: "Automatic Implementation of Security Safeguards"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

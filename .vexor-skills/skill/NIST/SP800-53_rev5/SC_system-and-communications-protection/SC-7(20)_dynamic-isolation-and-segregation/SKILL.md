@@ -3,7 +3,7 @@ name: "SC-7(20)_dynamic-isolation-and-segregation"
 description: "Provide the capability to dynamically isolate [organization-defined] from other system components."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

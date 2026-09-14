@@ -3,7 +3,7 @@ name: cis-bind9-v301-1-2
 description: "Do Not Install a Multi-Use System (Manual)"
 category: cis-bind
 version: "3.0.1"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, bind, dns, isc-bind, bind9, planning-and-architecture]
 cis_id: "1.2"
 cis_benchmark: "CIS ISC BIND DNS Server 9.9 Benchmark v3.0.1"

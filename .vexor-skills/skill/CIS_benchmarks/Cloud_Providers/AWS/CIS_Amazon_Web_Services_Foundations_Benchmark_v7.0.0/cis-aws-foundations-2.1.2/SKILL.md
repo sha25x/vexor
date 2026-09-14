@@ -3,7 +3,7 @@ name: cis-aws-foundations-2.1.2
 description: "Ensure authorization guardrails for all AWS Organization accounts"
 category: cis-iam
 version: "7.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, iam, organizations, scp, rcp, guardrails, authorization]
 cis_id: "2.1.2"
 cis_benchmark: "CIS AWS Foundations Benchmark v7.0.0"

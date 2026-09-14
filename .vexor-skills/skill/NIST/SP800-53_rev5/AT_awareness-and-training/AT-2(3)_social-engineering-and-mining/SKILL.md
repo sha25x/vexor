@@ -3,7 +3,7 @@ name: "AT-2(3)_social-engineering-and-mining"
 description: "Provide literacy training on recognizing and reporting potential and actual instances of social engineering and social mining."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

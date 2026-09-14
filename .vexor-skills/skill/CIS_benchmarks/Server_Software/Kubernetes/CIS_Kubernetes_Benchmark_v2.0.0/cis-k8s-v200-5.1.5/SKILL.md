@@ -3,7 +3,7 @@ name: cis-k8s-v200-5.1.5
 description: "Ensure that default service accounts are not actively used. (Manual)"
 category: cis-k8s
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, policies, rbac, service-accounts, default-service-account, automount-token]
 cis_id: "5.1.5"
 cis_benchmark: "CIS Kubernetes Benchmark v2.0.0"

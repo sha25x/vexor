@@ -3,7 +3,7 @@ name: cis-azure-foundations-5.22
 description: "Ensure 'Require Multifactor Authentication to register or join devices with Microsoft Entra' is set to 'Yes'"
 category: cis-azure-foundations
 version: "5.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, identity, mfa, device-registration, entra-id]
 cis_id: "5.22"
 cis_benchmark: "CIS Microsoft Azure Foundations Benchmark v5.0.0"

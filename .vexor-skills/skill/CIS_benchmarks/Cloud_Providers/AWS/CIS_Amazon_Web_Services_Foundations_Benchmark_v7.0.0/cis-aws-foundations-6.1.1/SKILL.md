@@ -3,7 +3,7 @@ name: cis-aws-foundations-6.1.1
 description: "Ensure EBS volume encryption is enabled in all regions"
 category: cis-networking
 version: "7.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, networking, ec2, ebs, encryption]
 cis_id: "6.1.1"
 cis_benchmark: "CIS AWS Foundations Benchmark v7.0.0"

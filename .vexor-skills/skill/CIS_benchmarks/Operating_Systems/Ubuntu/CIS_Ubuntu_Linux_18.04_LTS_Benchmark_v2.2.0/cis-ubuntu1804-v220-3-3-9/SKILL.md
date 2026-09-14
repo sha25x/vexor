@@ -3,7 +3,7 @@ name: cis-ubuntu1804-v220-3-3-9
 description: "Ensure suspicious packets are logged"
 category: cis-networking
 version: "2.2.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, ubuntu, linux, ubuntu-18.04, networking, kernel-parameter]
 cis_id: "3.3.9"
 cis_benchmark: "CIS Ubuntu Linux 18.04 LTS Benchmark v2.2.0"

@@ -3,7 +3,7 @@ name: cis-docker-v160-1.1.8
 description: "Ensure auditing is configured for Docker files and directories - containerd.sock"
 category: cis-docker
 version: "1.6.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, docker, host-configuration, auditing, logging, containerd, socket, linux]
 cis_id: "1.1.8"
 cis_benchmark: "CIS Docker Benchmark v1.6.0"

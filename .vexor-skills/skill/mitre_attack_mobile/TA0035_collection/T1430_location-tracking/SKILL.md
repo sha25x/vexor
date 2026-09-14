@@ -3,7 +3,7 @@ name: "T1430_location-tracking"
 description: "Adversaries may track a device’s physical location through use of standard operating system APIs via malicious or exploited applications on the compromised device."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - mobile

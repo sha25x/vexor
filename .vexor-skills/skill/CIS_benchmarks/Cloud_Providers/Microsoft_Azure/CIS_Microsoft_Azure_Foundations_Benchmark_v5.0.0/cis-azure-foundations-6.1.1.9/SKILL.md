@@ -3,7 +3,7 @@ name: cis-azure-foundations-6.1.1.9
 description: "Ensure Microsoft Entra diagnostic setting exists to send Microsoft Entra activity logs"
 category: cis-azure-foundations
 version: "5.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, logging, monitoring, entra-id, activity-logs, sign-in]
 cis_id: "6.1.1.9"
 cis_benchmark: "CIS Microsoft Azure Foundations Benchmark v5.0.0"

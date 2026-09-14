@@ -3,7 +3,7 @@ name: "AC-9(1)_unsuccessful-logons"
 description: "Notify the user, upon successful logon, of the number of unsuccessful logon attempts since the last successful logon."
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

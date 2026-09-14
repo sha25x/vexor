@@ -3,7 +3,7 @@ name: "SC-42(4)_notice-of-collection"
 description: "Employ the following measures to facilitate an individual’s awareness that personally identifiable information is being collected by [organization-def"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: cis-tomcat7-v110-10.12
 description: "Force SSL for all applications"
 category: cis-tomcat
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, tomcat, tomcat-7, ssl-tls, encryption, transport-security]
 cis_id: "10.12"
 cis_benchmark: "CIS Apache Tomcat 7 Benchmark v1.1.0"

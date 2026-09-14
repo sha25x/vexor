@@ -3,7 +3,7 @@ name: cis-k8s-v1111-4.2.7
 description: "Ensure that the --hostname-override argument is not set (Manual)"
 category: cis-k8s
 version: "1.11.1"
-author: ***REMOVED***
+author: vexor-official
 tags:
   [
     cis,

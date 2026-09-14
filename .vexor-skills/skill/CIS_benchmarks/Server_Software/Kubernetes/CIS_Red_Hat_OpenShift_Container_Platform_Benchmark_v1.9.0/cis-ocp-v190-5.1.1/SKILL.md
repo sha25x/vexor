@@ -3,7 +3,7 @@ name: cis-ocp-v190-5.1.1
 description: "Ensure that the cluster-admin role is only used where required (Manual)"
 category: cis-openshift
 version: "1.9.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, openshift, kubernetes, redhat, policies, rbac, service-accounts]
 cis_id: "5.1.1"
 cis_benchmark: "CIS Red Hat OpenShift Container Platform Benchmark v1.9.0"

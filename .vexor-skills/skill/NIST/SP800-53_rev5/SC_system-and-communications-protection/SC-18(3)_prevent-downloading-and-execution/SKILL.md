@@ -3,7 +3,7 @@ name: "SC-18(3)_prevent-downloading-and-execution"
 description: "Prevent the download and execution of [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

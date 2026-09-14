@@ -3,7 +3,7 @@ name: "AU-8(1)_synchronization-with-authoritative-time-source"
 description: "Synchronization with Authoritative Time Source"
 category: "information-gathering"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

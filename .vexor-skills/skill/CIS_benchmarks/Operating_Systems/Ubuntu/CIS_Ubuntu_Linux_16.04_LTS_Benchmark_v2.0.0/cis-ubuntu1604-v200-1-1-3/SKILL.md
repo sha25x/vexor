@@ -3,7 +3,7 @@ name: cis-ubuntu1604-v200-1-1-3
 description: "Ensure nodev option set on /tmp partition"
 category: cis-storage
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, ubuntu, linux, ubuntu-16.04, filesystem, tmp, nodev, mount-option]
 cis_id: "1.1.3"
 cis_benchmark: "CIS Ubuntu Linux 16.04 LTS Benchmark v2.0.0"

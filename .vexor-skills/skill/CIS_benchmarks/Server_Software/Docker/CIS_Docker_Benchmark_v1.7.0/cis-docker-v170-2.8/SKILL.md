@@ -3,7 +3,7 @@ name: cis-docker-v170-2.8
 description: "Ensure the default ulimit is configured appropriately"
 category: cis-docker
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, docker, daemon, configuration, ulimit, resources]
 cis_id: "2.8"
 cis_benchmark: "CIS Docker Benchmark v1.7.0"

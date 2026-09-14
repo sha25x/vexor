@@ -3,7 +3,7 @@ name: cis-eks-v170-4.1.6
 description: "Ensure that Service Account Tokens are only mounted where necessary (Automated)"
 category: cis-eks
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, eks, kubernetes, aws, rbac, service-accounts, token-mounting, least-privilege]
 cis_id: "4.1.6"
 cis_benchmark: "CIS Amazon Elastic Kubernetes Service (EKS) Benchmark v1.7.0"

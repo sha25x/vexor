@@ -3,7 +3,7 @@ name: "CP-10(3)_compensating-security-controls"
 description: "Addressed through tailoring."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

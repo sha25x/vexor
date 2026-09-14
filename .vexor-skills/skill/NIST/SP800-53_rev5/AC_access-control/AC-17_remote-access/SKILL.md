@@ -3,7 +3,7 @@ name: "AC-17_remote-access"
 description: "Establish and document usage restrictions, configuration/connection requirements, and implementation guidance for each type of remote access allowed;"
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

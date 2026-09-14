@@ -3,7 +3,7 @@ name: cis-aws-database-10.5
 description: "Ensure Fine-Grained Access Control is Enabled"
 category: cis-database
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, database, timestream, time-series, access-control, iam, fine-grained]
 cis_id: "10.5"
 cis_benchmark: "CIS AWS Database Services Benchmark v2.0.0"

@@ -3,7 +3,7 @@ name: "AC-4(29)_filter-orchestration-engines"
 description: "When transferring information between different security domains, employ content filter orchestration engines to ensure that: Content filtering mechan"
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

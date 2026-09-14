@@ -3,7 +3,7 @@ name: "Supply Chain Risk Management Plan (03.17.01)_supply-chain-risk-management
 description: "Develop a plan for managing supply chain risks associated with the research and development, design, manufacturing, acquisition, delivery, integrat..."
 category: "configuration"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

@@ -3,7 +3,7 @@ name: cis-docker-v170-6.1
 description: "Ensure that image sprawl is avoided"
 category: cis-docker
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, docker, security-operations, images, sprawl]
 cis_id: "6.1"
 cis_benchmark: "CIS Docker Benchmark v1.7.0"

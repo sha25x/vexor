@@ -3,7 +3,7 @@ name: cis-gke-v180-5.5.4
 description: "When creating New Clusters - Automate GKE version management using Release Channels (Automated)"
 category: cis-gke
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags:
   [
     cis,

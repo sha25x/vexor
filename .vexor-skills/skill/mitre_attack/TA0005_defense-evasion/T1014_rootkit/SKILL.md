@@ -3,7 +3,7 @@ name: "T1014_rootkit"
 description: "Adversaries may use rootkits to hide the presence of programs, files, network connections, services, drivers, and other system components."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

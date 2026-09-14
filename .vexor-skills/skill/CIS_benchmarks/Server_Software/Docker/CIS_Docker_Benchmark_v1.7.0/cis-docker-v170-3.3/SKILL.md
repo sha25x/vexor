@@ -3,7 +3,7 @@ name: cis-docker-v170-3.3
 description: "Ensure that docker.socket file ownership is set to root:root"
 category: cis-docker
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, docker, daemon, files, permissions, ownership, socket]
 cis_id: "3.3"
 cis_benchmark: "CIS Docker Benchmark v1.7.0"

@@ -3,7 +3,7 @@ name: cis-gke-v190-4.1.7
 description: "Limit use of the Bind, Impersonate and Escalate permissions in the Kubernetes cluster (Manual)"
 category: cis-gke
 version: "1.9.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gke, kubernetes, gcp, rbac, service-accounts, cluster-roles, secrets, wildcards]
 cis_id: "4.1.7"
 cis_benchmark: "CIS Google Kubernetes Engine (GKE) Benchmark v1.9.0"

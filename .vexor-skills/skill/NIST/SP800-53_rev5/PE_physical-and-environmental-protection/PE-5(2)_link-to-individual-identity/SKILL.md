@@ -3,7 +3,7 @@ name: "PE-5(2)_link-to-individual-identity"
 description: "Link individual identity to receipt of output from output devices."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

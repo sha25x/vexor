@@ -3,7 +3,7 @@ name: "SA-18(2)_inspection-of-systems-or-components"
 description: "Inspection of Systems or Components"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

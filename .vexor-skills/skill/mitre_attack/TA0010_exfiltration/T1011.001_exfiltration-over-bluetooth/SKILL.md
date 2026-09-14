@@ -3,7 +3,7 @@ name: "T1011.001_exfiltration-over-bluetooth"
 description: "Adversaries may attempt to exfiltrate data over Bluetooth rather than the command and control channel."
 category: "client-side"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

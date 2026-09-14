@@ -3,7 +3,7 @@ name: "PE-10(1)_accidental-and-unauthorized-activation"
 description: "Accidental and Unauthorized Activation"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

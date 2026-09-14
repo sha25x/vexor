@@ -3,7 +3,7 @@ name: "PE-6(1)_intrusion-alarms-and-surveillance-equipment"
 description: "Monitor physical access to the facility where the system resides using physical intrusion alarms and surveillance equipment."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

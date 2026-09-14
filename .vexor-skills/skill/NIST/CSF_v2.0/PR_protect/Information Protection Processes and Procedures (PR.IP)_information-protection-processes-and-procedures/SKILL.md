@@ -3,7 +3,7 @@ name: "Information Protection Processes and Procedures (PR.IP)_information-prote
 description: "Information Protection Processes and Procedures"
 category: "authorization"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

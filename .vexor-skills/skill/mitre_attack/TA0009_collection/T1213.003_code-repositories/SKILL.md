@@ -3,7 +3,7 @@ name: "T1213.003_code-repositories"
 description: "Adversaries may leverage code repositories to collect valuable information."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

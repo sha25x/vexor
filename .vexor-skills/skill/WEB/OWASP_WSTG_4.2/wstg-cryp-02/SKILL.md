@@ -4,7 +4,7 @@ description: "Testing for Padding Oracle"
 category: cryptography
 owasp_id: WSTG-CRYP-02
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cryptography, tls, ssl, encryption, wstg, cryp]
 tech_stack: [tls, ssl]
 cwe_ids: [CWE-326]

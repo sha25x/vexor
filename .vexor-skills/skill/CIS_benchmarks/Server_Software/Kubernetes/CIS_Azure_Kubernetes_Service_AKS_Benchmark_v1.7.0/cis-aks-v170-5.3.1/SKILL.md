@@ -3,7 +3,7 @@ name: cis-aks-v170-5.3.1
 description: "Ensure Kubernetes Secrets are encrypted (Manual)"
 category: cis-aks
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aks, kubernetes, azure, kms, encryption, secrets, data-protection]
 cis_id: "5.3.1"
 cis_benchmark: "CIS Azure Kubernetes Service (AKS) Benchmark v1.7.0"

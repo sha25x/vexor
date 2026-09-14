@@ -3,7 +3,7 @@ name: cis-ubuntu2004-v300-6-2-4-1
 description: "Ensure access to all logfiles has been configured"
 category: cis-logging
 version: "3.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, ubuntu, linux, ubuntu-20.04, logging]
 cis_id: "6.2.4.1"
 cis_benchmark: "CIS Ubuntu Linux 20.04 LTS Benchmark v3.0.0"

@@ -3,7 +3,7 @@ name: "CP-2(5)_continue-mission-and-business-functions"
 description: "Plan for the continuance of [organization-defined] mission and business functions with minimal or no loss of operational continuity and sustains that "
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

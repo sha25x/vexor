@@ -3,7 +3,7 @@ name: "T1059.002_applescript"
 description: "Adversaries may abuse AppleScript for execution."
 category: "input-validation"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

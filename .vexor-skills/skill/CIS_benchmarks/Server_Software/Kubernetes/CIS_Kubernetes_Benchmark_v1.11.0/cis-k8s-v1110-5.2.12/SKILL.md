@@ -3,7 +3,7 @@ name: cis-k8s-v1110-5.2.12
 description: "Minimize the admission of HostPath volumes (Manual)"
 category: cis-k8s
 version: "1.11.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, policies, pod-security, hostpath-volumes]
 cis_id: "5.2.12"
 cis_benchmark: "CIS Kubernetes Benchmark v1.11.0"

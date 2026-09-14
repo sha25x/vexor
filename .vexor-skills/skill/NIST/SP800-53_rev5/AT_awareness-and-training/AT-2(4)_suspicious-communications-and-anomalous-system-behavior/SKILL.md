@@ -3,7 +3,7 @@ name: "AT-2(4)_suspicious-communications-and-anomalous-system-behavior"
 description: "Provide literacy training on recognizing suspicious communications and anomalous behavior in organizational systems using [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: cis-azure-foundations-7.6
 description: "Ensure Network Watcher is 'Enabled' for Azure Regions that are in use"
 category: cis-azure-foundations
 version: "5.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, networking, nsg]
 cis_id: "7.6"
 cis_benchmark: "CIS Microsoft Azure Foundations Benchmark v5.0.0"

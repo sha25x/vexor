@@ -3,7 +3,7 @@ name: "GV.PO-01_gvpo-01"
 description: "Policy for managing cybersecurity risks is established based on organizational context, cybersecurity strategy, and priorities and is communicated and"
 category: "configuration"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

@@ -3,7 +3,7 @@ name: "AU-6(7)_permitted-actions"
 description: "Specify the permitted actions for each [organization-defined] associated with the review, analysis, and reporting of audit record information."
 category: "information-gathering"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

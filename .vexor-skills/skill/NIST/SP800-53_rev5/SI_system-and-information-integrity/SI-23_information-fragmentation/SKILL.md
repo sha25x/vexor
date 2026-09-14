@@ -3,7 +3,7 @@ name: "SI-23_information-fragmentation"
 description: "Based on [organization-defined]: Fragment the following information: [organization-defined] ; and Distribute the fragmented information across the fol"
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

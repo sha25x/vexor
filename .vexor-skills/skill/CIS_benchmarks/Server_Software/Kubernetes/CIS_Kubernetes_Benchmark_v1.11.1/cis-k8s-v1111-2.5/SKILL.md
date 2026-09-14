@@ -3,7 +3,7 @@ name: cis-k8s-v1111-2.5
 description: "Ensure that the --peer-cert-file and --peer-key-file arguments are set as appropriate (Automated)"
 category: cis-k8s
 version: "1.11.1"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, etcd, encryption, tls, certificates, peer-authentication]
 cis_id: "2.5"
 cis_benchmark: "CIS Kubernetes Benchmark v1.11.1"

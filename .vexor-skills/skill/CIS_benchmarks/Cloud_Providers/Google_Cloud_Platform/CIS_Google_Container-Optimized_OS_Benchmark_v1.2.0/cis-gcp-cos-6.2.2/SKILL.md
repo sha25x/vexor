@@ -3,7 +3,7 @@ name: cis-gcp-cos-6.2.2
 description: 'Ensure no legacy "+" entries exist in /etc/passwd'
 category: cis-gcp-cos
 version: "1.2.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gcp, container-optimized-os, user-accounts, legacy-entries]
 cis_id: "6.2.2"
 cis_benchmark: "CIS Google Container-Optimized OS Benchmark v1.2.0"

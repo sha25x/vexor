@@ -3,7 +3,7 @@ name: "T1059.006_python"
 description: "Adversaries may abuse Python commands and scripts for execution."
 category: "input-validation"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

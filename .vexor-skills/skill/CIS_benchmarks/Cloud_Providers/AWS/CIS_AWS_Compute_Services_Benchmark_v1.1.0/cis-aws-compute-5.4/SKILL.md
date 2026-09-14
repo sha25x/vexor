@@ -3,7 +3,7 @@ name: cis-aws-compute-5.4
 description: "Ensure SSH is restricted to only IP address that should have this access"
 category: cis-compute
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, compute, lightsail, ssh, ip-restriction, access-control, firewall]
 cis_id: "5.4"
 cis_benchmark: "CIS AWS Compute Services Benchmark v1.1.0"

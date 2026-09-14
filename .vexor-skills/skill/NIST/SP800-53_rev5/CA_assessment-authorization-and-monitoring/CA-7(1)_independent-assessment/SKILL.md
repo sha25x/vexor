@@ -3,7 +3,7 @@ name: "CA-7(1)_independent-assessment"
 description: "Employ independent assessors or assessment teams to monitor the controls in the system on an ongoing basis."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

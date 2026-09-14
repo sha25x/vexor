@@ -3,7 +3,7 @@ name: "Media Marking (03.08.04)_media-marking"
 description: "Media Marking"
 category: "configuration"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

@@ -3,7 +3,7 @@ name: "SI-10_information-input-validation"
 description: "Check the validity of the following information inputs: [organization-defined]."
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

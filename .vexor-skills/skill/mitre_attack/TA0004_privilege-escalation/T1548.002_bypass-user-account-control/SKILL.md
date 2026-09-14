@@ -3,7 +3,7 @@ name: "T1548.002_bypass-user-account-control"
 description: "Adversaries may bypass UAC mechanisms to elevate process privileges on system."
 category: "authorization"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

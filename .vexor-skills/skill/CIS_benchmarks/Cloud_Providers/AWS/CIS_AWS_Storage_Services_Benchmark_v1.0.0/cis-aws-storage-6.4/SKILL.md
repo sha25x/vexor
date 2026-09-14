@@ -3,7 +3,7 @@ name: cis-aws-storage-6.4
 description: "Ensure configuration of replication settings"
 category: cis-storage-services
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, storage, edr, replication, data-duplication, bandwidth, rto, rpo]
 cis_id: "6.4"
 cis_benchmark: "CIS AWS Storage Services Benchmark v1.0.0"

@@ -3,7 +3,7 @@ name: cis-azure-foundations-9.3.10
 description: "Ensure Azure Resource Manager ReadOnly locks are considered for Azure Storage Accounts"
 category: cis-azure-foundations
 version: "5.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, storage-accounts, resource-locks, readonly-lock, data-protection]
 cis_id: "9.3.10"
 cis_benchmark: "CIS Microsoft Azure Foundations Benchmark v5.0.0"

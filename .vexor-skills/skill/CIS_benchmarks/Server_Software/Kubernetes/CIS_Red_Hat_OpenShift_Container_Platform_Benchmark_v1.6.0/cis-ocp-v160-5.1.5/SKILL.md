@@ -3,7 +3,7 @@ name: cis-ocp-v160-5.1.5
 description: "Ensure that default service accounts are not actively used. (Manual)"
 category: cis-openshift
 version: "1.6.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, openshift, kubernetes, redhat, policies, rbac, service-accounts]
 cis_id: "5.1.5"
 cis_benchmark: "CIS Red Hat OpenShift Container Platform Benchmark v1.6.0"

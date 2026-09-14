@@ -3,7 +3,7 @@ name: cis-k8s-v1111-1.3.3
 description: "Ensure that the --use-service-account-credentials argument is set to true (Automated)"
 category: cis-k8s
 version: "1.11.1"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, control-plane, controller-manager, service-account, profiling, credentials, tls]
 cis_id: "1.3.3"
 cis_benchmark: "CIS Kubernetes Benchmark v1.11.1"

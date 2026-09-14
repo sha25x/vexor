@@ -3,7 +3,7 @@ name: "T1074_data-staged"
 description: "Adversaries may stage collected data in a central location or directory prior to Exfiltration."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

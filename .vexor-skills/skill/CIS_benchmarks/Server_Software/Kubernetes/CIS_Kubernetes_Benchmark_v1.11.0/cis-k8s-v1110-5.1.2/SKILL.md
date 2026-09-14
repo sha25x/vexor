@@ -3,7 +3,7 @@ name: cis-k8s-v1110-5.1.2
 description: "Minimize access to secrets (Manual)"
 category: cis-k8s
 version: "1.11.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, policies, rbac, service-accounts, secrets]
 cis_id: "5.1.2"
 cis_benchmark: "CIS Kubernetes Benchmark v1.11.0"

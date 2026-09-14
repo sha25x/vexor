@@ -3,7 +3,7 @@ name: "SC-7(22)_separate-subnets-for-connecting-to-different-security-domain"
 description: "Implement separate network addresses to connect to systems in different security domains."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

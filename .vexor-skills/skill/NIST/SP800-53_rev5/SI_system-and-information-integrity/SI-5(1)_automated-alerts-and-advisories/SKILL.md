@@ -3,7 +3,7 @@ name: "SI-5(1)_automated-alerts-and-advisories"
 description: "Broadcast security alert and advisory information throughout the organization using [organization-defined]."
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

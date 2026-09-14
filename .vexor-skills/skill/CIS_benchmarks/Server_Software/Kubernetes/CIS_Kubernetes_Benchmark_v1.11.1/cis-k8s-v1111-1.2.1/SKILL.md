@@ -3,7 +3,7 @@ name: cis-k8s-v1111-1.2.1
 description: "Ensure that the --anonymous-auth argument is set to false (Manual)"
 category: cis-k8s
 version: "1.11.1"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, control-plane, api-server, authentication, anonymous-auth]
 cis_id: "1.2.1"
 cis_benchmark: "CIS Kubernetes Benchmark v1.11.1"

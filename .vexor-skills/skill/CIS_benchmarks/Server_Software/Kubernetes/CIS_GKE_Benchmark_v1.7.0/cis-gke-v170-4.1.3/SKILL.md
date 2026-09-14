@@ -3,7 +3,7 @@ name: cis-gke-v170-4.1.3
 description: "Minimize wildcard use in Roles and ClusterRoles (Automated)"
 category: cis-gke
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gke, kubernetes, gcp, rbac, service-accounts, cluster-roles, secrets, wildcards]
 cis_id: "4.1.3"
 cis_benchmark: "CIS Google Kubernetes Engine (GKE) Benchmark v1.7.0"

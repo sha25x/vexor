@@ -3,7 +3,7 @@ name: "T1564.014_extended-attributes"
 description: "Adversaries may abuse extended attributes (xattrs) on macOS and Linux to hide their malicious data in order to evade detection."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

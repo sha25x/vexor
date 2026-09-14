@@ -3,7 +3,7 @@ name: "DE.AE-04_deae-04"
 description: "The estimated impact and scope of adverse events are understood"
 category: "information-gathering"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

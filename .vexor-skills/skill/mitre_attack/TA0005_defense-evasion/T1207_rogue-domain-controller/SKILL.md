@@ -3,7 +3,7 @@ name: "T1207_rogue-domain-controller"
 description: "Adversaries may register a rogue Domain Controller to enable manipulation of Active Directory data."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

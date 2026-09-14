@@ -3,7 +3,7 @@ name: cis-azure-compute-20.2
 description: "Ensure that 'OS and Data' disks are encrypted with Customer Managed Key (CMK)"
 category: cis-azure-compute
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, virtual-machines, vm, disks, encryption]
 cis_id: "20.2"
 cis_benchmark: "CIS Microsoft Azure Compute Services Benchmark v2.0.0"

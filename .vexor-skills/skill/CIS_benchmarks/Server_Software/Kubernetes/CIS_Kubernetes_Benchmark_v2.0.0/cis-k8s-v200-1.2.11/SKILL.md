@@ -3,7 +3,7 @@ name: cis-k8s-v200-1.2.11
 description: "Ensure that the admission control plugin AlwaysPullImages is set (Manual)"
 category: cis-k8s
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, control-plane, api-server, admission-control, image-pull-policy]
 cis_id: "1.2.11"
 cis_benchmark: "CIS Kubernetes Benchmark v2.0.0"

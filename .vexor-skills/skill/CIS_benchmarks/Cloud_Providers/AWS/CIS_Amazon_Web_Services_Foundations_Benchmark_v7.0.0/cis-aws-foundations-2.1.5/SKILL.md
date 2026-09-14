@@ -3,7 +3,7 @@ name: cis-aws-foundations-2.1.5
 description: "Ensure delegated admin manages AWS Organizations policies"
 category: cis-iam
 version: "7.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, iam, organizations, delegated-admin, scp, policies]
 cis_id: "2.1.5"
 cis_benchmark: "CIS AWS Foundations Benchmark v7.0.0"

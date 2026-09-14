@@ -3,7 +3,7 @@ name: "Device Lock (03.01.10)_device-lock"
 description: "Prevent access to the system by [organization-defined]."
 category: "authorization"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

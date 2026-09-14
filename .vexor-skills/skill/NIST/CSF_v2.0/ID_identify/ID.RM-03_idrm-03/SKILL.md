@@ -3,7 +3,7 @@ name: "ID.RM-03_idrm-03"
 description: "The organization’s determination of risk tolerance is informed by its role in critical infrastructure and sector specific risk analysis"
 category: "information-gathering"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

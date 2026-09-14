@@ -3,7 +3,7 @@ name: cis-azure-foundations-9.3.4
 description: "Ensure 'Secure transfer required' is set to 'Enabled'"
 category: cis-azure-foundations
 version: "5.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, storage-accounts, https, secure-transfer, encryption-in-transit]
 cis_id: "9.3.4"
 cis_benchmark: "CIS Microsoft Azure Foundations Benchmark v5.0.0"

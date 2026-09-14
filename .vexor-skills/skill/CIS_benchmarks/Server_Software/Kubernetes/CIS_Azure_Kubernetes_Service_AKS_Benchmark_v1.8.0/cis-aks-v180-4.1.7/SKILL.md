@@ -3,7 +3,7 @@ name: cis-aks-v180-4.1.7
 description: "Limit use of Bind, Impersonate and Escalate permissions (Manual)"
 category: cis-aks
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aks, kubernetes, azure, rbac, service-accounts, bind, impersonate, escalate, privilege-escalation]
 cis_id: "4.1.7"
 cis_benchmark: "CIS Azure Kubernetes Service (AKS) Benchmark v1.8.0"

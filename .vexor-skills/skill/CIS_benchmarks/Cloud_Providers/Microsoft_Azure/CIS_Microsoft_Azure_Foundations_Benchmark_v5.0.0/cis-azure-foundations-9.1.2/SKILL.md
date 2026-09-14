@@ -3,7 +3,7 @@ name: cis-azure-foundations-9.1.2
 description: "Ensure 'SMB protocol version' is set to 'SMB 3.1.1' or higher for SMB file shares"
 category: cis-azure-foundations
 version: "5.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, azure-files, storage, smb, protocol-version, encryption]
 cis_id: "9.1.2"
 cis_benchmark: "CIS Microsoft Azure Foundations Benchmark v5.0.0"

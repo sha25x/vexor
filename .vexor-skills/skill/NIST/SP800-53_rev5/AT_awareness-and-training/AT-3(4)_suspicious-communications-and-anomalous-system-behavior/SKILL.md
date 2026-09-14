@@ -3,7 +3,7 @@ name: "AT-3(4)_suspicious-communications-and-anomalous-system-behavior"
 description: "Suspicious Communications and Anomalous System Behavior"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

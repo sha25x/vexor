@@ -3,7 +3,7 @@ name: cis-k8s-v1111-1.2.30
 description: "Ensure that the --service-account-extend-token-expiration parameter is set to false (Automated)"
 category: cis-k8s
 version: "1.11.1"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, control-plane, api-server, authentication, service-account, token-expiration]
 cis_id: "1.2.30"
 cis_benchmark: "CIS Kubernetes Benchmark v1.11.1"

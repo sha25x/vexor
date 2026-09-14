@@ -3,7 +3,7 @@ name: "Incident Response Reporting and Communication (RS.CO)_incident-response-r
 description: "Response activities are coordinated with internal and external stakeholders as required by laws, regulations, or policies"
 category: "configuration"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

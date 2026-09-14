@@ -3,7 +3,7 @@ name: cis-ubuntu2004-v300-3-3-3
 description: "Ensure bogus icmp responses are ignored"
 category: cis-networking
 version: "3.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, ubuntu, linux, ubuntu-20.04, kernel-parameter]
 cis_id: "3.3.3"
 cis_benchmark: "CIS Ubuntu Linux 20.04 LTS Benchmark v3.0.0"

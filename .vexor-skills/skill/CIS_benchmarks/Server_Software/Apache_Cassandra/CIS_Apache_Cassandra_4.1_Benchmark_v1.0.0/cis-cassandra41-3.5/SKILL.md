@@ -3,7 +3,7 @@ name: cis-cassandra41-3.5
 description: "Ensure that Cassandra only listens for network connections on authorized interfaces"
 category: cis-cassandra
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, cassandra, access-control, network, firewall, interfaces]
 cis_id: "3.5"
 cis_benchmark: "CIS Apache Cassandra 4.1 Benchmark v1.0.0"

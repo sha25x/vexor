@@ -3,7 +3,7 @@ name: "T1429_audio-capture"
 description: "Adversaries may capture audio to collect information by leveraging standard operating system APIs of a mobile device."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - mobile

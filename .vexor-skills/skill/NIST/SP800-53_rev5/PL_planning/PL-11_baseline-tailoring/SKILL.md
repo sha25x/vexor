@@ -3,7 +3,7 @@ name: "PL-11_baseline-tailoring"
 description: "Tailor the selected control baseline by applying specified tailoring actions."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

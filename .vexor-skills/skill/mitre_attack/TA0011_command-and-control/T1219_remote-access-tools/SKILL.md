@@ -3,7 +3,7 @@ name: "T1219_remote-access-tools"
 description: "An adversary may use legitimate remote access tools to establish an interactive command and control channel within a network."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

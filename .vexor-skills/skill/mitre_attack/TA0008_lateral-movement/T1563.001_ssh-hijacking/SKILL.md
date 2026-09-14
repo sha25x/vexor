@@ -3,7 +3,7 @@ name: "T1563.001_ssh-hijacking"
 description: "Adversaries may hijack a legitimate user's SSH session to move laterally within an environment."
 category: "authorization"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

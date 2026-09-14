@@ -3,7 +3,7 @@ name: "RC.CO-03_rcco-03"
 description: "Recovery activities and progress in restoring operational capabilities are communicated to designated internal and external stakeholders"
 category: "configuration"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

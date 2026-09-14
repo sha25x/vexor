@@ -3,7 +3,7 @@ name: "T1628.001_suppress-application-icon"
 description: "A malicious application could suppress its icon from being displayed to the user in the application launcher."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - mobile

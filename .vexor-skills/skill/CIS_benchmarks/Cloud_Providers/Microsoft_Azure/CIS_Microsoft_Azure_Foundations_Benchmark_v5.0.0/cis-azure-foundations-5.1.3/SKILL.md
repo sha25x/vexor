@@ -3,7 +3,7 @@ name: cis-azure-foundations-5.1.3
 description: "Ensure 'Allow users to remember multifactor authentication on devices they trust' is disabled"
 category: cis-azure-foundations
 version: "5.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, identity, mfa]
 cis_id: "5.1.3"
 cis_benchmark: "CIS Microsoft Azure Foundations Benchmark v5.0.0"

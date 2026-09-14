@@ -3,7 +3,7 @@ name: cis-eks-v160-3.2.1
 description: "Ensure that the Anonymous Auth is Not Enabled (Automated)"
 category: cis-eks
 version: "1.6.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, eks, kubernetes, aws, worker-node, kubelet, authentication, anonymous-auth]
 cis_id: "3.2.1"
 cis_benchmark: "CIS Amazon Elastic Kubernetes Service (EKS) Benchmark v1.6.0"

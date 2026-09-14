@@ -3,7 +3,7 @@ name: "Access Control for Transmission (03.10.08)_access-control-for-transmissio
 description: "Access Control for Transmission"
 category: "configuration"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

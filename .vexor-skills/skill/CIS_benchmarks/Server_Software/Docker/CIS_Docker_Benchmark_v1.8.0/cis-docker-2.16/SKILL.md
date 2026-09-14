@@ -3,7 +3,7 @@ name: cis-docker-2.16
 description: "Ensure live restore is enabled"
 category: cis-docker
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, docker, linux, containers, daemon-configuration, live-restore, availability]
 cis_id: "2.16"
 cis_benchmark: "CIS Docker Benchmark v1.8.0"

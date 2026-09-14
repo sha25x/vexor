@@ -3,7 +3,7 @@ name: cis-apache-7.11
 description: "Ensure HTTP Strict Transport Security Is Enabled"
 category: cis-apache
 version: "3.6.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, apache, linux, ssl, tls, hsts, headers, downgrade-attack]
 cis_id: "7.11"
 cis_benchmark: "CIS Apache HTTP Server 2.2 Benchmark v3.6.0"

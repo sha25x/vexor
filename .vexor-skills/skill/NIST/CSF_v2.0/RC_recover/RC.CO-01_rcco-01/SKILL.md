@@ -3,7 +3,7 @@ name: "RC.CO-01_rcco-01"
 description: "Public relations are managed"
 category: "configuration"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

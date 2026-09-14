@@ -3,7 +3,7 @@ name: "T1205_traffic-signaling"
 description: "Adversaries may use traffic signaling to hide open ports or other malicious functionality used for persistence or command and control."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

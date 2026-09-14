@@ -3,7 +3,7 @@ name: "MA-6(1)_preventive-maintenance"
 description: "Perform preventive maintenance on [organization-defined] at [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: "PW.4.1_pw41"
 description: "Acquire and maintain well-secured software components (e.g., software libraries, modules, middleware, frameworks) from commercial, open-source, and ot"
 category: "input-validation"
 version: "1.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-218

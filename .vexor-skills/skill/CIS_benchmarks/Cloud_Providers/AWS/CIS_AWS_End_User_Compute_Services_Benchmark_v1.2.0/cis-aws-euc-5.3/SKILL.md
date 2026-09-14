@@ -3,7 +3,7 @@ name: cis-aws-euc-5.3
 description: "Ensure maximum session duration is no longer than 10 hours"
 category: cis-end-user-compute
 version: "1.2.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, end-user-compute, appstream, session-management, timeout]
 cis_id: "5.3"
 cis_benchmark: "CIS AWS End User Compute Services Benchmark v1.2.0"

@@ -3,7 +3,7 @@ name: cis-azure-database-9.3
 description: "Ensure no Azure SQL Database firewall rule is overly permissive"
 category: cis-azure-database
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, sql-database, sql-server]
 cis_id: "9.3"
 cis_benchmark: "CIS Microsoft Azure Database Services Benchmark v2.0.0"

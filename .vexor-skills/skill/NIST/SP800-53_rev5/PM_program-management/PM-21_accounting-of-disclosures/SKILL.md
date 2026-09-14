@@ -3,7 +3,7 @@ name: "PM-21_accounting-of-disclosures"
 description: "Develop and maintain an accurate accounting of disclosures of personally identifiable information, including: Date, nature, and purpose of each disclo"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

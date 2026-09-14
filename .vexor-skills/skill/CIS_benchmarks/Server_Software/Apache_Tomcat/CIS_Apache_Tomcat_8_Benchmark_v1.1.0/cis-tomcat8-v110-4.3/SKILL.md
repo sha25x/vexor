@@ -3,7 +3,7 @@ name: cis-tomcat8-v110-4.3
 description: "Restrict access to Tomcat configuration directory (Scored)"
 category: cis-tomcat
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, tomcat, linux, java, file-permissions, conf-directory]
 cis_id: "4.3"
 cis_benchmark: "CIS Apache Tomcat 8 Benchmark v1.1.0"

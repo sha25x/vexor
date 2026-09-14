@@ -3,7 +3,7 @@ name: cis-aws-database-5.8
 description: "Ensure Authentication and Access Control is Enabled"
 category: cis-database
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, database, elasticache, redis, authentication, access-control, iam, acl]
 cis_id: "5.8"
 cis_benchmark: "CIS AWS Database Services Benchmark v2.0.0"

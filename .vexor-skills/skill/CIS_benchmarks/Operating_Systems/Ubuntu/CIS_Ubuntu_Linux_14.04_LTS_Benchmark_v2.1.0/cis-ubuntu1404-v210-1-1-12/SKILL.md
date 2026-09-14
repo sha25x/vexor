@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 1.1.12 Ensure separate partition exists for /home"
 description: "Ensure a separate partition exists for /home to protect user data"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

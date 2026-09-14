@@ -3,7 +3,7 @@ name: cis-azure-compute-15.6
 description: "Ensure private DNS zones for private endpoints that connect to Batch accounts are configured"
 category: cis-azure-compute
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, batch]
 cis_id: "15.6"
 cis_benchmark: "CIS Microsoft Azure Compute Services Benchmark v2.0.0"

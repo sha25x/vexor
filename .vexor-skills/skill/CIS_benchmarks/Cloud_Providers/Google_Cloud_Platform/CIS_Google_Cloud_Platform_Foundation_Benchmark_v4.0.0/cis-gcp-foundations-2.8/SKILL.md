@@ -3,7 +3,7 @@ name: cis-gcp-foundations-2.8
 description: "Ensure That the Log Metric Filter and Alerts Exist for VPC Network Route Changes"
 category: cis-gcp-foundations
 version: "4.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gcp, logging, monitoring, log-metrics, alerts, vpc, routes]
 cis_id: "2.8"
 cis_benchmark: "CIS Google Cloud Platform Foundation Benchmark v4.0.0"

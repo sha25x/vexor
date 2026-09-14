@@ -3,7 +3,7 @@ name: "SI-7(13)_code-execution-in-protected-environments"
 description: "Code Execution in Protected Environments"
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

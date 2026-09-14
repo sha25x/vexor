@@ -3,7 +3,7 @@ name: "T1048_exfiltration-over-alternative-protocol"
 description: "Adversaries may steal data by exfiltrating it over a different protocol than that of the existing command and control channel."
 category: "client-side"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

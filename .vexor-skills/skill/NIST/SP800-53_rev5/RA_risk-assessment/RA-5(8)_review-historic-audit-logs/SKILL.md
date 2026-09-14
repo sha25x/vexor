@@ -3,7 +3,7 @@ name: "RA-5(8)_review-historic-audit-logs"
 description: "Review historic audit logs to determine if a vulnerability identified in a [organization-defined] has been previously exploited within an [organizatio"
 category: "information-gathering"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

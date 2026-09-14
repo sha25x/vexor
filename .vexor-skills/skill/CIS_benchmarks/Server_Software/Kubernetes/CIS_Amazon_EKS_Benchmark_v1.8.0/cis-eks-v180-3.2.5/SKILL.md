@@ -3,7 +3,7 @@ name: cis-eks-v180-3.2.5
 description: "Ensure that the --streaming-connection-idle-timeout argument is not set to 0 (Automated)"
 category: cis-eks
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, eks, kubernetes, aws, worker-node, kubelet, streaming, timeout, dos-protection]
 cis_id: "3.2.5"
 cis_benchmark: "CIS Amazon Elastic Kubernetes Service (EKS) Benchmark v1.8.0"

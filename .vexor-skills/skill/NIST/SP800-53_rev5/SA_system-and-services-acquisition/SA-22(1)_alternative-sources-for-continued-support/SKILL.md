@@ -3,7 +3,7 @@ name: "SA-22(1)_alternative-sources-for-continued-support"
 description: "Alternative Sources for Continued Support"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

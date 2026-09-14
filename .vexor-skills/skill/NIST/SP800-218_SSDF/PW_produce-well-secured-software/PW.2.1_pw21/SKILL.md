@@ -3,7 +3,7 @@ name: "PW.2.1_pw21"
 description: "Have 1) a qualified person (or people) who were not involved with the design and/or 2) automated processes instantiated in the toolchain review the so"
 category: "input-validation"
 version: "1.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-218

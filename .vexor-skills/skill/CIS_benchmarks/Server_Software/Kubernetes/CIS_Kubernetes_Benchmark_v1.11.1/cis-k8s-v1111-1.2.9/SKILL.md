@@ -3,7 +3,7 @@ name: cis-k8s-v1111-1.2.9
 description: "Ensure that the admission control plugin EventRateLimit is set (Manual)"
 category: cis-k8s
 version: "1.11.1"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, control-plane, api-server, admission-control, rate-limiting]
 cis_id: "1.2.9"
 cis_benchmark: "CIS Kubernetes Benchmark v1.11.1"

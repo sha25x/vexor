@@ -3,7 +3,7 @@ name: "T0802_automated-collection"
 description: "Adversaries may automate collection of industrial environment information using tools or scripts."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - ics

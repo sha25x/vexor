@@ -3,7 +3,7 @@ name: "IR-2_incident-response-training"
 description: "Provide incident response training to system users consistent with assigned roles and responsibilities: Within [organization-defined] of assuming an i"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

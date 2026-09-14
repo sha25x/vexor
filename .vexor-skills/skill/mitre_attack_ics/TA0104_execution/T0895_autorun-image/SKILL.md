@@ -3,7 +3,7 @@ name: "T0895_autorun-image"
 description: "Adversaries may leverage AutoRun functionality or scripts to execute malicious code."
 category: "input-validation"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - ics

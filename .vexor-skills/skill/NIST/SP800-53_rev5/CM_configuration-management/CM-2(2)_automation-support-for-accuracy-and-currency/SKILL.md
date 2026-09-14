@@ -3,7 +3,7 @@ name: "CM-2(2)_automation-support-for-accuracy-and-currency"
 description: "Maintain the currency, completeness, accuracy, and availability of the baseline configuration of the system using [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

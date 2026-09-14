@@ -3,7 +3,7 @@ name: "Assess, Prioritize, and Remediate Vulnerabilities (RV.2)_assess-prioritiz
 description: "Help ensure that vulnerabilities are remediated in accordance with risk to reduce the window of opportunity for attackers."
 category: "configuration"
 version: "1.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-218

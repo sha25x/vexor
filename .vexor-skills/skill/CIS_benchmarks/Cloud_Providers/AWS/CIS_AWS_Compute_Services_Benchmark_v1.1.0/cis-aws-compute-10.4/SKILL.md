@@ -3,7 +3,7 @@ name: cis-aws-compute-10.4
 description: "Ensure that HTTPS is enabled on load balancer"
 category: cis-compute
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, compute, elastic-beanstalk, https, tls, load-balancer, encryption]
 cis_id: "10.4"
 cis_benchmark: "CIS AWS Compute Services Benchmark v1.1.0"

@@ -3,7 +3,7 @@ name: cis-ubuntu1604-v200-4-1-2-3
 description: "Ensure system is disabled when audit logs are full"
 category: cis-logging
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, ubuntu, linux, ubuntu-16.04, auditd, logging]
 cis_id: "4.1.2.3"
 cis_benchmark: "CIS Ubuntu Linux 16.04 LTS Benchmark v2.0.0"

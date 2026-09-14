@@ -3,7 +3,7 @@ name: "PO.3.3_po33"
 description: "Configure tools to generate artifacts of their support of secure software development practices as defined by the organization."
 category: "configuration"
 version: "1.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-218

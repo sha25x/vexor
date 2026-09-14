@@ -3,7 +3,7 @@ name: cis-docker-v170-3.21
 description: "Ensure that the /etc/sysconfig/docker file permissions are set to 644 or more restrictively"
 category: cis-docker
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, docker, daemon, files, permissions, configuration, sysconfig]
 cis_id: "3.21"
 cis_benchmark: "CIS Docker Benchmark v1.7.0"

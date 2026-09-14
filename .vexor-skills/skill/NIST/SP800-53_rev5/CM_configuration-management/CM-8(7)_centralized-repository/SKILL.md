@@ -3,7 +3,7 @@ name: "CM-8(7)_centralized-repository"
 description: "Provide a centralized repository for the inventory of system components."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

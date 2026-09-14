@@ -3,7 +3,7 @@ name: "AC-16(9)_attribute-reassignment-regrading-mechanisms"
 description: "Change security and privacy attributes associated with information only via regrading mechanisms validated using [organization-defined]."
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

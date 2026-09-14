@@ -3,7 +3,7 @@ name: cis-aks-v180-4.6.3
 description: "The default namespace should not be used (Automated)"
 category: cis-aks
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aks, kubernetes, azure, namespaces, general-policies]
 cis_id: "4.6.3"
 cis_benchmark: "CIS Azure Kubernetes Service (AKS) Benchmark v1.8.0"

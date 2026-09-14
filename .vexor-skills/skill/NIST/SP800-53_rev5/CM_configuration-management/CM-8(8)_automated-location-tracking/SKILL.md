@@ -3,7 +3,7 @@ name: "CM-8(8)_automated-location-tracking"
 description: "Support the tracking of system components by geographic location using [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

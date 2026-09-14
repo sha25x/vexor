@@ -3,7 +3,7 @@ name: cis-tomcat10-v110-7.2
 description: "Specify file handler in logging.properties files (Automated)"
 category: cis-tomcat
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, tomcat, linux, java, logging, log-files]
 cis_id: "7.2"
 cis_benchmark: "CIS Apache Tomcat 10 Benchmark v1.1.0"

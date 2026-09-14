@@ -3,7 +3,7 @@ name: "Implement and Maintain Secure Environments for Software Development (PO.5
 description: "Ensure that all components of the environments for software development are strongly protected from internal and external threats to prevent compro..."
 category: "configuration"
 version: "1.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-218

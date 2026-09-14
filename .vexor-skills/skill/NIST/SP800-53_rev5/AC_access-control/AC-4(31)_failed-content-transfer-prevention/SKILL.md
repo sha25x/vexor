@@ -3,7 +3,7 @@ name: "AC-4(31)_failed-content-transfer-prevention"
 description: "When transferring information between different security domains, prevent the transfer of failed content to the receiving domain."
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

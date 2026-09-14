@@ -3,7 +3,7 @@ name: "CM-5(1)_automated-access-enforcement-and-audit-records"
 description: "Enforce access restrictions using [organization-defined] ;"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

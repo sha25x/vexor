@@ -3,7 +3,7 @@ name: cis-azure-compute-2.1.15
 description: "Ensure App Service plan SKU supports private endpoints"
 category: cis-azure-compute
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, app-service, private-endpoint, sku, app-service-plan, network-security]
 cis_id: "2.1.15"
 cis_benchmark: "CIS Microsoft Azure Compute Services Benchmark v2.0.0"

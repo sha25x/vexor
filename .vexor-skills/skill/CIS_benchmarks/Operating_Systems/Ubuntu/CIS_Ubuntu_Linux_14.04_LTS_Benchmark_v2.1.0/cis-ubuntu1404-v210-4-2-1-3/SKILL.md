@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 4.2.1.3 Ensure rsyslog default file permissions co
 description: "Configure rsyslog to create log files with restrictive permissions (0640)"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

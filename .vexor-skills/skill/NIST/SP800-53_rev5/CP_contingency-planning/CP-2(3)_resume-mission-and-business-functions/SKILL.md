@@ -3,7 +3,7 @@ name: "CP-2(3)_resume-mission-and-business-functions"
 description: "Plan for the resumption of [organization-defined] mission and business functions within [organization-defined] of contingency plan activation."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

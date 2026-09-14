@@ -3,7 +3,7 @@ name: cis-tomcat7-v110-6.3
 description: "Ensure scheme is set accurately"
 category: cis-tomcat
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, tomcat, tomcat-7, ssl-tls, connectors, security-context]
 cis_id: "6.3"
 cis_benchmark: "CIS Apache Tomcat 7 Benchmark v1.1.0"

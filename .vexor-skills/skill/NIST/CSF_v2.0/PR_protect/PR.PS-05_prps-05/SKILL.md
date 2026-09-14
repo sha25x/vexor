@@ -3,7 +3,7 @@ name: "PR.PS-05_prps-05"
 description: "Installation and execution of unauthorized software are prevented"
 category: "authorization"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

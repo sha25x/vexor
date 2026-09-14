@@ -3,7 +3,7 @@ name: cis-tomcat8-v110-9.2
 description: "Disable deploy on startup of applications (Automated)"
 category: cis-tomcat
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, tomcat, linux, java, deployment, auto-deploy]
 cis_id: "9.2"
 cis_benchmark: "CIS Apache Tomcat 8 Benchmark v1.1.0"

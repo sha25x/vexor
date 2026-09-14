@@ -3,7 +3,7 @@ name: "AC-7(4)_use-of-alternate-authentication-factor"
 description: "Allow the use of [organization-defined] that are different from the primary authentication factors after the number of organization-defined consecu..."
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

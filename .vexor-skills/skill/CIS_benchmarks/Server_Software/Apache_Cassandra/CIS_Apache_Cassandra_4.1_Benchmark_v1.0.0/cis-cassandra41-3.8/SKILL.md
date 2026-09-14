@@ -3,7 +3,7 @@ name: cis-cassandra41-3.8
 description: "Review Superuser/Admin Roles"
 category: cis-cassandra
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, cassandra, access-control, roles, privileges, superuser, admin]
 cis_id: "3.8"
 cis_benchmark: "CIS Apache Cassandra 4.1 Benchmark v1.0.0"

@@ -3,7 +3,7 @@ name: "AU-9(7)_store-on-component-with-different-operating-system"
 description: "Store audit information on a component running a different operating system than the system or component being audited."
 category: "information-gathering"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

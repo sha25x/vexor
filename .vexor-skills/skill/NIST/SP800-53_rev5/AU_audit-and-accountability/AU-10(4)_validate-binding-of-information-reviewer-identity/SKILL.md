@@ -3,7 +3,7 @@ name: "AU-10(4)_validate-binding-of-information-reviewer-identity"
 description: "Validate the binding of the information reviewer identity to the information at the transfer or release points prior to release or transfer between..."
 category: "information-gathering"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

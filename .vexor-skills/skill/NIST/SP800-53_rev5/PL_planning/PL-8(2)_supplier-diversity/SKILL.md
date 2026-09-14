@@ -3,7 +3,7 @@ name: "PL-8(2)_supplier-diversity"
 description: "Require that [organization-defined] allocated to [organization-defined] are obtained from different suppliers."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

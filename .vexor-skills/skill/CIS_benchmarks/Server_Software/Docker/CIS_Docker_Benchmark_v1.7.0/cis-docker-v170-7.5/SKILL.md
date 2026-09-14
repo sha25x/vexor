@@ -3,7 +3,7 @@ name: cis-docker-v170-7.5
 description: "Ensure that swarm manager is run in auto-lock mode"
 category: cis-docker
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, docker, swarm, auto-lock, encryption]
 cis_id: "7.5"
 cis_benchmark: "CIS Docker Benchmark v1.7.0"

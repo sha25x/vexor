@@ -3,7 +3,7 @@ name: "SI-12(1)_limit-personally-identifiable-information-elements"
 description: "Limit personally identifiable information being processed in the information life cycle to the following elements of personally identifiable informati"
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

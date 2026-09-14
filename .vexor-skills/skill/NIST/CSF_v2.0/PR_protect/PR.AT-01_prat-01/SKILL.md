@@ -3,7 +3,7 @@ name: "PR.AT-01_prat-01"
 description: "Personnel are provided with awareness and training so that they possess the knowledge and skills to perform general tasks with cybersecurity risks in "
 category: "authorization"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

@@ -3,7 +3,7 @@ name: "CP-4(2)_alternate-processing-site"
 description: "Test the contingency plan at the alternate processing site: To familiarize contingency personnel with the facility and available resources; and To eva"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

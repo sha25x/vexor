@@ -3,7 +3,7 @@ name: "MP-3_media-marking"
 description: "Mark system media indicating the distribution limitations, handling caveats, and applicable security markings (if any) of the information;"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

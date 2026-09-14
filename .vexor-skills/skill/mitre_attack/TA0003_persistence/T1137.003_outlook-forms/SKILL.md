@@ -3,7 +3,7 @@ name: "T1137.003_outlook-forms"
 description: "Adversaries may abuse Microsoft Outlook forms to obtain persistence on a compromised system."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

@@ -3,7 +3,7 @@ name: "PS-6_access-agreements"
 description: "Develop and document access agreements for organizational systems;"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

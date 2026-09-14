@@ -3,7 +3,7 @@ name: "SC-28_protection-of-information-at-rest"
 description: "Protect the [organization-defined] of the following information at rest: [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

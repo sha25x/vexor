@@ -3,7 +3,7 @@ name: "SA-17(9)_design-diversity"
 description: "Use different designs for [organization-defined] to satisfy a common set of requirements or to provide equivalent functionality."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

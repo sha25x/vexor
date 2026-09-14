@@ -3,7 +3,7 @@ name: "AC-4(1)_object-security-and-privacy-attributes"
 description: "Use [organization-defined] associated with [organization-defined] to enforce [organization-defined] as a basis for flow control decisions."
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

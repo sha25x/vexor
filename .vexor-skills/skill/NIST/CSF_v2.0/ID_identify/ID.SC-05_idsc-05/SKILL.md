@@ -3,7 +3,7 @@ name: "ID.SC-05_idsc-05"
 description: "Response and recovery planning and testing are conducted with suppliers and third-party providers"
 category: "information-gathering"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

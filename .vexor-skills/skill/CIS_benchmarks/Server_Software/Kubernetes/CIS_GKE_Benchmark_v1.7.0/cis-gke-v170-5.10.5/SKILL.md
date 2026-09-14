@@ -3,7 +3,7 @@ name: cis-gke-v170-5.10.5
 description: "Enable Security Posture (Manual)"
 category: cis-gke
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gke, kubernetes, gcp, cluster-config, security-posture, configuration-scanning, workload-security]
 cis_id: "5.10.5"
 cis_benchmark: "CIS Google Kubernetes Engine (GKE) Benchmark v1.7.0"

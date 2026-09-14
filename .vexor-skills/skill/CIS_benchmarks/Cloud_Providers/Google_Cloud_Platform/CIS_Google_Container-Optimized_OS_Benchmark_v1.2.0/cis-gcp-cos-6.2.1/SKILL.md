@@ -3,7 +3,7 @@ name: cis-gcp-cos-6.2.1
 description: "Ensure password fields are not empty"
 category: cis-gcp-cos
 version: "1.2.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gcp, container-optimized-os, user-accounts, password-fields]
 cis_id: "6.2.1"
 cis_benchmark: "CIS Google Container-Optimized OS Benchmark v1.2.0"

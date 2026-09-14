@@ -3,7 +3,7 @@ name: cis-aws-compute-10.2
 description: "Ensure Persistent logs is setup and configured to S3"
 category: cis-compute
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, compute, elastic-beanstalk, logging, cloudwatch, s3, monitoring]
 cis_id: "10.2"
 cis_benchmark: "CIS AWS Compute Services Benchmark v1.1.0"

@@ -3,7 +3,7 @@ name: "T0858_change-operating-mode"
 description: "Adversaries may change the operating mode of a controller to gain additional access to engineering functions such as Program Download."
 category: "input-validation"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - ics

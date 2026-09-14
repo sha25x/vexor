@@ -3,7 +3,7 @@ name: "IA-12(6)_accept-externally-proofed-identities"
 description: "Accept externally-proofed identities at [organization-defined]."
 category: "authentication"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

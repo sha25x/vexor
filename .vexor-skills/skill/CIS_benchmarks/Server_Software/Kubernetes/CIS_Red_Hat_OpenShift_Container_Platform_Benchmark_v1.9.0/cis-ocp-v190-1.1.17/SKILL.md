@@ -3,7 +3,7 @@ name: cis-ocp-v190-1.1.17
 description: "Ensure that the Controller Manager kubeconfig file permissions are set to 600 or more restrictive (Manual)"
 category: cis-openshift
 version: "1.9.0"
-author: ***REMOVED***
+author: vexor-official
 tags:
   [
     cis,

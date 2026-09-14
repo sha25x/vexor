@@ -3,7 +3,7 @@ name: "IR-4(10)_supply-chain-coordination"
 description: "Coordinate incident handling activities involving supply chain events with other organizations involved in the supply chain."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: "SC-12(2)_symmetric-keys"
 description: "Produce, control, and distribute symmetric cryptographic keys using [organization-defined] key management technology and processes."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

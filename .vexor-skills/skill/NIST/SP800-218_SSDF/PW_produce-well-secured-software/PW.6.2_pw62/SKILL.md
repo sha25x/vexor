@@ -3,7 +3,7 @@ name: "PW.6.2_pw62"
 description: "Determine which compiler, interpreter, and build tool features should be used and how each should be configured, then implement and use the approved c"
 category: "input-validation"
 version: "1.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-218

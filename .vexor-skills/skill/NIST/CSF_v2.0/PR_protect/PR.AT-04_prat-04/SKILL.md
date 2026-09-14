@@ -3,7 +3,7 @@ name: "PR.AT-04_prat-04"
 description: "Senior executives understand their roles and responsibilities"
 category: "authorization"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

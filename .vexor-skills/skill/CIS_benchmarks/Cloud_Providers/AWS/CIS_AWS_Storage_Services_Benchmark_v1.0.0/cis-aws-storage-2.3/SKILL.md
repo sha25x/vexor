@@ -3,7 +3,7 @@ name: cis-aws-storage-2.3
 description: "Ensure the proper configuration of EBS storage"
 category: cis-storage-services
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, storage, ebs, encryption, kms, volume-configuration]
 cis_id: "2.3"
 cis_benchmark: "CIS AWS Storage Services Benchmark v1.0.0"

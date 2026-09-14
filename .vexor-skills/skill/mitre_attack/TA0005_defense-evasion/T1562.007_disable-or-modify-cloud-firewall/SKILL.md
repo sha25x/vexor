@@ -3,7 +3,7 @@ name: "T1562.007_disable-or-modify-cloud-firewall"
 description: "Adversaries may disable or modify a firewall within a cloud environment to bypass controls that limit access to cloud resources."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

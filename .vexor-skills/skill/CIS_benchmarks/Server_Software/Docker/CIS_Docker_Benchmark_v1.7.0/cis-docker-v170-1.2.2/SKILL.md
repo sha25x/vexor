@@ -3,7 +3,7 @@ name: cis-docker-v170-1.2.2
 description: "Ensure that the version of Docker is up to date"
 category: cis-docker
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, docker, host-configuration, patching, version-management]
 cis_id: "1.2.2"
 cis_benchmark: "CIS Docker Benchmark v1.7.0"

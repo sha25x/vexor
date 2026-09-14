@@ -3,7 +3,7 @@ name: "SI-4(1)_system-wide-intrusion-detection-system"
 description: "Connect and configure individual intrusion detection tools into a system-wide intrusion detection system."
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

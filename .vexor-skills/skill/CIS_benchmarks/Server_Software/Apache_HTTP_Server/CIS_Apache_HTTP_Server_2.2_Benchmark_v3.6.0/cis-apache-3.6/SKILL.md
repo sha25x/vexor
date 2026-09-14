@@ -3,7 +3,7 @@ name: cis-apache-3.6
 description: "Ensure Other Write Access on Apache Directories and Files Is Restricted"
 category: cis-apache
 version: "3.6.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, apache, linux, privileges, permissions, ownership]
 cis_id: "3.6"
 cis_benchmark: "CIS Apache HTTP Server 2.2 Benchmark v3.6.0"

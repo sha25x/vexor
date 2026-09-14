@@ -3,7 +3,7 @@ name: cis-gke-v190-5.6.6
 description: "Consider firewalling GKE worker nodes (Manual)"
 category: cis-gke
 version: "1.9.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gke, kubernetes, gcp, networking, firewall, worker-nodes, ingress, egress]
 cis_id: "5.6.6"
 cis_benchmark: "CIS Google Kubernetes Engine (GKE) Benchmark v1.9.0"

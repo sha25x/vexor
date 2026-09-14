@@ -3,7 +3,7 @@ name: cis-docker-v160-2.5
 description: "Ensure insecure registries are not used"
 category: cis-docker
 version: "1.6.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, docker, daemon, registry, tls, encryption, security]
 cis_id: "2.5"
 cis_benchmark: "CIS Docker Benchmark v1.6.0"

@@ -3,7 +3,7 @@ name: "T1624.001_broadcast-receivers"
 description: "Adversaries may establish persistence using system mechanisms that trigger execution based on specific events."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - mobile

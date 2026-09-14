@@ -3,7 +3,7 @@ name: "T1565.002_transmitted-data-manipulation"
 description: "Adversaries may alter data en route to storage or other systems in order to manipulate external outcomes or hide activity, thus threatening the integrity of the data."
 category: "business-logic"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

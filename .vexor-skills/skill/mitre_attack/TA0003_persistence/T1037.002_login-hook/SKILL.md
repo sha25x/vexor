@@ -3,7 +3,7 @@ name: "T1037.002_login-hook"
 description: "Adversaries may use a Login Hook to establish persistence executed upon user logon."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

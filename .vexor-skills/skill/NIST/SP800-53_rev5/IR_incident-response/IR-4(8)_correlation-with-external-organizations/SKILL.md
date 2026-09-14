@@ -3,7 +3,7 @@ name: "IR-4(8)_correlation-with-external-organizations"
 description: "Coordinate with [organization-defined] to correlate and share [organization-defined] to achieve a cross-organization perspective on incident awareness"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

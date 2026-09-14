@@ -3,7 +3,7 @@ name: cis-k8s-v200-5.3.2
 description: "Ensure that all Namespaces have Network Policies defined (Manual)"
 category: cis-k8s
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, policies, network-policies, cni, namespace-isolation, network-segmentation]
 cis_id: "5.3.2"
 cis_benchmark: "CIS Kubernetes Benchmark v2.0.0"

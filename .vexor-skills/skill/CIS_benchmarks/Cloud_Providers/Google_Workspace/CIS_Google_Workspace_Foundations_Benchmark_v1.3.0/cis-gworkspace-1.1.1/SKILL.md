@@ -3,7 +3,7 @@ name: cis-gworkspace-1.1.1
 description: "Ensure more than one Super Admin account exists"
 category: cis-gworkspace
 version: "1.3.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gcp, google-workspace, admin, super-admin, directory, users, sharing]
 cis_id: "1.1.1"
 cis_benchmark: "CIS Google Workspace Foundations Benchmark v1.3.0"

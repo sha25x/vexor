@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 2.2.1.1 Ensure time synchronization is in use"
 description: "Verify that NTP or chrony is installed for system time synchronization"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

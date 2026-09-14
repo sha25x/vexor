@@ -3,7 +3,7 @@ name: "AU-6(8)_full-text-analysis-of-privileged-commands"
 description: "Perform a full text analysis of logged privileged commands in a physically distinct component or subsystem of the system, or other system that is dedi"
 category: "information-gathering"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

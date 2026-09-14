@@ -3,7 +3,7 @@ name: cis-ocp-v190-1.2.28
 description: "Ensure that the --etcd-cafile argument is set as appropriate (Manual)"
 category: cis-openshift
 version: "1.9.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, openshift, kubernetes, redhat, control-plane, api-server, etcd, tls, ca-file, certificates]
 cis_id: "1.2.28"
 cis_benchmark: "CIS Red Hat OpenShift Container Platform Benchmark v1.9.0"

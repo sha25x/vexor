@@ -3,7 +3,7 @@ name: cis-aws-compute-12.5
 description: "Ensure every Lambda function has its own IAM Role"
 category: cis-compute
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, compute, lambda, serverless, iam, execution-role, least-privilege]
 cis_id: "12.5"
 cis_benchmark: "CIS AWS Compute Services Benchmark v1.1.0"

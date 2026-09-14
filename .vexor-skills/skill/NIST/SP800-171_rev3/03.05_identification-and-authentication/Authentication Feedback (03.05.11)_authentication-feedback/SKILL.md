@@ -3,7 +3,7 @@ name: "Authentication Feedback (03.05.11)_authentication-feedback"
 description: "Authentication Feedback"
 category: "authentication"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

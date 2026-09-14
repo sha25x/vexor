@@ -51,5 +51,5 @@ This benchmark is ARCHIVED. CIS recommends migrating to a more recent, supported
 
 ## Contact
 
-- ***REMOVED***: ***REMOVED***
+- Vexor: vexor.io
 - CIS Benchmarks: cisecurity.org

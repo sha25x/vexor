@@ -3,7 +3,7 @@ name: "T1542_pre-os-boot"
 description: "Adversaries may abuse Pre-OS Boot mechanisms as a way to establish persistence on a system."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

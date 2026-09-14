@@ -3,7 +3,7 @@ name: "SI-6(1)_notification-of-failed-security-tests"
 description: "Notification of Failed Security Tests"
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

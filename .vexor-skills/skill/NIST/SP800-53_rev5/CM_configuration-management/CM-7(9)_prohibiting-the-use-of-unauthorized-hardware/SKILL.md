@@ -3,7 +3,7 @@ name: "CM-7(9)_prohibiting-the-use-of-unauthorized-hardware"
 description: "Identify [organization-defined];"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

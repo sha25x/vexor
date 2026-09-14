@@ -3,7 +3,7 @@ name: "PR.DS-07_prds-07"
 description: "The development and testing environment(s) are separate from the production environment"
 category: "authorization"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

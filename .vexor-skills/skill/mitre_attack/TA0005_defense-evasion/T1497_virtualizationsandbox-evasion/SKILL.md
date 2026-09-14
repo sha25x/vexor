@@ -3,7 +3,7 @@ name: "T1497_virtualizationsandbox-evasion"
 description: "Adversaries may employ various means to detect and avoid virtualization and analysis environments."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

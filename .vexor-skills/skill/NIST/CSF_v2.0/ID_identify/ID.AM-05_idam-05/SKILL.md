@@ -3,7 +3,7 @@ name: "ID.AM-05_idam-05"
 description: "Assets are prioritized based on classification, criticality, resources, and impact on the mission"
 category: "information-gathering"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

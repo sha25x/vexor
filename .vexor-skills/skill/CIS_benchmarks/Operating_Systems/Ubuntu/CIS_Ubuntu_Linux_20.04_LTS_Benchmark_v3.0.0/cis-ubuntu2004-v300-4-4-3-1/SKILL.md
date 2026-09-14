@@ -3,7 +3,7 @@ name: cis-ubuntu2004-v300-4-4-3-1
 description: "Ensure ip6tables default deny firewall policy"
 category: cis-networking
 version: "3.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, ubuntu, linux, ubuntu-20.04, firewall, iptables]
 cis_id: "4.4.3.1"
 cis_benchmark: "CIS Ubuntu Linux 20.04 LTS Benchmark v3.0.0"

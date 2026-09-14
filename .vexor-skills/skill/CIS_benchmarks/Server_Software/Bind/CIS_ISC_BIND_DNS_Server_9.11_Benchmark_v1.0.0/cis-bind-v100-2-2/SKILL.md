@@ -3,7 +3,7 @@ name: cis-bind-v100-2-2
 description: "Give the BIND User Account an Invalid Shell (Automated)"
 category: cis-bind
 version: "1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, bind, dns, isc-bind, bind9, permissions-ownership]
 cis_id: "2.2"
 cis_benchmark: "CIS ISC BIND DNS Server 9.11 Benchmark v1.0.0"

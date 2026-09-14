@@ -3,7 +3,7 @@ name: cis-azure-storage-11.5
 description: "Ensure 'Versioning' is set to 'Enabled' on Azure Blob Storage storage accounts"
 category: cis-azure-storage
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, storage, blob-storage, versioning]
 cis_id: "11.5"
 cis_benchmark: "CIS Microsoft Azure Storage Services Benchmark v1.0.0"

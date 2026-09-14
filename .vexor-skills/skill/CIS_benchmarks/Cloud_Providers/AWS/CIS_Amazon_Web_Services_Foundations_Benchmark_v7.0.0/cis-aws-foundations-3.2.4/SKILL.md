@@ -3,7 +3,7 @@ name: cis-aws-foundations-3.2.4
 description: "Ensure Multi-AZ deployments are used for enhanced availability in Amazon RDS"
 category: cis-storage
 version: "7.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, storage, rds, multi-az, high-availability, disaster-recovery]
 cis_id: "3.2.4"
 cis_benchmark: "CIS AWS Foundations Benchmark v7.0.0"

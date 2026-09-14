@@ -3,7 +3,7 @@ name: cis-azure-foundations-5.10
 description: "Ensure 'Notify users on password resets?' is set to 'Yes'"
 category: cis-azure-foundations
 version: "5.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, identity, password-reset, notifications, monitoring]
 cis_id: "5.10"
 cis_benchmark: "CIS Microsoft Azure Foundations Benchmark v5.0.0"

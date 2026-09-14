@@ -3,7 +3,7 @@ name: "SC-31_covert-channel-analysis"
 description: "Perform a covert channel analysis to identify those aspects of communications within the system that are potential avenues for covert [organization..."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

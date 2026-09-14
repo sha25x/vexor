@@ -3,7 +3,7 @@ name: cis-docker-2.8
 description: "Ensure TLS authentication for Docker daemon is configured"
 category: cis-docker
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, docker, linux, containers, daemon-configuration, tls, encryption, authentication]
 cis_id: "2.8"
 cis_benchmark: "CIS Docker Benchmark v1.8.0"

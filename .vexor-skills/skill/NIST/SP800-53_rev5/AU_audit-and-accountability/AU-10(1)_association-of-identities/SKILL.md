@@ -3,7 +3,7 @@ name: "AU-10(1)_association-of-identities"
 description: "Bind the identity of the information producer with the information to [organization-defined] ;"
 category: "information-gathering"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

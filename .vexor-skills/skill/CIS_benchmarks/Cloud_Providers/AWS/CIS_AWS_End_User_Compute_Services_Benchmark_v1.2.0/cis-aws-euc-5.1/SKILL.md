@@ -3,7 +3,7 @@ name: cis-aws-euc-5.1
 description: "Ensure AppStream is utilizing its own virtual private cloud (VPC)"
 category: cis-end-user-compute
 version: "1.2.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, end-user-compute, appstream, vpc, network-isolation]
 cis_id: "5.1"
 cis_benchmark: "CIS AWS End User Compute Services Benchmark v1.2.0"

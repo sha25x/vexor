@@ -3,7 +3,7 @@ name: cis-aws-foundations-5.8
 description: "Ensure S3 bucket policy changes are monitored"
 category: cis-monitoring
 version: "7.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, monitoring, cloudwatch, cloudtrail, metric-filters, alarms, s3, bucket-policy]
 cis_id: "5.8"
 cis_benchmark: "CIS AWS Foundations Benchmark v7.0.0"

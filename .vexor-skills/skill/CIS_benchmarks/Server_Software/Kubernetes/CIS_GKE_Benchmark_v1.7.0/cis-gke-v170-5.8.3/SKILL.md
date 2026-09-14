@@ -3,7 +3,7 @@ name: cis-gke-v170-5.8.3
 description: "Ensure Legacy Authorization (ABAC) is Disabled (Automated)"
 category: cis-gke
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gke, kubernetes, gcp, authorization, abac, rbac, legacy-authorization, access-control]
 cis_id: "5.8.3"
 cis_benchmark: "CIS Google Kubernetes Engine (GKE) Benchmark v1.7.0"

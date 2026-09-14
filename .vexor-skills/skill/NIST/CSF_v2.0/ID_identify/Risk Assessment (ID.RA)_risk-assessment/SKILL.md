@@ -3,7 +3,7 @@ name: "Risk Assessment (ID.RA)_risk-assessment"
 description: "The cybersecurity risk to the organization, assets, and individuals is understood by the organization"
 category: "information-gathering"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

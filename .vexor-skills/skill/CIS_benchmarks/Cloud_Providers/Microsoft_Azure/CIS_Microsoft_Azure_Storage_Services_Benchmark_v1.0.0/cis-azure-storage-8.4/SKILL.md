@@ -3,7 +3,7 @@ name: cis-azure-storage-8.4
 description: "Ensure 'SMB channel encryption' is set to 'AES-256-GCM' or higher for SMB file shares"
 category: cis-azure-storage
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, storage, azure-files, smb, encryption]
 cis_id: "8.4"
 cis_benchmark: "CIS Microsoft Azure Storage Services Benchmark v1.0.0"

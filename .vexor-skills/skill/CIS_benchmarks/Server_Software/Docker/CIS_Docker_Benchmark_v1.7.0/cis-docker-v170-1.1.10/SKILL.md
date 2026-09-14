@@ -3,7 +3,7 @@ name: cis-docker-v170-1.1.10
 description: "Ensure auditing is configured for Docker files and directories - /etc/default/docker"
 category: cis-docker
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, docker, host-configuration, auditing, configuration, level-2]
 cis_id: "1.1.10"
 cis_benchmark: "CIS Docker Benchmark v1.7.0"

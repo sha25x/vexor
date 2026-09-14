@@ -3,7 +3,7 @@ name: "SA-9_external-system-services"
 description: "Require that providers of external system services comply with organizational security and privacy requirements and employ the following controls: ..."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

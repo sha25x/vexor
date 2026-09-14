@@ -3,7 +3,7 @@ name: "Risk Assessment (03.11.01)_risk-assessment"
 description: "Assess the risk (including supply chain risk) of unauthorized disclosure resulting from the processing, storage, or transmission of CUI."
 category: "information-gathering"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

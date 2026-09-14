@@ -3,7 +3,7 @@ name: "Time Stamps (03.03.07)_time-stamps"
 description: "Use internal system clocks to generate time stamps for audit records."
 category: "information-gathering"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

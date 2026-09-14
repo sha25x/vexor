@@ -3,7 +3,7 @@ name: "T1176_software-extensions"
 description: "Adversaries may abuse software extensions to establish persistent access to victim systems."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

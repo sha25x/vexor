@@ -3,7 +3,7 @@ name: "AC-6(3)_network-access-to-privileged-commands"
 description: "Authorize network access to [organization-defined] only for [organization-defined] and document the rationale for such access in the security plan for"
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

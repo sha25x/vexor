@@ -3,7 +3,7 @@ name: "SC-11(1)_irrefutable-communications-path"
 description: "Provide a trusted communications path that is irrefutably distinguishable from other communications paths;"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

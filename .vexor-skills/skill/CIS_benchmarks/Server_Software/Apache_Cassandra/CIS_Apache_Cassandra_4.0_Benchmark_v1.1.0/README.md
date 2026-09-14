@@ -80,11 +80,11 @@ Each SKILL.md file contains:
 
 ## Usage
 
-These skills can be used with the ***REMOVED*** platform to perform automated security assessments of Apache Cassandra 4.0 installations against CIS Benchmark requirements.
+These skills can be used with the Vexor platform to perform automated security assessments of Apache Cassandra 4.0 installations against CIS Benchmark requirements.
 
 ## Author
 
-***REMOVED***
+vexor-official
 
 ## Version
 

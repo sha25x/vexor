@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 5.3.3 Ensure password reuse is limited"
 description: "Verify PAM is configured to remember at least 5 previous passwords to prevent reuse"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

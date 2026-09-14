@@ -3,7 +3,7 @@ name: "SI-4(2)_automated-tools-and-mechanisms-for-real-time-analysis"
 description: "Employ automated tools and mechanisms to support near real-time analysis of events."
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

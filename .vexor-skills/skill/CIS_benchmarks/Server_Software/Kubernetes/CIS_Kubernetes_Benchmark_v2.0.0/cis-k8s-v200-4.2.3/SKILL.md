@@ -3,7 +3,7 @@ name: cis-k8s-v200-4.2.3
 description: "Ensure that the --client-ca-file argument is set as appropriate (Automated)"
 category: cis-k8s
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, worker-node, kubelet, authentication, client-ca, tls]
 cis_id: "4.2.3"
 cis_benchmark: "CIS Kubernetes Benchmark v2.0.0"

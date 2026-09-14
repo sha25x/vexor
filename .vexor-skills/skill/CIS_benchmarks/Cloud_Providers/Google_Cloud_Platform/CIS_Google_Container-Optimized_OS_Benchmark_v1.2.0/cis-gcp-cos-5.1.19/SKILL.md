@@ -3,7 +3,7 @@ name: cis-gcp-cos-5.1.19
 description: "Ensure SSH PAM is enabled"
 category: cis-gcp-cos
 version: "1.2.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gcp, container-optimized-os, ssh, sshd, sshd-config, authentication]
 cis_id: "5.1.19"
 cis_benchmark: "CIS Google Container-Optimized OS Benchmark v1.2.0"

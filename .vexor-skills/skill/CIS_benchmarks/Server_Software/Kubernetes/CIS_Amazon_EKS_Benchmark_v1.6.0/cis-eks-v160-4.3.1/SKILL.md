@@ -3,7 +3,7 @@ name: cis-eks-v160-4.3.1
 description: "Ensure CNI plugin supports network policies (Manual)"
 category: cis-eks
 version: "1.6.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, eks, kubernetes, aws, networking, cni, network-policy, calico, flannel]
 cis_id: "4.3.1"
 cis_benchmark: "CIS Amazon Elastic Kubernetes Service (EKS) Benchmark v1.6.0"

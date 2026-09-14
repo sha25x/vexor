@@ -3,7 +3,7 @@ name: "T1021.004_ssh"
 description: "Adversaries may use Valid Accounts to log into remote machines using Secure Shell (SSH)."
 category: "authorization"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

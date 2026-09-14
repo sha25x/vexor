@@ -3,7 +3,7 @@ name: "SA-15(2)_security-and-privacy-tracking-tools"
 description: "Require the developer of the system, system component, or system service to select and employ security and privacy tracking tools for use during the d"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

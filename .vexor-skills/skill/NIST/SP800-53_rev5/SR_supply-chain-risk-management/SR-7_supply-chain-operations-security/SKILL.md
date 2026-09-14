@@ -3,7 +3,7 @@ name: "SR-7_supply-chain-operations-security"
 description: "Employ the following Operations Security (OPSEC) controls to protect supply chain-related information for the system, system component, or system serv"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: "CA-4_security-certification"
 description: "Security Certification"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

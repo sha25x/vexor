@@ -3,7 +3,7 @@ name: "T1070_indicator-removal"
 description: "Adversaries may delete or modify artifacts generated within systems to remove evidence of their presence or hinder defenses."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

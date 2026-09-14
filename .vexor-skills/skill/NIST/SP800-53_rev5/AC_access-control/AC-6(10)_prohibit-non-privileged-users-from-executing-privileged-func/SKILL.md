@@ -3,7 +3,7 @@ name: "AC-6(10)_prohibit-non-privileged-users-from-executing-privileged-func"
 description: "Prevent non-privileged users from executing privileged functions."
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

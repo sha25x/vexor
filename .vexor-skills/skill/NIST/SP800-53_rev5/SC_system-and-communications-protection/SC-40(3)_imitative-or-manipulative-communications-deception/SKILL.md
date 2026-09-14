@@ -3,7 +3,7 @@ name: "SC-40(3)_imitative-or-manipulative-communications-deception"
 description: "Implement cryptographic mechanisms to identify and reject wireless transmissions that are deliberate attempts to achieve imitative or manipulative com"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

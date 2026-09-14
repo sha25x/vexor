@@ -3,7 +3,7 @@ name: "PL-7_concept-of-operations"
 description: "Develop a Concept of Operations (CONOPS) for the system describing how the organization intends to operate the system from the perspective of infor..."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

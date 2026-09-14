@@ -3,7 +3,7 @@ name: "AU-6_audit-record-review-analysis-and-reporting"
 description: "Review and analyze system audit records [organization-defined] for indications of [organization-defined] and the potential impact of the inappropri..."
 category: "information-gathering"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

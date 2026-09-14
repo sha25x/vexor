@@ -3,7 +3,7 @@ name: "T1127.003_jamplus"
 description: "Adversaries may use `JamPlus` to proxy the execution of a malicious script."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

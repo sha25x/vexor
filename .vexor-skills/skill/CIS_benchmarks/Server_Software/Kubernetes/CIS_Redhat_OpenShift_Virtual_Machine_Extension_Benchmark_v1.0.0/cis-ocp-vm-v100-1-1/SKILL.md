@@ -3,7 +3,7 @@ name: cis-ocp-vm-v100-1-1
 description: "Restrict GPU and USB pass through to approved devices (Manual)"
 category: cis-openshift-virtualization
 version: "1.0"
-author: ***REMOVED***
+author: vexor-official
 tags:
   [
     cis,

@@ -3,7 +3,7 @@ name: cis-apache24-6.6
 description: "Ensure ModSecurity Is Installed and Enabled"
 category: cis-apache
 version: "2.3.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, apache, linux, logging, monitoring, maintenance, modsecurity]
 cis_id: "6.6"
 cis_benchmark: "CIS Apache HTTP Server 2.4 Benchmark v2.3.0"

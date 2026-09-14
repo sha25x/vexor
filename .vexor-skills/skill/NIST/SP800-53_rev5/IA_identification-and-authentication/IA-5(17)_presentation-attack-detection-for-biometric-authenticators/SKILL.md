@@ -3,7 +3,7 @@ name: "IA-5(17)_presentation-attack-detection-for-biometric-authenticators"
 description: "Employ presentation attack detection mechanisms for biometric-based authentication."
 category: "authentication"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

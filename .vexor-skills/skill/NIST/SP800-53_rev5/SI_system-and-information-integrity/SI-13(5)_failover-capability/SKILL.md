@@ -3,7 +3,7 @@ name: "SI-13(5)_failover-capability"
 description: "Provide [organization-defined] [organization-defined] for the system."
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

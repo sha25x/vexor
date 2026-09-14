@@ -3,7 +3,7 @@ name: "CP-5_contingency-plan-update"
 description: "Contingency Plan Update"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

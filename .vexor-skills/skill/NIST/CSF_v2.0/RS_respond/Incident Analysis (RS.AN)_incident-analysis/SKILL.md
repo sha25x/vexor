@@ -3,7 +3,7 @@ name: "Incident Analysis (RS.AN)_incident-analysis"
 description: "Investigations are conducted to ensure effective response and support forensics and recovery activities"
 category: "configuration"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

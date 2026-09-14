@@ -3,7 +3,7 @@ name: "CM-9_configuration-management-plan"
 description: "Develop, document, and implement a configuration management plan for the system that: Addresses roles, responsibilities, and configuration management "
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

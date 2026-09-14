@@ -3,7 +3,7 @@ name: "SI-2_flaw-remediation"
 description: "Identify, report, and correct system flaws;"
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

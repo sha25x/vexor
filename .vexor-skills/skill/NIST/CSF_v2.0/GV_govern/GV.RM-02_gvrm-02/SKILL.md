@@ -3,7 +3,7 @@ name: "GV.RM-02_gvrm-02"
 description: "Risk appetite and risk tolerance statements are established, communicated, and maintained"
 category: "configuration"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

@@ -3,7 +3,7 @@ name: cis-tomcat7-v110-6.2
 description: "Ensure SSLEnabled is set to True for Sensitive Connectors"
 category: cis-tomcat
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, tomcat, tomcat-7, ssl-tls, encryption, confidentiality]
 cis_id: "6.2"
 cis_benchmark: "CIS Apache Tomcat 7 Benchmark v1.1.0"

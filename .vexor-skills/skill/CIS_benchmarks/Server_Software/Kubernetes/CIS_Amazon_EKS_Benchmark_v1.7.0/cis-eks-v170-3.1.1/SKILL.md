@@ -3,7 +3,7 @@ name: cis-eks-v170-3.1.1
 description: "Ensure that the kubeconfig file permissions are set to 644 or more restrictive (Automated)"
 category: cis-eks
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, eks, kubernetes, aws, worker-node, configuration-files, file-permissions]
 cis_id: "3.1.1"
 cis_benchmark: "CIS Amazon Elastic Kubernetes Service (EKS) Benchmark v1.7.0"

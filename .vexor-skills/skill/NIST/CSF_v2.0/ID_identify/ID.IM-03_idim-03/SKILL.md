@@ -3,7 +3,7 @@ name: "ID.IM-03_idim-03"
 description: "Improvements are identified from execution of operational processes, procedures, and activities"
 category: "information-gathering"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

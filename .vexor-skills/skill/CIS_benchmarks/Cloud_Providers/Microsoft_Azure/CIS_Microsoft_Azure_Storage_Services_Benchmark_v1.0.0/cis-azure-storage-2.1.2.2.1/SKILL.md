@@ -3,7 +3,7 @@ name: cis-azure-storage-2.1.2.2.1
 description: "Ensure Critical Data is Encrypted with Customer Managed Keys (CMK)"
 category: cis-azure-storage
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, storage, sas, encryption, keys]
 cis_id: "2.1.2.2.1"
 cis_benchmark: "CIS Microsoft Azure Storage Services Benchmark v1.0.0"

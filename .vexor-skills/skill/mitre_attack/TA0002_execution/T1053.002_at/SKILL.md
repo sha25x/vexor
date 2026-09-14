@@ -3,7 +3,7 @@ name: "T1053.002_at"
 description: "Adversaries may abuse the at utility to perform task scheduling for initial or recurring execution of malicious code."
 category: "input-validation"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

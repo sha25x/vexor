@@ -3,7 +3,7 @@ name: "SC-35_external-malicious-code-identification"
 description: "Include system components that proactively seek to identify network-based malicious code or malicious websites."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

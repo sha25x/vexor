@@ -3,7 +3,7 @@ name: "DE.CM-05_decm-05"
 description: "Unauthorized mobile code is detected"
 category: "information-gathering"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

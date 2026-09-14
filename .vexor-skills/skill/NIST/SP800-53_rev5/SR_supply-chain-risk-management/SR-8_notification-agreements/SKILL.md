@@ -3,7 +3,7 @@ name: "SR-8_notification-agreements"
 description: "Establish agreements and procedures with entities involved in the supply chain for the system, system component, or system service for the [organizati"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

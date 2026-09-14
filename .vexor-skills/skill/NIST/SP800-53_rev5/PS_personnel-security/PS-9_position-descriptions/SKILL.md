@@ -3,7 +3,7 @@ name: "PS-9_position-descriptions"
 description: "Incorporate security and privacy roles and responsibilities into organizational position descriptions."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

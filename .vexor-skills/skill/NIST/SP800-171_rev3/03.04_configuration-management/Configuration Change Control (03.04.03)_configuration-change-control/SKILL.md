@@ -3,7 +3,7 @@ name: "Configuration Change Control (03.04.03)_configuration-change-control"
 description: "Define the types of changes to the system that are configuration-controlled."
 category: "configuration"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

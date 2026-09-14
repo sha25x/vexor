@@ -3,7 +3,7 @@ name: "AC-21(1)_automated-decision-support"
 description: "Employ [organization-defined] to enforce information-sharing decisions by authorized users based on access authorizations of sharing partners and acce"
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

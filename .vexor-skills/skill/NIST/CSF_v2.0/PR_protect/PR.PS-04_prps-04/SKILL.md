@@ -3,7 +3,7 @@ name: "PR.PS-04_prps-04"
 description: "Log records are generated and made available for continuous monitoring"
 category: "authorization"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

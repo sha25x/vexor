@@ -3,7 +3,7 @@ name: "IA-8_identification-and-authentication-non-organizational-users"
 description: "Uniquely identify and authenticate non-organizational users or processes acting on behalf of non-organizational users."
 category: "authentication"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

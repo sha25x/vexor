@@ -3,7 +3,7 @@ name: "AU-9(2)_store-on-separate-physical-systems-or-components"
 description: "Store audit records [organization-defined] in a repository that is part of a physically different system or system component than the system or compon"
 category: "information-gathering"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

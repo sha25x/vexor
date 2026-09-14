@@ -3,7 +3,7 @@ name: cis-gcp-foundations-6.3.4
 description: "Ensure 'user options' Database Flag for Cloud SQL SQL Server Instance Is Not Configured"
 category: cis-gcp-foundations
 version: "4.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gcp, cloud-sql, sql-server]
 cis_id: "6.3.4"
 cis_benchmark: "CIS Google Cloud Platform Foundation Benchmark v4.0.0"

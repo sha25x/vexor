@@ -3,7 +3,7 @@ name: "AC-4(10)_enable-and-disable-security-or-privacy-policy-filters"
 description: "Provide the capability for privileged administrators to enable and disable [organization-defined] under the following conditions: [organization-define"
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

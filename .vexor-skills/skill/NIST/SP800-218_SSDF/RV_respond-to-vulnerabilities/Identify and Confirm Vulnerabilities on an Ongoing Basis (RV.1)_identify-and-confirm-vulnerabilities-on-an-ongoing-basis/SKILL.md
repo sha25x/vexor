@@ -3,7 +3,7 @@ name: "Identify and Confirm Vulnerabilities on an Ongoing Basis (RV.1)_identify-
 description: "Help ensure that vulnerabilities are identified more quickly so that they can be remediated more quickly in accordance with risk, reducing the window "
 category: "configuration"
 version: "1.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-218

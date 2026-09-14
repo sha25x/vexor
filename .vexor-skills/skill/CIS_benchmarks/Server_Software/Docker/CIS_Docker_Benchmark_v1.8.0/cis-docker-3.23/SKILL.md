@@ -3,7 +3,7 @@ name: cis-docker-3.23
 description: "Ensure that the Containerd socket file ownership is set to root:root"
 category: cis-docker
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, docker, linux, containers, daemon-files, file-permissions, ownership]
 cis_id: "3.23"
 cis_benchmark: "CIS Docker Benchmark v1.8.0"

@@ -3,7 +3,7 @@ name: cis-ubuntu2004-v300-3-3-9
 description: "Ensure suspicious packets are logged"
 category: cis-networking
 version: "3.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, ubuntu, linux, ubuntu-20.04, kernel-parameter]
 cis_id: "3.3.9"
 cis_benchmark: "CIS Ubuntu Linux 20.04 LTS Benchmark v3.0.0"

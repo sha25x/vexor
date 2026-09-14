@@ -3,7 +3,7 @@ name: "AC-6(5)_privileged-accounts"
 description: "Restrict privileged accounts on the system to [organization-defined]."
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

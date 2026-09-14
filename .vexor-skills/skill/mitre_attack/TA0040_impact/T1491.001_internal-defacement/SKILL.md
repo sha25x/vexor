@@ -3,7 +3,7 @@ name: "T1491.001_internal-defacement"
 description: "An adversary may deface systems internal to an organization in an attempt to intimidate or mislead users, thus discrediting the integrity of the systems."
 category: "business-logic"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

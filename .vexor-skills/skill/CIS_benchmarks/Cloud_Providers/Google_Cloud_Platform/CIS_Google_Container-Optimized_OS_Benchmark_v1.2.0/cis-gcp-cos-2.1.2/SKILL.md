@@ -3,7 +3,7 @@ name: cis-gcp-cos-2.1.2
 description: "Ensure X Window System is not installed"
 category: cis-gcp-cos
 version: "1.2.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gcp, container-optimized-os, x-window, services]
 cis_id: "2.1.2"
 cis_benchmark: "CIS Google Container-Optimized OS Benchmark v1.2.0"

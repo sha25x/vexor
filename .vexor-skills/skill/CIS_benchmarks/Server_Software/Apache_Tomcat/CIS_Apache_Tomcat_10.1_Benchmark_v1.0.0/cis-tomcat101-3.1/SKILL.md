@@ -3,7 +3,7 @@ name: cis-tomcat101-3.1
 description: "Set a nondeterministic Shutdown command value (Automated)"
 category: cis-tomcat
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, tomcat, linux, java, shutdown, port]
 cis_id: "3.1"
 cis_benchmark: "CIS Apache Tomcat 10.1 Benchmark v1.0.0"

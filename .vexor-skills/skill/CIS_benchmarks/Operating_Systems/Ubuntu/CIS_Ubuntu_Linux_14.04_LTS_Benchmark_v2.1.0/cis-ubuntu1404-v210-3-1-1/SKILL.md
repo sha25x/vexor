@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 3.1.1 Ensure IP forwarding is disabled"
 description: "Verify that IP forwarding is disabled to prevent the system from acting as a router"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

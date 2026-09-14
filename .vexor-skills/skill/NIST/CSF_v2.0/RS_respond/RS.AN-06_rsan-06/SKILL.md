@@ -3,7 +3,7 @@ name: "RS.AN-06_rsan-06"
 description: "Actions performed during an investigation are recorded, and the records' integrity and provenance are preserved"
 category: "configuration"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

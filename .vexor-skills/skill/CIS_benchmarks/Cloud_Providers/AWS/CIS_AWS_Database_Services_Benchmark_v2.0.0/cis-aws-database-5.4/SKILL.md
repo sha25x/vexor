@@ -3,7 +3,7 @@ name: cis-aws-database-5.4
 description: "Ensure Automatic Updates and Patching are Enabled"
 category: cis-database
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, database, elasticache, redis, patching, updates, vulnerability-management]
 cis_id: "5.4"
 cis_benchmark: "CIS AWS Database Services Benchmark v2.0.0"

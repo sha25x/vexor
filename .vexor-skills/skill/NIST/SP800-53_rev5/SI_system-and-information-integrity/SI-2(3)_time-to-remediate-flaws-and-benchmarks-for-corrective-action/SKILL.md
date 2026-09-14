@@ -3,7 +3,7 @@ name: "SI-2(3)_time-to-remediate-flaws-and-benchmarks-for-corrective-action"
 description: "Measure the time between flaw identification and flaw remediation;"
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

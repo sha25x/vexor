@@ -3,7 +3,7 @@ name: "SC-4(2)_multilevel-or-periods-processing"
 description: "Prevent unauthorized information transfer via shared resources in accordance with [organization-defined] when system processing explicitly switches be"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: cis-k8s-v1111-4.2.13
 description: "Ensure that a limit is set on pod PIDs (Manual)"
 category: cis-k8s
 version: "1.11.1"
-author: ***REMOVED***
+author: vexor-official
 tags:
   [
     cis,

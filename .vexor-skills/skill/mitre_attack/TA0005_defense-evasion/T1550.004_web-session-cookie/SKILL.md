@@ -3,7 +3,7 @@ name: "T1550.004_web-session-cookie"
 description: "Adversaries can use stolen session cookies to authenticate to web applications and services."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

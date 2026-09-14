@@ -3,7 +3,7 @@ name: "MP-8(1)_documentation-of-process"
 description: "Document system media downgrading actions."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

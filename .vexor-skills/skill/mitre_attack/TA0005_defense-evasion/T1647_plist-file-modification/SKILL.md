@@ -3,7 +3,7 @@ name: "T1647_plist-file-modification"
 description: "Adversaries may modify property list files (plist files) to enable other malicious activity, while also potentially evading and bypassing system defenses."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

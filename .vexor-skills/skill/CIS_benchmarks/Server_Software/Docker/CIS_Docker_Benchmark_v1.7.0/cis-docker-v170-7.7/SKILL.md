@@ -3,7 +3,7 @@ name: cis-docker-v170-7.7
 description: "Ensure that node certificates are rotated as appropriate"
 category: cis-docker
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, docker, swarm, certificates, rotation]
 cis_id: "7.7"
 cis_benchmark: "CIS Docker Benchmark v1.7.0"

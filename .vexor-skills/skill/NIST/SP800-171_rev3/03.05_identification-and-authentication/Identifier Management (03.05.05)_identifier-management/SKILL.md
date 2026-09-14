@@ -3,7 +3,7 @@ name: "Identifier Management (03.05.05)_identifier-management"
 description: "Receive authorization from organizational personnel or roles to assign an individual, group, role, service, or device identifier."
 category: "authentication"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

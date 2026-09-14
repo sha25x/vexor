@@ -3,7 +3,7 @@ name: cis-aws-foundations-5.16
 description: "Ensure AWS Security Hub is enabled"
 category: cis-monitoring
 version: "7.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, monitoring, security-hub, compliance, security-posture]
 cis_id: "5.16"
 cis_benchmark: "CIS AWS Foundations Benchmark v7.0.0"

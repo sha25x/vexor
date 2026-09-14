@@ -3,7 +3,7 @@ name: "SI-18(5)_notice-of-correction-or-deletion"
 description: "Notify [organization-defined] and individuals that the personally identifiable information has been corrected or deleted."
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

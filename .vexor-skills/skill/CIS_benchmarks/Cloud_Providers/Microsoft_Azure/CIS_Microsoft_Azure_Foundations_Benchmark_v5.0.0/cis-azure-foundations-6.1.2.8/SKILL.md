@@ -3,7 +3,7 @@ name: cis-azure-foundations-6.1.2.8
 description: "Ensure Activity Log Alert exists for Delete SQL Server Firewall Rule"
 category: cis-azure-foundations
 version: "5.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, logging, monitoring, activity-log-alerts, sql, firewall]
 cis_id: "6.1.2.8"
 cis_benchmark: "CIS Microsoft Azure Foundations Benchmark v5.0.0"

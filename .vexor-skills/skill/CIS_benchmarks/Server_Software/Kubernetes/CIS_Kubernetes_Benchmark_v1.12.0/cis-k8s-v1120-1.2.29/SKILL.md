@@ -3,7 +3,7 @@ name: cis-k8s-v1120-1.2.29
 description: "Ensure that the API Server only makes use of Strong Cryptographic Ciphers (Manual)"
 category: cis-k8s
 version: "1.12.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, control-plane, api-server, tls, cipher-suites, cryptography]
 cis_id: "1.2.29"
 cis_benchmark: "CIS Kubernetes Benchmark v1.12.0"

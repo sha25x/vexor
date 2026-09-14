@@ -3,7 +3,7 @@ name: "RV.1.2_rv12"
 description: "Review, analyze, and/or test the software’s code to identify or confirm the presence of previously undetected vulnerabilities."
 category: "configuration"
 version: "1.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-218

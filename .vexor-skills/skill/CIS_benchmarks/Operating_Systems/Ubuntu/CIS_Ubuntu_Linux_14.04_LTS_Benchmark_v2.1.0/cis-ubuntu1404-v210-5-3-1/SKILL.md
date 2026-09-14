@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 5.3.1 Ensure password creation requirements are co
 description: "Verify PAM password quality requirements enforce minimum length and complexity"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

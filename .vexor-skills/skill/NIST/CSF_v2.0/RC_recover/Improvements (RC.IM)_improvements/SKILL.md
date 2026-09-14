@@ -3,7 +3,7 @@ name: "Improvements (RC.IM)_improvements"
 description: "Improvements"
 category: "configuration"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

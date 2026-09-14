@@ -3,7 +3,7 @@ name: "SI-4(13)_analyze-traffic-and-event-patterns"
 description: "Analyze communications traffic and event patterns for the system;"
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

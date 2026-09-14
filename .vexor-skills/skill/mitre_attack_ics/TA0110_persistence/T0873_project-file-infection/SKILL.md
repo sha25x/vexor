@@ -3,7 +3,7 @@ name: "T0873_project-file-infection"
 description: "Adversaries may attempt to infect project files with malicious code."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - ics

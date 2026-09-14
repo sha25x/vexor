@@ -3,7 +3,7 @@ name: "T0891_hardcoded-credentials"
 description: "Adversaries may leverage credentials that are hardcoded in software or firmware to gain an unauthorized interactive user session to an asset."
 category: "authorization"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - ics

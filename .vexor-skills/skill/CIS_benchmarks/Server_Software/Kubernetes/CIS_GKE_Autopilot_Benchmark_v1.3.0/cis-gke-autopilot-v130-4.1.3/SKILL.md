@@ -3,7 +3,7 @@ name: cis-gke-autopilot-v130-4.1.3
 description: "Minimize wildcard use in Roles and ClusterRoles (Manual)"
 category: cis-gke-autopilot
 version: "1.3.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gke-autopilot, kubernetes, gcp, rbac, service-accounts, cluster-roles, wildcard]
 cis_id: "4.1.3"
 cis_benchmark: "CIS Google Kubernetes Engine (GKE) Autopilot Benchmark v1.3.0"

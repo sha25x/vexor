@@ -3,7 +3,7 @@ name: "AC-19(5)_full-device-or-container-based-encryption"
 description: "Employ [organization-defined] to protect the confidentiality and integrity of information on [organization-defined]."
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

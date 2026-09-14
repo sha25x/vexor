@@ -3,7 +3,7 @@ name: "CM-2(7)_configure-systems-and-components-for-high-risk-areas"
 description: "Issue [organization-defined] with [organization-defined] to individuals traveling to locations that the organization deems to be of significant risk;"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

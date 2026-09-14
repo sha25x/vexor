@@ -3,7 +3,7 @@ name: cis-gcp-foundations-3.5
 description: "Ensure That RSASHA1 Is Not Used for the Zone-Signing Key in Cloud DNS DNSSEC"
 category: cis-gcp-foundations
 version: "4.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gcp, networking, dns, dnssec]
 cis_id: "3.5"
 cis_benchmark: "CIS Google Cloud Platform Foundation Benchmark v4.0.0"

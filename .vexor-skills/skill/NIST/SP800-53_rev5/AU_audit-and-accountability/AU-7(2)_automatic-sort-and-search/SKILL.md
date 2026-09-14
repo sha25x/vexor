@@ -3,7 +3,7 @@ name: "AU-7(2)_automatic-sort-and-search"
 description: "Automatic Sort and Search"
 category: "information-gathering"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

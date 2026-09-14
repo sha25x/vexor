@@ -3,7 +3,7 @@ name: "T1553.005_mark-of-the-web-bypass"
 description: "Adversaries may abuse specific file formats to subvert Mark-of-the-Web (MOTW) controls."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

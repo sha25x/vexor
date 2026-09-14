@@ -3,7 +3,7 @@ name: "PE-2_physical-access-authorizations"
 description: "Develop, approve, and maintain a list of individuals with authorized access to the facility where the system resides;"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: "T1095_non-application-layer-protocol"
 description: "Adversaries may use an OSI non-application layer protocol for communication between host and C2 server or among infected hosts within a network."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

@@ -3,7 +3,7 @@ name: cis-gke-v170-5.10.3
 description: "Consider GKE Sandbox for running untrusted workloads (Automated)"
 category: cis-gke
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gke, kubernetes, gcp, cluster-config, sandbox, gvisor, workload-isolation, multi-tenant]
 cis_id: "5.10.3"
 cis_benchmark: "CIS Google Kubernetes Engine (GKE) Benchmark v1.7.0"

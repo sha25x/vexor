@@ -3,7 +3,7 @@ name: "IA-5(12)_biometric-authentication-performance"
 description: "For biometric-based authentication, employ mechanisms that satisfy the following biometric quality requirements [organization-defined]."
 category: "authentication"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

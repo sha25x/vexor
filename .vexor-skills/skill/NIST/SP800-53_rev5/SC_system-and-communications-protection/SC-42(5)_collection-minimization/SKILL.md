@@ -3,7 +3,7 @@ name: "SC-42(5)_collection-minimization"
 description: "Employ [organization-defined] that are configured to minimize the collection of information about individuals that is not needed."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: "RA-2(1)_impact-level-prioritization"
 description: "Conduct an impact-level prioritization of organizational systems to obtain additional granularity on system impact levels."
 category: "information-gathering"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

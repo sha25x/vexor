@@ -3,7 +3,7 @@ name: "T1614.001_system-language-discovery"
 description: "Adversaries may attempt to gather information about the system language of a victim in order to infer the geographical location of that host."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

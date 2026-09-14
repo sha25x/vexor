@@ -3,7 +3,7 @@ name: "T1036.004_masquerade-task-or-service"
 description: "Adversaries may attempt to manipulate the name of a task or service to make it appear legitimate or benign."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

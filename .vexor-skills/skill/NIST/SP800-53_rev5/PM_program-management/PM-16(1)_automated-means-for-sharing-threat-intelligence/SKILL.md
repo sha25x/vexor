@@ -3,7 +3,7 @@ name: "PM-16(1)_automated-means-for-sharing-threat-intelligence"
 description: "Employ automated mechanisms to maximize the effectiveness of sharing threat intelligence information."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

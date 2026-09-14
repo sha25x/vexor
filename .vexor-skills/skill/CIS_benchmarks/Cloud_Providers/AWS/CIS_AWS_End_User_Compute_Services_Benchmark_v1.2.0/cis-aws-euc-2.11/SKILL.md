@@ -3,7 +3,7 @@ name: cis-aws-euc-2.11
 description: "Ensure your WorkSpaces image has the appropriate CIS Operating System Benchmark applied"
 category: cis-end-user-compute
 version: "1.2.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, end-user-compute, workspaces, os-hardening, compliance]
 cis_id: "2.11"
 cis_benchmark: "CIS AWS End User Compute Services Benchmark v1.2.0"

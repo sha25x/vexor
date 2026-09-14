@@ -3,7 +3,7 @@ name: cis-cassandra40-v100-3.7
 description: "Review User-Defined Roles"
 category: cis-cassandra
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, cassandra, access-control, roles]
 cis_id: "3.7"
 cis_benchmark: "CIS Apache Cassandra 4.0 Benchmark v1.0.0"

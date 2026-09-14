@@ -3,7 +3,7 @@ name: "T1007_system-service-discovery"
 description: "Adversaries may try to gather information about registered local system services."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

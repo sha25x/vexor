@@ -4,7 +4,7 @@ description: "Testing for XML Injection"
 category: input-validation
 owasp_id: WSTG-INPV-07
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [injection, input-validation, xss, sqli, wstg, inpv]
 tech_stack: [xml, xpath]
 cwe_ids: [CWE-91]

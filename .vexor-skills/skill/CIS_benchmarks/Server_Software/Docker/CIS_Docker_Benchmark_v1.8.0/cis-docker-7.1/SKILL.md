@@ -3,7 +3,7 @@ name: cis-docker-7.1
 description: "Ensure that the minimum number of manager nodes have been created in a swarm"
 category: cis-docker
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, docker, swarm, orchestration]
 cis_id: "7.1"
 cis_benchmark: "CIS Docker Benchmark v1.8.0"

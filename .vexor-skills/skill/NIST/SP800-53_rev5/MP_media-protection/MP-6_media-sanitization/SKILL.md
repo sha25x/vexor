@@ -3,7 +3,7 @@ name: "MP-6_media-sanitization"
 description: "Sanitize [organization-defined] prior to disposal, release out of organizational control, or release for reuse using [organization-defined] ;"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

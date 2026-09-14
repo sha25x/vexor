@@ -3,7 +3,7 @@ name: "T1001.002_steganography"
 description: "Adversaries may use steganographic techniques to hide command and control traffic to make detection efforts more difficult."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

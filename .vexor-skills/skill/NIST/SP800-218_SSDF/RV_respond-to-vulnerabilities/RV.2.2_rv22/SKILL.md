@@ -3,7 +3,7 @@ name: "RV.2.2_rv22"
 description: "Plan and implement risk responses for vulnerabilities."
 category: "configuration"
 version: "1.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-218

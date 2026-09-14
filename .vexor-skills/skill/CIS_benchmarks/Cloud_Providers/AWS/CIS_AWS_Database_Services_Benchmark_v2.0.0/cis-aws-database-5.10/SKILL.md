@@ -3,7 +3,7 @@ name: cis-aws-database-5.10
 description: "Ensure Security Configurations are Reviewed Regularly"
 category: cis-database
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, database, elasticache, redis, security-review, keyspaces, compliance]
 cis_id: "5.10"
 cis_benchmark: "CIS AWS Database Services Benchmark v2.0.0"

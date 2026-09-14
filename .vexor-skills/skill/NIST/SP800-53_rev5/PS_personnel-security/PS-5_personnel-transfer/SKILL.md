@@ -3,7 +3,7 @@ name: "PS-5_personnel-transfer"
 description: "Review and confirm ongoing operational need for current logical and physical access authorizations to systems and facilities when individuals are r..."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

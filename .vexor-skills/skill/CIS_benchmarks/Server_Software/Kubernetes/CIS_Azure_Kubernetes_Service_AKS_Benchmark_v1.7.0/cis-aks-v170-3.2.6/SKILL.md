@@ -3,7 +3,7 @@ name: cis-aks-v170-3.2.6
 description: "Ensure that the --make-iptables-util-chains argument is set to true (Automated)"
 category: cis-aks
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aks, kubernetes, azure, kubelet, iptables, network-security]
 cis_id: "3.2.6"
 cis_benchmark: "CIS Azure Kubernetes Service (AKS) Benchmark v1.7.0"

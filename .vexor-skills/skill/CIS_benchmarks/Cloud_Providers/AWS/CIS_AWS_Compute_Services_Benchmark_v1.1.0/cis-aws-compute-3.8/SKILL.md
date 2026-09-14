@@ -3,7 +3,7 @@ name: cis-aws-compute-3.8
 description: "Ensure Amazon ECS Fargate services are using the latest Fargate platform version"
 category: cis-compute
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, compute, ecs, containers, fargate, platform-version, patching]
 cis_id: "3.8"
 cis_benchmark: "CIS AWS Compute Services Benchmark v1.1.0"

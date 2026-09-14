@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 2.3.4 Ensure telnet client is not installed"
 description: "Verify that the telnet client package is not installed"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

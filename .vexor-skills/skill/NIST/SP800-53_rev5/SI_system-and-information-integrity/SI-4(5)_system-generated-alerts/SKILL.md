@@ -3,7 +3,7 @@ name: "SI-4(5)_system-generated-alerts"
 description: "Alert [organization-defined] when the following system-generated indications of compromise or potential compromise occur: [organization-defined]."
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

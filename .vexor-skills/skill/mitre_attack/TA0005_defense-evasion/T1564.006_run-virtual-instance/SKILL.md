@@ -3,7 +3,7 @@ name: "T1564.006_run-virtual-instance"
 description: "Adversaries may carry out malicious operations using a virtual instance to avoid detection."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

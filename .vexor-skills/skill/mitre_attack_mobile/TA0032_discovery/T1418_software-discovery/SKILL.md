@@ -3,7 +3,7 @@ name: "T1418_software-discovery"
 description: "Adversaries may attempt to get a listing of applications that are installed on a device."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - mobile

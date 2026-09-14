@@ -3,7 +3,7 @@ name: cis-apache-6.5
 description: "Ensure Applicable Patches Are Applied"
 category: cis-apache
 version: "3.6.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, apache, linux, patching, maintenance, vulnerability-management]
 cis_id: "6.5"
 cis_benchmark: "CIS Apache HTTP Server 2.2 Benchmark v3.6.0"

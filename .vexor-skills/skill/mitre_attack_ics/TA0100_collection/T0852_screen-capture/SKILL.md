@@ -3,7 +3,7 @@ name: "T0852_screen-capture"
 description: "Adversaries may attempt to perform screen capture of devices in the control system environment."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - ics

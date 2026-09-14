@@ -3,7 +3,7 @@ name: cis-ocp-v190-1.2.9
 description: "Ensure that the admission control plugin AlwaysPullImages is not set (Manual)"
 category: cis-openshift
 version: "1.9.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, openshift, kubernetes, redhat, control-plane, api-server, admission-control, image-pull-policy]
 cis_id: "1.2.9"
 cis_benchmark: "CIS Red Hat OpenShift Container Platform Benchmark v1.9.0"

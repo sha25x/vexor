@@ -3,7 +3,7 @@ name: cis-gke-v170-5.2.2
 description: "Prefer using dedicated GCP Service Accounts and Workload Identity (Manual)"
 category: cis-gke
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gke, kubernetes, gcp, iam, service-account, workload-identity]
 cis_id: "5.2.2"
 cis_benchmark: "CIS Google Kubernetes Engine (GKE) Benchmark v1.7.0"

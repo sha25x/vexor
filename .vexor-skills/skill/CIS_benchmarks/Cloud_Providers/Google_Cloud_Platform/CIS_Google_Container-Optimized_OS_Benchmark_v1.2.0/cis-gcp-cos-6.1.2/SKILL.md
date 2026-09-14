@@ -3,7 +3,7 @@ name: cis-gcp-cos-6.1.2
 description: "Ensure permissions on /etc/shadow are configured"
 category: cis-gcp-cos
 version: "1.2.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gcp, container-optimized-os, file-permissions, shadow, system-files]
 cis_id: "6.1.2"
 cis_benchmark: "CIS Google Container-Optimized OS Benchmark v1.2.0"

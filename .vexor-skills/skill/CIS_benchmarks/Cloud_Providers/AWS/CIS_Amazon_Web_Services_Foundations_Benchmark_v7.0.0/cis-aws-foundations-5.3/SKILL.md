@@ -3,7 +3,7 @@ name: cis-aws-foundations-5.3
 description: "Ensure usage of the 'root' account is monitored"
 category: cis-monitoring
 version: "7.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, monitoring, cloudwatch, cloudtrail, metric-filters, alarms, root-account]
 cis_id: "5.3"
 cis_benchmark: "CIS AWS Foundations Benchmark v7.0.0"

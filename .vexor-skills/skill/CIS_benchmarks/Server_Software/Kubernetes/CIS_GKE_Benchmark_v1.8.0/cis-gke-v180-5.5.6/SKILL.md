@@ -3,7 +3,7 @@ name: cis-gke-v180-5.5.6
 description: "Ensure Integrity Monitoring for Shielded GKE Nodes is Enabled (Automated)"
 category: cis-gke
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags:
   [
     cis,

@@ -3,7 +3,7 @@ name: cis-apache-2.6
 description: "Ensure the Proxy Modules Are Disabled"
 category: cis-apache
 version: "3.6.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, apache, linux, modules, proxy]
 cis_id: "2.6"
 cis_benchmark: "CIS Apache HTTP Server 2.2 Benchmark v3.6.0"

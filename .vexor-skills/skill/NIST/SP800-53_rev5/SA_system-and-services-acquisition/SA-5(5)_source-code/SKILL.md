@@ -3,7 +3,7 @@ name: "SA-5(5)_source-code"
 description: "Source Code"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

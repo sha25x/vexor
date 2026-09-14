@@ -3,7 +3,7 @@ name: "PT-5_privacy-notice"
 description: "Provide notice to individuals about the processing of personally identifiable information that: Is available to individuals upon first interacting wit"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

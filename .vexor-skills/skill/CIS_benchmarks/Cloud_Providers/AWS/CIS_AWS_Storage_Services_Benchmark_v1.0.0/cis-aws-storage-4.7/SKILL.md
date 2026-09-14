@@ -3,7 +3,7 @@ name: cis-aws-storage-4.7
 description: "Ensure mounting FSx cache"
 category: cis-storage-services
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, storage, fsx, lustre, mount, file-system, level-2]
 cis_id: "4.7"
 cis_benchmark: "CIS AWS Storage Services Benchmark v1.0.0"

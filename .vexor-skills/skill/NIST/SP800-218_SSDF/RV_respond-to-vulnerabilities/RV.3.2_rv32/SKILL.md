@@ -3,7 +3,7 @@ name: "RV.3.2_rv32"
 description: "Analyze the root causes over time to identify patterns, such as a particular secure coding practice not being followed consistently."
 category: "configuration"
 version: "1.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-218

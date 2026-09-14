@@ -3,7 +3,7 @@ name: cis-ocp-v160-2.4
 description: "Ensure that the --peer-cert-file and --peer-key-file arguments are set as appropriate (Manual)"
 category: cis-openshift
 version: "1.6.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, openshift, kubernetes, redhat, etcd, peer-cert, peer-key, tls, encryption]
 cis_id: "2.4"
 cis_benchmark: "CIS Red Hat OpenShift Container Platform Benchmark v1.6.0"

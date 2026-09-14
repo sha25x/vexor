@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 1.1.5 Ensure separate partition exists for /var"
 description: "Ensure a separate partition exists for /var to prevent resource exhaustion"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

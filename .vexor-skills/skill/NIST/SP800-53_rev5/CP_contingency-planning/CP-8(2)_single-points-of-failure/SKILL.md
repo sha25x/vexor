@@ -3,7 +3,7 @@ name: "CP-8(2)_single-points-of-failure"
 description: "Obtain alternate telecommunications services to reduce the likelihood of sharing a single point of failure with primary telecommunications services."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

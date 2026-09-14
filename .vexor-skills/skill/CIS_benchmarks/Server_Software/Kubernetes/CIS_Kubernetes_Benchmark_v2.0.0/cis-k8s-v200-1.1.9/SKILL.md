@@ -3,7 +3,7 @@ name: cis-k8s-v200-1.1.9
 description: "Ensure that the Container Network Interface file permissions are set to 600 or more restrictive (Manual)"
 category: cis-k8s
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, control-plane, config-files, file-permissions, cni, networking]
 cis_id: "1.1.9"
 cis_benchmark: "CIS Kubernetes Benchmark v2.0.0"

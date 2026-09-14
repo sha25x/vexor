@@ -3,7 +3,7 @@ name: "SI-16_memory-protection"
 description: "Implement the following controls to protect the system memory from unauthorized code execution: [organization-defined]."
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

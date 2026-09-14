@@ -3,7 +3,7 @@ name: "SA-4_acquisition-process"
 description: "Include the following requirements, descriptions, and criteria, explicitly or by reference, using [organization-defined] in the acquisition contract f"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

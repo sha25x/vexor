@@ -3,7 +3,7 @@ name: "IA-3(2)_cryptographic-bidirectional-network-authentication"
 description: "Cryptographic Bidirectional Network Authentication"
 category: "authentication"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

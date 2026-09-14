@@ -3,7 +3,7 @@ name: "SA-19_component-authenticity"
 description: "Component Authenticity"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

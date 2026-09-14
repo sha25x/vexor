@@ -3,7 +3,7 @@ name: "IR-4(4)_information-correlation"
 description: "Correlate incident information and individual incident responses to achieve an organization-wide perspective on incident awareness and response."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: "SC-40(4)_signal-parameter-identification"
 description: "Implement cryptographic mechanisms to prevent the identification of [organization-defined] by using the transmitter signal parameters."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

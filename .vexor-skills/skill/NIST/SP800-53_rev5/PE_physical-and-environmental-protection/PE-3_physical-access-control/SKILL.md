@@ -3,7 +3,7 @@ name: "PE-3_physical-access-control"
 description: "Enforce physical access authorizations at [organization-defined] by: Verifying individual access authorizations before granting access to the facility"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: "T1070.001_clear-windows-event-logs"
 description: "Adversaries may clear Windows Event Logs to hide the activity of an intrusion."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

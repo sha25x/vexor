@@ -3,7 +3,7 @@ name: "T0837_loss-of-protection"
 description: "Adversaries may compromise protective system functions designed to prevent the effects of faults and abnormal conditions."
 category: "business-logic"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - ics

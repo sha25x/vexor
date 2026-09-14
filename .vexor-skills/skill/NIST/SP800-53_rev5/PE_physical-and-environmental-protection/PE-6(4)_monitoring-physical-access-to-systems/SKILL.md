@@ -3,7 +3,7 @@ name: "PE-6(4)_monitoring-physical-access-to-systems"
 description: "Monitor physical access to the system in addition to the physical access monitoring of the facility at [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

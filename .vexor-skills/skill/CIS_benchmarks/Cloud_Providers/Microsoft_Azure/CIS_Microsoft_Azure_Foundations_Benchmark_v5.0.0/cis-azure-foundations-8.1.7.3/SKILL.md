@@ -3,7 +3,7 @@ name: cis-azure-foundations-8.1.7.3
 description: "Ensure That Microsoft Defender for Azure SQL Databases Is Set To 'On'"
 category: cis-azure-foundations
 version: "5.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, security, defender, databases, sql]
 cis_id: "8.1.7.3"
 cis_benchmark: "CIS Microsoft Azure Foundations Benchmark v5.0.0"

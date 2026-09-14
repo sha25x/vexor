@@ -3,7 +3,7 @@ name: "T1570_lateral-tool-transfer"
 description: "Adversaries may transfer tools or other files between systems in a compromised environment."
 category: "authorization"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

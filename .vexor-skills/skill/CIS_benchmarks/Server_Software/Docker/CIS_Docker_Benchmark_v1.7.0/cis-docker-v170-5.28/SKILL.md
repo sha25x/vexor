@@ -3,7 +3,7 @@ name: cis-docker-v170-5.28
 description: "Ensure that Docker commands always make use of the latest version of their image"
 category: cis-docker
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, docker, runtime, images, versioning]
 cis_id: "5.28"
 cis_benchmark: "CIS Docker Benchmark v1.7.0"

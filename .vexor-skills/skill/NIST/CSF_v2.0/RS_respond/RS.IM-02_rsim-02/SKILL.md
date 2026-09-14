@@ -3,7 +3,7 @@ name: "RS.IM-02_rsim-02"
 description: "Response strategies are updated"
 category: "configuration"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

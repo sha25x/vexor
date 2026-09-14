@@ -3,7 +3,7 @@ name: cis-gcp-foundations-4.11
 description: "Ensure That Compute Instances Have Confidential Computing Enabled"
 category: cis-gcp-foundations
 version: "4.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gcp, compute, virtual-machines, confidential-computing]
 cis_id: "4.11"
 cis_benchmark: "CIS Google Cloud Platform Foundation Benchmark v4.0.0"

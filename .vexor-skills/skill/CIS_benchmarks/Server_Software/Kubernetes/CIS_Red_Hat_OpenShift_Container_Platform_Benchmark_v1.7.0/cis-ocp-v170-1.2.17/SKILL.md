@@ -3,7 +3,7 @@ name: cis-ocp-v170-1.2.17
 description: "Ensure that the --insecure-port argument is set to 0 (Manual)"
 category: cis-openshift
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, openshift, kubernetes, redhat, control-plane, api-server]
 cis_id: "1.2.17"
 cis_benchmark: "CIS Red Hat OpenShift Container Platform Benchmark v1.7.0"

@@ -3,7 +3,7 @@ name: "T1555_credentials-from-password-stores"
 description: "Adversaries may search for common password storage locations to obtain user credentials."
 category: "authentication"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

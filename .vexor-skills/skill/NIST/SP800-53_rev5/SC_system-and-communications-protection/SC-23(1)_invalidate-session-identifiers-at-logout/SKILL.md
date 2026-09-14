@@ -3,7 +3,7 @@ name: "SC-23(1)_invalidate-session-identifiers-at-logout"
 description: "Invalidate session identifiers upon user logout or other session termination."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

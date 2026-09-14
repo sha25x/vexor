@@ -3,7 +3,7 @@ name: cis-aws-storage-2.6
 description: "Ensure Proper IAM Configuration for EC2 Instances"
 category: cis-storage-services
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, storage, ebs, ec2, iam, access-control, mfa, least-privilege]
 cis_id: "2.6"
 cis_benchmark: "CIS AWS Storage Services Benchmark v1.0.0"

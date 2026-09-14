@@ -3,7 +3,7 @@ name: "PE-3(3)_continuous-guards"
 description: "Employ guards to control [organization-defined] to the facility where the system resides 24 hours per day, 7 days per week."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

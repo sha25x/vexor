@@ -3,7 +3,7 @@ name: "Session Termination (03.01.11)_session-termination"
 description: "Session Termination"
 category: "authorization"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

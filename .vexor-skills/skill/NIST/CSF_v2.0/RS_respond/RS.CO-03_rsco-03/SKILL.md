@@ -3,7 +3,7 @@ name: "RS.CO-03_rsco-03"
 description: "Information is shared with designated internal and external stakeholders"
 category: "configuration"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

@@ -3,7 +3,7 @@ name: cis-k8s-v1120-5.2.8
 description: "Minimize the admission of containers with the NET_RAW capability (Manual)"
 category: cis-k8s
 version: "1.12.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, policies, pod-security]
 cis_id: "5.2.8"
 cis_benchmark: "CIS Kubernetes Benchmark v1.12.0"

@@ -3,7 +3,7 @@ name: "CA-3(6)_transfer-authorizations"
 description: "Verify that individuals or systems transferring data between interconnecting systems have the requisite authorizations (i.e., write permissions or pri"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

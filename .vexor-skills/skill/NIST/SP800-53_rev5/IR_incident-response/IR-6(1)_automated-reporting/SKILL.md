@@ -3,7 +3,7 @@ name: "IR-6(1)_automated-reporting"
 description: "Report incidents using [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

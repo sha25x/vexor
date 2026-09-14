@@ -3,7 +3,7 @@ name: "AC-19(3)_use-of-portable-storage-devices-with-no-identifiable-owner"
 description: "Use of Portable Storage Devices with No Identifiable Owner"
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

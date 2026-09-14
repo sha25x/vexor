@@ -3,7 +3,7 @@ name: "PE-5(3)_marking-output-devices"
 description: "Marking Output Devices"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

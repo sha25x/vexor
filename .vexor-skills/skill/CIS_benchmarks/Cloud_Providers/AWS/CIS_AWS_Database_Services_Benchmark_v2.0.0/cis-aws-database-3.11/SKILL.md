@@ -3,7 +3,7 @@ name: cis-aws-database-3.11
 description: "Ensure to Regularly Review Security Configuration"
 category: cis-database
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, database, rds, security-review, configuration, hardening]
 cis_id: "3.11"
 cis_benchmark: "CIS AWS Database Services Benchmark v2.0.0"

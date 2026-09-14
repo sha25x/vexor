@@ -3,7 +3,7 @@ name: cis-azure-foundations-9.1.1
 description: "Ensure soft delete for Azure File Shares is Enabled"
 category: cis-azure-foundations
 version: "5.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, azure-files, storage, soft-delete, data-protection]
 cis_id: "9.1.1"
 cis_benchmark: "CIS Microsoft Azure Foundations Benchmark v5.0.0"

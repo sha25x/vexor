@@ -3,7 +3,7 @@ name: "T1669_wi-fi-networks"
 description: "Adversaries may gain initial access to target systems by connecting to wireless networks."
 category: "input-validation"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

@@ -3,7 +3,7 @@ name: "AC-17(9)_disconnect-or-disable-access"
 description: "Provide the capability to disconnect or disable remote access to the system within [organization-defined]."
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

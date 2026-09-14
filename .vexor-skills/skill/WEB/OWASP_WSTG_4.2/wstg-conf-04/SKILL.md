@@ -4,7 +4,7 @@ description: "Review Old Backup and Unreferenced Files for Sensitive Information
 category: configuration
 owasp_id: WSTG-CONF-04
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [misconfiguration, hardening, server, wstg, conf]
 tech_stack: []
 cwe_ids: [CWE-16]

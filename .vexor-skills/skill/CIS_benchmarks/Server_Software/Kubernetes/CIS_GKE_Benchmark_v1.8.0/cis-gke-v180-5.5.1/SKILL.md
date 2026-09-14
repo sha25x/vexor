@@ -3,7 +3,7 @@ name: cis-gke-v180-5.5.1
 description: "Ensure Container-Optimized OS (cos_containerd) is used for GKE Node images (Automated)"
 category: cis-gke
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags:
   [
     cis,

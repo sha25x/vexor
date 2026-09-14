@@ -3,7 +3,7 @@ name: "T0807_command-line-interface"
 description: "Adversaries may utilize command-line interfaces (CLIs) to interact with systems and execute commands."
 category: "input-validation"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - ics

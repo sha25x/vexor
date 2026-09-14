@@ -3,7 +3,7 @@ name: cis-ocp-v180-5.7.2
 description: "Ensure seccomp profile set to docker/default in pod definitions (Manual)"
 category: cis-openshift
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, openshift, kubernetes, redhat, policies, general-policies]
 cis_id: "5.7.2"
 cis_benchmark: "CIS Red Hat OpenShift Container Platform Benchmark v1.8.0"

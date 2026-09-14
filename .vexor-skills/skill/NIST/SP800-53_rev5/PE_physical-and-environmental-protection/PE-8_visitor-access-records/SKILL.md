@@ -3,7 +3,7 @@ name: "PE-8_visitor-access-records"
 description: "Maintain visitor access records to the facility where the system resides for [organization-defined];"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

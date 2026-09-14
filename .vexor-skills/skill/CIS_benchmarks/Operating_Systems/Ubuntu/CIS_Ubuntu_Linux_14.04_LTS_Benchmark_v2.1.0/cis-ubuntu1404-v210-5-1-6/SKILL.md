@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 5.1.6 Ensure permissions on /etc/cron.monthly are 
 description: "Verify /etc/cron.monthly ownership and permissions are restricted to root with no group/other access"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

@@ -3,7 +3,7 @@ name: cis-docker-v170-5.27
 description: "Ensure that container health is checked at runtime"
 category: cis-docker
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, docker, runtime, healthcheck, monitoring]
 cis_id: "5.27"
 cis_benchmark: "CIS Docker Benchmark v1.7.0"

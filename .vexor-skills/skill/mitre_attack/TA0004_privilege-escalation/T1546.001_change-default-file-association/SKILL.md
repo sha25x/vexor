@@ -3,7 +3,7 @@ name: "T1546.001_change-default-file-association"
 description: "Adversaries may establish persistence by executing malicious content triggered by a file type association."
 category: "authorization"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

@@ -3,7 +3,7 @@ name: "RS.CO-01_rsco-01"
 description: "Personnel know their roles and order of operations when a response is needed"
 category: "configuration"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

@@ -3,7 +3,7 @@ name: cis-aws-compute-3.10
 description: "Ensure Amazon ECS services are tagged"
 category: cis-compute
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, compute, ecs, containers, services, tagging, asset-management, compliance]
 cis_id: "3.10"
 cis_benchmark: "CIS AWS Compute Services Benchmark v1.1.0"

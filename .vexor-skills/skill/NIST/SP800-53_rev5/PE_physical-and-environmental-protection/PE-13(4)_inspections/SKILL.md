@@ -3,7 +3,7 @@ name: "PE-13(4)_inspections"
 description: "Ensure that the facility undergoes [organization-defined] fire protection inspections by authorized and qualified inspectors and identified deficienci"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: "SC-7(24)_personally-identifiable-information"
 description: "For systems that process personally identifiable information: Apply the following processing rules to data elements of personally identifiable informa"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

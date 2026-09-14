@@ -3,7 +3,7 @@ name: "PE-13(1)_detection-systems-automatic-activation-and-notification"
 description: "Employ fire detection systems that activate automatically and notify [organization-defined] and [organization-defined] in the event of a fire."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

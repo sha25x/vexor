@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 2.2.1.3 Ensure chrony is configured"
 description: "Verify that chrony is properly configured with remote time server"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

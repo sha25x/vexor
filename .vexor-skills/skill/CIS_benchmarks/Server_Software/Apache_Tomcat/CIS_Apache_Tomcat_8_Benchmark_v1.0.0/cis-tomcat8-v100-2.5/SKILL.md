@@ -3,7 +3,7 @@ name: cis-tomcat8-v100-2.5
 description: "Disable client facing Stack Traces"
 category: cis-tomcat
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, tomcat, tomcat-8, hardening, information-leakage, stack-traces, error-pages]
 cis_id: "2.5"
 cis_benchmark: "CIS Apache Tomcat 8 Benchmark v1.0.0"

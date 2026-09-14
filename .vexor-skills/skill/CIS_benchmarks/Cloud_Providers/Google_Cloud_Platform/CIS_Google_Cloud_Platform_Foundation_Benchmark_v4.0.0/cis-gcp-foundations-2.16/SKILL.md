@@ -3,7 +3,7 @@ name: cis-gcp-foundations-2.16
 description: "Ensure Logging is enabled for HTTP(S) Load Balancer"
 category: cis-gcp-foundations
 version: "4.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gcp, logging, monitoring, load-balancer, networking]
 cis_id: "2.16"
 cis_benchmark: "CIS Google Cloud Platform Foundation Benchmark v4.0.0"

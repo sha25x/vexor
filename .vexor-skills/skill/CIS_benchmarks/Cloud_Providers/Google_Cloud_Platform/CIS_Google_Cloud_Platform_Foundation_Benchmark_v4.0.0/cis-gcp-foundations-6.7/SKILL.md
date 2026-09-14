@@ -3,7 +3,7 @@ name: cis-gcp-foundations-6.7
 description: "Ensure That Cloud SQL Database Instances Are Configured With Automated Backups"
 category: cis-gcp-foundations
 version: "4.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gcp, cloud-sql, backups]
 cis_id: "6.7"
 cis_benchmark: "CIS Google Cloud Platform Foundation Benchmark v4.0.0"

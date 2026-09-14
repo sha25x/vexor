@@ -3,7 +3,7 @@ name: "T0832_manipulation-of-view"
 description: "Adversaries may attempt to manipulate the information reported back to operators or controllers."
 category: "business-logic"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - ics

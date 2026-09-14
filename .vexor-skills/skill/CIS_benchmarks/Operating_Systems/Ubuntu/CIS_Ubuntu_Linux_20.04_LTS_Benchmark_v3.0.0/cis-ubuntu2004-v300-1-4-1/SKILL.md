@@ -3,7 +3,7 @@ name: cis-ubuntu2004-v300-1-4-1
 description: "Ensure bootloader password is set"
 category: cis-storage
 version: "3.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, ubuntu, linux, ubuntu-20.04, bootloader, grub, password]
 cis_id: "1.4.1"
 cis_benchmark: "CIS Ubuntu Linux 20.04 LTS Benchmark v3.0.0"

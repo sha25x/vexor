@@ -3,7 +3,7 @@ name: cis-aws-storage-2.7
 description: "Ensure creating IAM User"
 category: cis-storage-services
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, storage, iam, iam-user, identity-verification, access-control]
 cis_id: "2.7"
 cis_benchmark: "CIS AWS Storage Services Benchmark v1.0.0"

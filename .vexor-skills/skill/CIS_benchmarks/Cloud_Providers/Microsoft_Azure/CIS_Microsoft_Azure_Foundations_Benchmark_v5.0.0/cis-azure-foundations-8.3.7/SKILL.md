@@ -3,7 +3,7 @@ name: cis-azure-foundations-8.3.7
 description: "Ensure that Azure Key Vaults Use Azure RBAC for access management"
 category: cis-azure-foundations
 version: "5.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, security, key-vault, rbac]
 cis_id: "8.3.7"
 cis_benchmark: "CIS Microsoft Azure Foundations Benchmark v5.0.0"

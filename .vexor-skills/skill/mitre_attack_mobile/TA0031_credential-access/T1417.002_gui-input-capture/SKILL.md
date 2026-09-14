@@ -3,7 +3,7 @@ name: "T1417.002_gui-input-capture"
 description: "Adversaries may mimic common operating system GUI components to prompt users for sensitive information with a seemingly legitimate prompt."
 category: "authentication"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - mobile

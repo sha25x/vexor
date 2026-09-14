@@ -3,7 +3,7 @@ name: "T1567_exfiltration-over-web-service"
 description: "Adversaries may use an existing, legitimate external Web service to exfiltrate data rather than their primary command and control channel."
 category: "client-side"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

@@ -3,7 +3,7 @@ name: "SI-12_information-management-and-retention"
 description: "Manage and retain information within the system and information output from the system in accordance with applicable laws, executive orders, directive"
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

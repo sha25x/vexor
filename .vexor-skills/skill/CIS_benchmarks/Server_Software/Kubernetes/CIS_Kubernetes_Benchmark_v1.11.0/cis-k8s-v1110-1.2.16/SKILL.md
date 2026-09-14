@@ -3,7 +3,7 @@ name: cis-k8s-v1110-1.2.16
 description: "Ensure that the --audit-log-path argument is set (Automated)"
 category: cis-k8s
 version: "1.11.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, control-plane, api-server, audit-log, audit-log-path, logging]
 cis_id: "1.2.16"
 cis_benchmark: "CIS Kubernetes Benchmark v1.11.0"

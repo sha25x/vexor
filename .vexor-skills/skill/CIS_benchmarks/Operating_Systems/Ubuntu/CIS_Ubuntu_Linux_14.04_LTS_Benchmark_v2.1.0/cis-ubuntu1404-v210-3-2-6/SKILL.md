@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 3.2.6 Ensure bogus ICMP responses are ignored"
 description: "Verify that bogus ICMP error responses are ignored to prevent log file pollution"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

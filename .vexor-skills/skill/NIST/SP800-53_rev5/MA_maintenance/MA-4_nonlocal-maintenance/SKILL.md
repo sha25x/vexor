@@ -3,7 +3,7 @@ name: "MA-4_nonlocal-maintenance"
 description: "Approve and monitor nonlocal maintenance and diagnostic activities;"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

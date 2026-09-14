@@ -3,7 +3,7 @@ name: "IR-4(15)_public-relations-and-reputation-repair"
 description: "Manage public relations associated with an incident;"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

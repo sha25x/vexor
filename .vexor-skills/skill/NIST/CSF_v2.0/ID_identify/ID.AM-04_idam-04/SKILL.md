@@ -3,7 +3,7 @@ name: "ID.AM-04_idam-04"
 description: "Inventories of services provided by suppliers are maintained"
 category: "information-gathering"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

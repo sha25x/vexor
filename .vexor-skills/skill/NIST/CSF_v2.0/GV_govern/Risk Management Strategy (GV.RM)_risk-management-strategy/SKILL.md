@@ -3,7 +3,7 @@ name: "Risk Management Strategy (GV.RM)_risk-management-strategy"
 description: "The organization's priorities, constraints, risk tolerance and appetite statements, and assumptions are established, communicated, and used to support"
 category: "configuration"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

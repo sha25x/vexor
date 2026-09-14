@@ -3,7 +3,7 @@ name: cis-azure-compute-2.3.9
 description: "Ensure 'Remote debugging' is set to 'Off'"
 category: cis-azure-compute
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, function-apps, remote-debugging, attack-surface, security-hardening]
 cis_id: "2.3.9"
 cis_benchmark: "CIS Microsoft Azure Compute Services Benchmark v2.0.0"

@@ -3,7 +3,7 @@ name: cis-ubuntu1604-v200-6-2-14
 description: "Ensure no duplicate GIDs exist"
 category: cis-iam
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, ubuntu, linux, ubuntu-16.04, user-management, maintenance]
 cis_id: "6.2.14"
 cis_benchmark: "CIS Ubuntu Linux 16.04 LTS Benchmark v2.0.0"

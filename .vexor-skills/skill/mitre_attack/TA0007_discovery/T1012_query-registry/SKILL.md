@@ -3,7 +3,7 @@ name: "T1012_query-registry"
 description: "Adversaries may interact with the Windows Registry to gather information about the system, configuration, and installed software."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

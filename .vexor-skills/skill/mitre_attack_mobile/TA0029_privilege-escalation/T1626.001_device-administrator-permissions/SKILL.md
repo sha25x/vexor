@@ -3,7 +3,7 @@ name: "T1626.001_device-administrator-permissions"
 description: "Adversaries may abuse Android’s device administration API to obtain a higher degree of control over the device."
 category: "authorization"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - mobile

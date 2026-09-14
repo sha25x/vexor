@@ -3,7 +3,7 @@ name: cis-aws-storage-3.8
 description: "Ensure managing mount target security groups"
 category: cis-storage-services
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, storage, efs, mount-targets, security-groups, network-security]
 cis_id: "3.8"
 cis_benchmark: "CIS AWS Storage Services Benchmark v1.0.0"

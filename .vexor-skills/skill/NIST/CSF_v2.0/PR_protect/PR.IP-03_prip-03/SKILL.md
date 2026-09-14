@@ -3,7 +3,7 @@ name: "PR.IP-03_prip-03"
 description: "Configuration change control processes are in place"
 category: "authorization"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

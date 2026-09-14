@@ -3,7 +3,7 @@ name: cis-nginx-v300-5-2-5
 description: "Ensure rate limits by IP address are set (Manual)"
 category: cis-nginx
 version: "3.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, nginx, web-server, reverse-proxy, request-limits, request-filtering]
 cis_id: "5.2.5"
 cis_benchmark: "CIS NGINX Benchmark v3.0.0"

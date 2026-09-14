@@ -3,7 +3,7 @@ name: cis-aws-database-3.4
 description: "Ensure to Configure Security Groups"
 category: cis-database
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, database, rds, security-groups, network-security, firewall]
 cis_id: "3.4"
 cis_benchmark: "CIS AWS Database Services Benchmark v2.0.0"

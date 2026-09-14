@@ -3,7 +3,7 @@ name: "SC-34(3)_hardware-based-protection"
 description: "Hardware-based Protection"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

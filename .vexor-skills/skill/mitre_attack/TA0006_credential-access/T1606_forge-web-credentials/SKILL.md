@@ -3,7 +3,7 @@ name: "T1606_forge-web-credentials"
 description: "Adversaries may forge credential materials that can be used to gain access to web applications or Internet services."
 category: "authentication"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

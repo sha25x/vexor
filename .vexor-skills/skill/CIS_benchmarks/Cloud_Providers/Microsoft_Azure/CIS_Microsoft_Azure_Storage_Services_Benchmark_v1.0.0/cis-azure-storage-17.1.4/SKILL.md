@@ -3,7 +3,7 @@ name: cis-azure-storage-17.1.4
 description: "Ensure that shared access signature (SAS) tokens expire within an hour"
 category: cis-azure-storage
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, storage, storage-accounts, sas, keys]
 cis_id: "17.1.4"
 cis_benchmark: "CIS Microsoft Azure Storage Services Benchmark v1.0.0"

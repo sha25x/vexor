@@ -3,7 +3,7 @@ name: "Use of External Systems (03.01.20)_use-of-external-systems"
 description: "Prohibit the use of external systems unless the systems are specifically authorized."
 category: "authorization"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

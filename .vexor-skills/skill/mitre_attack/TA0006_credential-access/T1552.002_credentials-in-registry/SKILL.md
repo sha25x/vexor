@@ -3,7 +3,7 @@ name: "T1552.002_credentials-in-registry"
 description: "Adversaries may search the Registry on compromised systems for insecurely stored credentials."
 category: "authentication"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

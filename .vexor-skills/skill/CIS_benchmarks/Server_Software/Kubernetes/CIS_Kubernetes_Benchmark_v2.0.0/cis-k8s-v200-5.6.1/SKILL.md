@@ -3,7 +3,7 @@ name: cis-k8s-v200-5.6.1
 description: "Create administrative boundaries between resources using namespaces (Manual)"
 category: cis-k8s
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, policies, general-policies, namespaces, resource-isolation]
 cis_id: "5.6.1"
 cis_benchmark: "CIS Kubernetes Benchmark v2.0.0"

@@ -3,7 +3,7 @@ name: "SC-1_policy-and-procedures"
 description: "Develop, document, and disseminate to [organization-defined]: [organization-defined] system and communications protection policy that: Procedures to f"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

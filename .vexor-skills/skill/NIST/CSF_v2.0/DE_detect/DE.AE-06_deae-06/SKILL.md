@@ -3,7 +3,7 @@ name: "DE.AE-06_deae-06"
 description: "Information on adverse events is provided to authorized staff and tools"
 category: "information-gathering"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

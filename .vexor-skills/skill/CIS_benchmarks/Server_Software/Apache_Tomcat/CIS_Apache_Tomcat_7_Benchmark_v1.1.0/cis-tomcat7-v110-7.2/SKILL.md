@@ -3,7 +3,7 @@ name: cis-tomcat7-v110-7.2
 description: "Specify file handler in logging.properties files"
 category: cis-tomcat
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, tomcat, tomcat-7, logging, file-handlers, persistence]
 cis_id: "7.2"
 cis_benchmark: "CIS Apache Tomcat 7 Benchmark v1.1.0"

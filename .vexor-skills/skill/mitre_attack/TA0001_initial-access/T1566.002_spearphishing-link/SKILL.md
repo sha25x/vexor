@@ -3,7 +3,7 @@ name: "T1566.002_spearphishing-link"
 description: "Adversaries may send spearphishing emails with a malicious link in an attempt to gain access to victim systems."
 category: "input-validation"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 4.1.10 Ensure discretionary access control permiss
 description: "Collect audit events for file permission, ownership, and attribute changes"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

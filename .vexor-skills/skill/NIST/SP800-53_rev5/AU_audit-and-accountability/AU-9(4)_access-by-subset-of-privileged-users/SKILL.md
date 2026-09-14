@@ -3,7 +3,7 @@ name: "AU-9(4)_access-by-subset-of-privileged-users"
 description: "Authorize access to management of audit logging functionality to only [organization-defined]."
 category: "information-gathering"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

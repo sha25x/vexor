@@ -3,7 +3,7 @@ name: "Role-Based Training (03.02.02)_role-based-training"
 description: "Provide role-based security training to organizational personnel: Before authorizing access to the system or CUI, before performing assigned duties, a"
 category: "configuration"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

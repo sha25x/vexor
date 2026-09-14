@@ -3,7 +3,7 @@ name: "CM-8(1)_updates-during-installation-and-removal"
 description: "Update the inventory of system components as part of component installations, removals, and system updates."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

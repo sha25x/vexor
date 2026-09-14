@@ -3,7 +3,7 @@ name: cis-nginx-v300-1-2-1
 description: "Ensure package manager repositories are properly configured (Manual)"
 category: cis-nginx
 version: "3.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, nginx, web-server, reverse-proxy, software-updates, initial-setup]
 cis_id: "1.2.1"
 cis_benchmark: "CIS NGINX Benchmark v3.0.0"

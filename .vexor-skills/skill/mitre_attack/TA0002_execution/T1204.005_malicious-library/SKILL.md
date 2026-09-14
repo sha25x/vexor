@@ -3,7 +3,7 @@ name: "T1204.005_malicious-library"
 description: "Adversaries may rely on a user installing a malicious library to facilitate execution."
 category: "input-validation"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

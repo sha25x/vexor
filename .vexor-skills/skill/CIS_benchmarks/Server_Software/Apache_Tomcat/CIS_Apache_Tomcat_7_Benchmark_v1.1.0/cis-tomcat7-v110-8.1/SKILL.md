@@ -3,7 +3,7 @@ name: cis-tomcat7-v110-8.1
 description: "Restrict runtime access to sensitive packages"
 category: cis-tomcat
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, tomcat, tomcat-7, security-manager, package-access, java-security]
 cis_id: "8.1"
 cis_benchmark: "CIS Apache Tomcat 7 Benchmark v1.1.0"

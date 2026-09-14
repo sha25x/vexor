@@ -3,7 +3,7 @@ name: "T1074.002_remote-data-staging"
 description: "Adversaries may stage data collected from multiple systems in a central location or directory on one system prior to Exfiltration."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

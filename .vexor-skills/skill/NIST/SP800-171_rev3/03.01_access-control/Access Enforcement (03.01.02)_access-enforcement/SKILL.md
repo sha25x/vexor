@@ -3,7 +3,7 @@ name: "Access Enforcement (03.01.02)_access-enforcement"
 description: "Access Enforcement"
 category: "authorization"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

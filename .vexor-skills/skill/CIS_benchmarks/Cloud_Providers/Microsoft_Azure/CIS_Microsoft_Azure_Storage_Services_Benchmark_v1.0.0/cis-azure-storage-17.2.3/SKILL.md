@@ -3,7 +3,7 @@ name: cis-azure-storage-17.2.3
 description: "Ensure Default Network Access Rule for Storage Accounts is Set to Deny"
 category: cis-azure-storage
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, storage, storage-accounts, networking, private-endpoints]
 cis_id: "17.2.3"
 cis_benchmark: "CIS Microsoft Azure Storage Services Benchmark v1.0.0"

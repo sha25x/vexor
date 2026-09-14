@@ -3,7 +3,7 @@ name: cis-bind-v100-1-2
 description: "Do Not Install a Multi-Use System (Manual)"
 category: cis-bind
 version: "1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, bind, dns, isc-bind, bind9, planning-and-architecture]
 cis_id: "1.2"
 cis_benchmark: "CIS ISC BIND DNS Server 9.11 Benchmark v1.0.0"

@@ -3,7 +3,7 @@ name: "AC-13_supervision-and-review-access-control"
 description: "Supervision and Review — Access Control"
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

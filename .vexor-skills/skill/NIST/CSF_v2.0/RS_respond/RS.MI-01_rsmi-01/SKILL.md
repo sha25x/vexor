@@ -3,7 +3,7 @@ name: "RS.MI-01_rsmi-01"
 description: "Incidents are contained"
 category: "configuration"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

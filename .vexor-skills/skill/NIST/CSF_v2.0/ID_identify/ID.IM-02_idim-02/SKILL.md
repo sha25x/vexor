@@ -3,7 +3,7 @@ name: "ID.IM-02_idim-02"
 description: "Improvements are identified from security tests and exercises, including those done in coordination with suppliers and relevant third parties"
 category: "information-gathering"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

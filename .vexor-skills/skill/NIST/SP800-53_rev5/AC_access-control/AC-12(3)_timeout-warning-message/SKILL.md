@@ -3,7 +3,7 @@ name: "AC-12(3)_timeout-warning-message"
 description: "Display an explicit message to users indicating that the session will end in [organization-defined]."
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: "T1589.002_email-addresses"
 description: "Adversaries may gather email addresses that can be used during targeting."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

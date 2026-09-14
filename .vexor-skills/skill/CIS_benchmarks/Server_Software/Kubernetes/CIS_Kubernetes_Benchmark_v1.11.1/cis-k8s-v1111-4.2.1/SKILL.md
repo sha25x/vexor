@@ -3,7 +3,7 @@ name: cis-k8s-v1111-4.2.1
 description: "Ensure that the --anonymous-auth argument is set to false (Automated)"
 category: cis-k8s
 version: "1.11.1"
-author: ***REMOVED***
+author: vexor-official
 tags:
   [
     cis,

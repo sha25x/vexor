@@ -3,7 +3,7 @@ name: cis-docker-4.4
 description: "Ensure images are scanned and rebuilt to include security patches"
 category: cis-docker
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, docker, linux, containers, images, build, vulnerability-scanning, patching]
 cis_id: "4.4"
 cis_benchmark: "CIS Docker Benchmark v1.8.0"

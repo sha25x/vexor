@@ -3,7 +3,7 @@ name: cis-oke-v180-3.1.1
 description: "Ensure that the kubelet-config.json file permissions are set to 644 or more restrictive (Automated)"
 category: cis-oke
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, oke, kubernetes, oci, worker-node, config-files]
 cis_id: "3.1.1"
 cis_benchmark: "CIS Oracle Cloud Infrastructure Container Engine for Kubernetes (OKE) Benchmark v1.8.0"

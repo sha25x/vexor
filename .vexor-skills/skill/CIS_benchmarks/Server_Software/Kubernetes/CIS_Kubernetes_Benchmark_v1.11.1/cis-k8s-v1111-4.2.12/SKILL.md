@@ -3,7 +3,7 @@ name: cis-k8s-v1111-4.2.12
 description: "Ensure that the Kubelet only makes use of Strong Cryptographic Ciphers (Manual)"
 category: cis-k8s
 version: "1.11.1"
-author: ***REMOVED***
+author: vexor-official
 tags:
   [
     cis,

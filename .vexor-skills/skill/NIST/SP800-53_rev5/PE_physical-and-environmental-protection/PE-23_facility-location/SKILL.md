@@ -3,7 +3,7 @@ name: "PE-23_facility-location"
 description: "Plan the location or site of the facility where the system resides considering physical and environmental hazards;"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

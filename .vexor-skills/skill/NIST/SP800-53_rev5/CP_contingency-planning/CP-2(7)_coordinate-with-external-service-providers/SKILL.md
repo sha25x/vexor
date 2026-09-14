@@ -3,7 +3,7 @@ name: "CP-2(7)_coordinate-with-external-service-providers"
 description: "Coordinate the contingency plan with the contingency plans of external service providers to ensure that contingency requirements can be satisfied."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

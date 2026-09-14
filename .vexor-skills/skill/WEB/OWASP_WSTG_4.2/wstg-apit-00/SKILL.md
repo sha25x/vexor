@@ -4,7 +4,7 @@ description: "API Testing Overview"
 category: api-testing
 owasp_id: WSTG-APIT-00
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [api, rest, graphql, soap, wstg, apit]
 tech_stack: []
 cwe_ids: []

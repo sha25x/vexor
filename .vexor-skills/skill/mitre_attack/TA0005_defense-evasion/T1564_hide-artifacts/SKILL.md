@@ -3,7 +3,7 @@ name: "T1564_hide-artifacts"
 description: "Adversaries may attempt to hide artifacts associated with their behaviors to evade detection."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

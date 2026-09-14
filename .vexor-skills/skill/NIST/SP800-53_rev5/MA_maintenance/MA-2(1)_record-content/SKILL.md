@@ -3,7 +3,7 @@ name: "MA-2(1)_record-content"
 description: "Record Content"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

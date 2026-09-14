@@ -3,7 +3,7 @@ name: "SC-30(4)_misleading-information"
 description: "Employ realistic, but misleading information in [organization-defined] about its security state or posture."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

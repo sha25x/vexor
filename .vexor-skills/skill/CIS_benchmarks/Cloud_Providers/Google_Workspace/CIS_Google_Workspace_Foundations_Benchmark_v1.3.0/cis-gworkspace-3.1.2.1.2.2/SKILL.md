@@ -3,7 +3,7 @@ name: cis-gworkspace-3.1.2.1.2.2
 description: "Ensure manager access members cannot modify shared drive settings"
 category: cis-gworkspace
 version: "1.3.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gcp, google-workspace, drive, docs, shared-drives, file-access]
 cis_id: "3.1.2.1.2.2"
 cis_benchmark: "CIS Google Workspace Foundations Benchmark v1.3.0"

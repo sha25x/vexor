@@ -3,7 +3,7 @@ name: "T1586.002_email-accounts"
 description: "Adversaries may compromise email accounts that can be used during targeting."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

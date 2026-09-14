@@ -3,7 +3,7 @@ name: "T1027.016_junk-code-insertion"
 description: "Adversaries may use junk code / dead code to obfuscate a malware’s functionality."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

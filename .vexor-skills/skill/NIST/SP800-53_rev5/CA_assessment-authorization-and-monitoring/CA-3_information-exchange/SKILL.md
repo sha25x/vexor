@@ -3,7 +3,7 @@ name: "CA-3_information-exchange"
 description: "Approve and manage the exchange of information between the system and other systems using [organization-defined];"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: cis-gke-v170-4.4.1
 description: "Prefer using secrets as files over secrets as environment variables (Automated)"
 category: cis-gke
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gke, kubernetes, gcp, secrets, encryption, environment-variables]
 cis_id: "4.4.1"
 cis_benchmark: "CIS Google Kubernetes Engine (GKE) Benchmark v1.7.0"

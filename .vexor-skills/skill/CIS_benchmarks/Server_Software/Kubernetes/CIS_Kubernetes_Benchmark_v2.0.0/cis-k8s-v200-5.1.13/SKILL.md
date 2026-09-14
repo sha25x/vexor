@@ -3,7 +3,7 @@ name: cis-k8s-v200-5.1.13
 description: "Minimize access to the service account token creation (Manual)"
 category: cis-k8s
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, policies, rbac, service-accounts, token-creation, privilege-escalation]
 cis_id: "5.1.13"
 cis_benchmark: "CIS Kubernetes Benchmark v2.0.0"

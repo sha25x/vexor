@@ -3,7 +3,7 @@ name: "AU-9(5)_dual-authorization"
 description: "Enforce dual authorization for [organization-defined] of [organization-defined]."
 category: "information-gathering"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

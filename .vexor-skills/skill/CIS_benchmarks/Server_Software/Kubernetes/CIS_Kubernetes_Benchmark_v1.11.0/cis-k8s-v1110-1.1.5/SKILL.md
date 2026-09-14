@@ -3,7 +3,7 @@ name: cis-k8s-v1110-1.1.5
 description: "Ensure that the scheduler pod specification file permissions are set to 600 or more restrictive (Automated)"
 category: cis-k8s
 version: "1.11.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, control-plane, config-files, file-permissions, scheduler]
 cis_id: "1.1.5"
 cis_benchmark: "CIS Kubernetes Benchmark v1.11.0"

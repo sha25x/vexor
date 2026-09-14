@@ -3,7 +3,7 @@ name: cis-aws-euc-4.6
 description: "Ensure only specific users are allowed to invite external users"
 category: cis-end-user-compute
 version: "1.2.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, end-user-compute, workdocs, access-control, external-sharing]
 cis_id: "4.6"
 cis_benchmark: "CIS AWS End User Compute Services Benchmark v1.2.0"

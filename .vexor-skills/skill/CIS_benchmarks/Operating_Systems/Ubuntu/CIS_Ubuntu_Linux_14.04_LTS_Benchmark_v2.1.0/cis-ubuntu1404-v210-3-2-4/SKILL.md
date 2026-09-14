@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 3.2.4 Ensure suspicious packets are logged"
 description: "Verify that packets with un-routable source addresses are logged for investigation"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

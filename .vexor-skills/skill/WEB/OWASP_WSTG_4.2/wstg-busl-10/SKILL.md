@@ -4,7 +4,7 @@ description: "Test Payment Functionality"
 category: business-logic
 owasp_id: WSTG-BUSL-10
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [business-logic, workflow, abuse, wstg, busl]
 tech_stack: []
 cwe_ids: []

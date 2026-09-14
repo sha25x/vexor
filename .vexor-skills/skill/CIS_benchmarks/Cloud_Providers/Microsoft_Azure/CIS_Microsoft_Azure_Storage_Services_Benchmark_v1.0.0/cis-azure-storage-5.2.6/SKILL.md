@@ -3,7 +3,7 @@ name: cis-azure-storage-5.2.6
 description: "Ensure 'Cross Region Restore' is set to 'Enabled' on Recovery Services vaults"
 category: cis-azure-storage
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags:
   [cis, azure, storage, recovery-services, backup, cross-region-restore, disaster-recovery, geo-redundancy, resilience]
 cis_id: "5.2.6"

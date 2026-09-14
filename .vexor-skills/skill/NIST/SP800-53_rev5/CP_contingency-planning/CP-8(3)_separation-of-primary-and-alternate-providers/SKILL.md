@@ -3,7 +3,7 @@ name: "CP-8(3)_separation-of-primary-and-alternate-providers"
 description: "Obtain alternate telecommunications services from providers that are separated from primary service providers to reduce susceptibility to the same thr"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

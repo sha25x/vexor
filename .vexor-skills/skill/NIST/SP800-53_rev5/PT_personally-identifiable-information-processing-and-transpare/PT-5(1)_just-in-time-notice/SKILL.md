@@ -3,7 +3,7 @@ name: "PT-5(1)_just-in-time-notice"
 description: "Present notice of personally identifiable information processing to individuals at a time and location where the individual provides personally identi"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

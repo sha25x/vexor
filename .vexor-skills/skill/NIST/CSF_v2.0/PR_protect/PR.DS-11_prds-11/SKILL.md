@@ -3,7 +3,7 @@ name: "PR.DS-11_prds-11"
 description: "Backups of data are created, protected, maintained, and tested"
 category: "authorization"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

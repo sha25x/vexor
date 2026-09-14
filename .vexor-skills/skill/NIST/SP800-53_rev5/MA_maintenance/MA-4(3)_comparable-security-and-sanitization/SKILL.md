@@ -3,7 +3,7 @@ name: "MA-4(3)_comparable-security-and-sanitization"
 description: "Require that nonlocal maintenance and diagnostic services be performed from a system that implements a security capability comparable to the capabi..."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

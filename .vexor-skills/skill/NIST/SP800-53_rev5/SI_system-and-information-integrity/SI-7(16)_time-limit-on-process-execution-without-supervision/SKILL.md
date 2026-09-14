@@ -3,7 +3,7 @@ name: "SI-7(16)_time-limit-on-process-execution-without-supervision"
 description: "Prohibit processes from executing without supervision for more than [organization-defined]."
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

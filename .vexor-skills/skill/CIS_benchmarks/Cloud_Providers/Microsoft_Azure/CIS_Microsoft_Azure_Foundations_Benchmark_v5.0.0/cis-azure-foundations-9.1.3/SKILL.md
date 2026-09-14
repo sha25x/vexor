@@ -3,7 +3,7 @@ name: cis-azure-foundations-9.1.3
 description: "Ensure 'SMB channel encryption' is set to 'AES-256-GCM' or higher for SMB file shares"
 category: cis-azure-foundations
 version: "5.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, azure-files, storage, smb, channel-encryption, aes-256]
 cis_id: "9.1.3"
 cis_benchmark: "CIS Microsoft Azure Foundations Benchmark v5.0.0"

@@ -3,7 +3,7 @@ name: "AC-3(7)_role-based-access-control"
 description: "Enforce a role-based access control policy over defined subjects and objects and control access based upon [organization-defined]."
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

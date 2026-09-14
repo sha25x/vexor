@@ -3,7 +3,7 @@ name: "PE-17_alternate-work-site"
 description: "Determine and document the [organization-defined] allowed for use by employees;"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

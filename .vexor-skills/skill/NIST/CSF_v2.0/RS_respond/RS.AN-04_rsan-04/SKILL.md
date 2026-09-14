@@ -3,7 +3,7 @@ name: "RS.AN-04_rsan-04"
 description: "Incidents are categorized consistent with response plans"
 category: "configuration"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

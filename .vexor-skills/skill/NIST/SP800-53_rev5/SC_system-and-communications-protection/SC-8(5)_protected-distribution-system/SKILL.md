@@ -3,7 +3,7 @@ name: "SC-8(5)_protected-distribution-system"
 description: "Implement [organization-defined] to [organization-defined] during transmission."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

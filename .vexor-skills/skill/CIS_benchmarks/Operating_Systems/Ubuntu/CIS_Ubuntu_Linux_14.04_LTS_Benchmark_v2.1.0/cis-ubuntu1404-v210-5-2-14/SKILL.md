@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 5.2.14 Ensure SSH access is limited"
 description: "Verify SSH access is limited using AllowUsers, AllowGroups, DenyUsers, or DenyGroups directives"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

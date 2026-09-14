@@ -3,7 +3,7 @@ name: "PR.IP-01_prip-01"
 description: "A baseline configuration of information technology/industrial control systems is created and maintained incorporating security principles (e.g."
 category: "authorization"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

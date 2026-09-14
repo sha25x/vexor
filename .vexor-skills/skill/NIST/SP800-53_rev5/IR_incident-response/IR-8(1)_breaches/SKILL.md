@@ -3,7 +3,7 @@ name: "IR-8(1)_breaches"
 description: "Include the following in the Incident Response Plan for breaches involving personally identifiable information: A process to determine if notice to in"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

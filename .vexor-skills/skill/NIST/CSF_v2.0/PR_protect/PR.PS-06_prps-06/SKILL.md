@@ -3,7 +3,7 @@ name: "PR.PS-06_prps-06"
 description: "Secure software development practices are integrated, and their performance is monitored throughout the software development life cycle"
 category: "authorization"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

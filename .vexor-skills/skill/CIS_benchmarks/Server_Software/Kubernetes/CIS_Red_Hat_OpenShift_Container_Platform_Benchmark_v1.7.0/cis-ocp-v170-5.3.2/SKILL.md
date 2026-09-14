@@ -3,7 +3,7 @@ name: cis-ocp-v170-5.3.2
 description: "Ensure all Namespaces have Network Policies defined (Manual)"
 category: cis-openshift
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, openshift, kubernetes, redhat, policies, network-policies, cni]
 cis_id: "5.3.2"
 cis_benchmark: "CIS Red Hat OpenShift Container Platform Benchmark v1.7.0"

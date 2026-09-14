@@ -3,7 +3,7 @@ name: cis-ocp-vm-v100-1-5
 description: "Enforce the use of trusted registries using TLS (Automated)"
 category: cis-openshift-virtualization
 version: "1.0"
-author: ***REMOVED***
+author: vexor-official
 tags:
   [
     cis,

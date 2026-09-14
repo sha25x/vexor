@@ -3,7 +3,7 @@ name: "Physical Access Authorizations (03.10.01)_physical-access-authorizations"
 description: "Develop, approve, and maintain a list of individuals with authorized access to the facility where the system resides."
 category: "configuration"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

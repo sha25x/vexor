@@ -3,7 +3,7 @@ name: "T1059.013_container-cliapi"
 description: "Adversaries may abuse built-in CLI tools or API calls to execute malicious commands in containerized environments."
 category: "input-validation"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

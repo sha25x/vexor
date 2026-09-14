@@ -3,7 +3,7 @@ name: "CP-7(6)_inability-to-return-to-primary-site"
 description: "Plan and prepare for circumstances that preclude returning to the primary processing site."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

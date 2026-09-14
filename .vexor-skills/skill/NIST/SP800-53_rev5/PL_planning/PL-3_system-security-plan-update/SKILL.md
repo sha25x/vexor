@@ -3,7 +3,7 @@ name: "PL-3_system-security-plan-update"
 description: "System Security Plan Update"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

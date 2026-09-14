@@ -3,7 +3,7 @@ name: "SI-7(6)_cryptographic-protection"
 description: "Implement cryptographic mechanisms to detect unauthorized changes to software, firmware, and information."
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

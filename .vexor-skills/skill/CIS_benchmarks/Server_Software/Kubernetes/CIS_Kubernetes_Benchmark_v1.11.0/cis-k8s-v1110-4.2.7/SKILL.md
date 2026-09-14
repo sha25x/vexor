@@ -3,7 +3,7 @@ name: cis-k8s-v1110-4.2.7
 description: "Ensure that the --hostname-override argument is not set (Manual)"
 category: cis-k8s
 version: "1.11.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, worker-node, kubelet, hostname-override, tls]
 cis_id: "4.2.7"
 cis_benchmark: "CIS Kubernetes Benchmark v1.11.0"

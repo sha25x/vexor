@@ -3,7 +3,7 @@ name: "T1555.003_credentials-from-web-browsers"
 description: "Adversaries may acquire credentials from web browsers by reading files specific to the target browser."
 category: "authentication"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

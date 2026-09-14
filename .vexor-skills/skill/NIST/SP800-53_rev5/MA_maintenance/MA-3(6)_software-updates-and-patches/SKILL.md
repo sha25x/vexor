@@ -3,7 +3,7 @@ name: "MA-3(6)_software-updates-and-patches"
 description: "Inspect maintenance tools to ensure the latest software updates and patches are installed."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

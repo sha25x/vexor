@@ -3,7 +3,7 @@ name: "AC-6(8)_privilege-levels-for-code-execution"
 description: "Prevent the following software from executing at higher privilege levels than users executing the software: [organization-defined]."
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: cis-aws-database-7.4
 description: "Ensure Encryption in Transit is Enabled"
 category: cis-database
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, database, documentdb, encryption, tls, ssl, in-transit]
 cis_id: "7.4"
 cis_benchmark: "CIS AWS Database Services Benchmark v2.0.0"

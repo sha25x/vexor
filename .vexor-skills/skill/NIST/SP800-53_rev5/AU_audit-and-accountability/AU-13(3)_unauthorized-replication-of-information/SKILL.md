@@ -3,7 +3,7 @@ name: "AU-13(3)_unauthorized-replication-of-information"
 description: "Employ discovery techniques, processes, and tools to determine if external entities are replicating organizational information in an unauthorized mann"
 category: "information-gathering"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

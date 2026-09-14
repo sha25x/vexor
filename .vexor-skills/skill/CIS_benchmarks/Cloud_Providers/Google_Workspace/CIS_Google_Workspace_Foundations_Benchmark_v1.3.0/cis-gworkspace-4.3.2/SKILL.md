@@ -3,7 +3,7 @@ name: cis-gworkspace-4.3.2
 description: "Ensure the Security health is reviewed regularly for anomalies"
 category: cis-gworkspace
 version: "1.3.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gcp, google-workspace, security, security-center, monitoring, security-health]
 cis_id: "4.3.2"
 cis_benchmark: "CIS Google Workspace Foundations Benchmark v1.3.0"

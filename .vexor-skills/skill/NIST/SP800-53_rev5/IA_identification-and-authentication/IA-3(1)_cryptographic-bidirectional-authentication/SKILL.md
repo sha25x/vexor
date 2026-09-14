@@ -3,7 +3,7 @@ name: "IA-3(1)_cryptographic-bidirectional-authentication"
 description: "Authenticate [organization-defined] before establishing [organization-defined] connection using bidirectional authentication that is cryptographically"
 category: "authentication"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

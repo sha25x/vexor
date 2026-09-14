@@ -3,7 +3,7 @@ name: "AC-4(7)_one-way-flow-mechanisms"
 description: "Enforce one-way information flows through hardware-based flow control mechanisms."
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

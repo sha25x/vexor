@@ -3,7 +3,7 @@ name: cis-eks-v180-3.2.9
 description: "Ensure that the RotateKubeletServerCertificate argument is set to true (Automated)"
 category: cis-eks
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, eks, kubernetes, aws, worker-node, kubelet, certificates, rotation, tls, server-certificate]
 cis_id: "3.2.9"
 cis_benchmark: "CIS Amazon Elastic Kubernetes Service (EKS) Benchmark v1.8.0"

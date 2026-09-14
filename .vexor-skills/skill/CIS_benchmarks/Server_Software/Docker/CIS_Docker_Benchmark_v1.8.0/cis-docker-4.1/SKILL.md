@@ -3,7 +3,7 @@ name: cis-docker-4.1
 description: "Ensure that a user for the container has been created"
 category: cis-docker
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, docker, linux, containers, images, dockerfile, build, user, non-root]
 cis_id: "4.1"
 cis_benchmark: "CIS Docker Benchmark v1.8.0"

@@ -3,7 +3,7 @@ name: cis-k8s-v1120-1.2.22
 description: "Ensure that the --service-account-key-file argument is set as appropriate (Automated)"
 category: cis-k8s
 version: "1.12.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, control-plane, api-server, authentication, service-account, key-file]
 cis_id: "1.2.22"
 cis_benchmark: "CIS Kubernetes Benchmark v1.12.0"

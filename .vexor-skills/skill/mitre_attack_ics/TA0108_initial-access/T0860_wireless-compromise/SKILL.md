@@ -3,7 +3,7 @@ name: "T0860_wireless-compromise"
 description: "Adversaries may perform wireless compromise as a method of gaining communications and unauthorized access to a wireless network."
 category: "input-validation"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - ics

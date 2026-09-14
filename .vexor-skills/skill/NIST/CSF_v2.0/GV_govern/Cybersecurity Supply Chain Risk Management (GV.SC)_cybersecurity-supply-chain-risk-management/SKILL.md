@@ -3,7 +3,7 @@ name: "Cybersecurity Supply Chain Risk Management (GV.SC)_cybersecurity-supply-c
 description: "Cyber supply chain risk management processes are identified, established, managed, monitored, and improved by organizational stakeholders"
 category: "configuration"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

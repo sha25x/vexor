@@ -8,7 +8,7 @@ Generates professional penetration test reports in multiple formats:
 - HTML - Web viewable report
 - Executive Summary - High-level overview
 
-Similar to ***REMOVED*** reporting with:
+Similar to Vexor reporting with:
 - Vulnerability details with severity
 - Proof of Concept (PoC) code
 - Exploit examples
@@ -23,6 +23,8 @@ from pathlib import Path
 from datetime import datetime
 from typing import Optional, List, Dict, Any
 from dataclasses import dataclass, field, asdict, replace
+import logging
+log = logging.getLogger("vexor.reporter")
 
 try:
     from .models import CWE_MAP, Severity, Vulnerability
@@ -203,7 +205,7 @@ def is_safe_url(url):
         vulnerabilities: List[Vulnerability],
         recon_data: Optional[Dict[str, Any]] = None,
         agents_data: Optional[List[Dict[str, Any]]] = None,
-        session_data: Optional[Dict[str, Any]] = None
+        _session_data: Optional[Dict[str, Any]] = None  # ponytail: reserved for future use
     ) -> PentestReport:
         """Create a PentestReport from canonical vulnerability findings."""
         import uuid

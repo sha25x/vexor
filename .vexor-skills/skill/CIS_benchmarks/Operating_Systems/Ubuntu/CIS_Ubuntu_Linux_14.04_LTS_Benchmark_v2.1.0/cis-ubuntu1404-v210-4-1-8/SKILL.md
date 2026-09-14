@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 4.1.8 Ensure login and logout events are collected
 description: "Collect audit events for login and logout activity from faillog, lastlog, and tallylog"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

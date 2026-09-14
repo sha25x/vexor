@@ -3,7 +3,7 @@ name: "T1566_phishing"
 description: "Adversaries may send phishing messages to gain access to victim systems."
 category: "input-validation"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

@@ -3,7 +3,7 @@ name: cis-ubuntu1204-v110-11-2
 description: "Remove OS Information from Login Warning Banners"
 category: cis-os-hardening
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, ubuntu, 12.04, linux, banner, os-info, information-disclosure]
 cis_id: "11.2"
 cis_benchmark: "CIS Ubuntu 12.04 LTS Server Benchmark v1.1.0"

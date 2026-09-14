@@ -3,7 +3,7 @@ name: "SA-9(6)_organization-controlled-cryptographic-keys"
 description: "Maintain exclusive control of cryptographic keys for encrypted material stored or transmitted through an external system."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: "SI-14(1)_refresh-from-trusted-sources"
 description: "Obtain software and data employed during system component and service refreshes from the following trusted sources: [organization-defined]."
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

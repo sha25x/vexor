@@ -3,7 +3,7 @@ name: "SC-7(8)_route-traffic-to-authenticated-proxy-servers"
 description: "Route [organization-defined] to [organization-defined] through authenticated proxy servers at managed interfaces."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

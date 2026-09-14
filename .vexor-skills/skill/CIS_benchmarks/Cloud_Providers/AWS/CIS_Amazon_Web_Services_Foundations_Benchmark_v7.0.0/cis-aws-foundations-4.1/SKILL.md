@@ -3,7 +3,7 @@ name: cis-aws-foundations-4.1
 description: "Ensure CloudTrail is enabled in all regions"
 category: cis-logging
 version: "7.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, logging, cloudtrail, multi-region, management-events]
 cis_id: "4.1"
 cis_benchmark: "CIS AWS Foundations Benchmark v7.0.0"

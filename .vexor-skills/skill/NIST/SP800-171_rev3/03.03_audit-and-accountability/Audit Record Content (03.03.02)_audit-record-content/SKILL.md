@@ -3,7 +3,7 @@ name: "Audit Record Content (03.03.02)_audit-record-content"
 description: "Include the following content in audit records: What type of event occurred When the event occurred Where the event occurred Source of the event Outco"
 category: "information-gathering"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

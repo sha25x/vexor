@@ -3,7 +3,7 @@ name: "CP-10(4)_restore-within-time-period"
 description: "Provide the capability to restore system components within [organization-defined] from configuration-controlled and integrity-protected information re"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: "SC-7(13)_isolation-of-security-tools-mechanisms-and-support-component"
 description: "Isolate [organization-defined] from other internal system components by implementing physically separate subnetworks with managed interfaces to other "
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

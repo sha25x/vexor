@@ -3,7 +3,7 @@ name: cis-docker-v170-4.7
 description: "Ensure update instructions are not used alone in Dockerfiles"
 category: cis-docker
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, docker, images, configuration, caching]
 cis_id: "4.7"
 cis_benchmark: "CIS Docker Benchmark v1.7.0"

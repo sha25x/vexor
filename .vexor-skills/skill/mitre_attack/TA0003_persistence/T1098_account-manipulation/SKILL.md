@@ -3,7 +3,7 @@ name: "T1098_account-manipulation"
 description: "Adversaries may manipulate accounts to maintain and/or elevate access to victim systems."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

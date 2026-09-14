@@ -3,7 +3,7 @@ name: "PE-19(1)_national-emissions-policies-and-procedures"
 description: "Protect system components, associated data communications, and networks in accordance with national Emissions Security policies and procedures based o"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

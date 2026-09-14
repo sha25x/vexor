@@ -3,7 +3,7 @@ name: cis-gcp-cos-5.2.1
 description: "Ensure password creation requirements are configured"
 category: cis-gcp-cos
 version: "1.2.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gcp, container-optimized-os, pam, password-policy, password-complexity]
 cis_id: "5.2.1"
 cis_benchmark: "CIS Google Container-Optimized OS Benchmark v1.2.0"

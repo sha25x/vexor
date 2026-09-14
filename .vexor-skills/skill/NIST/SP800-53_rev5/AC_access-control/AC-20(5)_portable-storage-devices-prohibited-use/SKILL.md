@@ -3,7 +3,7 @@ name: "AC-20(5)_portable-storage-devices-prohibited-use"
 description: "Prohibit the use of organization-controlled portable storage devices by authorized individuals on external systems."
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

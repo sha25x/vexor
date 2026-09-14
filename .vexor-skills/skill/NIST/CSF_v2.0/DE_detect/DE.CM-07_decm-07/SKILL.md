@@ -3,7 +3,7 @@ name: "DE.CM-07_decm-07"
 description: "Monitoring for unauthorized personnel, connections, devices, and software is performed"
 category: "information-gathering"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

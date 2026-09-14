@@ -3,7 +3,7 @@ name: "IA-5(18)_password-managers"
 description: "Employ [organization-defined] to generate and manage passwords;"
 category: "authentication"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

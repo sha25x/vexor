@@ -3,7 +3,7 @@ name: "SR-4(1)_identity"
 description: "Establish and maintain unique identification of the following supply chain elements, processes, and personnel associated with the identified system an"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

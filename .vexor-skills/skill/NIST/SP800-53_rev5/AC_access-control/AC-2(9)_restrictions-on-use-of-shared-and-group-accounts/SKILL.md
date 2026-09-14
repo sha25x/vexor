@@ -3,7 +3,7 @@ name: "AC-2(9)_restrictions-on-use-of-shared-and-group-accounts"
 description: "Only permit the use of shared and group accounts that meet [organization-defined]."
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

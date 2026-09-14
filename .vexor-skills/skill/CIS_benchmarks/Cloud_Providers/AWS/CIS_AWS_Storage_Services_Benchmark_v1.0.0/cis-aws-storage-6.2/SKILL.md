@@ -3,7 +3,7 @@ name: cis-aws-storage-6.2
 description: "Ensure AWS Disaster Recovery Configuration"
 category: cis-storage-services
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, storage, edr, disaster-recovery, network, architecture, vpc, replication]
 cis_id: "6.2"
 cis_benchmark: "CIS AWS Storage Services Benchmark v1.0.0"

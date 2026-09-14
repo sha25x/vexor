@@ -3,7 +3,7 @@ name: cis-azure-database-6.4
 description: "Ensure Private Endpoints Are Used for Azure Database for PostgreSQL"
 category: cis-azure-database
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, postgresql, database]
 cis_id: "6.4"
 cis_benchmark: "CIS Microsoft Azure Database Services Benchmark v2.0.0"

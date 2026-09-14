@@ -3,7 +3,7 @@ name: "DE.CM-03_decm-03"
 description: "Personnel activity and technology usage are monitored to find potentially adverse events"
 category: "information-gathering"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

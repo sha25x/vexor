@@ -3,7 +3,7 @@ name: "T1127_trusted-developer-utilities-proxy-execution"
 description: "Adversaries may take advantage of trusted developer utilities to proxy execution of malicious payloads."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

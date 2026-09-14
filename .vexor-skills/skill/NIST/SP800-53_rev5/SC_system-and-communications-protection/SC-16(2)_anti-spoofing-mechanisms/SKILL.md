@@ -3,7 +3,7 @@ name: "SC-16(2)_anti-spoofing-mechanisms"
 description: "Implement anti-spoofing mechanisms to prevent adversaries from falsifying the security attributes indicating the successful application of the securit"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

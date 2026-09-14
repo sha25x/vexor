@@ -3,7 +3,7 @@ name: cis-cassandra40-v130-3.2
 description: "Ensure that the default password is changed for the cassandra role"
 category: cis-cassandra
 version: "1.3.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, cassandra, access-control, passwords]
 cis_id: "3.2"
 cis_benchmark: "CIS Apache Cassandra 4.0 Benchmark v1.3.0"

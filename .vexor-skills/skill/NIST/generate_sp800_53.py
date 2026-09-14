@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-NIST SP 800-53 Rev 5 SKILL.md Generator for ***REMOVED***
+NIST SP 800-53 Rev 5 SKILL.md Generator for Vexor
 Reads OSCAL JSON catalog and generates skill files organized by control family.
 
 Follows SKILL_GUIDE.md conventions:
@@ -245,7 +245,7 @@ name: "{dir_name}"
 description: "{description}"
 category: "{category}"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
 {tags_yaml}
 tech_stack:

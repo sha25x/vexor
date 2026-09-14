@@ -3,7 +3,7 @@ name: "T1593.001_social-media"
 description: "Adversaries may search social media for information about victims that can be used during targeting."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

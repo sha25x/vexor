@@ -3,7 +3,7 @@ name: "Media Storage (03.08.01)_media-storage"
 description: "Media Storage"
 category: "configuration"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

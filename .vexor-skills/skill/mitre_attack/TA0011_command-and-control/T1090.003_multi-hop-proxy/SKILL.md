@@ -3,7 +3,7 @@ name: "T1090.003_multi-hop-proxy"
 description: "Adversaries may chain together multiple proxies to disguise the source of malicious traffic."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

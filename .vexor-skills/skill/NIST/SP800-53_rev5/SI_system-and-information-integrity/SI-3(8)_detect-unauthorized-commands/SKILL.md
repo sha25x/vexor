@@ -3,7 +3,7 @@ name: "SI-3(8)_detect-unauthorized-commands"
 description: "Detect the following unauthorized operating system commands through the kernel application programming interface on [organization-defined]: [organi..."
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

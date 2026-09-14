@@ -3,7 +3,7 @@ name: cis-tomcat9-v120-10.4
 description: "Force SSL when accessing the manager application via HTTP (Manual)"
 category: cis-tomcat
 version: "1.2.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, tomcat, linux, java, configuration, ssl, manager, security]
 cis_id: "10.4"
 cis_benchmark: "CIS Apache Tomcat 9 Benchmark v1.2.0"

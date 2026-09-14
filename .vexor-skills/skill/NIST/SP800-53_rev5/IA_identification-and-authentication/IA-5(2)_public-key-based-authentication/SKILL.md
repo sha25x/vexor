@@ -3,7 +3,7 @@ name: "IA-5(2)_public-key-based-authentication"
 description: "For public key-based authentication: Enforce authorized access to the corresponding private key; and Map the authenticated identity to the account of "
 category: "authentication"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

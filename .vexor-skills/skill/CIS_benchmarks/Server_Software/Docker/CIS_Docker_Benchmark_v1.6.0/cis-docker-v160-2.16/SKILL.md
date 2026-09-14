@@ -3,7 +3,7 @@ name: cis-docker-v160-2.16
 description: "Ensure Userland Proxy is Disabled"
 category: cis-docker
 version: "1.6.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, docker, daemon, userland-proxy, networking]
 cis_id: "2.16"
 cis_benchmark: "CIS Docker Benchmark v1.6.0"

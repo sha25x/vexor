@@ -3,7 +3,7 @@ name: cis-docker-v170-2.9
 description: "Enable user namespace support"
 category: cis-docker
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, docker, daemon, configuration, userns, namespace, privilege]
 cis_id: "2.9"
 cis_benchmark: "CIS Docker Benchmark v1.7.0"

@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 5.2.7 Ensure SSH HostbasedAuthentication is disabl
 description: "Verify SSH HostbasedAuthentication is disabled to prevent host-based trust authentication"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

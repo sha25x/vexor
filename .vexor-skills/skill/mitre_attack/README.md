@@ -109,5 +109,5 @@ python3 generate_skills.py /tmp/attack-stix-data/enterprise-attack/enterprise-at
 
 ## Contact
 
-- ***REMOVED***: ***REMOVED***
+- Vexor: vexor.io
 - MITRE ATT&CK: attack.mitre.org

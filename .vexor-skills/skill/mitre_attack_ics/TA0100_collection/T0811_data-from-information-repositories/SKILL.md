@@ -3,7 +3,7 @@ name: "T0811_data-from-information-repositories"
 description: "Adversaries may target and collect data from information repositories."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - ics

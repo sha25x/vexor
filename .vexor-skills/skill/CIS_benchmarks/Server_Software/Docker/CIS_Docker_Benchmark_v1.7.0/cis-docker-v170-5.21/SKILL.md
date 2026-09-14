@@ -3,7 +3,7 @@ name: cis-docker-v170-5.21
 description: "Ensure that the host's UTS namespace is not shared"
 category: cis-docker
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, docker, runtime, namespace, uts]
 cis_id: "5.21"
 cis_benchmark: "CIS Docker Benchmark v1.7.0"

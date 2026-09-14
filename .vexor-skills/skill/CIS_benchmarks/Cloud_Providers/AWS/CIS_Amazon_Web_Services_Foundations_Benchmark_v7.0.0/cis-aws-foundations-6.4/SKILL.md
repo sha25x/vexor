@@ -3,7 +3,7 @@ name: cis-aws-foundations-6.4
 description: "Ensure no security groups allow ingress from ::/0 to remote server administration ports"
 category: cis-networking
 version: "7.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, networking, security-groups, vpc, ssh, rdp, ipv6]
 cis_id: "6.4"
 cis_benchmark: "CIS AWS Foundations Benchmark v7.0.0"

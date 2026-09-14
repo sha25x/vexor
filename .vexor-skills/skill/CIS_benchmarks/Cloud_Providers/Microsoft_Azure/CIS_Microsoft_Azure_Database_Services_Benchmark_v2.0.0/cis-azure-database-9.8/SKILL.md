@@ -3,7 +3,7 @@ name: cis-azure-database-9.8
 description: "Ensure 'Minimum TLS Version' is set to 'TLS 1.2' or higher"
 category: cis-azure-database
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, sql-database, sql-server]
 cis_id: "9.8"
 cis_benchmark: "CIS Microsoft Azure Database Services Benchmark v2.0.0"

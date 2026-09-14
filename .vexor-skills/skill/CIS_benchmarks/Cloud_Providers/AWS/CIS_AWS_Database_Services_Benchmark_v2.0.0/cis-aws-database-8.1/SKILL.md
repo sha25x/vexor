@@ -3,7 +3,7 @@ name: cis-aws-database-8.1
 description: "Ensure Keyspace Security is Configured"
 category: cis-database
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, database, keyspaces, cassandra, security-configuration]
 cis_id: "8.1"
 cis_benchmark: "CIS AWS Database Services Benchmark v2.0.0"

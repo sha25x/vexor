@@ -3,7 +3,7 @@ name: "T1559.002_dynamic-data-exchange"
 description: "Adversaries may use Windows Dynamic Data Exchange (DDE) to execute arbitrary commands."
 category: "input-validation"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

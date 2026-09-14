@@ -3,7 +3,7 @@ name: cis-gke-v190-5.10.2
 description: "Ensure that Alpha clusters are not used for production workloads (Automated)"
 category: cis-gke
 version: "1.9.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gke, kubernetes, gcp, cluster-config, alpha-cluster, production, sla]
 cis_id: "5.10.2"
 cis_benchmark: "CIS Google Kubernetes Engine (GKE) Benchmark v1.9.0"

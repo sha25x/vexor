@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 5.2.8 Ensure SSH root login is disabled"
 description: "Verify SSH PermitRootLogin is set to no to prevent direct root login over SSH"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

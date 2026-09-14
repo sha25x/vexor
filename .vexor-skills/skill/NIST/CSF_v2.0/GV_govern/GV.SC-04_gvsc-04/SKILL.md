@@ -3,7 +3,7 @@ name: "GV.SC-04_gvsc-04"
 description: "Suppliers are known and prioritized by criticality"
 category: "configuration"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

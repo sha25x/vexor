@@ -3,7 +3,7 @@ name: "T1564.011_ignore-process-interrupts"
 description: "Adversaries may evade defensive mechanisms by executing commands that hide from process interrupt signals."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

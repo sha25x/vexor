@@ -3,7 +3,7 @@ name: "SI-12(3)_information-disposal"
 description: "Use the following techniques to dispose of, destroy, or erase information following the retention period: [organization-defined]."
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

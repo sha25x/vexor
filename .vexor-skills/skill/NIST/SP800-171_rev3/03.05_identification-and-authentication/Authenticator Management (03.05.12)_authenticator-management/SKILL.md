@@ -3,7 +3,7 @@ name: "Authenticator Management (03.05.12)_authenticator-management"
 description: "Verify the identity of the individual, group, role, service, or device receiving the authenticator as part of the initial authenticator distribution."
 category: "authentication"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

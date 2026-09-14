@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 1.1.16 Ensure noexec option set on /run/shm partit
 description: "Ensure noexec option is set on /run/shm partition to prevent executable binaries"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

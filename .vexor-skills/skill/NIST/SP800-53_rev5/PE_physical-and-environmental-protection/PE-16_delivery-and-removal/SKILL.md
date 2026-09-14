@@ -3,7 +3,7 @@ name: "PE-16_delivery-and-removal"
 description: "Authorize and control [organization-defined] entering and exiting the facility;"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

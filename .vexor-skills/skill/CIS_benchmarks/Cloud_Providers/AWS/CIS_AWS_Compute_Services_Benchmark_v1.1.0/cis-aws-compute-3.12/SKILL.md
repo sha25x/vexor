@@ -3,7 +3,7 @@ name: cis-aws-compute-3.12
 description: "Ensure Amazon ECS task definitions are tagged"
 category: cis-compute
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, compute, ecs, containers, task-definitions, tagging, asset-management, compliance]
 cis_id: "3.12"
 cis_benchmark: "CIS AWS Compute Services Benchmark v1.1.0"

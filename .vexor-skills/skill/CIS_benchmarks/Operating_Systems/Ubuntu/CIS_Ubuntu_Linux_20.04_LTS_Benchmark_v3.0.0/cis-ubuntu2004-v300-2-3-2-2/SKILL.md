@@ -3,7 +3,7 @@ name: cis-ubuntu2004-v300-2-3-2-2
 description: "Ensure systemd-timesyncd is enabled and running"
 category: cis-networking
 version: "3.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, ubuntu, linux, ubuntu-20.04, time-sync, systemd-timesyncd]
 cis_id: "2.3.2.2"
 cis_benchmark: "CIS Ubuntu Linux 20.04 LTS Benchmark v3.0.0"

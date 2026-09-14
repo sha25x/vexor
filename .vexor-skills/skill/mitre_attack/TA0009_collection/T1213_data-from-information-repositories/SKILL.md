@@ -3,7 +3,7 @@ name: "T1213_data-from-information-repositories"
 description: "Adversaries may leverage information repositories to mine valuable information."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

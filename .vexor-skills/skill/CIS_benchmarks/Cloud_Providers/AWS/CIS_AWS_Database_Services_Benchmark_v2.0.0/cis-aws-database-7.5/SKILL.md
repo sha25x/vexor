@@ -3,7 +3,7 @@ name: cis-aws-database-7.5
 description: "Ensure to Implement Access Control and Authentication"
 category: cis-database
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, database, documentdb, authentication, iam, access-control, users]
 cis_id: "7.5"
 cis_benchmark: "CIS AWS Database Services Benchmark v2.0.0"

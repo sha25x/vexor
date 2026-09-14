@@ -3,7 +3,7 @@ name: cis-aws-euc-3.1
 description: "Ensure User Access Logging is enabled"
 category: cis-end-user-compute
 version: "1.2.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, end-user-compute, workspaces-web, logging, audit]
 cis_id: "3.1"
 cis_benchmark: "CIS AWS End User Compute Services Benchmark v1.2.0"

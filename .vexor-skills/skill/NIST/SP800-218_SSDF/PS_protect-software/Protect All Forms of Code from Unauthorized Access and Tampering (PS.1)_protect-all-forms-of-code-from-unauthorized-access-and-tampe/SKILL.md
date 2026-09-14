@@ -3,7 +3,7 @@ name: "Protect All Forms of Code from Unauthorized Access and Tampering (PS.1)_p
 description: "Help prevent unauthorized changes to code, both inadvertent and intentional, which could circumvent or negate the intended security characteristics..."
 category: "authorization"
 version: "1.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-218

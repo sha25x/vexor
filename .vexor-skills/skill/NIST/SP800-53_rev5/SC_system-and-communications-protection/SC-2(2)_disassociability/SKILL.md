@@ -3,7 +3,7 @@ name: "SC-2(2)_disassociability"
 description: "Store state information from applications and software separately."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

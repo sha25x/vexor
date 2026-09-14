@@ -3,7 +3,7 @@ name: "T0881_service-stop"
 description: "Adversaries may stop or disable services on a system to render those services unavailable to legitimate users."
 category: "business-logic"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - ics

@@ -66,5 +66,5 @@ Example: `cis-bind9-v301-1-1/SKILL.md` for control 1.1
 
 ## Contact
 
-- ***REMOVED***: ***REMOVED***
+- Vexor: vexor.io
 - CIS Benchmarks: cisecurity.org

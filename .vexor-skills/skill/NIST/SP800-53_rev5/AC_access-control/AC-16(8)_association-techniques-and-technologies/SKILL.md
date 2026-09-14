@@ -3,7 +3,7 @@ name: "AC-16(8)_association-techniques-and-technologies"
 description: "Implement [organization-defined] in associating security and privacy attributes to information."
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

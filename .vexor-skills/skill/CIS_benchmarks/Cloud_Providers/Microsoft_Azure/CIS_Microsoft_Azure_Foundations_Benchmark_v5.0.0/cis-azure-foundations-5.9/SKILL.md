@@ -3,7 +3,7 @@ name: cis-azure-foundations-5.9
 description: "Ensure 'Number of days before users are asked to re-confirm their authentication information' is not set to '0'"
 category: cis-azure-foundations
 version: "5.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, identity, authentication, password-reset, registration]
 cis_id: "5.9"
 cis_benchmark: "CIS Microsoft Azure Foundations Benchmark v5.0.0"

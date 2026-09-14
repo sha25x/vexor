@@ -3,7 +3,7 @@ name: "SR-6(1)_testing-and-analysis"
 description: "Employ [organization-defined] of the following supply chain elements, processes, and actors associated with the system, system component, or system se"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

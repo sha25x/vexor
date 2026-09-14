@@ -3,7 +3,7 @@ name: "T1218.002_control-panel"
 description: "Adversaries may abuse control.exe to proxy execution of malicious payloads."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

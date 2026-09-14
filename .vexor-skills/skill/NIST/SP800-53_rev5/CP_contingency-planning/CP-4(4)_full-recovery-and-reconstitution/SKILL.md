@@ -3,7 +3,7 @@ name: "CP-4(4)_full-recovery-and-reconstitution"
 description: "Include a full recovery and reconstitution of the system to a known state as part of contingency plan testing."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

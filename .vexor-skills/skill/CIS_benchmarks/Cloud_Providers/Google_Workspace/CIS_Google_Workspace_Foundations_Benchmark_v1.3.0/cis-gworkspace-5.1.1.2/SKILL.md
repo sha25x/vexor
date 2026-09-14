@@ -3,7 +3,7 @@ name: cis-gworkspace-5.1.1.2
 description: "Ensure the Security Report is reviewed regularly for anomalies"
 category: cis-gworkspace
 version: "1.3.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gcp, google-workspace, reporting, security-report, anomalies, monitoring]
 cis_id: "5.1.1.2"
 cis_benchmark: "CIS Google Workspace Foundations Benchmark v1.3.0"

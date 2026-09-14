@@ -3,7 +3,7 @@ name: "SI-4(10)_visibility-of-encrypted-communications"
 description: "Make provisions so that [organization-defined] is visible to [organization-defined]."
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

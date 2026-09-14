@@ -3,7 +3,7 @@ name: cis-aws-euc-4.5
 description: "Ensure new users can only be invited from allowed domains"
 category: cis-end-user-compute
 version: "1.2.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, end-user-compute, workdocs, access-control, domain-restriction]
 cis_id: "4.5"
 cis_benchmark: "CIS AWS End User Compute Services Benchmark v1.2.0"

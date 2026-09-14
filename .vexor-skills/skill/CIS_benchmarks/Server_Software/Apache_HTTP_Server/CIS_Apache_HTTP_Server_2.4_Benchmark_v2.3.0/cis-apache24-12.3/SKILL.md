@@ -3,7 +3,7 @@ name: cis-apache24-12.3
 description: "Ensure Apache AppArmor Profile is in Enforce Mode"
 category: cis-apache
 version: "2.3.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, apache, linux, apparmor, hardening]
 cis_id: "12.3"
 cis_benchmark: "CIS Apache HTTP Server 2.4 Benchmark v2.3.0"

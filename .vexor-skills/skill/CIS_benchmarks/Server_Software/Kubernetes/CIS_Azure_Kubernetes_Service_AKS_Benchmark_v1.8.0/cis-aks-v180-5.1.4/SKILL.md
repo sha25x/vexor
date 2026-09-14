@@ -3,7 +3,7 @@ name: cis-aks-v180-5.1.4
 description: "Minimize Container Registries to only those approved (Manual)"
 category: cis-aks
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aks, kubernetes, azure, acr, container-registry, allowlisting, supply-chain]
 cis_id: "5.1.4"
 cis_benchmark: "CIS Azure Kubernetes Service (AKS) Benchmark v1.8.0"

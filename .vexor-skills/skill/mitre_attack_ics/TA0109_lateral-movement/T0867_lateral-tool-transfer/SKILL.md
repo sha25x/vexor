@@ -3,7 +3,7 @@ name: "T0867_lateral-tool-transfer"
 description: "Adversaries may transfer tools or other files from one system to another to stage adversary tools or other files over the course of an operation."
 category: "authorization"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - ics

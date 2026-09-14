@@ -3,7 +3,7 @@ name: "Data Security (PR.DS)_data-security"
 description: "Data are managed consistent with the organization's risk strategy to protect the confidentiality, integrity, and availability of information"
 category: "authorization"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

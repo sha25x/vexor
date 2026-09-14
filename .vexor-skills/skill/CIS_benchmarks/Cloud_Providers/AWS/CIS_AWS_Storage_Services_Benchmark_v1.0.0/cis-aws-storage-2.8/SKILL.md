@@ -3,7 +3,7 @@ name: cis-aws-storage-2.8
 description: "Ensure the Creation of IAM Groups"
 category: cis-storage-services
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, storage, iam, iam-group, rbac, access-management]
 cis_id: "2.8"
 cis_benchmark: "CIS AWS Storage Services Benchmark v1.0.0"

@@ -3,7 +3,7 @@ name: "IA-1_policy-and-procedures"
 description: "Develop, document, and disseminate to [organization-defined]: [organization-defined] identification and authentication policy that: Procedures to faci"
 category: "authentication"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

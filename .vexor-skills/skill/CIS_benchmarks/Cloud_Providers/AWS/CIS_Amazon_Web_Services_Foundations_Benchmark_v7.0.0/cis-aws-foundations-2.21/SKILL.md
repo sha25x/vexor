@@ -3,7 +3,7 @@ name: cis-aws-foundations-2.21
 description: 'Ensure AWS resource policies do not allow unrestricted access using "Principal": "*"'
 category: cis-iam
 version: "7.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, iam, resource-policies, principal-wildcard, s3, sqs, sns, lambda, least-privilege]
 cis_id: "2.21"
 cis_benchmark: "CIS AWS Foundations Benchmark v7.0.0"

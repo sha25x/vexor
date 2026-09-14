@@ -3,7 +3,7 @@ name: "T1120_peripheral-device-discovery"
 description: "Adversaries may attempt to gather information about attached peripheral devices and components connected to a computer system."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

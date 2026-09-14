@@ -3,7 +3,7 @@ name: "T1497.002_user-activity-based-checks"
 description: "Adversaries may employ various user activity checks to detect and avoid virtualization and analysis environments."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

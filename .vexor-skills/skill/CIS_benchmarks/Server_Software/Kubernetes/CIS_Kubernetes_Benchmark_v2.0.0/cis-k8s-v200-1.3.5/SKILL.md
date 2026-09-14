@@ -3,7 +3,7 @@ name: cis-k8s-v200-1.3.5
 description: "Ensure that the --root-ca-file argument is set as appropriate (Automated)"
 category: cis-k8s
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, control-plane, controller-manager]
 cis_id: "1.3.5"
 cis_benchmark: "CIS Kubernetes Benchmark v2.0.0"

@@ -3,7 +3,7 @@ name: "SA-12(12)_inter-organizational-agreements"
 description: "Inter-organizational Agreements"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

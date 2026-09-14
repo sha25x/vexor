@@ -3,7 +3,7 @@ name: "AU-16(1)_identity-preservation"
 description: "Preserve the identity of individuals in cross-organizational audit trails."
 category: "information-gathering"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

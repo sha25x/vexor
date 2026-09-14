@@ -3,7 +3,7 @@ name: cis-docker-5.15
 description: "Ensure that the 'on-failure' container restart policy is set to '5'"
 category: cis-docker
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, docker, linux, containers, runtime, restart-policy, security]
 cis_id: "5.15"
 cis_benchmark: "CIS Docker Benchmark v1.8.0"

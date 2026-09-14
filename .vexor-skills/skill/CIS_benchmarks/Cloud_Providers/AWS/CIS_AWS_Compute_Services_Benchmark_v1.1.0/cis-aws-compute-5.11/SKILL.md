@@ -3,7 +3,7 @@ name: cis-aws-compute-5.11
 description: "Ensure your Windows Server based lightsail instances are updated with the latest security patches"
 category: cis-compute
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, compute, lightsail, windows, patching, security-updates, windows-update]
 cis_id: "5.11"
 cis_benchmark: "CIS AWS Compute Services Benchmark v1.1.0"

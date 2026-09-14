@@ -3,7 +3,7 @@ name: cis-tomcat8-v100-2.6
 description: "Turn off TRACE"
 category: cis-tomcat
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, tomcat, tomcat-8, hardening, http-methods, trace]
 cis_id: "2.6"
 cis_benchmark: "CIS Apache Tomcat 8 Benchmark v1.0.0"

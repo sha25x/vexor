@@ -3,7 +3,7 @@ name: "SC-13(4)_digital-signatures"
 description: "Digital Signatures"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: "SA-11(3)_independent-verification-of-assessment-plans-and-evidence"
 description: "Require an independent agent satisfying [organization-defined] to verify the correct implementation of the developer security and privacy assessmen..."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: cis-k8s-v1110-4.2.5
 description: "Ensure that the --streaming-connection-idle-timeout argument is not set to 0 (Manual)"
 category: cis-k8s
 version: "1.11.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, worker-node, kubelet, streaming-connection-idle-timeout, dos-prevention]
 cis_id: "4.2.5"
 cis_benchmark: "CIS Kubernetes Benchmark v1.11.0"

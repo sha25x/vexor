@@ -3,7 +3,7 @@ name: "T1137.005_outlook-rules"
 description: "Adversaries may abuse Microsoft Outlook rules to obtain persistence on a compromised system."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

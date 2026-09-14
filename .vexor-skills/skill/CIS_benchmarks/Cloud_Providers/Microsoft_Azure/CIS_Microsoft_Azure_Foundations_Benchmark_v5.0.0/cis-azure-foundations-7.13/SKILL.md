@@ -3,7 +3,7 @@ name: cis-azure-foundations-7.13
 description: "Ensure 'HTTP2' is set to 'Enabled' on Azure Application Gateway"
 category: cis-azure-foundations
 version: "5.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, networking, application-gateway]
 cis_id: "7.13"
 cis_benchmark: "CIS Microsoft Azure Foundations Benchmark v5.0.0"

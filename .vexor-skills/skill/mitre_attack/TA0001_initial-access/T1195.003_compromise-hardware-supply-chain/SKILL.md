@@ -3,7 +3,7 @@ name: "T1195.003_compromise-hardware-supply-chain"
 description: "Adversaries may manipulate hardware components in products prior to receipt by a final consumer for the purpose of data or system compromise."
 category: "input-validation"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

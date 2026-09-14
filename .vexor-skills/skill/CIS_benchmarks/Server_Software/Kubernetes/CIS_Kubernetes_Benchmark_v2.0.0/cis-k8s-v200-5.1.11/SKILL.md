@@ -3,7 +3,7 @@ name: cis-k8s-v200-5.1.11
 description: "Minimize access to the approval sub-resource of certificatesigningrequests objects (Manual)"
 category: cis-k8s
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, policies, rbac, service-accounts, certificate-signing, csr-approval, privilege-escalation]
 cis_id: "5.1.11"
 cis_benchmark: "CIS Kubernetes Benchmark v2.0.0"

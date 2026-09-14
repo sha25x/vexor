@@ -3,7 +3,7 @@ name: "PR.IP-10_prip-10"
 description: "Response and recovery plans are tested"
 category: "authorization"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

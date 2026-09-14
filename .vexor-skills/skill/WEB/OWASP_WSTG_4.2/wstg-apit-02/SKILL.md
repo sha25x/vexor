@@ -4,7 +4,7 @@ description: "Testing for Broken Object Level Authorization (BOLA)"
 category: api-testing
 owasp_id: WSTG-APIT-02
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [api, rest, graphql, soap, wstg, apit]
 tech_stack: []
 cwe_ids: [CWE-200]

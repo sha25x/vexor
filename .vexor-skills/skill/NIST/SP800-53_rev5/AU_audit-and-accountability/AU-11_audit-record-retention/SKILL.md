@@ -3,7 +3,7 @@ name: "AU-11_audit-record-retention"
 description: "Retain audit records for [organization-defined] to provide support for after-the-fact investigations of incidents and to meet regulatory and organizat"
 category: "information-gathering"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

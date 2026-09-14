@@ -3,7 +3,7 @@ name: "IA-4(9)_attribute-maintenance-and-protection"
 description: "Maintain the attributes for each uniquely identified individual, device, or service in [organization-defined]."
 category: "authentication"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: "SA-21(1)_validation-of-screening"
 description: "Validation of Screening"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

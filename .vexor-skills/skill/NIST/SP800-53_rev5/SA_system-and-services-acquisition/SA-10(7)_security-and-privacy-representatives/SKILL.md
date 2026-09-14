@@ -3,7 +3,7 @@ name: "SA-10(7)_security-and-privacy-representatives"
 description: "Require [organization-defined] to be included in the [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

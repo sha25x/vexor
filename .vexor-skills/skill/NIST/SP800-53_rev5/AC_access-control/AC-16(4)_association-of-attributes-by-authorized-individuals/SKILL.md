@@ -3,7 +3,7 @@ name: "AC-16(4)_association-of-attributes-by-authorized-individuals"
 description: "Provide the capability to associate [organization-defined] with [organization-defined] by authorized individuals (or processes acting on behalf of ind"
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

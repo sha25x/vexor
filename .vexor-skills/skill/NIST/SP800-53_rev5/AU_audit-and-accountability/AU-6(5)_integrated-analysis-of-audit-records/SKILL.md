@@ -3,7 +3,7 @@ name: "AU-6(5)_integrated-analysis-of-audit-records"
 description: "Integrate analysis of audit records with analysis of [organization-defined] to further enhance the ability to identify inappropriate or unusual activi"
 category: "information-gathering"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

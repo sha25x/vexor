@@ -3,7 +3,7 @@ name: "T1595.003_wordlist-scanning"
 description: "Adversaries may iteratively probe infrastructure using brute-forcing and crawling techniques."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

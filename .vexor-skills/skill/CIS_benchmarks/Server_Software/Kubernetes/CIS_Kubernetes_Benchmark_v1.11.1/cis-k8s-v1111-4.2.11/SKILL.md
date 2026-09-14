@@ -3,7 +3,7 @@ name: cis-k8s-v1111-4.2.11
 description: "Verify that the RotateKubeletServerCertificate argument is set to true (Manual)"
 category: cis-k8s
 version: "1.11.1"
-author: ***REMOVED***
+author: vexor-official
 tags:
   [
     cis,

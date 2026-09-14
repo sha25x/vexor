@@ -3,7 +3,7 @@ name: "SI-12(2)_minimize-personally-identifiable-information-in-testing-trai"
 description: "Use the following techniques to minimize the use of personally identifiable information for research, testing, or training: [organization-defined]."
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

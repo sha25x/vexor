@@ -3,7 +3,7 @@ name: cis-ubuntu1804-v220-2-2-6
 description: "Ensure NFS is not installed"
 category: cis-networking
 version: "2.2.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, ubuntu, linux, ubuntu-18.04, services, nfs]
 cis_id: "2.2.6"
 cis_benchmark: "CIS Ubuntu Linux 18.04 LTS Benchmark v2.2.0"

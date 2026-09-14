@@ -3,7 +3,7 @@ name: cis-eks-v160-4.4.2
 description: "Consider external secret storage (Manual)"
 category: cis-eks
 version: "1.6.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, eks, kubernetes, aws, secrets, external-secrets, vault, secrets-manager]
 cis_id: "4.4.2"
 cis_benchmark: "CIS Amazon Elastic Kubernetes Service (EKS) Benchmark v1.6.0"

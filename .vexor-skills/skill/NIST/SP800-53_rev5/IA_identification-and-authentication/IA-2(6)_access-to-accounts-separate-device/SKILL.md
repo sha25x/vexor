@@ -3,7 +3,7 @@ name: "IA-2(6)_access-to-accounts-separate-device"
 description: "Implement multi-factor authentication for [organization-defined] access to [organization-defined] such that: One of the factors is provided by a devic"
 category: "authentication"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: "SA-8(22)_accountability-and-traceability"
 description: "Implement the security design principle of accountability and traceability in [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

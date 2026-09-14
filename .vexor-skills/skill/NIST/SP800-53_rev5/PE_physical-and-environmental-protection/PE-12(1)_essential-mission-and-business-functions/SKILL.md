@@ -3,7 +3,7 @@ name: "PE-12(1)_essential-mission-and-business-functions"
 description: "Provide emergency lighting for all areas within the facility supporting essential mission and business functions."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

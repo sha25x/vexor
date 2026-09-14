@@ -3,7 +3,7 @@ name: "T1588.006_vulnerabilities"
 description: "Adversaries may acquire information about vulnerabilities that can be used during targeting."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

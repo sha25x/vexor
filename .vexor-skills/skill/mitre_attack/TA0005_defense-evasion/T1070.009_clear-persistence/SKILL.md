@@ -3,7 +3,7 @@ name: "T1070.009_clear-persistence"
 description: "Adversaries may clear artifacts associated with previously established persistence on a host system to remove evidence of their activity."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

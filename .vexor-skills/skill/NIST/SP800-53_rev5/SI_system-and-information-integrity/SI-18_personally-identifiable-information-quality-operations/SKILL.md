@@ -3,7 +3,7 @@ name: "SI-18_personally-identifiable-information-quality-operations"
 description: "Check the accuracy, relevance, timeliness, and completeness of personally identifiable information across the information life cycle [organization-..."
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

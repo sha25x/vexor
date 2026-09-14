@@ -3,7 +3,7 @@ name: cis-k8s-v1110-5.2.11
 description: "Minimize the admission of Windows HostProcess Containers (Manual)"
 category: cis-k8s
 version: "1.11.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, policies, pod-security, windows-hostprocess]
 cis_id: "5.2.11"
 cis_benchmark: "CIS Kubernetes Benchmark v1.11.0"

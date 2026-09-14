@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 4.1.18 Ensure the audit configuration is immutable
 description: "Set audit configuration to immutable mode requiring reboot for changes"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

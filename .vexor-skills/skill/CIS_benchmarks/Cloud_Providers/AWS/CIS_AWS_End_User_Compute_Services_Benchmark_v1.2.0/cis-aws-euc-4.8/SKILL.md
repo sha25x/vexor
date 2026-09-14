@@ -3,7 +3,7 @@ name: cis-aws-euc-4.8
 description: "Ensure any user that has not accessed WorkDocs in 30 days is set to inactive"
 category: cis-end-user-compute
 version: "1.2.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, end-user-compute, workdocs, user-management, account-lifecycle]
 cis_id: "4.8"
 cis_benchmark: "CIS AWS End User Compute Services Benchmark v1.2.0"

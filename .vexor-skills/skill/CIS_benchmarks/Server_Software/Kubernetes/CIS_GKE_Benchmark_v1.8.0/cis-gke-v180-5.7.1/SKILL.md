@@ -3,7 +3,7 @@ name: cis-gke-v180-5.7.1
 description: "Ensure Logging and Cloud Monitoring is Enabled (Automated)"
 category: cis-gke
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gke, kubernetes, gcp, logging, cloud-monitoring, stackdriver, auditd]
 cis_id: "5.7.1"
 cis_benchmark: "CIS Google Kubernetes Engine (GKE) Benchmark v1.8.0"

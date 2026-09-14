@@ -3,7 +3,7 @@ name: "PT-6(2)_exemption-rules"
 description: "Review all Privacy Act exemptions claimed for the system of records at [organization-defined] to ensure they remain appropriate and necessary in accor"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

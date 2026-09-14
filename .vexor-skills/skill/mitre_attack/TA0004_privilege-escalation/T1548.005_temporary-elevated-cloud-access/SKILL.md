@@ -3,7 +3,7 @@ name: "T1548.005_temporary-elevated-cloud-access"
 description: "Adversaries may abuse permission configurations that allow them to gain temporarily elevated access to cloud resources."
 category: "authorization"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

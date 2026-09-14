@@ -3,7 +3,7 @@ name: cis-apache24-1.3
 description: "Ensure Apache Is Installed From the Appropriate Binaries"
 category: cis-apache
 version: "2.3.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, apache, linux, planning, installation]
 cis_id: "1.3"
 cis_benchmark: "CIS Apache HTTP Server 2.4 Benchmark v2.3.0"

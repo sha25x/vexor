@@ -3,7 +3,7 @@ name: "CM-6_configuration-settings"
 description: "Establish and document configuration settings for components employed within the system that reflect the most restrictive mode consistent with oper..."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

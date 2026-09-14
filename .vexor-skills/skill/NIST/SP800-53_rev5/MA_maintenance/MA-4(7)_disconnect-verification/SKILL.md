@@ -3,7 +3,7 @@ name: "MA-4(7)_disconnect-verification"
 description: "Verify session and network connection termination after the completion of nonlocal maintenance and diagnostic sessions."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

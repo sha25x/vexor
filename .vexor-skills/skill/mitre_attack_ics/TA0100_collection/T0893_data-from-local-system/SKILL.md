@@ -3,7 +3,7 @@ name: "T0893_data-from-local-system"
 description: "Adversaries may target and collect data from local system sources, such as file systems, configuration files, or local databases."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - ics

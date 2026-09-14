@@ -3,7 +3,7 @@ name: cis-ubuntu1204-v110-7-2-3
 description: "Disable Secure ICMP Redirect Acceptance"
 category: cis-os-hardening
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, ubuntu, 12.04, linux, networking, icmp, secure-redirects, sysctl, host-router]
 cis_id: "7.2.3"
 cis_benchmark: "CIS Ubuntu 12.04 LTS Server Benchmark v1.1.0"

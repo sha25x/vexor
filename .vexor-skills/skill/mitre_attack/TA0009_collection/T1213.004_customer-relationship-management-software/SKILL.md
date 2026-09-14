@@ -3,7 +3,7 @@ name: "T1213.004_customer-relationship-management-software"
 description: "Adversaries may leverage Customer Relationship Management (CRM) software to mine valuable information."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

@@ -3,7 +3,7 @@ name: "IA-4(2)_supervisor-authorization"
 description: "Supervisor Authorization"
 category: "authentication"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

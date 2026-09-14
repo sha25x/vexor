@@ -3,7 +3,7 @@ name: cis-azure-storage-17.1.5
 description: "Ensure 'Allow storage account key access' for Azure Storage Accounts is 'Disabled'"
 category: cis-azure-storage
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, storage, storage-accounts, keys, encryption]
 cis_id: "17.1.5"
 cis_benchmark: "CIS Microsoft Azure Storage Services Benchmark v1.0.0"

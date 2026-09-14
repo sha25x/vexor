@@ -3,7 +3,7 @@ name: "Maintenance (PR.MA)_maintenance"
 description: "Maintenance"
 category: "authorization"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

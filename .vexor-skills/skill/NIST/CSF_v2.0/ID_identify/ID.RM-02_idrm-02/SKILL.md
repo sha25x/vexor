@@ -3,7 +3,7 @@ name: "ID.RM-02_idrm-02"
 description: "Organizational risk tolerance is determined and clearly expressed"
 category: "information-gathering"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

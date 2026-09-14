@@ -3,7 +3,7 @@ name: "IR-4(3)_continuity-of-operations"
 description: "Identify [organization-defined] and take the following actions in response to those incidents to ensure continuation of organizational mission and bus"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: cis-apache-3.3
 description: "Ensure the Apache User Account Is Locked"
 category: cis-apache
 version: "3.6.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, apache, linux, privileges, permissions, ownership]
 cis_id: "3.3"
 cis_benchmark: "CIS Apache HTTP Server 2.2 Benchmark v3.6.0"

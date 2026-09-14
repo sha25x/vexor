@@ -3,7 +3,7 @@ name: cis-ocp-v180-5.3.1
 description: "Ensure CNI in use supports Network Policies (Manual)"
 category: cis-openshift
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, openshift, kubernetes, redhat, policies, network-policies, cni]
 cis_id: "5.3.1"
 cis_benchmark: "CIS Red Hat OpenShift Container Platform Benchmark v1.8.0"

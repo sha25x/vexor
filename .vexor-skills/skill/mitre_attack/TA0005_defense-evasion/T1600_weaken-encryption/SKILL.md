@@ -3,7 +3,7 @@ name: "T1600_weaken-encryption"
 description: "Adversaries may compromise a network device’s encryption capability in order to bypass encryption that would otherwise protect data communications."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 4.1.7 Ensure events that modify the system's Manda
 description: "Collect audit events for modifications to SELinux/AppArmor mandatory access controls"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

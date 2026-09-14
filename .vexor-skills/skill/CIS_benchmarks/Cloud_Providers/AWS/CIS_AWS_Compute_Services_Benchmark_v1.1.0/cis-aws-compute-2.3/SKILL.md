@@ -3,7 +3,7 @@ name: cis-aws-compute-2.3
 description: "Ensure Tag Policies are Enabled"
 category: cis-compute
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, compute, ec2, tag-policies, organizations, governance]
 cis_id: "2.3"
 cis_benchmark: "CIS AWS Compute Services Benchmark v1.1.0"

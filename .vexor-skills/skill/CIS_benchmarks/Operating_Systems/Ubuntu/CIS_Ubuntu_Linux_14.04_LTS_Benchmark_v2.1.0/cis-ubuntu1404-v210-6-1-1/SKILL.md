@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 6.1.1 Audit system file permissions"
 description: "Audit system file permissions using dpkg --verify to detect unauthorized changes"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

@@ -3,7 +3,7 @@ name: "AU-8(2)_secondary-authoritative-time-source"
 description: "Secondary Authoritative Time Source"
 category: "information-gathering"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

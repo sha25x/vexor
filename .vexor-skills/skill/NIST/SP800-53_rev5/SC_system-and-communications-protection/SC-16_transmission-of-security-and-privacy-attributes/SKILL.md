@@ -3,7 +3,7 @@ name: "SC-16_transmission-of-security-and-privacy-attributes"
 description: "Associate [organization-defined] with information exchanged between systems and between system components."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

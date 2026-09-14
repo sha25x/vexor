@@ -3,7 +3,7 @@ name: "SI-7(10)_protection-of-boot-firmware"
 description: "Implement the following mechanisms to protect the integrity of boot firmware in [organization-defined]: [organization-defined]."
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

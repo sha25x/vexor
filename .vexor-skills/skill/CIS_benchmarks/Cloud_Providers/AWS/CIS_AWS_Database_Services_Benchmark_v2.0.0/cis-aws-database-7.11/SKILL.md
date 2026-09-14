@@ -3,7 +3,7 @@ name: cis-aws-database-7.11
 description: "Ensure to Conduct Security Assessments"
 category: cis-database
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, database, documentdb, security-assessment, penetration-testing, vulnerability]
 cis_id: "7.11"
 cis_benchmark: "CIS AWS Database Services Benchmark v2.0.0"

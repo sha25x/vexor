@@ -3,7 +3,7 @@ name: "T1627.001_geofencing"
 description: "Adversaries may use a device’s geographical location to limit certain malicious behaviors."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - mobile

@@ -3,7 +3,7 @@ name: "SA-10(5)_mapping-integrity-for-version-control"
 description: "Require the developer of the system, system component, or system service to maintain the integrity of the mapping between the master build data descri"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

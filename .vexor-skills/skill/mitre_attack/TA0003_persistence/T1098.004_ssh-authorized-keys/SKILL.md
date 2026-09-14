@@ -3,7 +3,7 @@ name: "T1098.004_ssh-authorized-keys"
 description: "Adversaries may modify the SSH <code>authorized_keys</code> file to maintain persistence on a victim host."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

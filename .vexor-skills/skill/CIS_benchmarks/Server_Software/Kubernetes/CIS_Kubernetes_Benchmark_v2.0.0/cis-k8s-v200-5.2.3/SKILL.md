@@ -3,7 +3,7 @@ name: cis-k8s-v200-5.2.3
 description: "Minimize the admission of containers wishing to share the host process ID namespace (Manual)"
 category: cis-k8s
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, policies, pod-security, hostpid, namespace-sharing]
 cis_id: "5.2.3"
 cis_benchmark: "CIS Kubernetes Benchmark v2.0.0"

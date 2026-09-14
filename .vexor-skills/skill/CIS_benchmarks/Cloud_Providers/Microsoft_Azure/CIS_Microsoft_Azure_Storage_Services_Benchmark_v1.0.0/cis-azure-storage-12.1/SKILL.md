@@ -3,7 +3,7 @@ name: cis-azure-storage-12.1
 description: "Ensure double encryption is used for Azure Data Box in high-security environments"
 category: cis-azure-storage
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, storage, data-box, encryption]
 cis_id: "12.1"
 cis_benchmark: "CIS Microsoft Azure Storage Services Benchmark v1.0.0"

@@ -3,7 +3,7 @@ name: "PS-2_position-risk-designation"
 description: "Assign a risk designation to all organizational positions;"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: "AC-12(2)_termination-message"
 description: "Display an explicit logout message to users indicating the termination of authenticated communications sessions."
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

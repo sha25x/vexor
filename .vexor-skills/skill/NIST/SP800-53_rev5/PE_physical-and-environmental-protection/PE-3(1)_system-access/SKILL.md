@@ -3,7 +3,7 @@ name: "PE-3(1)_system-access"
 description: "Enforce physical access authorizations to the system in addition to the physical access controls for the facility at [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: "CP-9(6)_redundant-secondary-system"
 description: "Conduct system backup by maintaining a redundant secondary system that is not collocated with the primary system and that can be activated without los"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

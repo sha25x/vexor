@@ -3,7 +3,7 @@ name: cis-azure-foundations-9.3.5
 description: "Ensure 'Allow Azure services on the trusted services list to access this storage account' is Enabled for Storage Account Access"
 category: cis-azure-foundations
 version: "5.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, storage-accounts, trusted-services, networking, firewall]
 cis_id: "9.3.5"
 cis_benchmark: "CIS Microsoft Azure Foundations Benchmark v5.0.0"

@@ -3,7 +3,7 @@ name: "AU-14(3)_remote-viewing-and-listening"
 description: "Provide and implement the capability for authorized users to remotely view and hear content related to an established user session in real time."
 category: "information-gathering"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: cis-apache24-2.8
 description: "Ensure the Info Module Is Disabled"
 category: cis-apache
 version: "2.3.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, apache, linux, modules, info]
 cis_id: "2.8"
 cis_benchmark: "CIS Apache HTTP Server 2.4 Benchmark v2.3.0"

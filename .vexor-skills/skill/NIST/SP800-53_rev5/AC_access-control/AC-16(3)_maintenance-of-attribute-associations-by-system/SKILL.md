@@ -3,7 +3,7 @@ name: "AC-16(3)_maintenance-of-attribute-associations-by-system"
 description: "Maintain the association and integrity of [organization-defined] to [organization-defined]."
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

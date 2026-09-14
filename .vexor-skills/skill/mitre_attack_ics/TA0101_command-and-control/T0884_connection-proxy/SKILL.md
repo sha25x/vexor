@@ -3,7 +3,7 @@ name: "T0884_connection-proxy"
 description: "Adversaries may use a connection proxy to direct network traffic between systems or act as an intermediary for network communications."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - ics

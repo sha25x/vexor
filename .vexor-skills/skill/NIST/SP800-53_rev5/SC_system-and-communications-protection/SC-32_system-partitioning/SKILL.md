@@ -3,7 +3,7 @@ name: "SC-32_system-partitioning"
 description: "Partition the system into [organization-defined] residing in separate [organization-defined] domains or environments based on [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

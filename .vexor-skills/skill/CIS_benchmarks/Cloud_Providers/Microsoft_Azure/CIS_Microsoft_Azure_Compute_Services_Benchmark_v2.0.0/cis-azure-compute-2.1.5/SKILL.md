@@ -3,7 +3,7 @@ name: cis-azure-compute-2.1.5
 description: "Ensure 'FTP State' is set to 'FTPS only' or 'Disabled'"
 category: cis-azure-compute
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, app-service, ftp, ftps, encryption, data-in-transit]
 cis_id: "2.1.5"
 cis_benchmark: "CIS Microsoft Azure Compute Services Benchmark v2.0.0"

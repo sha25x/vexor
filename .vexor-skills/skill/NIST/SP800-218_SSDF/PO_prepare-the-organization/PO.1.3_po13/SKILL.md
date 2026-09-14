@@ -3,7 +3,7 @@ name: "PO.1.3_po13"
 description: "Communicate requirements to all third parties who will provide commercial software components to the organization for reuse by the organization’s o..."
 category: "configuration"
 version: "1.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-218

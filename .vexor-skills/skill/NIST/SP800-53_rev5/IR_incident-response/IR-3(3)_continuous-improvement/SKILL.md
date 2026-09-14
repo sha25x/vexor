@@ -3,7 +3,7 @@ name: "IR-3(3)_continuous-improvement"
 description: "Use qualitative and quantitative data from testing to: Determine the effectiveness of incident response processes; Continuously improve incident respo"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

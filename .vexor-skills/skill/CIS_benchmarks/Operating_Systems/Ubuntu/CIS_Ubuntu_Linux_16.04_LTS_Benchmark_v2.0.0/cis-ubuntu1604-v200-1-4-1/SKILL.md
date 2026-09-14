@@ -3,7 +3,7 @@ name: cis-ubuntu1604-v200-1-4-1
 description: "Ensure permissions on bootloader config are not overridden"
 category: cis-storage
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, ubuntu, linux, ubuntu-16.04, bootloader, grub, permissions, secure-boot]
 cis_id: "1.4.1"
 cis_benchmark: "CIS Ubuntu Linux 16.04 LTS Benchmark v2.0.0"

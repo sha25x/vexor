@@ -3,7 +3,7 @@ name: cis-aks-v180-4.5.2
 description: "Consider external secret storage (Manual)"
 category: cis-aks
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aks, kubernetes, azure, secrets, external-secrets, key-vault, secret-management]
 cis_id: "4.5.2"
 cis_benchmark: "CIS Azure Kubernetes Service (AKS) Benchmark v1.8.0"

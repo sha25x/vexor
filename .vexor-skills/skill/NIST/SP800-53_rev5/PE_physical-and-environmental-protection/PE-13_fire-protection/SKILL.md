@@ -3,7 +3,7 @@ name: "PE-13_fire-protection"
 description: "Employ and maintain fire detection and suppression systems that are supported by an independent energy source."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

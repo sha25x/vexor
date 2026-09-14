@@ -3,7 +3,7 @@ name: "Review the Software Design to Verify Compliance with Security Requirement
 description: "Help ensure that the software will meet the security requirements and satisfactorily address the identified risk information."
 category: "input-validation"
 version: "1.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-218

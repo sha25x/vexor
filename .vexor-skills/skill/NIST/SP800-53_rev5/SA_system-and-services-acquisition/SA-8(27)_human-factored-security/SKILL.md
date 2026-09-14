@@ -3,7 +3,7 @@ name: "SA-8(27)_human-factored-security"
 description: "Implement the security design principle of human factored security in [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

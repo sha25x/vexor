@@ -3,7 +3,7 @@ name: cis-eks-v170-5.3.1
 description: "Ensure Kubernetes Secrets are encrypted using Customer Master Keys (CMKs) managed in AWS KMS (Manual)"
 category: cis-eks
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, eks, kubernetes, aws, kms, encryption, secrets, etcd]
 cis_id: "5.3.1"
 cis_benchmark: "CIS Amazon Elastic Kubernetes Service (EKS) Benchmark v1.7.0"

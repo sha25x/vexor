@@ -3,7 +3,7 @@ name: cis-ocp-v190-1.1.12
 description: "Ensure that the etcd data directory ownership is set to root:root (Manual)"
 category: cis-openshift
 version: "1.9.0"
-author: ***REMOVED***
+author: vexor-official
 tags:
   [cis, openshift, kubernetes, redhat, control-plane, master-node-config-files, etcd, data-directory, file-ownership]
 cis_id: "1.1.12"

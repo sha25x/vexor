@@ -3,7 +3,7 @@ name: "SI-19(5)_statistical-disclosure-control"
 description: "Manipulate numerical data, contingency tables, and statistical findings so that no individual or organization is identifiable in the results of the an"
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

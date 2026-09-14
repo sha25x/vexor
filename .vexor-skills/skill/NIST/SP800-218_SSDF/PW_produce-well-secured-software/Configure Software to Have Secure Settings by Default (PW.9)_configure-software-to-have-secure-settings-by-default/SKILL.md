@@ -3,7 +3,7 @@ name: "Configure Software to Have Secure Settings by Default (PW.9)_configure-so
 description: "Help improve the security of the software at the time of installation to reduce the likelihood of the software being deployed with weak security setti"
 category: "input-validation"
 version: "1.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-218

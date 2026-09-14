@@ -3,7 +3,7 @@ name: "CA-2_control-assessments"
 description: "Select the appropriate assessor or assessment team for the type of assessment to be conducted;"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

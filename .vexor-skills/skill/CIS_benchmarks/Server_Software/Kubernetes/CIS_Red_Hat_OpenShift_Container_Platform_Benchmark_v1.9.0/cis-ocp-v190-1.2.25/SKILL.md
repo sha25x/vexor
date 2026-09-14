@@ -3,7 +3,7 @@ name: cis-ocp-v190-1.2.25
 description: "Ensure that the --etcd-certfile and --etcd-keyfile arguments are set as appropriate (Manual)"
 category: cis-openshift
 version: "1.9.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, openshift, kubernetes, redhat, control-plane, api-server, etcd, tls, certificates]
 cis_id: "1.2.25"
 cis_benchmark: "CIS Red Hat OpenShift Container Platform Benchmark v1.9.0"

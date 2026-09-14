@@ -3,7 +3,7 @@ name: "SA-4(10)_use-of-approved-piv-products"
 description: "Employ only information technology products on the FIPS 201-approved products list for Personal Identity Verification (PIV) capability implemented wit"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

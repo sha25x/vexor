@@ -3,7 +3,7 @@ name: "AU-5(5)_alternate-audit-logging-capability"
 description: "Provide an alternate audit logging capability in the event of a failure in primary audit logging capability that implements [organization-defined]."
 category: "information-gathering"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

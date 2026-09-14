@@ -3,7 +3,7 @@ name: cis-docker-5.29
 description: "Ensure that the PIDs cgroup limit is used"
 category: cis-docker
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, docker, linux, containers, runtime, cgroup]
 cis_id: "5.29"
 cis_benchmark: "CIS Docker Benchmark v1.8.0"

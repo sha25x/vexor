@@ -3,7 +3,7 @@ name: "Acquisition Strategies, Tools, and Methods (03.17.02)_acquisition-strateg
 description: "Acquisition Strategies, Tools, and Methods"
 category: "configuration"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

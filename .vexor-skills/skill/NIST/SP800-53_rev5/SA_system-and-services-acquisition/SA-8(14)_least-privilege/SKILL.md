@@ -3,7 +3,7 @@ name: "SA-8(14)_least-privilege"
 description: "Implement the security design principle of least privilege in [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: "SI-18(2)_data-tags"
 description: "Employ data tags to automate the correction or deletion of personally identifiable information across the information life cycle within organizational"
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

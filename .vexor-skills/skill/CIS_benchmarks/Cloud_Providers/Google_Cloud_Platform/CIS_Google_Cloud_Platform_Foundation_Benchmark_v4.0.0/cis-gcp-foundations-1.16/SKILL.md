@@ -3,7 +3,7 @@ name: cis-gcp-foundations-1.16
 description: "Ensure Essential Contacts is Configured for Organization"
 category: cis-gcp-foundations
 version: "4.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gcp, iam, contacts]
 cis_id: "1.16"
 cis_benchmark: "CIS Google Cloud Platform Foundation Benchmark v4.0.0"

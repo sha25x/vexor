@@ -3,7 +3,7 @@ name: "AU-6(6)_correlation-with-physical-monitoring"
 description: "Correlate information from audit records with information obtained from monitoring physical access to further enhance the ability to identify suspicio"
 category: "information-gathering"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

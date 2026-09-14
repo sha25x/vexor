@@ -3,7 +3,7 @@ name: "T1137.004_outlook-home-page"
 description: "Adversaries may abuse Microsoft Outlook's Home Page feature to obtain persistence on a compromised system."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

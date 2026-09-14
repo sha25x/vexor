@@ -3,7 +3,7 @@ name: cis-aws-foundations-6.2
 description: "Ensure no Network ACLs allow ingress from 0.0.0.0/0 to remote server administration ports"
 category: cis-networking
 version: "7.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, networking, nacl, vpc, ssh, rdp]
 cis_id: "6.2"
 cis_benchmark: "CIS AWS Foundations Benchmark v7.0.0"

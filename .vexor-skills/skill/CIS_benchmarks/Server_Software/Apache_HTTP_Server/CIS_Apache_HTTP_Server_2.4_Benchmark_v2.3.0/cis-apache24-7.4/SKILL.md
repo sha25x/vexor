@@ -3,7 +3,7 @@ name: cis-apache24-7.4
 description: "Ensure the TLSv1.0 and TLSv1.1 Protocols are Disabled"
 category: cis-apache
 version: "2.3.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, apache, linux, ssl, tls, certificates, encryption]
 cis_id: "7.4"
 cis_benchmark: "CIS Apache HTTP Server 2.4 Benchmark v2.3.0"

@@ -3,7 +3,7 @@ name: "IA-2(9)_network-access-to-non-privileged-accounts-replay-resistant"
 description: "Network Access to Non-privileged Accounts — Replay Resistant"
 category: "authentication"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

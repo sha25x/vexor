@@ -3,7 +3,7 @@ name: "AT-2(1)_practical-exercises"
 description: "Provide practical exercises in literacy training that simulate events and incidents."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

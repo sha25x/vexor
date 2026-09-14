@@ -3,7 +3,7 @@ name: "T1564.003_hidden-window"
 description: "Adversaries may use hidden windows to conceal malicious activity from the plain sight of users."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

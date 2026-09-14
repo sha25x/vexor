@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 1.6.2.2 Ensure all AppArmor Profiles are enforcing
 description: "Verify that all AppArmor profiles are loaded and in enforcing mode with no unconfined processes"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

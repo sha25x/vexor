@@ -3,7 +3,7 @@ name: "AC-19(4)_restrictions-for-classified-information"
 description: "Prohibit the use of unclassified mobile devices in facilities containing systems processing, storing, or transmitting classified information unless..."
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

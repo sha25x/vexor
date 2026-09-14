@@ -3,7 +3,7 @@ name: cis-k8s-v1120-5.1.12
 description: "Minimize access to webhook configuration objects (Manual)"
 category: cis-k8s
 version: "1.12.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, policies, rbac, service-accounts]
 cis_id: "5.1.12"
 cis_benchmark: "CIS Kubernetes Benchmark v1.12.0"

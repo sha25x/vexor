@@ -3,7 +3,7 @@ name: cis-ocp-v190-4.2.2
 description: "Ensure that the --anonymous-auth argument is set to false (Automated)"
 category: cis-openshift
 version: "1.9.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, openshift, kubernetes, redhat, worker-nodes, kubelet]
 cis_id: "4.2.2"
 cis_benchmark: "CIS Red Hat OpenShift Container Platform Benchmark v1.9.0"

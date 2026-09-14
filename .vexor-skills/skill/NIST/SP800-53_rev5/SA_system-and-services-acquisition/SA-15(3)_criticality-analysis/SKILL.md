@@ -3,7 +3,7 @@ name: "SA-15(3)_criticality-analysis"
 description: "Require the developer of the system, system component, or system service to perform a criticality analysis: At the following decision points in the sy"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

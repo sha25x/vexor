@@ -3,7 +3,7 @@ name: "SA-4(8)_continuous-monitoring-plan-for-controls"
 description: "Require the developer of the system, system component, or system service to produce a plan for continuous monitoring of control effectiveness that is "
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

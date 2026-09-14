@@ -3,7 +3,7 @@ name: "PS.2.1_ps21"
 description: "Make software integrity verification information available to software acquirers."
 category: "authorization"
 version: "1.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-218

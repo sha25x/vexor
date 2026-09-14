@@ -3,7 +3,7 @@ name: "IR-10_integrated-information-security-analysis-team"
 description: "Integrated Information Security Analysis Team"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

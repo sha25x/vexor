@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 6.2.7 Ensure all users' home directories exist"
 description: "Verify that all users defined in /etc/passwd have existing home directories"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

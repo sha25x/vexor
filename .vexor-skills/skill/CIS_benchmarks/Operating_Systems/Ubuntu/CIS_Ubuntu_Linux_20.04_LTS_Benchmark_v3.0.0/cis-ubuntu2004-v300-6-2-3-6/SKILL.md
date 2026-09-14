@@ -3,7 +3,7 @@ name: cis-ubuntu2004-v300-6-2-3-6
 description: "Ensure rsyslog is configured to send logs to a remote log host"
 category: cis-logging
 version: "3.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, ubuntu, linux, ubuntu-20.04, rsyslog]
 cis_id: "6.2.3.6"
 cis_benchmark: "CIS Ubuntu Linux 20.04 LTS Benchmark v3.0.0"

@@ -3,7 +3,7 @@ name: "SA-8(21)_self-analysis"
 description: "Implement the security design principle of self-analysis in [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: "Business Environment (ID.BE)_business-environment"
 description: "Business Environment"
 category: "information-gathering"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

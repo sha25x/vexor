@@ -3,7 +3,7 @@ name: "SA-11(1)_static-code-analysis"
 description: "Require the developer of the system, system component, or system service to employ static code analysis tools to identify common flaws and document th"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

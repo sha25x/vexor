@@ -3,7 +3,7 @@ name: cis-azure-storage-5.2.3
 description: "Ensure backup data in Recovery Services vaults is encrypted using customer-managed keys (CMK)"
 category: cis-azure-storage
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, storage, recovery-services, backup, encryption, cmk, customer-managed-keys, key-vault]
 cis_id: "5.2.3"
 cis_benchmark: "CIS Microsoft Azure Storage Services Benchmark v1.0.0"

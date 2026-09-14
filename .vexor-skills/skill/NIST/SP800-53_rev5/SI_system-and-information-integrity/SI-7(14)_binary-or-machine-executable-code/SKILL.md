@@ -3,7 +3,7 @@ name: "SI-7(14)_binary-or-machine-executable-code"
 description: "Binary or Machine Executable Code"
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

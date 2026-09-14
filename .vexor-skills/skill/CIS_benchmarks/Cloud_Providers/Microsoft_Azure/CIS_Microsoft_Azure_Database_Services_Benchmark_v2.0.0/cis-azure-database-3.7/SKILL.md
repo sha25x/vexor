@@ -3,7 +3,7 @@ name: cis-azure-database-3.7
 description: "Ensure that Cosmos DB Logging is Enabled"
 category: cis-azure-database
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, cosmos-db, nosql]
 cis_id: "3.7"
 cis_benchmark: "CIS Microsoft Azure Database Services Benchmark v2.0.0"

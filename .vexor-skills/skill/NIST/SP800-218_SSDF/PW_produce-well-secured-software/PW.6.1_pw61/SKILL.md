@@ -3,7 +3,7 @@ name: "PW.6.1_pw61"
 description: "Use compiler, interpreter, and build tools that offer features to improve executable security."
 category: "input-validation"
 version: "1.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-218

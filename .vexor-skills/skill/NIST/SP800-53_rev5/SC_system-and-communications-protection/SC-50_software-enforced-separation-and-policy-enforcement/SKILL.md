@@ -3,7 +3,7 @@ name: "SC-50_software-enforced-separation-and-policy-enforcement"
 description: "Implement software-enforced separation and policy enforcement mechanisms between [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: "T1003.007_proc-filesystem"
 description: "Adversaries may gather credentials from the proc filesystem or `/proc`."
 category: "authentication"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

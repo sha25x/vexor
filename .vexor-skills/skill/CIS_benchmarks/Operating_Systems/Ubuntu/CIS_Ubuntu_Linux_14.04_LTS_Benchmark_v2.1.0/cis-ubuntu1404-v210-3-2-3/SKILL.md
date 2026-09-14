@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 3.2.3 Ensure secure ICMP redirects are not accepte
 description: "Verify that secure ICMP redirects are not accepted to prevent routing table manipulation from known gateways"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

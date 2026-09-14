@@ -3,7 +3,7 @@ name: "SC-6_resource-availability"
 description: "Protect the availability of resources by allocating [organization-defined] by [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

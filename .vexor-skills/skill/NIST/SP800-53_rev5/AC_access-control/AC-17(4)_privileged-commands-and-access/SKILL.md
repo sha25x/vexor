@@ -3,7 +3,7 @@ name: "AC-17(4)_privileged-commands-and-access"
 description: "Authorize the execution of privileged commands and access to security-relevant information via remote access only in a format that provides assessa..."
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

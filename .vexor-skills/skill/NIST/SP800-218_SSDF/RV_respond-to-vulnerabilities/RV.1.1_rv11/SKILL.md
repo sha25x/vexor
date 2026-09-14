@@ -3,7 +3,7 @@ name: "RV.1.1_rv11"
 description: "Gather information from software acquirers, users, and public sources on potential vulnerabilities in the software and third-party components that the"
 category: "configuration"
 version: "1.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-218

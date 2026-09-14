@@ -3,7 +3,7 @@ name: "Separation of Duties (03.01.04)_separation-of-duties"
 description: "Identify the duties of individuals requiring separation."
 category: "authorization"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

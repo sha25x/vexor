@@ -3,7 +3,7 @@ name: "T1667_email-bombing"
 description: "Adversaries may flood targeted email addresses with an overwhelming volume of messages."
 category: "business-logic"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

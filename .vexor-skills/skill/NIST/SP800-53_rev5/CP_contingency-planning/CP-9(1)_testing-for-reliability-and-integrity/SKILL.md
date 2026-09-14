@@ -3,7 +3,7 @@ name: "CP-9(1)_testing-for-reliability-and-integrity"
 description: "Test backup information [organization-defined] to verify media reliability and information integrity."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

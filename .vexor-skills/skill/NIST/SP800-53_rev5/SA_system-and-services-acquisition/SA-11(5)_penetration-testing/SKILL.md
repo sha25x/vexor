@@ -3,7 +3,7 @@ name: "SA-11(5)_penetration-testing"
 description: "Require the developer of the system, system component, or system service to perform penetration testing: At the following level of rigor: [organizatio"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

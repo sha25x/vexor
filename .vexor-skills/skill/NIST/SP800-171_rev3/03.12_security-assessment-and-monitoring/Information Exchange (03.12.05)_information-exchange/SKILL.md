@@ -3,7 +3,7 @@ name: "Information Exchange (03.12.05)_information-exchange"
 description: "Approve and manage the exchange of CUI between the system and other systems using [organization-defined]."
 category: "configuration"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

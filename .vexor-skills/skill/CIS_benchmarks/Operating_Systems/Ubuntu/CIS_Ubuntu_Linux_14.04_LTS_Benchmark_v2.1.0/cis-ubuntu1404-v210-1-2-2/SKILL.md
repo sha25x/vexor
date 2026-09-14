@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 1.2.2 Ensure GPG keys are configured"
 description: "Verify that GPG keys are configured for package manager to ensure package integrity"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

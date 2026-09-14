@@ -3,7 +3,7 @@ name: "GV.OV-03_gvov-03"
 description: "Organizational cybersecurity risk management performance is evaluated and reviewed for adjustments needed"
 category: "configuration"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

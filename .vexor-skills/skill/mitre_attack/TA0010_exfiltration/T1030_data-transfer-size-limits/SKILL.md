@@ -3,7 +3,7 @@ name: "T1030_data-transfer-size-limits"
 description: "An adversary may exfiltrate data in fixed size chunks instead of whole files or limit packet sizes below certain thresholds."
 category: "client-side"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

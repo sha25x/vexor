@@ -3,7 +3,7 @@ name: "SI-19(6)_differential-privacy"
 description: "Prevent disclosure of personally identifiable information by adding non-deterministic noise to the results of mathematical operations before the resul"
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

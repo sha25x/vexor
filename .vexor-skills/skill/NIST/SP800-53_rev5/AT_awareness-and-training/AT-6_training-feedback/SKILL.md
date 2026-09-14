@@ -3,7 +3,7 @@ name: "AT-6_training-feedback"
 description: "Provide feedback on organizational training results to the following personnel [organization-defined]: [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

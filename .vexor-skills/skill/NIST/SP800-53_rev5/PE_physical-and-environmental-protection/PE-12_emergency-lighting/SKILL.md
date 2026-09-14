@@ -3,7 +3,7 @@ name: "PE-12_emergency-lighting"
 description: "Employ and maintain automatic emergency lighting for the system that activates in the event of a power outage or disruption and that covers emergency "
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

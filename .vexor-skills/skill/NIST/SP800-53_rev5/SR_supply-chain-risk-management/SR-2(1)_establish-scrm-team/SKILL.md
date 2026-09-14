@@ -3,7 +3,7 @@ name: "SR-2(1)_establish-scrm-team"
 description: "Establish a supply chain risk management team consisting of [organization-defined] to lead and support the following SCRM activities: [organization-de"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 4.1.3 Ensure auditing for processes that start pri
 description: "Configure grub to enable auditing for processes that start before auditd"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

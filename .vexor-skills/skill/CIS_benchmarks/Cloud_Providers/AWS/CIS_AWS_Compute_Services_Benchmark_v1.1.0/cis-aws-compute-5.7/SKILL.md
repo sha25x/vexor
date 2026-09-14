@@ -3,7 +3,7 @@ name: cis-aws-compute-5.7
 description: "Ensure you are using an IAM policy to manage access to buckets in Lightsail"
 category: cis-compute
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, compute, lightsail, iam, buckets, policy, access-control, s3]
 cis_id: "5.7"
 cis_benchmark: "CIS AWS Compute Services Benchmark v1.1.0"

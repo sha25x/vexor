@@ -3,7 +3,7 @@ name: "SC-17_public-key-infrastructure-certificates"
 description: "Issue public key certificates under an [organization-defined] or obtain public key certificates from an approved service provider;"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

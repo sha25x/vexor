@@ -3,7 +3,7 @@ name: cis-aws-compute-16.1
 description: "Ensure communications between your applications and clients is encrypted"
 category: cis-compute
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, compute, simspace-weaver, encryption, tls, communication]
 cis_id: "16.1"
 cis_benchmark: "CIS AWS Compute Services Benchmark v1.1.0"

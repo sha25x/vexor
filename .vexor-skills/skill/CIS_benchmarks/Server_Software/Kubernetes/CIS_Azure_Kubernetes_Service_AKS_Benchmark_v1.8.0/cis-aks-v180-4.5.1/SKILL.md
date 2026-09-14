@@ -3,7 +3,7 @@ name: cis-aks-v180-4.5.1
 description: "Prefer using secrets as files over secrets as environment variables (Automated)"
 category: cis-aks
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aks, kubernetes, azure, secrets, environment-variables, volume-mounts, credential-exposure]
 cis_id: "4.5.1"
 cis_benchmark: "CIS Azure Kubernetes Service (AKS) Benchmark v1.8.0"

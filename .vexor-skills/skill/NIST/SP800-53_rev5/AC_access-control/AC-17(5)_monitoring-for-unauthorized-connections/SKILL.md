@@ -3,7 +3,7 @@ name: "AC-17(5)_monitoring-for-unauthorized-connections"
 description: "Monitoring for Unauthorized Connections"
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

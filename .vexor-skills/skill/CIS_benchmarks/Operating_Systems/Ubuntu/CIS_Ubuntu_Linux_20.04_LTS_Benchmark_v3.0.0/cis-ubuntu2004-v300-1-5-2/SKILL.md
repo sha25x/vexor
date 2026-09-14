@@ -3,7 +3,7 @@ name: cis-ubuntu2004-v300-1-5-2
 description: "Ensure ptrace_scope is restricted"
 category: cis-storage
 version: "3.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, ubuntu, linux, ubuntu-20.04, ptrace, kernel, hardening]
 cis_id: "1.5.2"
 cis_benchmark: "CIS Ubuntu Linux 20.04 LTS Benchmark v3.0.0"

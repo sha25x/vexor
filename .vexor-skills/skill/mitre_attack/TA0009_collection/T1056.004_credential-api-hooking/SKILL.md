@@ -3,7 +3,7 @@ name: "T1056.004_credential-api-hooking"
 description: "Adversaries may hook into Windows application programming interface (API) functions and Linux system functions to collect user credentials."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

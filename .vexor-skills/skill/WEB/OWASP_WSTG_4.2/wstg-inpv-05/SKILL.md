@@ -4,7 +4,7 @@ description: "Testing for SQL Injection"
 category: input-validation
 owasp_id: WSTG-INPV-05
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [injection, input-validation, xss, sqli, wstg, inpv]
 tech_stack: [mysql, postgresql, mssql, oracle, sqlite, php, java, python, nodejs]
 cwe_ids: [CWE-89, CWE-564]

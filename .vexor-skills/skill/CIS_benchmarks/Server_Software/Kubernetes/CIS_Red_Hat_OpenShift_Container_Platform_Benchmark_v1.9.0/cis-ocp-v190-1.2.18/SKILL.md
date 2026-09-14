@@ -3,7 +3,7 @@ name: cis-ocp-v190-1.2.18
 description: "Ensure that the --audit-log-path argument is set (Manual)"
 category: cis-openshift
 version: "1.9.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, openshift, kubernetes, redhat, control-plane, api-server, audit, logging]
 cis_id: "1.2.18"
 cis_benchmark: "CIS Red Hat OpenShift Container Platform Benchmark v1.9.0"

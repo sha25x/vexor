@@ -3,7 +3,7 @@ name: cis-docker-4.11
 description: "Ensure only verified packages are installed"
 category: cis-docker
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, docker, linux, containers, images, dockerfile, build, package-verification]
 cis_id: "4.11"
 cis_benchmark: "CIS Docker Benchmark v1.8.0"

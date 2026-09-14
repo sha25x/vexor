@@ -3,7 +3,7 @@ name: cis-gke-v170-5.6.1
 description: "Enable VPC Flow Logs and Intranode Visibility (Automated)"
 category: cis-gke
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gke, kubernetes, gcp, networking, vpc, flow-logs, intranode-visibility, traffic-monitoring]
 cis_id: "5.6.1"
 cis_benchmark: "CIS Google Kubernetes Engine (GKE) Benchmark v1.7.0"

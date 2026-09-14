@@ -3,7 +3,7 @@ name: cis-aws-storage-2.13
 description: "Ensure creating an SNS subscription"
 category: cis-storage-services
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, storage, sns, alerting, notification, monitoring, incident-response]
 cis_id: "2.13"
 cis_benchmark: "CIS AWS Storage Services Benchmark v1.0.0"

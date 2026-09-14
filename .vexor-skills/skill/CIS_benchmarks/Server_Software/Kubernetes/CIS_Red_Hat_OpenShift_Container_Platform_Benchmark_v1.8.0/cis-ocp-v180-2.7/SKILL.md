@@ -3,7 +3,7 @@ name: cis-ocp-v180-2.7
 description: "Ensure unique Certificate Authority used for etcd (Manual)"
 category: cis-openshift
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, openshift, kubernetes, redhat, etcd]
 cis_id: "2.7"
 cis_benchmark: "CIS Red Hat OpenShift Container Platform Benchmark v1.8.0"

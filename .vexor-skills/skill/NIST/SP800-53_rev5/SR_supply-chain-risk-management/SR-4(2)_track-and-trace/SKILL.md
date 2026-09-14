@@ -3,7 +3,7 @@ name: "SR-4(2)_track-and-trace"
 description: "Establish and maintain unique identification of the following systems and critical system components for tracking through the supply chain: [organizat"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

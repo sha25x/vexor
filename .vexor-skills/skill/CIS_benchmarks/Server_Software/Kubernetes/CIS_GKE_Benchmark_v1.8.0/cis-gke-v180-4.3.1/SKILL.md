@@ -3,7 +3,7 @@ name: cis-gke-v180-4.3.1
 description: "Ensure that the CNI in use supports Network Policies (Manual)"
 category: cis-gke
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gke, kubernetes, gcp, network-policies, cni]
 cis_id: "4.3.1"
 cis_benchmark: "CIS Google Kubernetes Engine (GKE) Benchmark v1.8.0"

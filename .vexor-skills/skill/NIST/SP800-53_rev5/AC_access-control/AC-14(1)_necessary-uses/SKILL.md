@@ -3,7 +3,7 @@ name: "AC-14(1)_necessary-uses"
 description: "Necessary Uses"
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

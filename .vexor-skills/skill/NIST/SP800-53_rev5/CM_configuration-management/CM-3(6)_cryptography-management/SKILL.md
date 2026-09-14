@@ -3,7 +3,7 @@ name: "CM-3(6)_cryptography-management"
 description: "Ensure that cryptographic mechanisms used to provide the following controls are under configuration management: [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

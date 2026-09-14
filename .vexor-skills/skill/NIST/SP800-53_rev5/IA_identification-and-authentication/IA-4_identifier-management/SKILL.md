@@ -3,7 +3,7 @@ name: "IA-4_identifier-management"
 description: "Manage system identifiers by: Receiving authorization from [organization-defined] to assign an individual, group, role, service, or device identifier;"
 category: "authentication"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

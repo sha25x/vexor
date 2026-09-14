@@ -3,7 +3,7 @@ name: cis-apache24-2.6
 description: "Ensure the Proxy Modules Are Disabled if not in use"
 category: cis-apache
 version: "2.3.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, apache, linux, modules, proxy]
 cis_id: "2.6"
 cis_benchmark: "CIS Apache HTTP Server 2.4 Benchmark v2.3.0"

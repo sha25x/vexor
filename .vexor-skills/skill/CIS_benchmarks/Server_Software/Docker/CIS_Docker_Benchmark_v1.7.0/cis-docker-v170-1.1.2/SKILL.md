@@ -3,7 +3,7 @@ name: cis-docker-v170-1.1.2
 description: "Ensure only trusted users are allowed to control Docker daemon"
 category: cis-docker
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, docker, host-configuration, access-control, user-management]
 cis_id: "1.1.2"
 cis_benchmark: "CIS Docker Benchmark v1.7.0"

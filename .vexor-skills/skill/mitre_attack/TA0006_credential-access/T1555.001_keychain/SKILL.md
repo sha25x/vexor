@@ -3,7 +3,7 @@ name: "T1555.001_keychain"
 description: "Adversaries may acquire credentials from Keychain."
 category: "authentication"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

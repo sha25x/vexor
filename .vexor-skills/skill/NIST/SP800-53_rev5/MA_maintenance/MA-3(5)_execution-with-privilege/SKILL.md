@@ -3,7 +3,7 @@ name: "MA-3(5)_execution-with-privilege"
 description: "Monitor the use of maintenance tools that execute with increased privilege."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

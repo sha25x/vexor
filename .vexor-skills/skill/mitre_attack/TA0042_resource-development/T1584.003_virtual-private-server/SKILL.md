@@ -3,7 +3,7 @@ name: "T1584.003_virtual-private-server"
 description: "Adversaries may compromise third-party Virtual Private Servers (VPSs) that can be used during targeting."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

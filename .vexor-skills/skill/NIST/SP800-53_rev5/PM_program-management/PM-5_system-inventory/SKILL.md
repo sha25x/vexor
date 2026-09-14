@@ -3,7 +3,7 @@ name: "PM-5_system-inventory"
 description: "Develop and update [organization-defined] an inventory of organizational systems."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

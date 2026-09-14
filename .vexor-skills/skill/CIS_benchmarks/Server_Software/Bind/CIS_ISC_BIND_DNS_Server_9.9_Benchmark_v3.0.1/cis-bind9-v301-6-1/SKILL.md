@@ -3,7 +3,7 @@ name: cis-bind9-v301-6-1
 description: "Hide BIND Version String (Scored)"
 category: cis-bind
 version: "3.0.1"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, bind, dns, isc-bind, bind9, information-leakage]
 cis_id: "6.1"
 cis_benchmark: "CIS ISC BIND DNS Server 9.9 Benchmark v3.0.1"

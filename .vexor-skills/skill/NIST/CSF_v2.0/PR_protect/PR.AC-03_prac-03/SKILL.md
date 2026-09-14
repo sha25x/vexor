@@ -3,7 +3,7 @@ name: "PR.AC-03_prac-03"
 description: "Remote access is managed"
 category: "authorization"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

@@ -3,7 +3,7 @@ name: "SP_800_171_03.05.09_030509"
 description: "03.05.09"
 category: "authentication"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

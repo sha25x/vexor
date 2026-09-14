@@ -3,7 +3,7 @@ name: "T1547.003_time-providers"
 description: "Adversaries may abuse time providers to execute DLLs when the system boots."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

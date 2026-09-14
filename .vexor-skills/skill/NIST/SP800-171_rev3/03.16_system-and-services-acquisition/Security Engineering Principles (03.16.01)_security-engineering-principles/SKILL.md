@@ -3,7 +3,7 @@ name: "Security Engineering Principles (03.16.01)_security-engineering-principle
 description: "Security Engineering Principles"
 category: "configuration"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

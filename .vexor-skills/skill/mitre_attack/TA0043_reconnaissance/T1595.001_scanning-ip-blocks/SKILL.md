@@ -3,7 +3,7 @@ name: "T1595.001_scanning-ip-blocks"
 description: "Adversaries may scan victim IP blocks to gather information that can be used during targeting."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

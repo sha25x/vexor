@@ -3,7 +3,7 @@ name: cis-k8s-v1110-1.1.13
 description: "Ensure that the default administrative credential file permissions are set to 600 (Automated)"
 category: cis-k8s
 version: "1.11.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, control-plane, config-files, file-permissions, admin-credentials, kubeconfig]
 cis_id: "1.1.13"
 cis_benchmark: "CIS Kubernetes Benchmark v1.11.0"

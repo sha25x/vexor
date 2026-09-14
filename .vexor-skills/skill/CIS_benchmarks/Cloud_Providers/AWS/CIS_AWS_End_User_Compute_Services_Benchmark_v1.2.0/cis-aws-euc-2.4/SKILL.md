@@ -3,7 +3,7 @@ name: cis-aws-euc-2.4
 description: "Ensure WorkSpaces are deployed in their own virtual private cloud (VPC)"
 category: cis-end-user-compute
 version: "1.2.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, end-user-compute, workspaces, vpc, network-segmentation, nat-gateway]
 cis_id: "2.4"
 cis_benchmark: "CIS AWS End User Compute Services Benchmark v1.2.0"

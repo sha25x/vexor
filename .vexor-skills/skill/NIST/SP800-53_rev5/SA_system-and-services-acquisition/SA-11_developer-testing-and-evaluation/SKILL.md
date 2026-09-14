@@ -3,7 +3,7 @@ name: "SA-11_developer-testing-and-evaluation"
 description: "Require the developer of the system, system component, or system service, at all post-design stages of the system development life cycle, to: Develop "
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

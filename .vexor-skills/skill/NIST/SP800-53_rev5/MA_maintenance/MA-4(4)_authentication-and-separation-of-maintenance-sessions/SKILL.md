@@ -3,7 +3,7 @@ name: "MA-4(4)_authentication-and-separation-of-maintenance-sessions"
 description: "Protect nonlocal maintenance sessions by: Employing [organization-defined] ; and Separating the maintenance sessions from other network sessions with "
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

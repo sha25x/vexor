@@ -3,7 +3,7 @@ name: "T1548_abuse-elevation-control-mechanism"
 description: "Adversaries may circumvent mechanisms designed to control elevate privileges to gain higher-level permissions."
 category: "authorization"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

@@ -3,7 +3,7 @@ name: "RS.AN-02_rsan-02"
 description: "The impact of the incident is understood"
 category: "configuration"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

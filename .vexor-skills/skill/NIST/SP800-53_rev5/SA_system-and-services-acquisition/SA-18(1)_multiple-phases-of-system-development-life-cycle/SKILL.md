@@ -3,7 +3,7 @@ name: "SA-18(1)_multiple-phases-of-system-development-life-cycle"
 description: "Multiple Phases of System Development Life Cycle"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

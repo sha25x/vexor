@@ -3,7 +3,7 @@ name: cis-aws-compute-12.8
 description: "Ensure that Code Signing is enabled for Lambda functions"
 category: cis-compute
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, compute, lambda, serverless, code-signing, integrity, supply-chain]
 cis_id: "12.8"
 cis_benchmark: "CIS AWS Compute Services Benchmark v1.1.0"

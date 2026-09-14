@@ -3,7 +3,7 @@ name: cis-ubuntu1204-v110-6-13
 description: "Ensure HTTP Proxy Server is not enabled"
 category: cis-os-hardening
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, ubuntu, 12.04, linux, squid, proxy, http-proxy, attack-surface]
 cis_id: "6.13"
 cis_benchmark: "CIS Ubuntu 12.04 LTS Server Benchmark v1.1.0"

@@ -3,7 +3,7 @@ name: cis-docker-v170-3.12
 description: "Ensure that the Docker server certificate file permissions are set to 444 or more restrictively"
 category: cis-docker
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, docker, daemon, files, permissions, tls, certificates]
 cis_id: "3.12"
 cis_benchmark: "CIS Docker Benchmark v1.7.0"

@@ -3,7 +3,7 @@ name: "CP-9(2)_test-restoration-using-sampling"
 description: "Use a sample of backup information in the restoration of selected system functions as part of contingency plan testing."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

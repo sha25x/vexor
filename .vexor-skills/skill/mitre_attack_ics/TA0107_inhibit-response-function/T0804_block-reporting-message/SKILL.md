@@ -3,7 +3,7 @@ name: "T0804_block-reporting-message"
 description: "Adversaries may block or prevent a reporting message from reaching its intended target."
 category: "business-logic"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - ics

@@ -3,7 +3,7 @@ name: "SI-8_spam-protection"
 description: "Employ spam protection mechanisms at system entry and exit points to detect and act on unsolicited messages;"
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

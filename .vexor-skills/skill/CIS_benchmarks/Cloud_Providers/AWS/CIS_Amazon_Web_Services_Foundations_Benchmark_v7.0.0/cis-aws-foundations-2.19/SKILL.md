@@ -3,7 +3,7 @@ name: cis-aws-foundations-2.19
 description: "Ensure IAM users are managed centrally via identity federation or AWS Organizations for multi-account environments"
 category: cis-iam
 version: "7.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, iam, federation, identity-center, sso, organizations, multi-account]
 cis_id: "2.19"
 cis_benchmark: "CIS AWS Foundations Benchmark v7.0.0"

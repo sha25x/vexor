@@ -3,7 +3,7 @@ name: cis-eks-v160-4.3.2
 description: "Ensure that all Namespaces have Network Policies defined (Automated)"
 category: cis-eks
 version: "1.6.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, eks, kubernetes, aws, networking, network-policy, namespace, segmentation]
 cis_id: "4.3.2"
 cis_benchmark: "CIS Amazon Elastic Kubernetes Service (EKS) Benchmark v1.6.0"

@@ -3,7 +3,7 @@ name: cis-ocp-v190-1.2.24
 description: "Ensure that the --service-account-key-file argument is set as appropriate (Manual)"
 category: cis-openshift
 version: "1.9.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, openshift, kubernetes, redhat, control-plane, api-server, service-account, key-file, authentication]
 cis_id: "1.2.24"
 cis_benchmark: "CIS Red Hat OpenShift Container Platform Benchmark v1.9.0"

@@ -3,7 +3,7 @@ name: "IR-7(2)_coordination-with-external-providers"
 description: "Establish a direct, cooperative relationship between its incident response capability and external providers of system protection capability;"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

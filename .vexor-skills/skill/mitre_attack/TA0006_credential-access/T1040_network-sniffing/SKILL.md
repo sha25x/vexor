@@ -3,7 +3,7 @@ name: "T1040_network-sniffing"
 description: "Adversaries may passively sniff network traffic to capture information about an environment, including authentication material passed over the network."
 category: "authentication"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

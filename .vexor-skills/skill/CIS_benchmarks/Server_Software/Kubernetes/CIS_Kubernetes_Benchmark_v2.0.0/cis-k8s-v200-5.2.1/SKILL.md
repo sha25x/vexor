@@ -3,7 +3,7 @@ name: cis-k8s-v200-5.2.1
 description: "Ensure that the cluster has at least one active policy control mechanism in place (Manual)"
 category: cis-k8s
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, policies, pod-security, policy-control, admission-controller]
 cis_id: "5.2.1"
 cis_benchmark: "CIS Kubernetes Benchmark v2.0.0"

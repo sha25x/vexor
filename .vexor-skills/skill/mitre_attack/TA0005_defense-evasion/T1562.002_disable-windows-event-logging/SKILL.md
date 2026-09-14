@@ -3,7 +3,7 @@ name: "T1562.002_disable-windows-event-logging"
 description: "Adversaries may disable Windows event logging to limit data that can be leveraged for detections and audits."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

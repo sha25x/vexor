@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 6.1.10 Ensure no world writable files exist"
 description: "Find and remediate world writable files across all local filesystems"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

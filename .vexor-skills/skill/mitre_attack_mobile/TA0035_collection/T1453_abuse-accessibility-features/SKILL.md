@@ -3,7 +3,7 @@ name: "T1453_abuse-accessibility-features"
 description: "Adversaries may abuse accessibility features in Android devices to steal sensitive data and to spread malware to other devices."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - mobile

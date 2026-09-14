@@ -3,7 +3,7 @@ name: "System Backup – Cryptographic Protection (03.08.09)_system-backup-crypt
 description: "Protect the confidentiality of backup information."
 category: "configuration"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

@@ -3,7 +3,7 @@ name: "SC-42(3)_prohibit-use-of-devices"
 description: "Prohibit Use of Devices"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

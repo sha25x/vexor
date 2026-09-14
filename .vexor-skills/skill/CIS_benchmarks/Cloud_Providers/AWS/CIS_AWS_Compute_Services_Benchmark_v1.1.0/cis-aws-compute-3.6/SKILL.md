@@ -3,7 +3,7 @@ name: cis-aws-compute-3.6
 description: "Ensure secrets are not passed as container environment variables in Amazon ECS task definitions"
 category: cis-compute
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, compute, ecs, containers, task-definitions, secrets, environment-variables, credentials]
 cis_id: "3.6"
 cis_benchmark: "CIS AWS Compute Services Benchmark v1.1.0"

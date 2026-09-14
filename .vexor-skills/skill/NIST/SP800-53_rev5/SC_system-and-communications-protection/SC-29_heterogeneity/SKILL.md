@@ -3,7 +3,7 @@ name: "SC-29_heterogeneity"
 description: "Employ a diverse set of information technologies for the following system components in the implementation of the system: [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

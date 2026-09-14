@@ -3,7 +3,7 @@ name: cis-bind9-v301-7-1
 description: "Do Not Define a Static Source Port (Scored)"
 category: cis-bind
 version: "3.0.1"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, bind, dns, isc-bind, bind9, secure-network]
 cis_id: "7.1"
 cis_benchmark: "CIS ISC BIND DNS Server 9.9 Benchmark v3.0.1"

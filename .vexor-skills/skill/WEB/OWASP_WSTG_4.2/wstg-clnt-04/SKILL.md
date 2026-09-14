@@ -4,7 +4,7 @@ description: "Testing for Client-Side URL Redirect"
 category: client-side
 owasp_id: WSTG-CLNT-04
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [client-side, javascript, dom, cors, wstg, clnt]
 tech_stack: []
 cwe_ids: [CWE-601]

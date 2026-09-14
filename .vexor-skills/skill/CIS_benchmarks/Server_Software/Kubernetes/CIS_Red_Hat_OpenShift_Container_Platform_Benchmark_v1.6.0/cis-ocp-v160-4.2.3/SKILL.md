@@ -3,7 +3,7 @@ name: cis-ocp-v160-4.2.3
 description: "Ensure that the --authorization-mode argument is not set to AlwaysAllow (Automated)"
 category: cis-openshift
 version: "1.6.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, openshift, kubernetes, redhat, worker-nodes, kubelet]
 cis_id: "4.2.3"
 cis_benchmark: "CIS Red Hat OpenShift Container Platform Benchmark v1.6.0"

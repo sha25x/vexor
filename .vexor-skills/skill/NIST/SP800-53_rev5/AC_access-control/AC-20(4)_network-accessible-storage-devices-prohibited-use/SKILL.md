@@ -3,7 +3,7 @@ name: "AC-20(4)_network-accessible-storage-devices-prohibited-use"
 description: "Prohibit the use of [organization-defined] in external systems."
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

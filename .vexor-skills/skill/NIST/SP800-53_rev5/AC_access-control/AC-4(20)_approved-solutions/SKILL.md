@@ -3,7 +3,7 @@ name: "AC-4(20)_approved-solutions"
 description: "Employ [organization-defined] to control the flow of [organization-defined] across security domains."
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

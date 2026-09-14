@@ -3,7 +3,7 @@ name: "T1521.003_ssl-pinning"
 description: "Adversaries may use SSL Pinning to protect the C2 traffic from being intercepted and analyzed."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - mobile

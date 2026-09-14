@@ -3,7 +3,7 @@ name: cis-k8s-v200-5.2.11
 description: "Minimize the admission of HostPath volumes (Manual)"
 category: cis-k8s
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, policies, pod-security, hostpath, volume-mounts, container-breakout]
 cis_id: "5.2.11"
 cis_benchmark: "CIS Kubernetes Benchmark v2.0.0"

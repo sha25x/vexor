@@ -3,7 +3,7 @@ name: "AC-16(10)_attribute-configuration-by-authorized-individuals"
 description: "Provide authorized individuals the capability to define or change the type and value of security and privacy attributes available for association with"
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

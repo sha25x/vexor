@@ -3,7 +3,7 @@ name: "SA-17_developer-security-and-privacy-architecture-and-design"
 description: "Require the developer of the system, system component, or system service to produce a design specification and security and privacy architecture that:"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

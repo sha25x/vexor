@@ -3,7 +3,7 @@ name: "CM-10_software-usage-restrictions"
 description: "Use software and associated documentation in accordance with contract agreements and copyright laws;"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: cis-gke-v170-3.2.5
 description: "Ensure that the --streaming-connection-idle-timeout argument is not set to 0 (Automated)"
 category: cis-gke
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gke, kubernetes, gcp, kubelet, authentication, authorization, tls, event-capture, certificate-rotation]
 cis_id: "3.2.5"
 cis_benchmark: "CIS Google Kubernetes Engine (GKE) Benchmark v1.7.0"

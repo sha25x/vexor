@@ -3,7 +3,7 @@ name: cis-ubuntu1604-v200-1-1-14
 description: "Ensure /var/tmp partition includes the noexec option"
 category: cis-storage
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, ubuntu, linux, ubuntu-16.04, filesystem, var-tmp, noexec, mount-option]
 cis_id: "1.1.14"
 cis_benchmark: "CIS Ubuntu Linux 16.04 LTS Benchmark v2.0.0"

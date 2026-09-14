@@ -3,7 +3,7 @@ name: cis-gke-v190-4.2.1
 description: "Ensure that the cluster enforces Pod Security Standard Baseline profile or stricter for all namespaces (Manual)"
 category: cis-gke
 version: "1.9.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gke, kubernetes, gcp, pod-security, admission-control, pod-security-standards]
 cis_id: "4.2.1"
 cis_benchmark: "CIS Google Kubernetes Engine (GKE) Benchmark v1.9.0"

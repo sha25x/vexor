@@ -3,7 +3,7 @@ name: cis-k8s-v1111-1.4.2
 description: "Ensure that the --bind-address argument is set to 127.0.0.1 (Automated)"
 category: cis-k8s
 version: "1.11.1"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, control-plane, scheduler, profiling, bind-address]
 cis_id: "1.4.2"
 cis_benchmark: "CIS Kubernetes Benchmark v1.11.1"

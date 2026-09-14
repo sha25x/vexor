@@ -3,7 +3,7 @@ name: "IA-8(2)_acceptance-of-external-authenticators"
 description: "Accept only external authenticators that are NIST-compliant;"
 category: "authentication"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

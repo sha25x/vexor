@@ -3,7 +3,7 @@ name: "T1420_file-and-directory-discovery"
 description: "Adversaries may enumerate files and directories or search in specific device locations for desired information within a filesystem."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - mobile

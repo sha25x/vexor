@@ -3,7 +3,7 @@ name: "PT-4_consent"
 description: "Implement [organization-defined] for individuals to consent to the processing of their personally identifiable information prior to its collection tha"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

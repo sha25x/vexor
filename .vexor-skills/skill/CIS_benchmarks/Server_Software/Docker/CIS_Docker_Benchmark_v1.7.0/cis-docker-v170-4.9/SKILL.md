@@ -3,7 +3,7 @@ name: cis-docker-v170-4.9
 description: "Ensure that COPY is used instead of ADD in Dockerfiles"
 category: cis-docker
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, docker, images, configuration, dockerfile]
 cis_id: "4.9"
 cis_benchmark: "CIS Docker Benchmark v1.7.0"

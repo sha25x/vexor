@@ -3,7 +3,7 @@ name: cis-ubuntu1604-v200-1-1-18
 description: "Ensure /home partition includes the nodev option"
 category: cis-storage
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, ubuntu, linux, ubuntu-16.04, filesystem, home, nodev, mount-option]
 cis_id: "1.1.18"
 cis_benchmark: "CIS Ubuntu Linux 16.04 LTS Benchmark v2.0.0"

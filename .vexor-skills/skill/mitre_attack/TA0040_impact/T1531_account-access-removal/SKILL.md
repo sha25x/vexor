@@ -3,7 +3,7 @@ name: "T1531_account-access-removal"
 description: "Adversaries may interrupt availability of system and network resources by inhibiting access to accounts utilized by legitimate users."
 category: "business-logic"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

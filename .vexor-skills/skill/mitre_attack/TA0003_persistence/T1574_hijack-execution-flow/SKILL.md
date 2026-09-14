@@ -3,7 +3,7 @@ name: "T1574_hijack-execution-flow"
 description: "Adversaries may execute their own malicious payloads by hijacking the way operating systems run programs."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

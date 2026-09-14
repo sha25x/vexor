@@ -3,7 +3,7 @@ name: "System and Component Configuration for High-Risk Areas (03.04.12)_system-
 description: "Issue systems or system components with the following configurations to individuals traveling to high-risk locations: [organization-defined]."
 category: "configuration"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

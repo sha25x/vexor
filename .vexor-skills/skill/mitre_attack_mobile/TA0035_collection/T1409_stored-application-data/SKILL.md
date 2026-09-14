@@ -3,7 +3,7 @@ name: "T1409_stored-application-data"
 description: "Adversaries may try to access and collect application data resident on the device."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - mobile

@@ -3,7 +3,7 @@ name: "SC-16(3)_cryptographic-binding"
 description: "Implement [organization-defined] to bind security and privacy attributes to transmitted information."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

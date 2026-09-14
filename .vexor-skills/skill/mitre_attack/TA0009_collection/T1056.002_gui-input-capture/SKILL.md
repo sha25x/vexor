@@ -3,7 +3,7 @@ name: "T1056.002_gui-input-capture"
 description: "Adversaries may mimic common operating system GUI components to prompt users for credentials with a seemingly legitimate prompt."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

@@ -3,7 +3,7 @@ name: cis-azure-storage-17.10
 description: "Ensure Storage Logging is Enabled for Table Service for 'Read', 'Write', and 'Delete' Requests"
 category: cis-azure-storage
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, storage, storage-accounts, logging]
 cis_id: "17.10"
 cis_benchmark: "CIS Microsoft Azure Storage Services Benchmark v1.0.0"

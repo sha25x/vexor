@@ -3,7 +3,7 @@ name: "T1039_data-from-network-shared-drive"
 description: "Adversaries may search network shares on computers they have compromised to find files of interest."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

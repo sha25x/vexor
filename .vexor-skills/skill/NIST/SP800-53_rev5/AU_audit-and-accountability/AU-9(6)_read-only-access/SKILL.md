@@ -3,7 +3,7 @@ name: "AU-9(6)_read-only-access"
 description: "Authorize read-only access to audit information to [organization-defined]."
 category: "information-gathering"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

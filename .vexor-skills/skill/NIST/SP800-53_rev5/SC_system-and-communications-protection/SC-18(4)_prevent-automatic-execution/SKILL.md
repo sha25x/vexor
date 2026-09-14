@@ -3,7 +3,7 @@ name: "SC-18(4)_prevent-automatic-execution"
 description: "Prevent the automatic execution of mobile code in [organization-defined] and enforce [organization-defined] prior to executing the code."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

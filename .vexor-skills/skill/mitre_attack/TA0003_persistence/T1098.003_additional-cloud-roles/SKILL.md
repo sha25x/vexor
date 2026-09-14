@@ -3,7 +3,7 @@ name: "T1098.003_additional-cloud-roles"
 description: "An adversary may add additional roles or permissions to an adversary-controlled cloud account to maintain persistent access to a tenant."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

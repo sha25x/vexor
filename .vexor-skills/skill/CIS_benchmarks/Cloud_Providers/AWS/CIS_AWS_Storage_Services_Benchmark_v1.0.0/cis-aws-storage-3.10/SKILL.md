@@ -3,7 +3,7 @@ name: cis-aws-storage-3.10
 description: "Ensure managing AWS EFS access points"
 category: cis-storage-services
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, storage, efs, access-points, access-control, iam]
 cis_id: "3.10"
 cis_benchmark: "CIS AWS Storage Services Benchmark v1.0.0"

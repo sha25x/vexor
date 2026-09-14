@@ -3,7 +3,7 @@ name: "Malicious Code Protection (03.14.02)_malicious-code-protection"
 description: "Implement malicious code protection mechanisms at system entry and exit points to detect and eradicate malicious code."
 category: "input-validation"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

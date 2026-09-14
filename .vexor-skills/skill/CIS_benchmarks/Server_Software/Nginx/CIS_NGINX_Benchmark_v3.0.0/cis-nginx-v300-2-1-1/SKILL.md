@@ -3,7 +3,7 @@ name: cis-nginx-v300-2-1-1
 description: "Ensure only required dynamic modules are loaded (Manual)"
 category: cis-nginx
 version: "3.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, nginx, web-server, reverse-proxy, modules, basic-configuration]
 cis_id: "2.1.1"
 cis_benchmark: "CIS NGINX Benchmark v3.0.0"

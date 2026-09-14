@@ -3,7 +3,7 @@ name: "CM-8(4)_accountability-information"
 description: "Include in the system component inventory information, a means for identifying by [organization-defined] , individuals responsible and accountable for"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

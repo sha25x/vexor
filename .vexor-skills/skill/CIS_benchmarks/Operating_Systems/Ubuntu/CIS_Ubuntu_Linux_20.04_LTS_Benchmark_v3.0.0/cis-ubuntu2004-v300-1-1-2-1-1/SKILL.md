@@ -3,7 +3,7 @@ name: cis-ubuntu2004-v300-1-1-2-1-1
 description: "Ensure /tmp is a separate partition"
 category: cis-storage
 version: "3.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, ubuntu, linux, ubuntu-20.04, partition]
 cis_id: "1.1.2.1.1"
 cis_benchmark: "CIS Ubuntu Linux 20.04 LTS Benchmark v3.0.0"

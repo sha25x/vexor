@@ -3,7 +3,7 @@ name: "T1059.007_javascript"
 description: "Adversaries may abuse various implementations of JavaScript for execution."
 category: "input-validation"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

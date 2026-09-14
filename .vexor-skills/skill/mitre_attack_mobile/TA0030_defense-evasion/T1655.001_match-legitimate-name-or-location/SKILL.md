@@ -3,7 +3,7 @@ name: "T1655.001_match-legitimate-name-or-location"
 description: "Adversaries may match or approximate the name or location of legitimate files or resources when naming/placing them."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - mobile

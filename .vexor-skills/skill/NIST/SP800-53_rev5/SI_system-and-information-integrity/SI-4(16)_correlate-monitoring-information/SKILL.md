@@ -3,7 +3,7 @@ name: "SI-4(16)_correlate-monitoring-information"
 description: "Correlate information from monitoring tools and mechanisms employed throughout the system."
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

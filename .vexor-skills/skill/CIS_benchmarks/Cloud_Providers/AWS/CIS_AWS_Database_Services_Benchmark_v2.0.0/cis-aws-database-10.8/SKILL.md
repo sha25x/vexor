@@ -3,7 +3,7 @@ name: cis-aws-database-10.8
 description: "Ensure Monitoring and Alerting is Enabled"
 category: cis-database
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, database, timestream, time-series, monitoring, cloudwatch, alerting]
 cis_id: "10.8"
 cis_benchmark: "CIS AWS Database Services Benchmark v2.0.0"

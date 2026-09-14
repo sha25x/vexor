@@ -3,7 +3,7 @@ name: "SA-3(2)_use-of-live-or-operational-data"
 description: "Approve, document, and control the use of live data in preproduction environments for the system, system component, or system service;"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

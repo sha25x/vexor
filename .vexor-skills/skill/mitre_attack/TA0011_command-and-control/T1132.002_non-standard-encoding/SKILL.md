@@ -3,7 +3,7 @@ name: "T1132.002_non-standard-encoding"
 description: "Adversaries may encode data with a non-standard data encoding system to make the content of command and control traffic more difficult to detect."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

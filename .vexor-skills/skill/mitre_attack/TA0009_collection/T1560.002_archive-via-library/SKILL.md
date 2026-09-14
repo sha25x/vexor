@@ -3,7 +3,7 @@ name: "T1560.002_archive-via-library"
 description: "An adversary may compress or encrypt data that is collected prior to exfiltration using 3rd party libraries."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

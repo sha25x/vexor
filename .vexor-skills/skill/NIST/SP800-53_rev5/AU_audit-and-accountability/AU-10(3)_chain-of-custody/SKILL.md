@@ -3,7 +3,7 @@ name: "AU-10(3)_chain-of-custody"
 description: "Maintain reviewer or releaser credentials within the established chain of custody for information reviewed or released."
 category: "information-gathering"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

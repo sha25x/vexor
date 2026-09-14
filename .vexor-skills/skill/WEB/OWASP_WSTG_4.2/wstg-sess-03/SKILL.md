@@ -4,7 +4,7 @@ description: "Testing for Session Fixation"
 category: session-management
 owasp_id: WSTG-SESS-03
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [session, cookies, csrf, token, wstg, sess]
 tech_stack: []
 cwe_ids: [CWE-613]

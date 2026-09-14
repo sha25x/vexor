@@ -3,7 +3,7 @@ name: "IA-5(8)_multiple-system-accounts"
 description: "Implement [organization-defined] to manage the risk of compromise due to individuals having accounts on multiple systems."
 category: "authentication"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

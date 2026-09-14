@@ -3,7 +3,7 @@ name: cis-ubuntu1204-v110-9-3-7
 description: "Set SSH HostbasedAuthentication to No"
 category: cis-os-hardening
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, ubuntu, 12.04, linux, authentication, ssh, host-based-auth]
 cis_id: "9.3.7"
 cis_benchmark: "CIS Ubuntu 12.04 LTS Server Benchmark v1.1.0"

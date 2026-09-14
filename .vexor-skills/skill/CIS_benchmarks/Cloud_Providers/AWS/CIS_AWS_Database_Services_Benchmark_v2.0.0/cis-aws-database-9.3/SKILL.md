@@ -3,7 +3,7 @@ name: cis-aws-database-9.3
 description: "Ensure Data in Transit is Encrypted"
 category: cis-database
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, database, neptune, graph-database, encryption, tls, ssl]
 cis_id: "9.3"
 cis_benchmark: "CIS AWS Database Services Benchmark v2.0.0"

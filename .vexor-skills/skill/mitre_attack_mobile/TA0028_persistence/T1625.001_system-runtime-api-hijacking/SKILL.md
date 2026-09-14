@@ -3,7 +3,7 @@ name: "T1625.001_system-runtime-api-hijacking"
 description: "Adversaries may execute their own malicious payloads by hijacking the way an operating system runs applications."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - mobile

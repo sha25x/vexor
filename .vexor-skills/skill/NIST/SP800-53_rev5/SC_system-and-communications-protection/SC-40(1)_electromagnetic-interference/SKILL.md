@@ -3,7 +3,7 @@ name: "SC-40(1)_electromagnetic-interference"
 description: "Implement cryptographic mechanisms that achieve [organization-defined] against the effects of intentional electromagnetic interference."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: "T1634_credentials-from-password-store"
 description: "Adversaries may search common password storage locations to obtain user credentials."
 category: "authentication"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - mobile

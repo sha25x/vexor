@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 4.1.9 Ensure session initiation information is col
 description: "Collect audit events for session initiation from utmp, wtmp, and btmp files"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

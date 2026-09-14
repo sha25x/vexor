@@ -3,7 +3,7 @@ name: cis-aws-storage-4.9
 description: "Ensure cleaning up FSx Resources"
 category: cis-storage-services
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, storage, fsx, cleanup, resource-management, cost-optimization, level-2]
 cis_id: "4.9"
 cis_benchmark: "CIS AWS Storage Services Benchmark v1.0.0"

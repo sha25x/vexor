@@ -3,7 +3,7 @@ name: "T1127.001_msbuild"
 description: "Adversaries may use MSBuild to proxy execution of code through a trusted Windows utility."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

@@ -3,7 +3,7 @@ name: "T1037.004_rc-scripts"
 description: "Adversaries may establish persistence by modifying RC scripts, which are executed during a Unix-like system’s startup."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

@@ -3,7 +3,7 @@ name: cis-k8s-v1111-4.3.1
 description: "Ensure that the kube-proxy metrics service is bound to localhost (Manual)"
 category: cis-k8s
 version: "1.11.1"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, worker-nodes, kube-proxy, metrics, bind-address]
 cis_id: "4.3.1"
 cis_benchmark: "CIS Kubernetes Benchmark v1.11.1"

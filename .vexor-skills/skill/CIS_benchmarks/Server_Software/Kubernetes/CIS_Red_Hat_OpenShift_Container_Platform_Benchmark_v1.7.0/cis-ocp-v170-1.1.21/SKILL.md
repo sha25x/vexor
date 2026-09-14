@@ -3,7 +3,7 @@ name: cis-ocp-v170-1.1.21
 description: "Ensure that the OpenShift PKI key file permissions are set to 600 or more restrictive (Manual)"
 category: cis-openshift
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, openshift, kubernetes, redhat, control-plane, master-node, config-files]
 cis_id: "1.1.21"
 cis_benchmark: "CIS Red Hat OpenShift Container Platform Benchmark v1.7.0"

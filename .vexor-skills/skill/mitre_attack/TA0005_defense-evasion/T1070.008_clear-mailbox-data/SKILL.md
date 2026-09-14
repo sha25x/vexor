@@ -3,7 +3,7 @@ name: "T1070.008_clear-mailbox-data"
 description: "Adversaries may modify mail and mail application data to remove evidence of their activity."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

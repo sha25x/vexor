@@ -3,7 +3,7 @@ name: "T1037_boot-or-logon-initialization-scripts"
 description: "Adversaries may use scripts automatically executed at boot or logon initialization to establish persistence."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

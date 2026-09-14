@@ -3,7 +3,7 @@ name: cis-oke-v180-5.4.4
 description: "Ensure Network Policy is Enabled and set as appropriate (Manual)"
 category: cis-oke
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags:
   [cis, oke, kubernetes, oci, managed-services, cluster-networking, network-policy, calico, pod-isolation, segmentation]
 cis_id: "5.4.4"

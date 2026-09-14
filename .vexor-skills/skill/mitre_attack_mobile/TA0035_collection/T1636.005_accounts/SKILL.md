@@ -3,7 +3,7 @@ name: "T1636.005_accounts"
 description: "Adversaries may utilize standard operating system APIs to gather account data."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - mobile

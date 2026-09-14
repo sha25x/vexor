@@ -3,7 +3,7 @@ name: cis-ubuntu1204-v110-7-3-1
 description: "Disable IPv6 Router Advertisements"
 category: cis-os-hardening
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, ubuntu, 12.04, linux, networking, ipv6, router-advertisements, sysctl]
 cis_id: "7.3.1"
 cis_benchmark: "CIS Ubuntu 12.04 LTS Server Benchmark v1.1.0"

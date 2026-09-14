@@ -3,7 +3,7 @@ name: "PR.PS-03_prps-03"
 description: "Hardware is maintained, replaced, and removed commensurate with risk"
 category: "authorization"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

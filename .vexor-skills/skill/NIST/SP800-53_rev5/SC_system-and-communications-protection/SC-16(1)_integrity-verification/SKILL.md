@@ -3,7 +3,7 @@ name: "SC-16(1)_integrity-verification"
 description: "Verify the integrity of transmitted security and privacy attributes."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

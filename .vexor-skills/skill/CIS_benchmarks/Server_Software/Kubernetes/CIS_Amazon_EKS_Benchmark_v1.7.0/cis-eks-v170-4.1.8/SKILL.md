@@ -3,7 +3,7 @@ name: cis-eks-v170-4.1.8
 description: "Limit use of the Bind, Impersonate and Escalate permissions in the Kubernetes cluster (Manual)"
 category: cis-eks
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, eks, kubernetes, aws, rbac, service-accounts, bind, impersonate, escalate, privilege-escalation]
 cis_id: "4.1.8"
 cis_benchmark: "CIS Amazon Elastic Kubernetes Service (EKS) Benchmark v1.7.0"

@@ -3,7 +3,7 @@ name: "AC-2(10)_shared-and-group-account-credential-change"
 description: "Shared and Group Account Credential Change"
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

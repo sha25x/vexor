@@ -3,7 +3,7 @@ name: "CM-8(9)_assignment-of-components-to-systems"
 description: "Assign system components to a system;"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

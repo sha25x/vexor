@@ -3,7 +3,7 @@ name: "T1059.010_autohotkey-autoit"
 description: "Adversaries may execute commands and perform malicious tasks using AutoIT and AutoHotKey automation scripts."
 category: "input-validation"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

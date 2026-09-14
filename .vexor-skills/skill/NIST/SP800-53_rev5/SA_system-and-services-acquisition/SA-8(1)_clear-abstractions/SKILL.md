@@ -3,7 +3,7 @@ name: "SA-8(1)_clear-abstractions"
 description: "Implement the security design principle of clear abstractions."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

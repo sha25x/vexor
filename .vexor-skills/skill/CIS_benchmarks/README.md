@@ -1,6 +1,6 @@
 # CIS Benchmark Skills
 
-Automated CIS benchmark audit skills for ***REMOVED*** Each skill maps to a single CIS control with audit procedures, remediation steps, and compliance mappings.
+Automated CIS benchmark audit skills for Vexor. Each skill maps to a single CIS control with audit procedures, remediation steps, and compliance mappings.
 
 **Total: 1,731 controls across 27 benchmarks**
 

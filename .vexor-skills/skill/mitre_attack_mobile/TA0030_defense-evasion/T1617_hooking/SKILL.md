@@ -3,7 +3,7 @@ name: "T1617_hooking"
 description: "Adversaries may utilize hooking to hide the presence of artifacts associated with their behaviors to evade detection."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - mobile

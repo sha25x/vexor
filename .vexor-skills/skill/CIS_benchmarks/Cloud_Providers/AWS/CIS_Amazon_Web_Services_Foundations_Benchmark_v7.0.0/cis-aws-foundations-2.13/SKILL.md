@@ -3,7 +3,7 @@ name: cis-aws-foundations-2.13
 description: "Ensure IAM users receive permissions only through groups"
 category: cis-iam
 version: "7.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, iam, groups, permissions, policies, least-privilege]
 cis_id: "2.13"
 cis_benchmark: "CIS AWS Foundations Benchmark v7.0.0"

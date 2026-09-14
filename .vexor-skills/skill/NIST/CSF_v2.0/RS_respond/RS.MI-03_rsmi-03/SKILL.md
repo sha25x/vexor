@@ -3,7 +3,7 @@ name: "RS.MI-03_rsmi-03"
 description: "Newly identified vulnerabilities are mitigated or documented as accepted risks"
 category: "configuration"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

@@ -3,7 +3,7 @@ name: cis-ocp-v160-1.1.11
 description: "Ensure that the etcd data directory permissions are set to 700 or more restrictive (Manual)"
 category: cis-openshift
 version: "1.6.0"
-author: ***REMOVED***
+author: vexor-official
 tags:
   [cis, openshift, kubernetes, redhat, control-plane, master-node-config-files, etcd, data-directory, file-permissions]
 cis_id: "1.1.11"

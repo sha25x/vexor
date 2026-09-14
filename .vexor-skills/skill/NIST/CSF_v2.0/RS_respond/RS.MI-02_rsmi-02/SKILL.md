@@ -3,7 +3,7 @@ name: "RS.MI-02_rsmi-02"
 description: "Incidents are eradicated"
 category: "configuration"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

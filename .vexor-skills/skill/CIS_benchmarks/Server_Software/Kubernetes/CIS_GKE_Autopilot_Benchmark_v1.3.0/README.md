@@ -45,5 +45,5 @@ cis-gke-autopilot-v130-{control_id}/
 
 ## Contact
 
-- ***REMOVED***: ***REMOVED***
+- Vexor: vexor.io
 - CIS Benchmarks: cisecurity.org

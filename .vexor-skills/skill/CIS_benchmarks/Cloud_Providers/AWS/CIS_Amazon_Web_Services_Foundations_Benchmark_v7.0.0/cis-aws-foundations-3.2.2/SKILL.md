@@ -3,7 +3,7 @@ name: cis-aws-foundations-3.2.2
 description: "Ensure the Auto Minor Version Upgrade feature is enabled for RDS instances"
 category: cis-storage
 version: "7.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, storage, rds, patching, auto-upgrade, version-management]
 cis_id: "3.2.2"
 cis_benchmark: "CIS AWS Foundations Benchmark v7.0.0"

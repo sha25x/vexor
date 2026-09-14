@@ -3,7 +3,7 @@ name: cis-docker-6.2
 description: "Ensure that container sprawl is avoided"
 category: cis-docker
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, docker, linux, security-operations, sprawl]
 cis_id: "6.2"
 cis_benchmark: "CIS Docker Benchmark v1.8.0"

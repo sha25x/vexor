@@ -3,7 +3,7 @@ name: cis-k8s-v1111-1.2.28
 description: "Ensure that encryption providers are appropriately configured (Manual)"
 category: cis-k8s
 version: "1.11.1"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, control-plane, api-server, encryption, etcd, secrets, aescbc, kms, secretbox]
 cis_id: "1.2.28"
 cis_benchmark: "CIS Kubernetes Benchmark v1.11.1"

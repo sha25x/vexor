@@ -3,7 +3,7 @@ name: "AC-17(2)_protection-of-confidentiality-and-integrity-using-encryption"
 description: "Implement cryptographic mechanisms to protect the confidentiality and integrity of remote access sessions."
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

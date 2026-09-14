@@ -3,7 +3,7 @@ name: "SR-11(2)_configuration-control-for-component-service-and-repair"
 description: "Maintain configuration control over the following system components awaiting service or repair and serviced or repaired components awaiting return to "
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

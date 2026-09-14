@@ -3,7 +3,7 @@ name: "SI-4(21)_probationary-periods"
 description: "Implement the following additional monitoring of individuals during [organization-defined]: [organization-defined]."
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

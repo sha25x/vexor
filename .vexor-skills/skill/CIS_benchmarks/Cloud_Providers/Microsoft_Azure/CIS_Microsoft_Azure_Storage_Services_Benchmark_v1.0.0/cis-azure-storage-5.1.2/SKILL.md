@@ -3,7 +3,7 @@ name: cis-azure-storage-5.1.2
 description: "Ensure immutability for Backup vaults is Enabled"
 category: cis-azure-storage
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, storage, backup, backup-vaults, immutability]
 cis_id: "5.1.2"
 cis_benchmark: "CIS Microsoft Azure Storage Services Benchmark v1.0.0"

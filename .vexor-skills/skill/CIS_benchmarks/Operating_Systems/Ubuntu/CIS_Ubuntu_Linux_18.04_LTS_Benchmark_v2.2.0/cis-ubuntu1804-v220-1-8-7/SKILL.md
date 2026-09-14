@@ -3,7 +3,7 @@ name: cis-ubuntu1804-v220-1-8-7
 description: "Ensure GDM disabling automatic mounting of removable media is not overridden"
 category: cis-networking
 version: "2.2.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, ubuntu, linux, ubuntu-18.04, gdm, gnome, automount, lockdown, dconf]
 cis_id: "1.8.7"
 cis_benchmark: "CIS Ubuntu Linux 18.04 LTS Benchmark v2.2.0"

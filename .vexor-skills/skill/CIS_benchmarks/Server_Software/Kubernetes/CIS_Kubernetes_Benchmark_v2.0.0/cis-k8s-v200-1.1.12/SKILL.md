@@ -3,7 +3,7 @@ name: cis-k8s-v200-1.1.12
 description: "Ensure that the etcd data directory ownership is set to etcd:etcd (Automated)"
 category: cis-k8s
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, control-plane, config-files, file-ownership, etcd, data-directory]
 cis_id: "1.1.12"
 cis_benchmark: "CIS Kubernetes Benchmark v2.0.0"

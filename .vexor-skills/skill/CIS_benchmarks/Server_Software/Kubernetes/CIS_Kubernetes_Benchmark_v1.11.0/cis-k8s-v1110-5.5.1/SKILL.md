@@ -3,7 +3,7 @@ name: cis-k8s-v1110-5.5.1
 description: "Configure Image Provenance using ImagePolicyWebhook admission controller (Manual)"
 category: cis-k8s
 version: "1.11.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, policies, admission-control, image-provenance]
 cis_id: "5.5.1"
 cis_benchmark: "CIS Kubernetes Benchmark v1.11.0"

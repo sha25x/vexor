@@ -3,7 +3,7 @@ name: "T1003_os-credential-dumping"
 description: "Adversaries may attempt to dump credentials to obtain account login and credential material, normally in the form of a hash or a clear text password."
 category: "authentication"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

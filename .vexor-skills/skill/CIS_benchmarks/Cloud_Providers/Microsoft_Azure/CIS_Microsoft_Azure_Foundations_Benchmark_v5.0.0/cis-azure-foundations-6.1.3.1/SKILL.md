@@ -3,7 +3,7 @@ name: cis-azure-foundations-6.1.3.1
 description: "Ensure Application Insights are Configured"
 category: cis-azure-foundations
 version: "5.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, logging, monitoring, application-insights, app-monitoring]
 cis_id: "6.1.3.1"
 cis_benchmark: "CIS Microsoft Azure Foundations Benchmark v5.0.0"

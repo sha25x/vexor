@@ -3,7 +3,7 @@ name: cis-aws-database-4.7
 description: "Ensure Monitor and Audit Activity is enabled"
 category: cis-database
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, database, dynamodb, monitoring, cloudtrail, cloudwatch, audit]
 cis_id: "4.7"
 cis_benchmark: "CIS AWS Database Services Benchmark v2.0.0"

@@ -3,7 +3,7 @@ name: "IR-9(4)_exposure-to-unauthorized-personnel"
 description: "Employ the following controls for personnel exposed to information not within assigned access authorizations: [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: cis-aws-foundations-4.6
 description: "Ensure rotation for customer-created symmetric CMKs is enabled"
 category: cis-logging
 version: "7.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, logging, kms, key-rotation, cmk, encryption]
 cis_id: "4.6"
 cis_benchmark: "CIS AWS Foundations Benchmark v7.0.0"

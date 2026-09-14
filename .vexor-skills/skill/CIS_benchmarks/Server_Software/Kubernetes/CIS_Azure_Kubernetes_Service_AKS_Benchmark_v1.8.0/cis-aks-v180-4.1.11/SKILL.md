@@ -3,7 +3,7 @@ name: cis-aks-v180-4.1.11
 description: "Minimize access to webhook configuration objects (Manual)"
 category: cis-aks
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aks, kubernetes, azure, rbac, service-accounts, webhooks, admission-control, privilege-escalation]
 cis_id: "4.1.11"
 cis_benchmark: "CIS Azure Kubernetes Service (AKS) Benchmark v1.8.0"

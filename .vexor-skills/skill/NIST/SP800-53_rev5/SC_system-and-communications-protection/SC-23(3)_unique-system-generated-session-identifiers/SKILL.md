@@ -3,7 +3,7 @@ name: "SC-23(3)_unique-system-generated-session-identifiers"
 description: "Generate a unique session identifier for each session with [organization-defined] and recognize only session identifiers that are system-generated."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

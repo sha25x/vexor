@@ -3,7 +3,7 @@ name: "T1586.003_cloud-accounts"
 description: "Adversaries may compromise cloud accounts that can be used during targeting."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

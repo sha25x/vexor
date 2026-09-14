@@ -3,7 +3,7 @@ name: cis-docker-5.10
 description: "Ensure that the host's network namespace is not shared"
 category: cis-docker
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, docker, linux, containers, runtime, networking, namespaces, security]
 cis_id: "5.10"
 cis_benchmark: "CIS Docker Benchmark v1.8.0"

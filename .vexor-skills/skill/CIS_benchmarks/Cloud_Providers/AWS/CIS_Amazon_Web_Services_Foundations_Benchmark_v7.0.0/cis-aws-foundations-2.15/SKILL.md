@@ -3,7 +3,7 @@ name: cis-aws-foundations-2.15
 description: "Ensure a support role has been created to manage incidents with AWS Support"
 category: cis-iam
 version: "7.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, iam, support-role, incident-management, least-privilege]
 cis_id: "2.15"
 cis_benchmark: "CIS AWS Foundations Benchmark v7.0.0"

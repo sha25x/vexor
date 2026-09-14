@@ -3,7 +3,7 @@ name: "MP-7(1)_prohibit-use-without-owner"
 description: "Prohibit Use Without Owner"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

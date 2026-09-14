@@ -3,7 +3,7 @@ name: "T1499.003_application-exhaustion-flood"
 description: "Adversaries may target resource intensive features of applications to cause a denial of service (DoS), denying availability to those applications."
 category: "business-logic"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

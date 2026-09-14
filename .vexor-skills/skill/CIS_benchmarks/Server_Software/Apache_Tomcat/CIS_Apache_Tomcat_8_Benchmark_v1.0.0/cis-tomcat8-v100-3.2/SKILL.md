@@ -3,7 +3,7 @@ name: cis-tomcat8-v100-3.2
 description: "Disable the Shutdown port"
 category: cis-tomcat
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, tomcat, tomcat-8, hardening, shutdown-port]
 cis_id: "3.2"
 cis_benchmark: "CIS Apache Tomcat 8 Benchmark v1.0.0"

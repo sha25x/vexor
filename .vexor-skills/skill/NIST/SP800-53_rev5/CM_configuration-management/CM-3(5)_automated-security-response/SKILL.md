@@ -3,7 +3,7 @@ name: "CM-3(5)_automated-security-response"
 description: "Implement the following security responses automatically if baseline configurations are changed in an unauthorized manner: [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

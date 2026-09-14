@@ -3,7 +3,7 @@ name: cis-nginx-v300-3-2
 description: "Ensure access logging is enabled (Manual)"
 category: cis-nginx
 version: "3.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, nginx, web-server, reverse-proxy, logging]
 cis_id: "3.2"
 cis_benchmark: "CIS NGINX Benchmark v3.0.0"

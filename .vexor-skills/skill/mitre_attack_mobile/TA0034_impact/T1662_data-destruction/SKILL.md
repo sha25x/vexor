@@ -3,7 +3,7 @@ name: "T1662_data-destruction"
 description: "Adversaries may destroy data and files on specific devices or in large numbers to interrupt availability to systems, services, and network resources."
 category: "business-logic"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - mobile

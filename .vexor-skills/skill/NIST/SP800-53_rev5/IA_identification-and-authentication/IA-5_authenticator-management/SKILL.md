@@ -3,7 +3,7 @@ name: "IA-5_authenticator-management"
 description: "Manage system authenticators by: Verifying, as part of the initial authenticator distribution, the identity of the individual, group, role, service, o"
 category: "authentication"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

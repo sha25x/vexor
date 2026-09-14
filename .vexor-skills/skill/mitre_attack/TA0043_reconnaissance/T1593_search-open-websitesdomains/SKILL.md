@@ -3,7 +3,7 @@ name: "T1593_search-open-websitesdomains"
 description: "Adversaries may search freely available websites and/or domains for information about victims that can be used during targeting."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

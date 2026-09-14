@@ -3,7 +3,7 @@ name: cis-docker-v170-3.16
 description: "Ensure that the Docker socket file permissions are set to 660 or more restrictively"
 category: cis-docker
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, docker, daemon, files, permissions, socket]
 cis_id: "3.16"
 cis_benchmark: "CIS Docker Benchmark v1.7.0"

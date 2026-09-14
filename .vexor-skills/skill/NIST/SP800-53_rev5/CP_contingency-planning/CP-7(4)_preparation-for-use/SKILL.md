@@ -3,7 +3,7 @@ name: "CP-7(4)_preparation-for-use"
 description: "Prepare the alternate processing site so that the site can serve as the operational site supporting essential mission and business functions."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

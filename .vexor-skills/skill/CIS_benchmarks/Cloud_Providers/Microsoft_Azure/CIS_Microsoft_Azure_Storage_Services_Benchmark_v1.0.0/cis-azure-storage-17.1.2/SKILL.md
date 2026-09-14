@@ -3,7 +3,7 @@ name: cis-azure-storage-17.1.2
 description: "Ensure 'Allowed Protocols' for shared access signature (SAS) tokens is set to 'HTTPS Only'"
 category: cis-azure-storage
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, storage, storage-accounts, sas, encryption]
 cis_id: "17.1.2"
 cis_benchmark: "CIS Microsoft Azure Storage Services Benchmark v1.0.0"

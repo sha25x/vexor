@@ -3,7 +3,7 @@ name: cis-docker-v170-5.30
 description: "Ensure that Docker's default bridge docker0 is not used"
 category: cis-docker
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, docker, runtime, network, bridge]
 cis_id: "5.30"
 cis_benchmark: "CIS Docker Benchmark v1.7.0"

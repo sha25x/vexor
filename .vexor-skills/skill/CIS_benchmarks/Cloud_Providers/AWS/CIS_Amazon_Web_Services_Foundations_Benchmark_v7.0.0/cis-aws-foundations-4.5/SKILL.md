@@ -3,7 +3,7 @@ name: cis-aws-foundations-4.5
 description: "Ensure CloudTrail logs are encrypted at rest using KMS CMKs"
 category: cis-logging
 version: "7.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, logging, cloudtrail, kms, encryption, sse-kms, cmk]
 cis_id: "4.5"
 cis_benchmark: "CIS AWS Foundations Benchmark v7.0.0"

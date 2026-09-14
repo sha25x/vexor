@@ -3,7 +3,7 @@ name: cis-oke-v180-5.1.4
 description: "Minimize Container Registries to only those approved (Manual)"
 category: cis-oke
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags:
   [
     cis,

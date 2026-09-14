@@ -3,7 +3,7 @@ name: "T1430.001_remote-device-management-services"
 description: "An adversary may use access to cloud services (e.g."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - mobile

@@ -3,7 +3,7 @@ name: cis-gcp-cos-1.5.1.3
 description: "Ensure remote login warning banner is configured properly"
 category: cis-gcp-cos
 version: "1.2.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gcp, container-optimized-os, banners, login-banner, remote-login, information-disclosure]
 cis_id: "1.5.1.3"
 cis_benchmark: "CIS Google Container-Optimized OS Benchmark v1.2.0"

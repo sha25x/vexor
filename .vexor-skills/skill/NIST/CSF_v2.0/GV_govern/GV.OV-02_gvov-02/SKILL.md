@@ -3,7 +3,7 @@ name: "GV.OV-02_gvov-02"
 description: "The cybersecurity risk management strategy is reviewed and adjusted to ensure coverage of organizational requirements and risks"
 category: "configuration"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

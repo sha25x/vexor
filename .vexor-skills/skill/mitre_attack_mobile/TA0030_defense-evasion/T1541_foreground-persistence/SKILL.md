@@ -3,7 +3,7 @@ name: "T1541_foreground-persistence"
 description: "Adversaries may abuse Android's `startForeground()` API method to maintain continuous sensor access."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - mobile

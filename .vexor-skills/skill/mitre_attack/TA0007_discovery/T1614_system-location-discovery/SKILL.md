@@ -3,7 +3,7 @@ name: "T1614_system-location-discovery"
 description: "Adversaries may gather information in an attempt to calculate the geographical location of a victim host."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

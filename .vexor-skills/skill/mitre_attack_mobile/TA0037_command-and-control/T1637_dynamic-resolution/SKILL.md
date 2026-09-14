@@ -3,7 +3,7 @@ name: "T1637_dynamic-resolution"
 description: "Adversaries may dynamically establish connections to command and control infrastructure to evade common detections and remediations."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - mobile

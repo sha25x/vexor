@@ -3,7 +3,7 @@ name: cis-azure-foundations-6.1.1.6
 description: "Ensure logging for Azure AppService 'HTTP logs' is enabled"
 category: cis-azure-foundations
 version: "5.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, logging, monitoring, app-service, http-logs]
 cis_id: "6.1.1.6"
 cis_benchmark: "CIS Microsoft Azure Foundations Benchmark v5.0.0"

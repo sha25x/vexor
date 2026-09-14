@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 5.4.3 Ensure default group for the root account is
 description: "Verify the root account default group is GID 0 to prevent root-owned files becoming accessible"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

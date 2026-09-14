@@ -4,7 +4,7 @@ description: "Testing for Sensitive Information Sent via Unencrypted Channels"
 category: cryptography
 owasp_id: WSTG-CRYP-03
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cryptography, tls, ssl, encryption, wstg, cryp]
 tech_stack: []
 cwe_ids: [CWE-311]

@@ -3,7 +3,7 @@ name: "PM-30(1)_suppliers-of-critical-or-mission-essential-items"
 description: "Identify, prioritize, and assess suppliers of critical or mission-essential technologies, products, and services."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

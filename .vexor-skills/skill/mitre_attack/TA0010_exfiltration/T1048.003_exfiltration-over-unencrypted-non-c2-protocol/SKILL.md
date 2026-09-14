@@ -3,7 +3,7 @@ name: "T1048.003_exfiltration-over-unencrypted-non-c2-protocol"
 description: "Adversaries may steal data by exfiltrating it over an un-encrypted network protocol other than that of the existing command and control channel."
 category: "client-side"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

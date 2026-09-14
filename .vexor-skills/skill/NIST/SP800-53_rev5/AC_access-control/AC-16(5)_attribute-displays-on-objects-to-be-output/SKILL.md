@@ -3,7 +3,7 @@ name: "AC-16(5)_attribute-displays-on-objects-to-be-output"
 description: "Display security and privacy attributes in human-readable form on each object that the system transmits to output devices to identify [organization-de"
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

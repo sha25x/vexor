@@ -3,7 +3,7 @@ name: cis-k8s-v1110-5.7.4
 description: "The default namespace should not be used (Manual)"
 category: cis-k8s
 version: "1.11.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, policies, general-policies, default-namespace]
 cis_id: "5.7.4"
 cis_benchmark: "CIS Kubernetes Benchmark v1.11.0"

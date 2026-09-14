@@ -3,7 +3,7 @@ name: cis-ubuntu1204-v110-13-1
 description: "Ensure Password Fields are Not Empty"
 category: cis-os-hardening
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, ubuntu, 12.04, linux, user-management, password, shadow, authentication]
 cis_id: "13.1"
 cis_benchmark: "CIS Ubuntu 12.04 LTS Server Benchmark v1.1.0"

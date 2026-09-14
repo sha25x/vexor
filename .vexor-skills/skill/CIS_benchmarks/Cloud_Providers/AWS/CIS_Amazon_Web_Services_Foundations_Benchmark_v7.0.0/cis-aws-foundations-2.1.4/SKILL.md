@@ -3,7 +3,7 @@ name: cis-aws-foundations-2.1.4
 description: "Ensure Organizational Units are structured by environment and sensitivity"
 category: cis-iam
 version: "7.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, iam, organizations, ou-structure, environment, sensitivity]
 cis_id: "2.1.4"
 cis_benchmark: "CIS AWS Foundations Benchmark v7.0.0"

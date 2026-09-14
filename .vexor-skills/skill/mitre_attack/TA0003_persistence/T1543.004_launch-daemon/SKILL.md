@@ -3,7 +3,7 @@ name: "T1543.004_launch-daemon"
 description: "Adversaries may create or modify Launch Daemons to execute malicious payloads as part of persistence."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

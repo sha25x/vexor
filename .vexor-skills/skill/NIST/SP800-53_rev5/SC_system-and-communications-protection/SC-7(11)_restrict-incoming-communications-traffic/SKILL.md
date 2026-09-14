@@ -3,7 +3,7 @@ name: "SC-7(11)_restrict-incoming-communications-traffic"
 description: "Only allow incoming communications from [organization-defined] to be routed to [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: "MP-8(2)_equipment-testing"
 description: "Test downgrading equipment and procedures [organization-defined] to ensure that downgrading actions are being achieved."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

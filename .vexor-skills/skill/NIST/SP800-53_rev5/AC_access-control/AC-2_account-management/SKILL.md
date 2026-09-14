@@ -3,7 +3,7 @@ name: "AC-2_account-management"
 description: "Define and document the types of accounts allowed and specifically prohibited for use within the system;"
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 2.2.4 Ensure CUPS is not enabled"
 description: "Verify that CUPS print service is disabled when not required"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

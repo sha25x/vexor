@@ -3,7 +3,7 @@ name: "T1202_indirect-command-execution"
 description: "Adversaries may abuse utilities that allow for command execution to bypass security restrictions that limit the use of command-line interpreters."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

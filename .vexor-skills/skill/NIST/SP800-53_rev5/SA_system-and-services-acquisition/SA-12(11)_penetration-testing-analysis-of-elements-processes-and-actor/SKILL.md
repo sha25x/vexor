@@ -3,7 +3,7 @@ name: "SA-12(11)_penetration-testing-analysis-of-elements-processes-and-actor"
 description: "Penetration Testing / Analysis of Elements, Processes, and Actors"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

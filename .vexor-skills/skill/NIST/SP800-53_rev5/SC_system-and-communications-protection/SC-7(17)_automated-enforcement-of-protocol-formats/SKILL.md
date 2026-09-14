@@ -3,7 +3,7 @@ name: "SC-7(17)_automated-enforcement-of-protocol-formats"
 description: "Enforce adherence to protocol formats."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

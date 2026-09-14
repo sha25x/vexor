@@ -3,7 +3,7 @@ name: cis-aws-compute-3.5
 description: "Ensure 'readonlyRootFilesystem' is set to 'true' for Amazon ECS task definitions"
 category: cis-compute
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, compute, ecs, containers, task-definitions, filesystem, read-only]
 cis_id: "3.5"
 cis_benchmark: "CIS AWS Compute Services Benchmark v1.1.0"

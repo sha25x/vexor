@@ -3,7 +3,7 @@ name: "CM-4_impact-analyses"
 description: "Analyze changes to the system to determine potential security and privacy impacts prior to change implementation."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: cis-ocp-v190-4.2.8
 description: "Ensure that the kubeAPIQPS [--event-qps] argument is set to a level which ensures appropriate event capture (Manual)"
 category: cis-openshift
 version: "1.9.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, openshift, kubernetes, redhat, worker-nodes, kubelet]
 cis_id: "4.2.8"
 cis_benchmark: "CIS Red Hat OpenShift Container Platform Benchmark v1.9.0"

@@ -3,7 +3,7 @@ name: cis-ocp-v170-1.3.5
 description: "Ensure --bind-address set to 127.0.0.1 (Manual)"
 category: cis-openshift
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, openshift, kubernetes, redhat, control-plane, controller-manager]
 cis_id: "1.3.5"
 cis_benchmark: "CIS Red Hat OpenShift Container Platform Benchmark v1.7.0"

@@ -3,7 +3,7 @@ name: cis-azure-database-5.1
 description: "Ensure Azure Database for MySQL uses Customer Managed Keys for Encryption at Rest"
 category: cis-azure-database
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, mysql, database]
 cis_id: "5.1"
 cis_benchmark: "CIS Microsoft Azure Database Services Benchmark v2.0.0"

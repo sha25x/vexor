@@ -3,7 +3,7 @@ name: cis-docker-v170-5.18
 description: "Ensure that host devices are not directly exposed to containers"
 category: cis-docker
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, docker, runtime, devices, privileges]
 cis_id: "5.18"
 cis_benchmark: "CIS Docker Benchmark v1.7.0"

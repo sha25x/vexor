@@ -3,7 +3,7 @@ name: "PL-8(1)_defense-in-depth"
 description: "Design the security and privacy architectures for the system using a defense-in-depth approach that: Allocates [organization-defined] to [organization"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

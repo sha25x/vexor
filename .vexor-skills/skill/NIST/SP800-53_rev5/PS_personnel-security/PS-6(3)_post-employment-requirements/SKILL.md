@@ -3,7 +3,7 @@ name: "PS-6(3)_post-employment-requirements"
 description: "Notify individuals of applicable, legally binding post-employment requirements for protection of organizational information;"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

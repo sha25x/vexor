@@ -3,7 +3,7 @@ name: cis-aws-compute-10.3
 description: "Ensure access logs are enabled"
 category: cis-compute
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, compute, elastic-beanstalk, access-logs, load-balancer, logging]
 cis_id: "10.3"
 cis_benchmark: "CIS AWS Compute Services Benchmark v1.1.0"

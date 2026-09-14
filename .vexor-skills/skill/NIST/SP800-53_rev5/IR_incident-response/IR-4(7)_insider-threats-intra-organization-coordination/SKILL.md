@@ -3,7 +3,7 @@ name: "IR-4(7)_insider-threats-intra-organization-coordination"
 description: "Coordinate an incident handling capability for insider threats that includes the following organizational entities [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

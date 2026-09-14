@@ -3,7 +3,7 @@ name: cis-azure-database-5.8
 description: "Ensure server parameter 'require_secure_transport' is set to 'ON' for MySQL Server"
 category: cis-azure-database
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, mysql, database]
 cis_id: "5.8"
 cis_benchmark: "CIS Microsoft Azure Database Services Benchmark v2.0.0"

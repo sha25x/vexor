@@ -3,7 +3,7 @@ name: cis-aws-database-10.1
 description: "Ensure Data Ingestion is Secure"
 category: cis-database
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, database, timestream, time-series, data-ingestion, security]
 cis_id: "10.1"
 cis_benchmark: "CIS AWS Database Services Benchmark v2.0.0"

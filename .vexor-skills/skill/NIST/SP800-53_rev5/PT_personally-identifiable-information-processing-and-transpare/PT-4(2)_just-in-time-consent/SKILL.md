@@ -3,7 +3,7 @@ name: "PT-4(2)_just-in-time-consent"
 description: "Present [organization-defined] to individuals at [organization-defined] and in conjunction with [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

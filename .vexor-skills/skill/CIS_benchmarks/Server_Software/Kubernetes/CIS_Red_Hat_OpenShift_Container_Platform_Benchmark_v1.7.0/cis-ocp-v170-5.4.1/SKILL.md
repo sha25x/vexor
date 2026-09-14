@@ -3,7 +3,7 @@ name: cis-ocp-v170-5.4.1
 description: "Prefer using secrets as files over environment variables (Manual)"
 category: cis-openshift
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, openshift, kubernetes, redhat, policies, secrets-management]
 cis_id: "5.4.1"
 cis_benchmark: "CIS Red Hat OpenShift Container Platform Benchmark v1.7.0"

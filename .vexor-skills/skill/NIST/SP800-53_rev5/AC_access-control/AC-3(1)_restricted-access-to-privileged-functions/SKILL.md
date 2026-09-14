@@ -3,7 +3,7 @@ name: "AC-3(1)_restricted-access-to-privileged-functions"
 description: "Restricted Access to Privileged Functions"
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

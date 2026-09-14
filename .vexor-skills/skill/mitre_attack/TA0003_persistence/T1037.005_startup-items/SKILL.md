@@ -3,7 +3,7 @@ name: "T1037.005_startup-items"
 description: "Adversaries may use startup items automatically executed at boot initialization to establish persistence."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

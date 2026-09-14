@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 3.6.3 Ensure loopback traffic is configured"
 description: "Verify that loopback interface accepts traffic and other interfaces deny loopback network traffic"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

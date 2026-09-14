@@ -3,7 +3,7 @@ name: "T1555.002_securityd-memory"
 description: "An adversary with root access may gather credentials by reading `securityd`’s memory."
 category: "authentication"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

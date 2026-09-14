@@ -3,7 +3,7 @@ name: cis-azure-foundations-2.1.11
 description: "Ensure private endpoints are used to access Azure Databricks workspaces"
 category: cis-azure-foundations
 version: "5.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, databricks, analytics]
 cis_id: "2.1.11"
 cis_benchmark: "CIS Microsoft Azure Foundations Benchmark v5.0.0"

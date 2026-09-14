@@ -3,7 +3,7 @@ name: "Least Privilege – Privileged Accounts (03.01.06)_least-privilege-privil
 description: "Restrict privileged accounts on the system to [organization-defined].."
 category: "authorization"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

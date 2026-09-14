@@ -3,7 +3,7 @@ name: cis-aws-foundations-4.7
 description: "Ensure VPC flow logging is enabled in all VPCs"
 category: cis-logging
 version: "7.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, logging, vpc, flow-logs, network, cloudwatch]
 cis_id: "4.7"
 cis_benchmark: "CIS AWS Foundations Benchmark v7.0.0"

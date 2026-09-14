@@ -3,7 +3,7 @@ name: "T1037.003_network-logon-script"
 description: "Adversaries may use network logon scripts automatically executed at logon initialization to establish persistence."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

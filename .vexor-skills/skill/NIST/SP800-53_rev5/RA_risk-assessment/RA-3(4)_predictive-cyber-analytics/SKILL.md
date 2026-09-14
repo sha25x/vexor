@@ -3,7 +3,7 @@ name: "RA-3(4)_predictive-cyber-analytics"
 description: "Employ the following advanced automation and analytics capabilities to predict and identify risks to [organization-defined]: [organization-defined]."
 category: "information-gathering"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

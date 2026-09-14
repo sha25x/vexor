@@ -3,7 +3,7 @@ name: "AC-2(4)_automated-audit-actions"
 description: "Automatically audit account creation, modification, enabling, disabling, and removal actions."
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

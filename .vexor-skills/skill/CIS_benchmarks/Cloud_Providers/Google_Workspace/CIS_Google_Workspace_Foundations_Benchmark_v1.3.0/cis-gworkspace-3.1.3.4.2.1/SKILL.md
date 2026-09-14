@@ -3,7 +3,7 @@ name: cis-gworkspace-3.1.3.4.2.1
 description: "Ensure link identification behind shortened URLs is enabled"
 category: cis-gworkspace
 version: "1.3.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gcp, google-workspace, gmail, links, phishing, email-security]
 cis_id: "3.1.3.4.2.1"
 cis_benchmark: "CIS Google Workspace Foundations Benchmark v1.3.0"

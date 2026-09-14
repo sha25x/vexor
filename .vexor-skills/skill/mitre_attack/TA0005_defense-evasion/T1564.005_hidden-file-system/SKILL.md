@@ -3,7 +3,7 @@ name: "T1564.005_hidden-file-system"
 description: "Adversaries may use a hidden file system to conceal malicious activity from users and security tools."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

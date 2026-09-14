@@ -3,7 +3,7 @@ name: cis-tomcat8-v100-4.13
 description: "Restrict access to Tomcat tomcat-users.xml"
 category: cis-tomcat
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, tomcat, linux, java, configuration, file-permissions]
 cis_id: "4.13"
 cis_benchmark: "CIS Apache Tomcat 8 Benchmark v1.0.0"

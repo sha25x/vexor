@@ -3,7 +3,7 @@ name: "AU-2(2)_selection-of-audit-events-by-component"
 description: "Selection of Audit Events by Component"
 category: "information-gathering"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

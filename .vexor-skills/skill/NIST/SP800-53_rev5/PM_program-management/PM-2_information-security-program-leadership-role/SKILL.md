@@ -3,7 +3,7 @@ name: "PM-2_information-security-program-leadership-role"
 description: "Appoint a senior agency information security officer with the mission and resources to coordinate, develop, implement, and maintain an organization-wi"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

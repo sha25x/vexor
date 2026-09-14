@@ -3,7 +3,7 @@ name: "PT-7(2)_first-amendment-information"
 description: "Prohibit the processing of information describing how any individual exercises rights guaranteed by the First Amendment unless expressly authorized by"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

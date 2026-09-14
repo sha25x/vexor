@@ -3,7 +3,7 @@ name: cis-gworkspace-3.1.4.2.1
 description: "Ensure Google Chat externally is restricted to allowed domains"
 category: cis-gworkspace
 version: "1.3.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gcp, google-workspace, google-chat, external-chat]
 cis_id: "3.1.4.2.1"
 cis_benchmark: "CIS Google Workspace Foundations Benchmark v1.3.0"

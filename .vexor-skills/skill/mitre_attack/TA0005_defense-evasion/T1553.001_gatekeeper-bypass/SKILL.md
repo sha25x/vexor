@@ -3,7 +3,7 @@ name: "T1553.001_gatekeeper-bypass"
 description: "Adversaries may modify file attributes and subvert Gatekeeper functionality to evade user prompts and execute untrusted programs."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

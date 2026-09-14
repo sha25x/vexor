@@ -3,7 +3,7 @@ name: "T1564.013_bind-mounts"
 description: "Adversaries may abuse bind mounts on file structures to hide their activity and artifacts from native utilities."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

@@ -3,7 +3,7 @@ name: cis-gke-v180-5.5.7
 description: "Ensure Secure Boot for Shielded GKE Nodes is Enabled (Automated)"
 category: cis-gke
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags:
   [
     cis,

@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 1.1.15 Ensure nosuid option set on /run/shm partit
 description: "Ensure nosuid option is set on /run/shm partition to prevent privileged programs"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

@@ -85,23 +85,23 @@ CIS_AWS_Storage_Services_Benchmark_v1.0.0/
 └── cis-aws-storage-6.13/SKILL.md
 ```
 
-### Usage in ***REMOVED***
+### Usage in Vexor
 
-These skills can be invoked in ***REMOVED*** to audit AWS EDR configurations:
+These skills can be invoked in Vexor to audit AWS EDR configurations:
 
 ```bash
 # Audit all Section 6 controls
-***REMOVED*** run "Audit CIS AWS Storage Section 6 controls"
+vexor run "Audit CIS AWS Storage Section 6 controls"
 
 # Audit specific control
-***REMOVED*** run "Check CIS 6.1 - EDR Configuration"
+vexor run "Check CIS 6.1 - EDR Configuration"
 
 # Remediate specific control
-***REMOVED*** run "Remediate CIS 6.5 - IAM for EDR"
+vexor run "Remediate CIS 6.5 - IAM for EDR"
 ```
 
 ---
 
 **Generated:** 2026-04-12
 **Source:** CIS AWS Storage Services Benchmark v1.0.0 (Pages 111-141)
-**Author:** ***REMOVED***
+**Author:** vexor-official

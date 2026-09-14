@@ -3,7 +3,7 @@ name: "AC-6(1)_authorize-access-to-security-functions"
 description: "Authorize access for [organization-defined] to: [organization-defined] ; and [organization-defined]."
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

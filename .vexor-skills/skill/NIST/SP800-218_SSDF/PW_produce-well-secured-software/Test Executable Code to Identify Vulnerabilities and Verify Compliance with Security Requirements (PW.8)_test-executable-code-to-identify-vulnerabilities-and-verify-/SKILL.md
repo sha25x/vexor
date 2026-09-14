@@ -3,7 +3,7 @@ name: "Test Executable Code to Identify Vulnerabilities and Verify Compliance wi
 description: "Help identify vulnerabilities so that they can be corrected before the software is released in order to prevent exploitation."
 category: "input-validation"
 version: "1.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-218

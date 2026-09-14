@@ -3,7 +3,7 @@ name: "AC-9(3)_notification-of-account-changes"
 description: "Notify the user, upon successful logon, of changes to [organization-defined] during [organization-defined]."
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

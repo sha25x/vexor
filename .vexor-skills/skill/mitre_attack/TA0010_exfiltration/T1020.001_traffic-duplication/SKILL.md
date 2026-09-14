@@ -3,7 +3,7 @@ name: "T1020.001_traffic-duplication"
 description: "Adversaries may leverage traffic mirroring in order to automate data exfiltration over compromised infrastructure."
 category: "client-side"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

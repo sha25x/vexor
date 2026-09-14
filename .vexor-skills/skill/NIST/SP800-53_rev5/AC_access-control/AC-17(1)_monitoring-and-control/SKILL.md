@@ -3,7 +3,7 @@ name: "AC-17(1)_monitoring-and-control"
 description: "Employ automated mechanisms to monitor and control remote access methods."
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

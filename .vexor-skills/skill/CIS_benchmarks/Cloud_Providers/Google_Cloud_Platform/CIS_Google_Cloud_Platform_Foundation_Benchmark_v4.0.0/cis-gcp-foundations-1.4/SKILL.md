@@ -3,7 +3,7 @@ name: cis-gcp-foundations-1.4
 description: "Ensure That There Are Only GCP-Managed Service Account Keys for Each Service Account"
 category: cis-gcp-foundations
 version: "4.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gcp, iam, service-accounts, mfa, kms, api-keys]
 cis_id: "1.4"
 cis_benchmark: "CIS Google Cloud Platform Foundation Benchmark v4.0.0"

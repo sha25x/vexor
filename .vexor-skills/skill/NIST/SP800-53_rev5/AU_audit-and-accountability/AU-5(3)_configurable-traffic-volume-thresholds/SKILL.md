@@ -3,7 +3,7 @@ name: "AU-5(3)_configurable-traffic-volume-thresholds"
 description: "Enforce configurable network communications traffic volume thresholds reflecting limits on audit log storage capacity and [organization-defined] netwo"
 category: "information-gathering"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

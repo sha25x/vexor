@@ -3,7 +3,7 @@ name: "T0859_valid-accounts"
 description: "Adversaries may steal the credentials of a specific user or service account using credential access techniques."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - ics

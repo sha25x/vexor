@@ -3,7 +3,7 @@ name: "SC-23(4)_unique-session-identifiers-with-randomization"
 description: "Unique Session Identifiers with Randomization"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

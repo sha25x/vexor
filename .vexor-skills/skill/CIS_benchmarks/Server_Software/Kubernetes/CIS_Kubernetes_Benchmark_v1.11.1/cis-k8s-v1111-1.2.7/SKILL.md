@@ -3,7 +3,7 @@ name: cis-k8s-v1111-1.2.7
 description: "Ensure that the --authorization-mode argument includes Node (Automated)"
 category: cis-k8s
 version: "1.11.1"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, control-plane, api-server, authorization, node-authorization]
 cis_id: "1.2.7"
 cis_benchmark: "CIS Kubernetes Benchmark v1.11.1"

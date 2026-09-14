@@ -3,7 +3,7 @@ name: "T0872_indicator-removal-on-host"
 description: "Adversaries may attempt to remove indicators of their presence on a system in an effort to cover their tracks."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - ics

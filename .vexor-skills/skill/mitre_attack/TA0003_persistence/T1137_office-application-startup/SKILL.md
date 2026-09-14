@@ -3,7 +3,7 @@ name: "T1137_office-application-startup"
 description: "Adversaries may leverage Microsoft Office-based applications for persistence between startups."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

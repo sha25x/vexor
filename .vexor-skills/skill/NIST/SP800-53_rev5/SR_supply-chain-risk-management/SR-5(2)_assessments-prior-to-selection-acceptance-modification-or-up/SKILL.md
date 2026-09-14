@@ -3,7 +3,7 @@ name: "SR-5(2)_assessments-prior-to-selection-acceptance-modification-or-up"
 description: "Assess the system, system component, or system service prior to selection, acceptance, modification, or update."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

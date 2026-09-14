@@ -3,7 +3,7 @@ name: cis-k8s-v1111-1.2.3
 description: "Ensure that the DenyServiceExternalIPs is set (Manual)"
 category: cis-k8s
 version: "1.11.1"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, control-plane, api-server, admission-control, external-ips]
 cis_id: "1.2.3"
 cis_benchmark: "CIS Kubernetes Benchmark v1.11.1"

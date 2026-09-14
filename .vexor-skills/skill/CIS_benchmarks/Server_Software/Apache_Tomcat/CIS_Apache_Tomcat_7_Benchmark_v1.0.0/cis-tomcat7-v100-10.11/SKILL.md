@@ -3,7 +3,7 @@ name: cis-tomcat7-v100-10.11
 description: "Configure maxHttpHeaderSize"
 category: cis-tomcat
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, tomcat, tomcat-7, dos-protection]
 cis_id: "10.11"
 cis_benchmark: "CIS Apache Tomcat 7 Benchmark v1.0.0"

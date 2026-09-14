@@ -3,7 +3,7 @@ name: "MP-7_media-use"
 description: "[organization-defined] the use of [organization-defined] on [organization-defined] using [organization-defined] ;"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: cis-gworkspace-3.1.3.2.1
 description: "Ensure that DKIM is enabled for all mail enabled domains"
 category: cis-gworkspace
 version: "1.3.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gcp, google-workspace, gmail, dkim, email-security]
 cis_id: "3.1.3.2.1"
 cis_benchmark: "CIS Google Workspace Foundations Benchmark v1.3.0"

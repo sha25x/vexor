@@ -3,7 +3,7 @@ name: "T1547.009_shortcut-modification"
 description: "Adversaries may create or modify shortcuts that can execute a program during system boot or user login."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

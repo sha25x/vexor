@@ -3,7 +3,7 @@ name: cis-aws-foundations-2.14
 description: 'Ensure IAM policies that allow full "*:*" administrative privileges are not attached'
 category: cis-iam
 version: "7.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, iam, policies, admin-privileges, least-privilege, permissions]
 cis_id: "2.14"
 cis_benchmark: "CIS AWS Foundations Benchmark v7.0.0"

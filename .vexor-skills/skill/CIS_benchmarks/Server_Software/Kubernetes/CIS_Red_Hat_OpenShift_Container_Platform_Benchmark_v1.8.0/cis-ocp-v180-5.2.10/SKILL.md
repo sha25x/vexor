@@ -3,7 +3,7 @@ name: cis-ocp-v180-5.2.10
 description: "Minimize access to privileged Security Context Constraints (Manual)"
 category: cis-openshift
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, openshift, kubernetes, redhat, policies, security-context-constraints]
 cis_id: "5.2.10"
 cis_benchmark: "CIS Red Hat OpenShift Container Platform Benchmark v1.8.0"

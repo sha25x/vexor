@@ -3,7 +3,7 @@ name: "T1558.002_silver-ticket"
 description: "Adversaries who have the password hash of a target service account (e.g."
 category: "authentication"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

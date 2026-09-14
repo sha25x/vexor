@@ -3,7 +3,7 @@ name: "AU-10_non-repudiation"
 description: "Provide irrefutable evidence that an individual (or process acting on behalf of an individual) has performed [organization-defined]."
 category: "information-gathering"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

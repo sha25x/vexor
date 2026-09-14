@@ -3,7 +3,7 @@ name: "CP-7(2)_accessibility"
 description: "Identify potential accessibility problems to alternate processing sites in the event of an area-wide disruption or disaster and outlines explicit miti"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

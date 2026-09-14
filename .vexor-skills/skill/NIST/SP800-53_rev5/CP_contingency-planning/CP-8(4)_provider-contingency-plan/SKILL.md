@@ -3,7 +3,7 @@ name: "CP-8(4)_provider-contingency-plan"
 description: "Require primary and alternate telecommunications service providers to have contingency plans;"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

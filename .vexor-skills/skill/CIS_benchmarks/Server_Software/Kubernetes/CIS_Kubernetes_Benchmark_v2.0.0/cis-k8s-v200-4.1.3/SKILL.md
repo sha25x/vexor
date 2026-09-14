@@ -3,7 +3,7 @@ name: cis-k8s-v200-4.1.3
 description: "If proxy kubeconfig file exists ensure permissions are set to 600 or more restrictive (Manual)"
 category: cis-k8s
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, worker-node, config-files, file-permissions, kube-proxy]
 cis_id: "4.1.3"
 cis_benchmark: "CIS Kubernetes Benchmark v2.0.0"

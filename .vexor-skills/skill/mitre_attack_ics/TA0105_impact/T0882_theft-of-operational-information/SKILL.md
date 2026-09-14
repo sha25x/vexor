@@ -3,7 +3,7 @@ name: "T0882_theft-of-operational-information"
 description: "Adversaries may steal operational information on a production environment as a direct mission outcome for personal gain or to inform future operations."
 category: "business-logic"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - ics

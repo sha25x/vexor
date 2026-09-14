@@ -3,7 +3,7 @@ name: cis-docker-v170-1.1.17
 description: "Ensure auditing is configured for Docker files and directories - /usr/bin/containerd-shim-runc-v2"
 category: cis-docker
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, docker, host-configuration, auditing, containerd, runc, level-2]
 cis_id: "1.1.17"
 cis_benchmark: "CIS Docker Benchmark v1.7.0"

@@ -3,7 +3,7 @@ name: cis-k8s-v1110-3.2.1
 description: "Ensure that a minimal audit policy is created (Manual)"
 category: cis-k8s
 version: "1.11.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, control-plane-config, logging, audit-policy]
 cis_id: "3.2.1"
 cis_benchmark: "CIS Kubernetes Benchmark v1.11.0"

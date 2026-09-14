@@ -3,7 +3,7 @@ name: "T1630.002_file-deletion"
 description: "Adversaries may wipe a device or delete individual files in order to manipulate external outcomes or hide activity."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - mobile

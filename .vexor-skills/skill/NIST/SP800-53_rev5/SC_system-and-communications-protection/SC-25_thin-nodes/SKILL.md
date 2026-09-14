@@ -3,7 +3,7 @@ name: "SC-25_thin-nodes"
 description: "Employ minimal functionality and information storage on the following system components: [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

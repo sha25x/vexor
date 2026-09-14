@@ -3,7 +3,7 @@ name: "IA-5(11)_hardware-token-based-authentication"
 description: "Hardware Token-based Authentication"
 category: "authentication"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

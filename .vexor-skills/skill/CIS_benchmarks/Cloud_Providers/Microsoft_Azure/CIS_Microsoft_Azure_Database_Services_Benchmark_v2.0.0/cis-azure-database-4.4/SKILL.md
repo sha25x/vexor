@@ -3,7 +3,7 @@ name: cis-azure-database-4.4
 description: "Ensure that Data Factory is using RBAC to manage privilege assignment"
 category: cis-azure-database
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, data-factory, adf]
 cis_id: "4.4"
 cis_benchmark: "CIS Microsoft Azure Database Services Benchmark v2.0.0"

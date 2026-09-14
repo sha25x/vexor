@@ -3,7 +3,7 @@ name: cis-ubuntu2004-v300-4-2-5
 description: "Ensure ufw loopback traffic is configured"
 category: cis-networking
 version: "3.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, ubuntu, linux, ubuntu-20.04, firewall, ufw]
 cis_id: "4.2.5"
 cis_benchmark: "CIS Ubuntu Linux 20.04 LTS Benchmark v3.0.0"

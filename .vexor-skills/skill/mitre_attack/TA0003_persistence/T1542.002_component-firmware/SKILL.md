@@ -3,7 +3,7 @@ name: "T1542.002_component-firmware"
 description: "Adversaries may modify component firmware to persist on systems."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

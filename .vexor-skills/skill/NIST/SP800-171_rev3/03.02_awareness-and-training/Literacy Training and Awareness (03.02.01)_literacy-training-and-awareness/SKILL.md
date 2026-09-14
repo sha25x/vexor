@@ -3,7 +3,7 @@ name: "Literacy Training and Awareness (03.02.01)_literacy-training-and-awarenes
 description: "Provide security literacy training to system users: As part of initial training for new users and [organization-defined] thereafter, When required by "
 category: "configuration"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

@@ -3,7 +3,7 @@ name: cis-azure-database-2.7
 description: "Ensure Azure Cache for Redis is Using a Private Link"
 category: cis-azure-database
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, redis, cache]
 cis_id: "2.7"
 cis_benchmark: "CIS Microsoft Azure Database Services Benchmark v2.0.0"

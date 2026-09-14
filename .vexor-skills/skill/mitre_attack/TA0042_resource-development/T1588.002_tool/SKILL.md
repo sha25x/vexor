@@ -3,7 +3,7 @@ name: "T1588.002_tool"
 description: "Adversaries may buy, steal, or download software tools that can be used during targeting."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

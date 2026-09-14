@@ -3,7 +3,7 @@ name: cis-aws-database-5.11
 description: "Ensure ElastiCache has Cluster Mode Enabled"
 category: cis-database
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, database, elasticache, redis, cluster-mode, high-availability, scaling]
 cis_id: "5.11"
 cis_benchmark: "CIS AWS Database Services Benchmark v2.0.0"

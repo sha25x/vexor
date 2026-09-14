@@ -3,7 +3,7 @@ name: "PE-8(3)_limit-personally-identifiable-information-elements"
 description: "Limit personally identifiable information contained in visitor access records to the following elements identified in the privacy risk assessment: [or"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

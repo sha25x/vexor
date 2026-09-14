@@ -3,7 +3,7 @@ name: cis-aws-storage-2.12
 description: "Ensure Monitoring EC2 and EBS with CloudWatch"
 category: cis-storage-services
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, storage, ebs, ec2, cloudwatch, monitoring, logging, alerting]
 cis_id: "2.12"
 cis_benchmark: "CIS AWS Storage Services Benchmark v1.0.0"

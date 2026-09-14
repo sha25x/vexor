@@ -4,7 +4,7 @@ description: "Testing for Cross-Site Flashing"
 category: client-side
 owasp_id: WSTG-CLNT-08
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [client-side, javascript, dom, cors, wstg, clnt]
 tech_stack: [html, javascript]
 cwe_ids: [CWE-1021]

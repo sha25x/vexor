@@ -3,7 +3,7 @@ name: "CM-3(2)_testing-validation-and-documentation-of-changes"
 description: "Test, validate, and document changes to the system before finalizing the implementation of the changes."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

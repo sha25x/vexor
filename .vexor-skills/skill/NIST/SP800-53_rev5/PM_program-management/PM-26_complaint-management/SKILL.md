@@ -3,7 +3,7 @@ name: "PM-26_complaint-management"
 description: "Implement a process for receiving and responding to complaints, concerns, or questions from individuals about the organizational security and privacy "
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: "CP-4(1)_coordinate-with-related-plans"
 description: "Coordinate contingency plan testing with organizational elements responsible for related plans."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

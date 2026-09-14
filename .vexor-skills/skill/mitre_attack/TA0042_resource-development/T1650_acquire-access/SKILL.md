@@ -3,7 +3,7 @@ name: "T1650_acquire-access"
 description: "Adversaries may purchase or otherwise acquire an existing access to a target system or network."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

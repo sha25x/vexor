@@ -3,7 +3,7 @@ name: "PT-8_computer-matching-requirements"
 description: "When a system or organization processes information for the purpose of conducting a matching program: Obtain approval from the Data Integrity Board to"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

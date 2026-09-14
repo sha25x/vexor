@@ -3,7 +3,7 @@ name: "SI-3(3)_non-privileged-users"
 description: "Non-privileged Users"
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

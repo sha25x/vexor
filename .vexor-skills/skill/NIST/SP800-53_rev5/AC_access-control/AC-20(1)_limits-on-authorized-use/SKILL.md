@@ -3,7 +3,7 @@ name: "AC-20(1)_limits-on-authorized-use"
 description: "Permit authorized individuals to use an external system to access the system or to process, store, or transmit organization-controlled information onl"
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

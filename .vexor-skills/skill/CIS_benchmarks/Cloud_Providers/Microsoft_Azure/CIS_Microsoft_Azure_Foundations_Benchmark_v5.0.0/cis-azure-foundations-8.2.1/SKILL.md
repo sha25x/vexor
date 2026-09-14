@@ -3,7 +3,7 @@ name: cis-azure-foundations-8.2.1
 description: "Ensure That Microsoft Sentinel Is Enabled"
 category: cis-azure-foundations
 version: "5.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, security, sentinel, siem]
 cis_id: "8.2.1"
 cis_benchmark: "CIS Microsoft Azure Foundations Benchmark v5.0.0"

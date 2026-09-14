@@ -3,7 +3,7 @@ name: "GV.RM-06_gvrm-06"
 description: "A standardized method for calculating, documenting, categorizing, and prioritizing cybersecurity risks is established and communicated"
 category: "configuration"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

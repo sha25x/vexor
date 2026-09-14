@@ -3,7 +3,7 @@ name: cis-ocp-v160-1.2.30
 description: "Ensure that the --etcd-cafile argument is set as appropriate (Manual)"
 category: cis-openshift
 version: "1.6.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, openshift, kubernetes, redhat, control-plane, api-server, etcd-cafile]
 cis_id: "1.2.30"
 cis_benchmark: "CIS Red Hat OpenShift Container Platform Benchmark v1.6.0"

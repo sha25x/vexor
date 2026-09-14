@@ -3,7 +3,7 @@ name: cis-k8s-v1111-5.2.6
 description: "Minimize the admission of containers with allowPrivilegeEscalation (Manual)"
 category: cis-k8s
 version: "1.11.1"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, policies, pod-security, pod-security-standards, privilege-escalation]
 cis_id: "5.2.6"
 cis_benchmark: "CIS Kubernetes Benchmark v1.11.1"

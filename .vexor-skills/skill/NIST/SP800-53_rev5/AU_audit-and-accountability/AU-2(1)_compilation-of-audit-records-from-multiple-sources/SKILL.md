@@ -3,7 +3,7 @@ name: "AU-2(1)_compilation-of-audit-records-from-multiple-sources"
 description: "Compilation of Audit Records from Multiple Sources"
 category: "information-gathering"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

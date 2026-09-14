@@ -3,7 +3,7 @@ name: cis-aks-v180-4.1.12
 description: "Minimize access to the service account token creation (Manual)"
 category: cis-aks
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aks, kubernetes, azure, rbac, service-accounts, token-creation, privilege-escalation]
 cis_id: "4.1.12"
 cis_benchmark: "CIS Azure Kubernetes Service (AKS) Benchmark v1.8.0"

@@ -3,7 +3,7 @@ name: "SC-7(15)_networked-privileged-accesses"
 description: "Route networked, privileged accesses through a dedicated, managed interface for purposes of access control and auditing."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

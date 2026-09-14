@@ -3,7 +3,7 @@ name: "PO.3.1_po31"
 description: "Specify which tools or tool types must or should be included in each toolchain to mitigate identified risks, as well as how the toolchain components a"
 category: "configuration"
 version: "1.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-218

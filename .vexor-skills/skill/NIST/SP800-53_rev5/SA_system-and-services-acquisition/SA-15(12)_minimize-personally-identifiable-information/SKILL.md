@@ -3,7 +3,7 @@ name: "SA-15(12)_minimize-personally-identifiable-information"
 description: "Require the developer of the system or system component to minimize the use of personally identifiable information in development and test environment"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

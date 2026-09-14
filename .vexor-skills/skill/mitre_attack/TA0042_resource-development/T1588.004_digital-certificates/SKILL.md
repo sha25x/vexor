@@ -3,7 +3,7 @@ name: "T1588.004_digital-certificates"
 description: "Adversaries may buy and/or steal SSL/TLS certificates that can be used during targeting."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

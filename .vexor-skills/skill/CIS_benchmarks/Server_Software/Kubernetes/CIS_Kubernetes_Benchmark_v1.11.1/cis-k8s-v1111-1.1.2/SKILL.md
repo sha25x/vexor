@@ -3,7 +3,7 @@ name: cis-k8s-v1111-1.1.2
 description: "Ensure that the API server pod specification file ownership is set to root:root (Automated)"
 category: cis-k8s
 version: "1.11.1"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, control-plane, configuration-files, ownership, api-server]
 cis_id: "1.1.2"
 cis_benchmark: "CIS Kubernetes Benchmark v1.11.1"

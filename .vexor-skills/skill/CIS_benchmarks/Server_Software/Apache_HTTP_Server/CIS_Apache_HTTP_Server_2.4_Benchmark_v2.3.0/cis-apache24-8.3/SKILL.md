@@ -3,7 +3,7 @@ name: cis-apache24-8.3
 description: "Ensure All Default Apache Content Is Removed (Manual)"
 category: cis-apache
 version: "2.3.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, apache, linux, information-leakage, default-content, icons]
 cis_id: "8.3"
 cis_benchmark: "CIS Apache HTTP Server 2.4 Benchmark v2.3.0"

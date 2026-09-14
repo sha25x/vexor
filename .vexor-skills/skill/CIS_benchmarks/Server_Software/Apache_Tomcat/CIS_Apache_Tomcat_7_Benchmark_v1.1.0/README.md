@@ -52,7 +52,7 @@ name: cis-tomcat7-v110-{id}
 description: "{control title}"
 category: cis-tomcat
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, tomcat, tomcat-7, { section-specific-tags }]
 cis_id: "{id}"
 cis_benchmark: "CIS Apache Tomcat 7 Benchmark v1.1.0"
@@ -134,7 +134,7 @@ The generation script is included in this directory for reference and regenerati
 
 ## Next Steps
 
-To use these skills in ***REMOVED***:
+To use these skills in Vexor:
 
 1. **Complete the content** by adding detailed audit/remediation steps from the PDF
 2. **Add CWE mappings** where vulnerabilities are addressed
@@ -152,5 +152,5 @@ The controls in this benchmark were tested against Apache Tomcat 7.0 as installe
 
 For questions about these skills:
 
-- ***REMOVED***: ***REMOVED***
+- Vexor: vexor.io
 - CIS Benchmarks: cisecurity.org

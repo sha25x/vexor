@@ -3,7 +3,7 @@ name: "AC-4(27)_redundantindependent-filtering-mechanisms"
 description: "When transferring information between different security domains, implement content filtering solutions that provide redundant and independent filteri"
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

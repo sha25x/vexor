@@ -3,7 +3,7 @@ name: cis-azure-foundations-5.18
 description: "Ensure 'Restrict user ability to access groups features in My Groups' is set to 'Yes'"
 category: cis-azure-foundations
 version: "5.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, identity, groups, self-service, access-control]
 cis_id: "5.18"
 cis_benchmark: "CIS Microsoft Azure Foundations Benchmark v5.0.0"

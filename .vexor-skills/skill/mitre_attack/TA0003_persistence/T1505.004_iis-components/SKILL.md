@@ -3,7 +3,7 @@ name: "T1505.004_iis-components"
 description: "Adversaries may install malicious components that run on Internet Information Services (IIS) web servers to establish persistence."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

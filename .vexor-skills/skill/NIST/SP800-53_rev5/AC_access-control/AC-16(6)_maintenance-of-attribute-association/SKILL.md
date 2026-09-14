@@ -3,7 +3,7 @@ name: "AC-16(6)_maintenance-of-attribute-association"
 description: "Require personnel to associate and maintain the association of [organization-defined] with [organization-defined] in accordance with [organization-def"
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

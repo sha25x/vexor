@@ -3,7 +3,7 @@ name: "IA-2_identification-and-authentication-organizational-users"
 description: "Uniquely identify and authenticate organizational users and associate that unique identification with processes acting on behalf of those users."
 category: "authentication"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: cis-aws-compute-2.2.3
 description: "Ensure EBS volume snapshots are encrypted"
 category: cis-compute
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, compute, ec2, ebs, snapshots, encryption]
 cis_id: "2.2.3"
 cis_benchmark: "CIS AWS Compute Services Benchmark v1.1.0"

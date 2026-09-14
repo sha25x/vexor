@@ -3,7 +3,7 @@ name: "T1574.008_path-interception-by-search-order-hijacking"
 description: "Adversaries may execute their own malicious payloads by hijacking the search order used to load other programs."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

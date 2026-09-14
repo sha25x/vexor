@@ -3,7 +3,7 @@ name: "SC-13(3)_individuals-without-formal-access-approvals"
 description: "Individuals Without Formal Access Approvals"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

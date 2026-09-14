@@ -3,7 +3,7 @@ name: cis-apache24-1.1
 description: "Ensure the Pre-Installation Planning Checklist Has Been Implemented"
 category: cis-apache
 version: "2.3.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, apache, linux, planning, installation]
 cis_id: "1.1"
 cis_benchmark: "CIS Apache HTTP Server 2.4 Benchmark v2.3.0"

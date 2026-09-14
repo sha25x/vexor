@@ -3,7 +3,7 @@ name: cis-docker-v170-2.12
 description: "Ensure that authorization for Docker client commands is enabled"
 category: cis-docker
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, docker, daemon, configuration, authorization, plugin, access-control]
 cis_id: "2.12"
 cis_benchmark: "CIS Docker Benchmark v1.7.0"

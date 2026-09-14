@@ -3,7 +3,7 @@ name: "SC-20(2)_data-origin-and-integrity"
 description: "Provide data origin and integrity protection artifacts for internal name/address resolution queries."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

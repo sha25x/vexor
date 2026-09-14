@@ -3,7 +3,7 @@ name: cis-apache24-12.1
 description: "Ensure the AppArmor Framework Is Enabled (Automated)"
 category: cis-apache
 version: "2.3.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, apache, linux, apparmor, mac, mandatory-access-control]
 cis_id: "12.1"
 cis_benchmark: "CIS Apache HTTP Server 2.4 Benchmark v2.3.0"

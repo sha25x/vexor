@@ -3,7 +3,7 @@ name: "T1543.005_container-service"
 description: "Adversaries may create or modify container or container cluster management tools that run as daemons, agents, or services on individual hosts."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

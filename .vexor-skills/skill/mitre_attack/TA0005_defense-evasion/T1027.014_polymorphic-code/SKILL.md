@@ -3,7 +3,7 @@ name: "T1027.014_polymorphic-code"
 description: "Adversaries may utilize polymorphic code (also known as metamorphic or mutating code) to evade detection."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

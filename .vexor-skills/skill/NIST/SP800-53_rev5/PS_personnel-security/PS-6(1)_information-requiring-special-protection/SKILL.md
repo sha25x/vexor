@@ -3,7 +3,7 @@ name: "PS-6(1)_information-requiring-special-protection"
 description: "Information Requiring Special Protection"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

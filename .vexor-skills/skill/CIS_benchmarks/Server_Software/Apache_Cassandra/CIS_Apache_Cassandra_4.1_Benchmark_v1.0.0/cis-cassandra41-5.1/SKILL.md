@@ -3,7 +3,7 @@ name: cis-cassandra41-5.1
 description: "Inter-node Encryption"
 category: cis-cassandra
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, cassandra, encryption, tls, ssl, inter-node]
 cis_id: "5.1"
 cis_benchmark: "CIS Apache Cassandra 4.1 Benchmark v1.0.0"

@@ -3,7 +3,7 @@ name: "T1505.005_terminal-services-dll"
 description: "Adversaries may abuse components of Terminal Services to enable persistent access to systems."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

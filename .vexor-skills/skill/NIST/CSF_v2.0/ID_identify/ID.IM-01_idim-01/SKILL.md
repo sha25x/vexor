@@ -3,7 +3,7 @@ name: "ID.IM-01_idim-01"
 description: "Improvements are identified from evaluations"
 category: "information-gathering"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

@@ -3,7 +3,7 @@ name: "Personnel Termination and Transfer (03.09.02)_personnel-termination-and-t
 description: "When individual employment is terminated: Disable system access within [organization-defined], Terminate or revoke authenticators and credentials asso"
 category: "configuration"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

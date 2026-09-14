@@ -3,7 +3,7 @@ name: "Incident Monitoring, Reporting, and Response Assistance (03.06.02)_incide
 description: "Track and document system security incidents."
 category: "configuration"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

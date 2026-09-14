@@ -3,7 +3,7 @@ name: "T1204.003_malicious-image"
 description: "Adversaries may rely on a user running a malicious image to facilitate execution."
 category: "input-validation"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

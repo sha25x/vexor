@@ -3,7 +3,7 @@ name: "IA-3(4)_device-attestation"
 description: "Handle device identification and authentication based on attestation by [organization-defined]."
 category: "authentication"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

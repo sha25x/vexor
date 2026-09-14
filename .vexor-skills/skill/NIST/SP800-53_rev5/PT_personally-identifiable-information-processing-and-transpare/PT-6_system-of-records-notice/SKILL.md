@@ -3,7 +3,7 @@ name: "PT-6_system-of-records-notice"
 description: "For systems that process information that will be maintained in a Privacy Act system of records: Draft system of records notices in accordance with OM"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

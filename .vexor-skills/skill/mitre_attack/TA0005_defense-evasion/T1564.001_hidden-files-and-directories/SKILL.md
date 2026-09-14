@@ -3,7 +3,7 @@ name: "T1564.001_hidden-files-and-directories"
 description: "Adversaries may set files and directories to be hidden to evade detection mechanisms."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

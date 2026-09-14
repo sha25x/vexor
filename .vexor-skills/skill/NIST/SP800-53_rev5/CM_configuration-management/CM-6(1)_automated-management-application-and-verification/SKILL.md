@@ -3,7 +3,7 @@ name: "CM-6(1)_automated-management-application-and-verification"
 description: "Manage, apply, and verify configuration settings for [organization-defined] using [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

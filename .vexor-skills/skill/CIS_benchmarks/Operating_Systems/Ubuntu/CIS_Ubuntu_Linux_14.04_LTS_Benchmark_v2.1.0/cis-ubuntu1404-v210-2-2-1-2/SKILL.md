@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 2.2.1.2 Ensure ntp is configured"
 description: "Verify that NTP is properly configured with restrict options and running as ntp user"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

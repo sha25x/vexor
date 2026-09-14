@@ -3,7 +3,7 @@ name: cis-gworkspace-3.1.8.1
 description: "Ensure access to external Google Groups is OFF for Everyone"
 category: cis-gworkspace
 version: "1.3.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gcp, google-workspace, google-groups, external-access, permissions]
 cis_id: "3.1.8.1"
 cis_benchmark: "CIS Google Workspace Foundations Benchmark v1.3.0"

@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 5.1.1 Ensure cron daemon is enabled"
 description: "Verify the cron daemon is enabled to execute scheduled batch jobs on the system"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

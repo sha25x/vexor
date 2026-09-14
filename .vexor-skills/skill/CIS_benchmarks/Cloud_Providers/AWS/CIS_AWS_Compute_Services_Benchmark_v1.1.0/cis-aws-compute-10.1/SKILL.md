@@ -3,7 +3,7 @@ name: cis-aws-compute-10.1
 description: "Ensure Managed Platform updates is configured"
 category: cis-compute
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, compute, elastic-beanstalk, managed-updates, patching, platform]
 cis_id: "10.1"
 cis_benchmark: "CIS AWS Compute Services Benchmark v1.1.0"

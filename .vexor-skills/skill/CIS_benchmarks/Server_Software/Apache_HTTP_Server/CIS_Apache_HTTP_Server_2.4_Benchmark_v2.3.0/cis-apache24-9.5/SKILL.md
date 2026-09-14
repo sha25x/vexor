@@ -3,7 +3,7 @@ name: cis-apache24-9.5
 description: "Ensure the Timeout Limits for Request Headers is Set to 40 or Less (Manual)"
 category: cis-apache
 version: "2.3.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, apache, linux, dos, timeout, slowloris, request-header]
 cis_id: "9.5"
 cis_benchmark: "CIS Apache HTTP Server 2.4 Benchmark v2.3.0"

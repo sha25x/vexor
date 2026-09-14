@@ -3,7 +3,7 @@ name: cis-docker-v170-5.2
 description: "Ensure that, if applicable, an AppArmor Profile is enabled"
 category: cis-docker
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, docker, runtime, configuration, apparmor]
 cis_id: "5.2"
 cis_benchmark: "CIS Docker Benchmark v1.7.0"

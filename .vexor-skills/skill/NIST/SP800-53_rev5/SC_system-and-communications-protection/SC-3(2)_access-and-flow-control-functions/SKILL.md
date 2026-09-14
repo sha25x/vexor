@@ -3,7 +3,7 @@ name: "SC-3(2)_access-and-flow-control-functions"
 description: "Isolate security functions enforcing access and information flow control from nonsecurity functions and from other security functions."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

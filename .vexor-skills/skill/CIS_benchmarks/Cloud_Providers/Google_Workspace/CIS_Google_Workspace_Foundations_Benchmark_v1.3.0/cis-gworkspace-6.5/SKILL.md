@@ -3,7 +3,7 @@ name: cis-gworkspace-6.5
 description: "Ensure Suspicious programmatic login is configured"
 category: cis-gworkspace
 version: "1.3.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gcp, google-workspace, rules, alerts, programmatic-login]
 cis_id: "6.5"
 cis_benchmark: "CIS Google Workspace Foundations Benchmark v1.3.0"

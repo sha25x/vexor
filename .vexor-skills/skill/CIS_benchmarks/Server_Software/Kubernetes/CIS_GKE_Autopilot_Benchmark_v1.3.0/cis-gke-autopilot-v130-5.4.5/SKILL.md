@@ -3,7 +3,7 @@ name: cis-gke-autopilot-v130-5.4.5
 description: "Ensure use of Google-managed SSL Certificates (Automated)"
 category: cis-gke-autopilot
 version: "1.3.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gke-autopilot, kubernetes, gcp, networking, private-cluster, vpc, flow-logs, firewall]
 cis_id: "5.4.5"
 cis_benchmark: "CIS Google Kubernetes Engine (GKE) Autopilot Benchmark v1.3.0"

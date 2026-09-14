@@ -3,7 +3,7 @@ name: "IR-7_incident-response-assistance"
 description: "Provide an incident response support resource, integral to the organizational incident response capability, that offers advice and assistance to users"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

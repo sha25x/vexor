@@ -3,7 +3,7 @@ name: "T1583.006_web-services"
 description: "Adversaries may register for web services that can be used during targeting."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

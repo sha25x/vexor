@@ -3,7 +3,7 @@ name: "AU-9(1)_hardware-write-once-media"
 description: "Write audit trails to hardware-enforced, write-once media."
 category: "information-gathering"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: cis-aws-foundations-4.2
 description: "Ensure CloudTrail log file validation is enabled"
 category: cis-logging
 version: "7.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, logging, cloudtrail, log-validation, integrity]
 cis_id: "4.2"
 cis_benchmark: "CIS AWS Foundations Benchmark v7.0.0"

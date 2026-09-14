@@ -3,7 +3,7 @@ name: "T1052_exfiltration-over-physical-medium"
 description: "Adversaries may attempt to exfiltrate data via a physical medium, such as a removable drive."
 category: "client-side"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

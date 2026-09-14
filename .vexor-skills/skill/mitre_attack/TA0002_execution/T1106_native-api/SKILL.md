@@ -3,7 +3,7 @@ name: "T1106_native-api"
 description: "Adversaries may interact with the native OS application programming interface (API) to execute behaviors."
 category: "input-validation"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

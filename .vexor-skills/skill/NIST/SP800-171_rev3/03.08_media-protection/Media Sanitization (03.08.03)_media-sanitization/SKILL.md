@@ -3,7 +3,7 @@ name: "Media Sanitization (03.08.03)_media-sanitization"
 description: "Media Sanitization"
 category: "configuration"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

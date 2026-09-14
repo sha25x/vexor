@@ -3,7 +3,7 @@ name: "SA-9(5)_processing-storage-and-service-location"
 description: "Restrict the location of [organization-defined] to [organization-defined] based on [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

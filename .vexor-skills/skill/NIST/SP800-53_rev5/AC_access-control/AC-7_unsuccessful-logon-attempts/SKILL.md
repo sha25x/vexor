@@ -3,7 +3,7 @@ name: "AC-7_unsuccessful-logon-attempts"
 description: "Enforce a limit of [organization-defined] consecutive invalid logon attempts by a user during a [organization-defined] ;"
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: cis-aks-v170-5.1.1
 description: "Ensure Image Vulnerability Scanning using Microsoft Defender for Cloud (MDC) image scanning or a third party provider (Automated)"
 category: cis-aks
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aks, kubernetes, azure, acr, image-scanning, vulnerability-scanning, microsoft-defender]
 cis_id: "5.1.1"
 cis_benchmark: "CIS Azure Kubernetes Service (AKS) Benchmark v1.7.0"

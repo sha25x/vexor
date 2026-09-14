@@ -3,7 +3,7 @@ name: "MA-4(5)_approvals-and-notifications"
 description: "Require the approval of each nonlocal maintenance session by [organization-defined] ;"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

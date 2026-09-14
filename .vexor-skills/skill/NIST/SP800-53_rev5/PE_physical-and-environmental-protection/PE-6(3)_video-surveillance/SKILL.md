@@ -3,7 +3,7 @@ name: "PE-6(3)_video-surveillance"
 description: "Employ video surveillance of [organization-defined];"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

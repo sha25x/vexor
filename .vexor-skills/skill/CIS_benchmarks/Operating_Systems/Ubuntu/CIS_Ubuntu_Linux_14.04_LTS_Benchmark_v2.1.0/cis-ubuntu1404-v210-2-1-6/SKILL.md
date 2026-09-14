@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 2.1.6 Ensure rsh server is not enabled"
 description: "Verify that rsh, rlogin, and rexec inetd services are disabled"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

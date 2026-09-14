@@ -3,7 +3,7 @@ name: "T1552.003_shell-history"
 description: "Adversaries may search the command history on compromised systems for insecurely stored credentials."
 category: "authentication"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

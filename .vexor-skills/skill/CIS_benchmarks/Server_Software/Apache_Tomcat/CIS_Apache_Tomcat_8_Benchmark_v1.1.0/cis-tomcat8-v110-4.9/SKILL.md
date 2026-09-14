@@ -3,7 +3,7 @@ name: cis-tomcat8-v110-4.9
 description: "Restrict access to Tomcat catalina.policy (Scored)"
 category: cis-tomcat
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, tomcat, linux, java, file-permissions, catalina-policy]
 cis_id: "4.9"
 cis_benchmark: "CIS Apache Tomcat 8 Benchmark v1.1.0"

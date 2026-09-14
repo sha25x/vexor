@@ -3,7 +3,7 @@ name: cis-gke-v190-5.5.3
 description: "Ensure Node Auto-Upgrade is enabled for GKE nodes (Automated)"
 category: cis-gke
 version: "1.9.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gke, kubernetes, gcp, node-config, auto-upgrade, node-maintenance, patching]
 cis_id: "5.5.3"
 cis_benchmark: "CIS Google Kubernetes Engine (GKE) Benchmark v1.9.0"

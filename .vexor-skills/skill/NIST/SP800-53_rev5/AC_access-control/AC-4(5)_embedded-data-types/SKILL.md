@@ -3,7 +3,7 @@ name: "AC-4(5)_embedded-data-types"
 description: "Enforce [organization-defined] on embedding data types within other data types."
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: "RA-6_technical-surveillance-countermeasures-survey"
 description: "Employ a technical surveillance countermeasures survey at [organization-defined] [organization-defined]."
 category: "information-gathering"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

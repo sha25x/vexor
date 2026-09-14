@@ -4,7 +4,7 @@ description: "Testing for Cross-Origin Resource Sharing (CORS)"
 category: client-side
 owasp_id: WSTG-CLNT-07
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [client-side, javascript, dom, cors, wstg, clnt]
 tech_stack: [cors, javascript]
 cwe_ids: [CWE-942]

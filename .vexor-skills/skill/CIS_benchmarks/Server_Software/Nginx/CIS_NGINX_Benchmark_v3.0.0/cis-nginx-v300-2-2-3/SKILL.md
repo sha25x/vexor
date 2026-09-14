@@ -3,7 +3,7 @@ name: cis-nginx-v300-2-2-3
 description: "Ensure the NGINX service account has an invalid shell (Manual)"
 category: cis-nginx
 version: "3.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, nginx, web-server, reverse-proxy, account-security, basic-configuration]
 cis_id: "2.2.3"
 cis_benchmark: "CIS NGINX Benchmark v3.0.0"

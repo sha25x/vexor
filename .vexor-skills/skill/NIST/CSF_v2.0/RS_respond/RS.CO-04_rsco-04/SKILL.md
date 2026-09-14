@@ -3,7 +3,7 @@ name: "RS.CO-04_rsco-04"
 description: "Coordination with stakeholders occurs consistent with response plans"
 category: "configuration"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

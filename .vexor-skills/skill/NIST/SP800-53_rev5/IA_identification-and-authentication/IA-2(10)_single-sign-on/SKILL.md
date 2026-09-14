@@ -3,7 +3,7 @@ name: "IA-2(10)_single-sign-on"
 description: "Provide a single sign-on capability for [organization-defined]."
 category: "authentication"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

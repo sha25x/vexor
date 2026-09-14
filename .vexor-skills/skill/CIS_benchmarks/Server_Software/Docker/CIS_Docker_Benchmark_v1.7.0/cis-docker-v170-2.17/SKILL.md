@@ -3,7 +3,7 @@ name: cis-docker-v170-2.17
 description: "Ensure that a daemon-wide custom seccomp profile is applied if appropriate"
 category: cis-docker
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, docker, daemon, configuration, seccomp, syscall, hardening]
 cis_id: "2.17"
 cis_benchmark: "CIS Docker Benchmark v1.7.0"

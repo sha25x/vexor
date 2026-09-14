@@ -3,7 +3,7 @@ name: cis-eks-v160-5.4.4
 description: "Ensure Network Policy is Enabled and set as appropriate (Automated)"
 category: cis-eks
 version: "1.6.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, eks, kubernetes, aws, networking, network-policy, calico, vpc-cni]
 cis_id: "5.4.4"
 cis_benchmark: "CIS Amazon Elastic Kubernetes Service (EKS) Benchmark v1.6.0"

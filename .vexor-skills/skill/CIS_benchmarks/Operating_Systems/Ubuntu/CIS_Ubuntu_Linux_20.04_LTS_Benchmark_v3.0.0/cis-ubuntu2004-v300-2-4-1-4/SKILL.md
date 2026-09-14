@@ -3,7 +3,7 @@ name: cis-ubuntu2004-v300-2-4-1-4
 description: "Ensure access to /etc/cron.daily is configured"
 category: cis-iam
 version: "3.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, ubuntu, linux, ubuntu-20.04, cron, job-schedulers]
 cis_id: "2.4.1.4"
 cis_benchmark: "CIS Ubuntu Linux 20.04 LTS Benchmark v3.0.0"

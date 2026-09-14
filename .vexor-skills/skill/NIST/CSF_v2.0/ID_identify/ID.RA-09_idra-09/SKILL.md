@@ -3,7 +3,7 @@ name: "ID.RA-09_idra-09"
 description: "The authenticity and integrity of hardware and software are assessed prior to acquisition and use"
 category: "information-gathering"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

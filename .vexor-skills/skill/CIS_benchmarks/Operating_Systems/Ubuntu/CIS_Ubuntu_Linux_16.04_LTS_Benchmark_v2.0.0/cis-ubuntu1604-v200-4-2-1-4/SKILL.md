@@ -3,7 +3,7 @@ name: cis-ubuntu1604-v200-4-2-1-4
 description: "Ensure rsyslog default file permissions configured"
 category: cis-logging
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, ubuntu, linux, ubuntu-16.04, logging, rsyslog]
 cis_id: "4.2.1.4"
 cis_benchmark: "CIS Ubuntu Linux 16.04 LTS Benchmark v2.0.0"

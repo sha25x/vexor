@@ -3,7 +3,7 @@ name: "T1204.004_malicious-copy-and-paste"
 description: "An adversary may rely upon a user copying and pasting code in order to gain execution."
 category: "input-validation"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

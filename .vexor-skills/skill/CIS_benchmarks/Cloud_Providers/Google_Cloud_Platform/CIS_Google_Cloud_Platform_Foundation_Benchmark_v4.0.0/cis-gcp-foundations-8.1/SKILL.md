@@ -3,7 +3,7 @@ name: cis-gcp-foundations-8.1
 description: "Ensure That Dataproc Cluster Is Encrypted Using Customer-Managed Encryption Key"
 category: cis-gcp-foundations
 version: "4.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gcp, dataproc, encryption, cmek]
 cis_id: "8.1"
 cis_benchmark: "CIS Google Cloud Platform Foundation Benchmark v4.0.0"

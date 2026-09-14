@@ -3,7 +3,7 @@ name: "Supply Chain Requirements and Processes (03.17.03)_supply-chain-requireme
 description: "Establish a process for identifying and addressing weaknesses or deficiencies in the supply chain elements and processes."
 category: "configuration"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

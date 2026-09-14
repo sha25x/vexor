@@ -3,7 +3,7 @@ name: "PT-6(1)_routine-uses"
 description: "Review all routine uses published in the system of records notice at [organization-defined] to ensure continued accuracy, and to ensure that routine u"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

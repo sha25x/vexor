@@ -3,7 +3,7 @@ name: "SC-18(2)_acquisition-development-and-use"
 description: "Verify that the acquisition, development, and use of mobile code to be deployed in the system meets [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

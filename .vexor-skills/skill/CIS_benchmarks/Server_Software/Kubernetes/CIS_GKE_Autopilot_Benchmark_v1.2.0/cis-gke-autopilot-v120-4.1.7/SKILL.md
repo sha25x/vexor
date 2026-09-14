@@ -3,7 +3,7 @@ name: cis-gke-autopilot-v120-4.1.7
 description: "Limit use of the Bind, Impersonate and Escalate permissions in the Kubernetes cluster (Manual)"
 category: cis-gke-autopilot
 version: "1.2.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gke-autopilot, kubernetes, gcp, rbac, service-accounts, bind, impersonate, escalate, privilege-escalation]
 cis_id: "4.1.7"
 cis_benchmark: "CIS Google Kubernetes Engine (GKE) Autopilot Benchmark v1.2.0"

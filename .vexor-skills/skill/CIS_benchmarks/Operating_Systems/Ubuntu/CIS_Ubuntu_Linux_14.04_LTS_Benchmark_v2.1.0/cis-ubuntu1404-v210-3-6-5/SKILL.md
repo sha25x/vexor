@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 3.6.5 Ensure firewall rules exist for all open por
 description: "Verify that firewall rules exist for all open ports on non-loopback addresses"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

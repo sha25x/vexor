@@ -3,7 +3,7 @@ name: cis-aws-compute-2.1.3
 description: "Ensure Only Approved Amazon Machine Images (AMIs) are Used"
 category: cis-compute
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, compute, ec2, ami, approved-images, inventory]
 cis_id: "2.1.3"
 cis_benchmark: "CIS AWS Compute Services Benchmark v1.1.0"

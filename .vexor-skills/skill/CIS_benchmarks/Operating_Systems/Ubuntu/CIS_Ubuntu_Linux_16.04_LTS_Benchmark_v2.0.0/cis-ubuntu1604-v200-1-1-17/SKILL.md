@@ -3,7 +3,7 @@ name: cis-ubuntu1604-v200-1-1-17
 description: "Ensure separate partition exists for /home"
 category: cis-storage
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, ubuntu, linux, ubuntu-16.04, filesystem, home, partition]
 cis_id: "1.1.17"
 cis_benchmark: "CIS Ubuntu Linux 16.04 LTS Benchmark v2.0.0"

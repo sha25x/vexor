@@ -3,7 +3,7 @@ name: "T0814_denial-of-service"
 description: "Adversaries may perform Denial-of-Service (DoS) attacks to disrupt expected device functionality."
 category: "business-logic"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - ics

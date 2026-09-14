@@ -3,7 +3,7 @@ name: cis-ubuntu1804-v220-4-5-1-3
 description: "Ensure password expiration warning days is 7 or more"
 category: cis-iam
 version: "2.2.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, ubuntu, linux, ubuntu-18.04, users, password-policy]
 cis_id: "4.5.1.3"
 cis_benchmark: "CIS Ubuntu Linux 18.04 LTS Benchmark v2.2.0"

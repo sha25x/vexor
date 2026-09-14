@@ -3,7 +3,7 @@ name: cis-cassandra311-1.5
 description: "Ensure the Cassandra service is run as a non-root user"
 category: cis-cassandra
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, cassandra, installation, linux]
 cis_id: "1.5"
 cis_benchmark: "CIS Apache Cassandra 3.11 Benchmark v1.1.0"

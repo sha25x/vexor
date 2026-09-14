@@ -3,7 +3,7 @@ name: "PE-9(2)_automatic-voltage-controls"
 description: "Employ automatic voltage controls for [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

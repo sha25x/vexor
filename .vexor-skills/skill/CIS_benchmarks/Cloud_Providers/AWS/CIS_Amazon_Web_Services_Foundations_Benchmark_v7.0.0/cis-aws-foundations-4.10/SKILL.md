@@ -3,7 +3,7 @@ name: cis-aws-foundations-4.10
 description: "Ensure all AWS-managed web front-end services have access logging enabled"
 category: cis-logging
 version: "7.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, logging, cloudfront, alb, nlb, api-gateway, access-logging, web]
 cis_id: "4.10"
 cis_benchmark: "CIS AWS Foundations Benchmark v7.0.0"

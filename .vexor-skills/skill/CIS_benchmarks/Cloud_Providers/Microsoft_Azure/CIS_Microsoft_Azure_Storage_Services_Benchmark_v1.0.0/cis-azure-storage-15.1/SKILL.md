@@ -3,7 +3,7 @@ name: cis-azure-storage-15.1
 description: "Ensure 'Public network access' is set to 'Disabled' on Azure Elastic SAN"
 category: cis-azure-storage
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, storage, elastic-san, networking]
 cis_id: "15.1"
 cis_benchmark: "CIS Microsoft Azure Storage Services Benchmark v1.0.0"

@@ -3,7 +3,7 @@ name: cis-gke-v170-3.2.7
 description: "Ensure that the --eventRecordQPS argument is set to 0 or a level which ensures appropriate event capture (Automated)"
 category: cis-gke
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gke, kubernetes, gcp, kubelet, authentication, authorization, tls, event-capture, certificate-rotation]
 cis_id: "3.2.7"
 cis_benchmark: "CIS Google Kubernetes Engine (GKE) Benchmark v1.7.0"

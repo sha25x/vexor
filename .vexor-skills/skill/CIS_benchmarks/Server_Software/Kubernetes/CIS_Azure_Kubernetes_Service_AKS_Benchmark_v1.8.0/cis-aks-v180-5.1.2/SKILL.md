@@ -3,7 +3,7 @@ name: cis-aks-v180-5.1.2
 description: "Minimize user access to Azure Container Registry (ACR) (Manual)"
 category: cis-aks
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aks, kubernetes, azure, acr, iam, access-control, least-privilege]
 cis_id: "5.1.2"
 cis_benchmark: "CIS Azure Kubernetes Service (AKS) Benchmark v1.8.0"

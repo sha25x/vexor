@@ -3,7 +3,7 @@ name: cis-k8s-v200-4.1.9
 description: "If the kubelet config.yaml configuration file is being used validate permissions set to 600 or more restrictive (Automated)"
 category: cis-k8s
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, worker-node, config-files, file-permissions, kubelet-config]
 cis_id: "4.1.9"
 cis_benchmark: "CIS Kubernetes Benchmark v2.0.0"

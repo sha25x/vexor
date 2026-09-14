@@ -3,7 +3,7 @@ name: "T1649_steal-or-forge-authentication-certificates"
 description: "Adversaries may steal or forge certificates used for authentication to access remote systems or resources."
 category: "authentication"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

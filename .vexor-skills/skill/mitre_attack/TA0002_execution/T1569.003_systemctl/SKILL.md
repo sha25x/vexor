@@ -3,7 +3,7 @@ name: "T1569.003_systemctl"
 description: "Adversaries may abuse systemctl to execute commands or programs."
 category: "input-validation"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

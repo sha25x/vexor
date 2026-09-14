@@ -3,7 +3,7 @@ name: "PM-7(1)_offloading"
 description: "Offload [organization-defined] to other systems, system components, or an external provider."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

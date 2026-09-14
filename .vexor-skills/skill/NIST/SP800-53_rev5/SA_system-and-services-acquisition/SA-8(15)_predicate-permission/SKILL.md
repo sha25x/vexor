@@ -3,7 +3,7 @@ name: "SA-8(15)_predicate-permission"
 description: "Implement the security design principle of predicate permission in [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

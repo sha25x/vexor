@@ -3,7 +3,7 @@ name: "AC-16(2)_attribute-value-changes-by-authorized-individuals"
 description: "Provide authorized individuals (or processes acting on behalf of individuals) the capability to define or change the value of associated security and "
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: "RA-5(1)_update-tool-capability"
 description: "Update Tool Capability"
 category: "information-gathering"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

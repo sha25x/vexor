@@ -3,7 +3,7 @@ name: "Password Management (03.05.07)_password-management"
 description: "Maintain a list of commonly-used, expected, or compromised passwords, and update the list [organization-defined] and when organizational passwords ..."
 category: "authentication"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

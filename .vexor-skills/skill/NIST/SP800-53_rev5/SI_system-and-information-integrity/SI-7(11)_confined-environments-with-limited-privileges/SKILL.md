@@ -3,7 +3,7 @@ name: "SI-7(11)_confined-environments-with-limited-privileges"
 description: "Confined Environments with Limited Privileges"
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

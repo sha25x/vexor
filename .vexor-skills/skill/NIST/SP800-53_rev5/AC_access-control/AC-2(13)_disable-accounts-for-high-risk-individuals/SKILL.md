@@ -3,7 +3,7 @@ name: "AC-2(13)_disable-accounts-for-high-risk-individuals"
 description: "Disable accounts of individuals within [organization-defined] of discovery of [organization-defined]."
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

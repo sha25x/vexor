@@ -3,7 +3,7 @@ name: cis-aws-database-3.9
 description: "Ensure Monitoring and Logging is Enabled"
 category: cis-database
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, database, rds, monitoring, logging, cloudwatch, audit]
 cis_id: "3.9"
 cis_benchmark: "CIS AWS Database Services Benchmark v2.0.0"

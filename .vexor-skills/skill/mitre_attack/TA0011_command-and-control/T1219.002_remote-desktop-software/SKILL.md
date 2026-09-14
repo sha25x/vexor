@@ -3,7 +3,7 @@ name: "T1219.002_remote-desktop-software"
 description: "An adversary may use legitimate desktop support software to establish an interactive command and control channel to target systems within networks."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

@@ -4,7 +4,7 @@ description: "Test Application Platform Configuration"
 category: configuration
 owasp_id: WSTG-CONF-02
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [misconfiguration, hardening, server, wstg, conf]
 tech_stack: []
 cwe_ids: [CWE-16]

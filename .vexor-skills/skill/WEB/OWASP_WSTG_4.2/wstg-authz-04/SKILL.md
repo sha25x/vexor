@@ -4,7 +4,7 @@ description: "Testing for Insecure Direct Object References (IDOR)"
 category: authorization
 owasp_id: WSTG-AUTHZ-04
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [authorization, access-control, privilege, wstg, authz]
 tech_stack: []
 cwe_ids: [CWE-639]

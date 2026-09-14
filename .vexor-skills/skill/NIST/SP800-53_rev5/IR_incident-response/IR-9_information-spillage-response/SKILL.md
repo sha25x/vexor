@@ -3,7 +3,7 @@ name: "IR-9_information-spillage-response"
 description: "Respond to information spills by: Assigning [organization-defined] with responsibility for responding to information spills; Identifying the specific "
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: "Baseline Configuration (03.04.01)_baseline-configuration"
 description: "Develop and maintain under configuration control, a current baseline configuration of the system."
 category: "configuration"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

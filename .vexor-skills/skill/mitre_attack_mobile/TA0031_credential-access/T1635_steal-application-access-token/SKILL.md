@@ -3,7 +3,7 @@ name: "T1635_steal-application-access-token"
 description: "Adversaries can steal user application access tokens as a means of acquiring credentials to access remote systems and resources."
 category: "authentication"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - mobile

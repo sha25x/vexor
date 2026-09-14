@@ -3,7 +3,7 @@ name: "CP-10_system-recovery-and-reconstitution"
 description: "Provide for the recovery and reconstitution of the system to a known state within [organization-defined] after a disruption, compromise, or failure."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

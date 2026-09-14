@@ -3,7 +3,7 @@ name: "Risk Response (03.11.04)_risk-response"
 description: "Risk Response"
 category: "information-gathering"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

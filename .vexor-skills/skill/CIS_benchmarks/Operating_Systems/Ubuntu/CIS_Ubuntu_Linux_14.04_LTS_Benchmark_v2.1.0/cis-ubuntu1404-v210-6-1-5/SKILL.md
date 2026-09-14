@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 6.1.5 Ensure permissions on /etc/gshadow are confi
 description: "Verify /etc/gshadow has correct ownership (root:shadow) and permissions (640 or more restrictive)"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

@@ -3,7 +3,7 @@ name: cis-apache24-10.1
 description: "Ensure the LimitRequestLine directive is Set to 8190 or less but not 0 (Automated)"
 category: cis-apache
 version: "2.3.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, apache, linux, request-limits, buffer-overflow, limit-request-line]
 cis_id: "10.1"
 cis_benchmark: "CIS Apache HTTP Server 2.4 Benchmark v2.3.0"

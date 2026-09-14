@@ -3,7 +3,7 @@ name: "SA-9(1)_risk-assessments-and-organizational-approvals"
 description: "Conduct an organizational assessment of risk prior to the acquisition or outsourcing of information security services;"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

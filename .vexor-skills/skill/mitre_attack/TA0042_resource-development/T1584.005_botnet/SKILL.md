@@ -3,7 +3,7 @@ name: "T1584.005_botnet"
 description: "Adversaries may compromise numerous third-party systems to form a botnet that can be used during targeting."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

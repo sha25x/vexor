@@ -3,7 +3,7 @@ name: cis-gke-v180-5.4.1
 description: "Ensure the GKE Metadata Server is Enabled (Automated)"
 category: cis-gke
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gke, kubernetes, gcp, node-metadata, metadata-server]
 cis_id: "5.4.1"
 cis_benchmark: "CIS Google Kubernetes Engine (GKE) Benchmark v1.8.0"

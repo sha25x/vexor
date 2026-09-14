@@ -3,7 +3,7 @@ name: "RS.MA-03_rsma-03"
 description: "Incidents are categorized and prioritized"
 category: "configuration"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

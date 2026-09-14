@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 6.2.18 Ensure no duplicate user names exist"
 description: "Verify no duplicate user names exist in /etc/passwd"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

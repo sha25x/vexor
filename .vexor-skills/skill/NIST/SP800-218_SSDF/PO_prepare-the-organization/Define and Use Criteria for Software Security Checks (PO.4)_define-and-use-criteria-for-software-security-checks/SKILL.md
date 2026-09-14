@@ -3,7 +3,7 @@ name: "Define and Use Criteria for Software Security Checks (PO.4)_define-and-us
 description: "Help ensure that the software resulting from the SDLC meets the organization’s expectations by defining and using criteria for checking the software’s"
 category: "configuration"
 version: "1.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-218

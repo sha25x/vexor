@@ -3,7 +3,7 @@ name: cis-eks-v180-4.2.2
 description: "Minimize the admission of containers wishing to share the host process ID namespace (Manual)"
 category: cis-eks
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, eks, kubernetes, aws, pod-security, hostPID, namespace-sharing, pss]
 cis_id: "4.2.2"
 cis_benchmark: "CIS Amazon Elastic Kubernetes Service (EKS) Benchmark v1.8.0"

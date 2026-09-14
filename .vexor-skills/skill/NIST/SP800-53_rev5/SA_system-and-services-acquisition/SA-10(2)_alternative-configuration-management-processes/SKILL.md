@@ -3,7 +3,7 @@ name: "SA-10(2)_alternative-configuration-management-processes"
 description: "Provide an alternate configuration management process using organizational personnel in the absence of a dedicated developer configuration management "
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: cis-aws-compute-8.1
 description: "Ensure AWS Batch is configured with AWS CloudWatch Logs"
 category: cis-compute
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, compute, batch, cloudwatch, logging, monitoring]
 cis_id: "8.1"
 cis_benchmark: "CIS AWS Compute Services Benchmark v1.1.0"

@@ -3,7 +3,7 @@ name: "T1036.010_masquerade-account-name"
 description: "Adversaries may match or approximate the names of legitimate accounts to make newly created ones appear benign."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

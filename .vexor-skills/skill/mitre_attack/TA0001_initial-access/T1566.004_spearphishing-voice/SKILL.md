@@ -3,7 +3,7 @@ name: "T1566.004_spearphishing-voice"
 description: "Adversaries may use voice communications to ultimately gain access to victim systems."
 category: "input-validation"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

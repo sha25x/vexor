@@ -3,7 +3,7 @@ name: cis-gcp-foundations-4.5
 description: "Ensure 'Enable Connecting to Serial Ports' Is Not Enabled for VM Instance"
 category: cis-gcp-foundations
 version: "4.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gcp, compute, virtual-machines, ssh]
 cis_id: "4.5"
 cis_benchmark: "CIS Google Cloud Platform Foundation Benchmark v4.0.0"

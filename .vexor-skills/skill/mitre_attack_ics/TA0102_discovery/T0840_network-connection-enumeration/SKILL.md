@@ -3,7 +3,7 @@ name: "T0840_network-connection-enumeration"
 description: "Adversaries may perform network connection enumeration to discover information about device communication patterns."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - ics

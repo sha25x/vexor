@@ -3,7 +3,7 @@ name: "T1553.003_sip-and-trust-provider-hijacking"
 description: "Adversaries may tamper with SIP and trust provider components to mislead the operating system and application control tools when conducting signature validation checks."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

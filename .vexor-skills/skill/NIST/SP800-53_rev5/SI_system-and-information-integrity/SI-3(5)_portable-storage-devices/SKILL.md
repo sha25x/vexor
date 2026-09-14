@@ -3,7 +3,7 @@ name: "SI-3(5)_portable-storage-devices"
 description: "Portable Storage Devices"
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

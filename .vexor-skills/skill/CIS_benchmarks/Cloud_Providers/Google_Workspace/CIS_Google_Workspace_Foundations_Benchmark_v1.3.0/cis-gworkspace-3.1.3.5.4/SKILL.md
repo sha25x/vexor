@@ -3,7 +3,7 @@ name: cis-gworkspace-3.1.3.5.4
 description: "Ensure external recipient warnings are enabled"
 category: cis-gworkspace
 version: "1.3.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gcp, google-workspace, gmail, forwarding]
 cis_id: "3.1.3.5.4"
 cis_benchmark: "CIS Google Workspace Foundations Benchmark v1.3.0"

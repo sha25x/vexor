@@ -3,7 +3,7 @@ name: "T1673_virtual-machine-discovery"
 description: "An adversary may attempt to enumerate running virtual machines (VMs) after gaining access to a host or hypervisor."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

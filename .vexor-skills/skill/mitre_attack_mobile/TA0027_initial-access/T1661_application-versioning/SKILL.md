@@ -3,7 +3,7 @@ name: "T1661_application-versioning"
 description: "An adversary may push an update to a previously benign application to add malicious code."
 category: "input-validation"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - mobile

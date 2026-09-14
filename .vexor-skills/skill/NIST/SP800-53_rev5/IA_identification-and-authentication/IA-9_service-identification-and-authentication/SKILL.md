@@ -3,7 +3,7 @@ name: "IA-9_service-identification-and-authentication"
 description: "Uniquely identify and authenticate [organization-defined] before establishing communications with devices, users, or other services or applications."
 category: "authentication"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

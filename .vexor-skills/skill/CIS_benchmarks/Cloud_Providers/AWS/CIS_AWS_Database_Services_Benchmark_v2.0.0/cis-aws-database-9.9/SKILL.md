@@ -3,7 +3,7 @@ name: cis-aws-database-9.9
 description: "Ensure Neptune Database has automatic backups enabled"
 category: cis-database
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, database, neptune, graph-database, backup, recovery, pitr]
 cis_id: "9.9"
 cis_benchmark: "CIS AWS Database Services Benchmark v2.0.0"

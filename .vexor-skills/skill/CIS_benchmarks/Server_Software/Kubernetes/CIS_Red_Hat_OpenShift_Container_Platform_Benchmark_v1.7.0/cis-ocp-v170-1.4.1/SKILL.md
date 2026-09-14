@@ -3,7 +3,7 @@ name: cis-ocp-v170-1.4.1
 description: "Ensure healthz endpoints for scheduler protected by RBAC (Manual)"
 category: cis-openshift
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, openshift, kubernetes, redhat, control-plane, scheduler]
 cis_id: "1.4.1"
 cis_benchmark: "CIS Red Hat OpenShift Container Platform Benchmark v1.7.0"

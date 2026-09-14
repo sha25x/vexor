@@ -3,7 +3,7 @@ name: "T0848_rogue-master"
 description: "Adversaries may setup a rogue master to leverage control server functions to communicate with outstations."
 category: "input-validation"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - ics

@@ -3,7 +3,7 @@ name: "IA-10_adaptive-authentication"
 description: "Require individuals accessing the system to employ [organization-defined] under specific [organization-defined]."
 category: "authentication"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

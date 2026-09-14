@@ -3,7 +3,7 @@ name: "MP-4_media-storage"
 description: "Physically control and securely store [organization-defined] within [organization-defined] ;"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: "SA-12(10)_validate-as-genuine-and-not-altered"
 description: "Validate as Genuine and Not Altered"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: cis-k8s-v1110-4.2.15
 description: "Ensure that the --IPAddressDeny is set to any (Manual)"
 category: cis-k8s
 version: "1.11.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, worker-node, kubelet, ip-address-deny, network-security, ip-filtering]
 cis_id: "4.2.15"
 cis_benchmark: "CIS Kubernetes Benchmark v1.11.0"

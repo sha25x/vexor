@@ -3,7 +3,7 @@ name: "ID.RA-03_idra-03"
 description: "Internal and external threats to the organization are identified and recorded"
 category: "information-gathering"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

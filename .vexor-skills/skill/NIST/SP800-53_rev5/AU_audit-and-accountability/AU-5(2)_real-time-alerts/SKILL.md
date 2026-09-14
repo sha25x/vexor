@@ -3,7 +3,7 @@ name: "AU-5(2)_real-time-alerts"
 description: "Provide an alert within [organization-defined] to [organization-defined] when the following audit failure events occur: [organization-defined]."
 category: "information-gathering"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

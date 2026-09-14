@@ -3,7 +3,7 @@ name: "T1562.006_indicator-blocking"
 description: "An adversary may attempt to block indicators or events typically captured by sensors from being gathered and analyzed."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

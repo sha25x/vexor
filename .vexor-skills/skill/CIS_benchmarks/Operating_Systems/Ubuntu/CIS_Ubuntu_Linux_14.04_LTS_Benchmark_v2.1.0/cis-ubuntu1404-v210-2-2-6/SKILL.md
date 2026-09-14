@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 2.2.6 Ensure LDAP server is not enabled"
 description: "Verify that slapd LDAP server is disabled when not required"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

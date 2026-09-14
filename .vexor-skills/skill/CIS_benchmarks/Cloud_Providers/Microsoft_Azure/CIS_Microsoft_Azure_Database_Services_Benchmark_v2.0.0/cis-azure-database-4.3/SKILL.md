@@ -3,7 +3,7 @@ name: cis-azure-database-4.3
 description: "Ensure that Data Factory is using Azure Key Vault to store Credentials and Secrets"
 category: cis-azure-database
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, data-factory, adf]
 cis_id: "4.3"
 cis_benchmark: "CIS Microsoft Azure Database Services Benchmark v2.0.0"

@@ -3,7 +3,7 @@ name: cis-oke-v150-2.2.1
 description: "Ensure access to OCI Audit service Log for OKE (Manual)"
 category: cis-oke
 version: "1.5.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, oke, kubernetes, oci, control-plane-config, logging, audit]
 cis_id: "2.2.1"
 cis_benchmark: "CIS Oracle Cloud Infrastructure Container Engine for Kubernetes (OKE) Benchmark v1.5.0"

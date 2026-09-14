@@ -3,7 +3,7 @@ name: "RC.RP-02_rcrp-02"
 description: "Recovery actions are selected, scoped, prioritized, and performed"
 category: "configuration"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

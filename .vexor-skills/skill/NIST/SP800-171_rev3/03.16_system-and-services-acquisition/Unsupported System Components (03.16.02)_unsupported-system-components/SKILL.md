@@ -3,7 +3,7 @@ name: "Unsupported System Components (03.16.02)_unsupported-system-components"
 description: "Replace system components when support for the components is no longer available from the developer, vendor, or manufacturer."
 category: "configuration"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

@@ -3,7 +3,7 @@ name: "RS.AN-01_rsan-01"
 description: "Notifications from detection systems are investigated"
 category: "configuration"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

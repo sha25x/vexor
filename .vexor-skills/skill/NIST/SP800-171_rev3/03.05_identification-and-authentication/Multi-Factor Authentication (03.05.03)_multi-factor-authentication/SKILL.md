@@ -3,7 +3,7 @@ name: "Multi-Factor Authentication (03.05.03)_multi-factor-authentication"
 description: "Multi-Factor Authentication"
 category: "authentication"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

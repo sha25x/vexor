@@ -3,7 +3,7 @@ name: "ID.GV-03_idgv-03"
 description: "Legal and regulatory requirements regarding cybersecurity, including privacy and civil liberties obligations, are understood and managed"
 category: "information-gathering"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

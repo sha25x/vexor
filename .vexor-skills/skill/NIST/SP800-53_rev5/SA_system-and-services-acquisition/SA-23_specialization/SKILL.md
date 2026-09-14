@@ -3,7 +3,7 @@ name: "SA-23_specialization"
 description: "Employ [organization-defined] on [organization-defined] supporting mission essential services or functions to increase the trustworthiness in those sy"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

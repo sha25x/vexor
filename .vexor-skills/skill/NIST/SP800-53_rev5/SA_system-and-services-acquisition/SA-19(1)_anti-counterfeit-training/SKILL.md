@@ -3,7 +3,7 @@ name: "SA-19(1)_anti-counterfeit-training"
 description: "Anti-counterfeit Training"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

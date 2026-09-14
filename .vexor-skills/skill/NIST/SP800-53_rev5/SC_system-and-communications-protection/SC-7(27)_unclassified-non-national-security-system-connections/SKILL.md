@@ -3,7 +3,7 @@ name: "SC-7(27)_unclassified-non-national-security-system-connections"
 description: "Prohibit the direct connection of [organization-defined] to an external network without the use of [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

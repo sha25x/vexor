@@ -3,7 +3,7 @@ name: cis-azure-foundations-7.14
 description: "Ensure request body inspection is enabled in Azure WAF policy on Azure Application Gateway"
 category: cis-azure-foundations
 version: "5.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, networking, waf, application-gateway]
 cis_id: "7.14"
 cis_benchmark: "CIS Microsoft Azure Foundations Benchmark v5.0.0"

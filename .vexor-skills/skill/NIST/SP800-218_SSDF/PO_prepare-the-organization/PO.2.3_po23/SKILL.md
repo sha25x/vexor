@@ -3,7 +3,7 @@ name: "PO.2.3_po23"
 description: "Obtain upper management or authorizing official commitment to secure development, and convey that commitment to all with development-related roles and"
 category: "configuration"
 version: "1.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-218

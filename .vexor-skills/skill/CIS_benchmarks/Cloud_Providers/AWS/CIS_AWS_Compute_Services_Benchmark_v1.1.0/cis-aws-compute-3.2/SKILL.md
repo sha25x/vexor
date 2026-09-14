@@ -3,7 +3,7 @@ name: cis-aws-compute-3.2
 description: "Ensure 'assignPublicIp' is set to 'DISABLED' for Amazon ECS services"
 category: cis-compute
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, compute, ecs, containers, networking, public-ip, services]
 cis_id: "3.2"
 cis_benchmark: "CIS AWS Compute Services Benchmark v1.1.0"

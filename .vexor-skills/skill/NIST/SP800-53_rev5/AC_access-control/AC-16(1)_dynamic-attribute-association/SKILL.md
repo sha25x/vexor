@@ -3,7 +3,7 @@ name: "AC-16(1)_dynamic-attribute-association"
 description: "Dynamically associate security and privacy attributes with [organization-defined] in accordance with the following security and privacy policies as in"
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

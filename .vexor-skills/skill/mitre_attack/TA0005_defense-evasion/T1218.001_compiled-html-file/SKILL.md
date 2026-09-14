@@ -3,7 +3,7 @@ name: "T1218.001_compiled-html-file"
 description: "Adversaries may abuse Compiled HTML files (.chm) to conceal malicious code."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

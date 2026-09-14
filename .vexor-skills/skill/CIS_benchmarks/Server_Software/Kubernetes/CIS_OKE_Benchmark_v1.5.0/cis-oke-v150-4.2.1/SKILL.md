@@ -3,7 +3,7 @@ name: cis-oke-v150-4.2.1
 description: "Minimize the admission of privileged containers (Automated)"
 category: cis-oke
 version: "1.5.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, oke, kubernetes, oci, policies, pod-security]
 cis_id: "4.2.1"
 cis_benchmark: "CIS Oracle Cloud Infrastructure Container Engine for Kubernetes (OKE) Benchmark v1.5.0"

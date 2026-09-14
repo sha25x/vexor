@@ -3,7 +3,7 @@ name: "AC-4(19)_validation-of-metadata"
 description: "When transferring information between different security domains, implement [organization-defined] on metadata."
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

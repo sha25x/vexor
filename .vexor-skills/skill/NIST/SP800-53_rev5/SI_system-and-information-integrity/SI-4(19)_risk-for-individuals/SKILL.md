@@ -3,7 +3,7 @@ name: "SI-4(19)_risk-for-individuals"
 description: "Implement [organization-defined] of individuals who have been identified by [organization-defined] as posing an increased level of risk."
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: cis-azure-database-2.4
 description: "Ensure that 'Access Policies' are Implemented and Reviewed Periodically"
 category: cis-azure-database
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, redis, cache]
 cis_id: "2.4"
 cis_benchmark: "CIS Microsoft Azure Database Services Benchmark v2.0.0"

@@ -3,7 +3,7 @@ name: cis-azure-foundations-5.2.5
 description: "Ensure multifactor authentication is required for risky sign-ins"
 category: cis-azure-foundations
 version: "5.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, identity, conditional-access]
 cis_id: "5.2.5"
 cis_benchmark: "CIS Microsoft Azure Foundations Benchmark v5.0.0"

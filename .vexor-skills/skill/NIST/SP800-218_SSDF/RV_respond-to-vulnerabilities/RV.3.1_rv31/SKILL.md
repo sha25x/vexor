@@ -3,7 +3,7 @@ name: "RV.3.1_rv31"
 description: "Analyze identified vulnerabilities to determine their root causes."
 category: "configuration"
 version: "1.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-218

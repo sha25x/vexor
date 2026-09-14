@@ -3,7 +3,7 @@ name: cis-aws-database-11.4
 description: "Ensure Data in Transit is Encrypted"
 category: cis-database
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, database, qldb, ledger, encryption, tls, https]
 cis_id: "11.4"
 cis_benchmark: "CIS AWS Database Services Benchmark v2.0.0"

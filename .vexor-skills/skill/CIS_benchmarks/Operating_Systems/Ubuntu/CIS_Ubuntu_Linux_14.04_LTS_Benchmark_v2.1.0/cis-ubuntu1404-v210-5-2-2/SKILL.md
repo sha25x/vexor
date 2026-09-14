@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 5.2.2 Ensure SSH Protocol is set to 2"
 description: "Verify SSH is configured to use Protocol version 2 only"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

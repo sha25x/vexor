@@ -3,7 +3,7 @@ name: cis-cassandra40-v110-1.1
 description: "Ensure a separate user and group exist for Cassandra"
 category: cis-cassandra
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, cassandra, installation, users, groups]
 cis_id: "1.1"
 cis_benchmark: "CIS Apache Cassandra 4.0 Benchmark v1.1.0"

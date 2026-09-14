@@ -3,7 +3,7 @@ name: cis-aws-storage-6.6
 description: "Ensure installation of the AWS Replication Agent"
 category: cis-storage-services
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, storage, edr, replication-agent, installation, agent-deployment]
 cis_id: "6.6"
 cis_benchmark: "CIS AWS Storage Services Benchmark v1.0.0"

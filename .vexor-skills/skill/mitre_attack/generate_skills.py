@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-MITRE ATT&CK Enterprise SKILL.md Generator for ***REMOVED***
+MITRE ATT&CK Enterprise SKILL.md Generator for Vexor
 Reads STIX 2.1 JSON and generates skill files organized by tactic.
 
 Follows SKILL_GUIDE.md conventions:
@@ -261,7 +261,7 @@ name: "{skill_name}"
 description: "{oneliner(desc)}"
 category: "{category}"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
 {tags_yaml}
 technique_id: "{ext_id}"

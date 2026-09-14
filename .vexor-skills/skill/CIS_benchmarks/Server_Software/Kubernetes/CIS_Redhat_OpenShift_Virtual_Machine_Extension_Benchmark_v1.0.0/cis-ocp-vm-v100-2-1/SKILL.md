@@ -3,7 +3,7 @@ name: cis-ocp-vm-v100-2-1
 description: "Restrict pass through of GPUs and Host devices to the Virtual Machine (Manual)"
 category: cis-openshift-virtualization
 version: "1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, openshift, kubernetes, openshift-virtualization, kubevirt, vm, virtual-machine-configuration]
 cis_id: "2.1"
 cis_benchmark: "CIS Redhat OpenShift Virtual Machine Extension Benchmark v1.0.0"

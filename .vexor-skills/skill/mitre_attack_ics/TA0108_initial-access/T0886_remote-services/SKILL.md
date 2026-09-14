@@ -3,7 +3,7 @@ name: "T0886_remote-services"
 description: "Adversaries may leverage remote services to move between assets and network segments."
 category: "input-validation"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - ics

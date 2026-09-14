@@ -3,7 +3,7 @@ name: cis-tomcat101-6.1
 description: "Setup Client-cert Authentication"
 category: cis-tomcat
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, tomcat, linux, java, connector, ssl, tls, client-cert]
 cis_id: "6.1"
 cis_benchmark: "CIS Apache Tomcat 10.1 Benchmark v1.0.0"

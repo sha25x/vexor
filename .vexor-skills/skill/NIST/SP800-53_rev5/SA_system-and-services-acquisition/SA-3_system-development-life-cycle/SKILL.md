@@ -3,7 +3,7 @@ name: "SA-3_system-development-life-cycle"
 description: "Acquire, develop, and manage the system using [organization-defined] that incorporates information security and privacy considerations;"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: "T1562.010_downgrade-attack"
 description: "Adversaries may downgrade or use a version of system features that may be outdated, vulnerable, and/or does not support updated security controls."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

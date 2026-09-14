@@ -3,7 +3,7 @@ name: cis-ubuntu2004-v300-2-3-3-1
 description: "Ensure chrony is configured with authorized timeserver"
 category: cis-networking
 version: "3.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, ubuntu, linux, ubuntu-20.04, time-sync, chrony]
 cis_id: "2.3.3.1"
 cis_benchmark: "CIS Ubuntu Linux 20.04 LTS Benchmark v3.0.0"

@@ -3,7 +3,7 @@ name: cis-aks-v170-5.5.1
 description: "Manage Kubernetes RBAC users with Azure AD (Manual)"
 category: cis-aks
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aks, kubernetes, azure, authentication, azure-ad, rbac, identity]
 cis_id: "5.5.1"
 cis_benchmark: "CIS Azure Kubernetes Service (AKS) Benchmark v1.7.0"

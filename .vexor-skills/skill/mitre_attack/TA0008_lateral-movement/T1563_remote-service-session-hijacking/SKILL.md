@@ -3,7 +3,7 @@ name: "T1563_remote-service-session-hijacking"
 description: "Adversaries may take control of preexisting sessions with remote services to move laterally in an environment."
 category: "authorization"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

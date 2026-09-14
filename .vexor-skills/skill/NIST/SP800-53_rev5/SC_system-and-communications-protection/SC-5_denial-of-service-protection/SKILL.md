@@ -3,7 +3,7 @@ name: "SC-5_denial-of-service-protection"
 description: "[organization-defined] the effects of the following types of denial-of-service events: [organization-defined] ;"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

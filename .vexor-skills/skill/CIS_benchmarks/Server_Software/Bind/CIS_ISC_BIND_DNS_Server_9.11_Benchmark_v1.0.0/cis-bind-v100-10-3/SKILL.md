@@ -3,7 +3,7 @@ name: cis-bind-v100-10-3
 description: "Ensure the named_t Process Type is Not in Permissive Mode (Automated)"
 category: cis-bind
 version: "1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, bind, dns, isc-bind, bind9, selinux]
 cis_id: "10.3"
 cis_benchmark: "CIS ISC BIND DNS Server 9.11 Benchmark v1.0.0"

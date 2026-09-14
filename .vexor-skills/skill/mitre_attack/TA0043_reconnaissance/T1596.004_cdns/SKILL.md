@@ -3,7 +3,7 @@ name: "T1596.004_cdns"
 description: "Adversaries may search content delivery network (CDN) data about victims that can be used during targeting."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

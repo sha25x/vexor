@@ -3,7 +3,7 @@ name: "T1480.001_environmental-keying"
 description: "Adversaries may environmentally key payloads or other features of malware to evade defenses and constraint execution to a specific target environment."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

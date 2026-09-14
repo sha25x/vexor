@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 2.2.15 Ensure mail transfer agent is configured fo
 description: "Verify that MTA is configured to only listen on loopback address"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

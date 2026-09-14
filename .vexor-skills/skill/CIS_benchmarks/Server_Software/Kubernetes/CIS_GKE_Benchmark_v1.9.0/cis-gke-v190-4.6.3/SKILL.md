@@ -3,7 +3,7 @@ name: cis-gke-v190-4.6.3
 description: "Apply Security Context to Pods and Containers (Manual)"
 category: cis-gke
 version: "1.9.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gke, kubernetes, gcp, general-policies, namespaces, seccomp, security-context]
 cis_id: "4.6.3"
 cis_benchmark: "CIS Google Kubernetes Engine (GKE) Benchmark v1.9.0"

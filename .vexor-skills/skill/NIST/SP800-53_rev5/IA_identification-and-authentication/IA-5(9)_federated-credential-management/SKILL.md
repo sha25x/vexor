@@ -3,7 +3,7 @@ name: "IA-5(9)_federated-credential-management"
 description: "Use the following external organizations to federate credentials: [organization-defined]."
 category: "authentication"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

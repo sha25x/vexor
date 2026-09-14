@@ -3,7 +3,7 @@ name: "SA-10(6)_trusted-distribution"
 description: "Require the developer of the system, system component, or system service to execute procedures for ensuring that security-relevant hardware, software,"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

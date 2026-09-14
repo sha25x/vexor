@@ -3,7 +3,7 @@ name: "PL-8_security-and-privacy-architectures"
 description: "Develop security and privacy architectures for the system that: Describe the requirements and approach to be taken for protecting the confidentiality,"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

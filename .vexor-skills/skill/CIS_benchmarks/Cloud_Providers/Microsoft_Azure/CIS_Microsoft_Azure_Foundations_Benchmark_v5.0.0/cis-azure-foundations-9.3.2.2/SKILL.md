@@ -3,7 +3,7 @@ name: cis-azure-foundations-9.3.2.2
 description: "Ensure 'Public Network Access' is 'Disabled' for storage accounts"
 category: cis-azure-foundations
 version: "5.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, storage-accounts, networking, public-access, network-security]
 cis_id: "9.3.2.2"
 cis_benchmark: "CIS Microsoft Azure Foundations Benchmark v5.0.0"

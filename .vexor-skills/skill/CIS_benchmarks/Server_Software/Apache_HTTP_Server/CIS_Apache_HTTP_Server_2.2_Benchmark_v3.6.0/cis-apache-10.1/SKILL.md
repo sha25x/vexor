@@ -3,7 +3,7 @@ name: cis-apache-10.1
 description: "Ensure the LimitRequestLine directive is Set to 512 or less"
 category: cis-apache
 version: "3.6.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, apache, linux, request-limits, hardening]
 cis_id: "10.1"
 cis_benchmark: "CIS Apache HTTP Server 2.2 Benchmark v3.6.0"

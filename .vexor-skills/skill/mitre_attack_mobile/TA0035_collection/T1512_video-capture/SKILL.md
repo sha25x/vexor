@@ -3,7 +3,7 @@ name: "T1512_video-capture"
 description: "An adversary can leverage a device’s cameras to gather information by capturing video recordings."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - mobile

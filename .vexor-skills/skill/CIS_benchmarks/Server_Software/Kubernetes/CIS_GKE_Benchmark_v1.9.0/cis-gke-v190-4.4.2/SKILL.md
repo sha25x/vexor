@@ -3,7 +3,7 @@ name: cis-gke-v190-4.4.2
 description: "Consider external secret storage (Manual)"
 category: cis-gke
 version: "1.9.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gke, kubernetes, gcp, secrets, encryption, environment-variables]
 cis_id: "4.4.2"
 cis_benchmark: "CIS Google Kubernetes Engine (GKE) Benchmark v1.9.0"

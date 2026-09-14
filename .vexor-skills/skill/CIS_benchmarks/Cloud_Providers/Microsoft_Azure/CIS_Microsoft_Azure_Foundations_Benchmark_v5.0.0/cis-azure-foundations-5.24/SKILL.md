@@ -3,7 +3,7 @@ name: cis-azure-foundations-5.24
 description: "Ensure a custom role is assigned permissions for administering resource locks"
 category: cis-azure-foundations
 version: "5.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, identity, rbac, resource-locks, custom-roles, nist]
 cis_id: "5.24"
 cis_benchmark: "CIS Microsoft Azure Foundations Benchmark v5.0.0"

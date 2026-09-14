@@ -3,7 +3,7 @@ name: cis-docker-2.14
 description: "Ensure centralized and remote logging is configured"
 category: cis-docker
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, docker, linux, containers, daemon-configuration, logging, siem]
 cis_id: "2.14"
 cis_benchmark: "CIS Docker Benchmark v1.8.0"

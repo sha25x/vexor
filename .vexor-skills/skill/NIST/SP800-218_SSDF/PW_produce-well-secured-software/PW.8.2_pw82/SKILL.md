@@ -3,7 +3,7 @@ name: "PW.8.2_pw82"
 description: "Scope the testing, design the tests, perform the testing, and document the results, including recording and triaging all discovered issues and recomme"
 category: "input-validation"
 version: "1.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-218

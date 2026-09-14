@@ -3,7 +3,7 @@ name: "AC-11_device-lock"
 description: "Prevent further access to the system by [organization-defined] ;"
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

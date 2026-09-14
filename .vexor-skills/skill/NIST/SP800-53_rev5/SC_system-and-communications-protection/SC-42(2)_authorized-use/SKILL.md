@@ -3,7 +3,7 @@ name: "SC-42(2)_authorized-use"
 description: "Employ the following measures so that data or information collected by [organization-defined] is only used for authorized purposes: [organization-defi"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

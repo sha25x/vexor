@@ -1,6 +1,6 @@
-# CIS Apache Tomcat 8 Benchmark v1.0.0 - ***REMOVED*** Skills
+# CIS Apache Tomcat 8 Benchmark v1.0.0 - Vexor Skills
 
-This directory contains **61 CIS benchmark controls** for Apache Tomcat 8, organized as ***REMOVED*** SKILL.md files.
+This directory contains **61 CIS benchmark controls** for Apache Tomcat 8, organized as Vexor SKILL.md files.
 
 ## Benchmark Information
 
@@ -137,13 +137,13 @@ CIS_Apache_Tomcat_8_Benchmark_v1.0.0/
 - **Scored**: Compliance impacts the final CIS benchmark score
 - **Not Scored**: Recommended controls that don't affect the benchmark score
 
-## Usage with ***REMOVED***
+## Usage with Vexor
 
-Each control is implemented as a ***REMOVED*** skill that can be invoked during security assessments:
+Each control is implemented as a Vexor skill that can be invoked during security assessments:
 
 ```bash
-***REMOVED*** run /cis-tomcat8-v100-1.1
-***REMOVED*** run /cis-tomcat8-v100-4.1
+vexor run /cis-tomcat8-v100-1.1
+vexor run /cis-tomcat8-v100-4.1
 ```
 
 ## Source

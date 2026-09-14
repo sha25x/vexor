@@ -3,7 +3,7 @@ name: "PM-4_plan-of-action-and-milestones-process"
 description: "Implement a process to ensure that plans of action and milestones for the information security, privacy, and supply chain risk management programs and"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

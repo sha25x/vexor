@@ -3,7 +3,7 @@ name: "T0805_block-serial-com"
 description: "Adversaries may block access to serial COM to prevent instructions or configurations from reaching target devices."
 category: "business-logic"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - ics

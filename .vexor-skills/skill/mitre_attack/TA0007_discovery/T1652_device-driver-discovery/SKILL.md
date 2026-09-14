@@ -3,7 +3,7 @@ name: "T1652_device-driver-discovery"
 description: "Adversaries may attempt to enumerate local device drivers on a victim host."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

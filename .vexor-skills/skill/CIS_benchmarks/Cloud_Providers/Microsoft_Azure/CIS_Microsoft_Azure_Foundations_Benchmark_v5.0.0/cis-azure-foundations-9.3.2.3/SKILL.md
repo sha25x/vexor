@@ -3,7 +3,7 @@ name: cis-azure-foundations-9.3.2.3
 description: "Ensure default network access rule for storage accounts is set to deny"
 category: cis-azure-foundations
 version: "5.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, storage-accounts, networking, default-action, firewall, network-rules]
 cis_id: "9.3.2.3"
 cis_benchmark: "CIS Microsoft Azure Foundations Benchmark v5.0.0"

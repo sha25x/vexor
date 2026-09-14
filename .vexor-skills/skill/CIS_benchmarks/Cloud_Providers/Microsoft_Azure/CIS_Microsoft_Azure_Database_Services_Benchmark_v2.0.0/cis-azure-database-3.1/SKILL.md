@@ -3,7 +3,7 @@ name: cis-azure-database-3.1
 description: "Ensure That 'Firewalls & Networks' Is Limited to Use Selected Networks Instead of All Networks"
 category: cis-azure-database
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, cosmos-db, nosql]
 cis_id: "3.1"
 cis_benchmark: "CIS Microsoft Azure Database Services Benchmark v2.0.0"

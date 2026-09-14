@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 1.1.21 Disable Automounting"
 description: "Disable autofs to prevent automatic mounting of removable media devices"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

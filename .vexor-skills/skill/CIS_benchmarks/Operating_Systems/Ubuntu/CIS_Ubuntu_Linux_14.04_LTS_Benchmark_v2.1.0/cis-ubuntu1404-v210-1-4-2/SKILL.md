@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 1.4.2 Ensure bootloader password is set"
 description: "Verify that a bootloader password is set to prevent unauthorized boot parameter changes"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

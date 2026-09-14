@@ -3,7 +3,7 @@ name: "SI-4(7)_automated-response-to-suspicious-events"
 description: "Notify [organization-defined] of detected suspicious events;"
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

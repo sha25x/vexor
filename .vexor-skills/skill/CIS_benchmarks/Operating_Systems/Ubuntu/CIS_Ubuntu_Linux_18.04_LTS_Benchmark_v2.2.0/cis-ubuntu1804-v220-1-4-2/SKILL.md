@@ -3,7 +3,7 @@ name: cis-ubuntu1804-v220-1-4-2
 description: "Ensure permissions on bootloader config are configured"
 category: cis-storage
 version: "2.2.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, ubuntu, linux, ubuntu-18.04, grub, bootloader, permissions, secure-boot]
 cis_id: "1.4.2"
 cis_benchmark: "CIS Ubuntu Linux 18.04 LTS Benchmark v2.2.0"

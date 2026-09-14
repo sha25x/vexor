@@ -3,7 +3,7 @@ name: "T1098.005_device-registration"
 description: "Adversaries may register a device to an adversary-controlled account."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

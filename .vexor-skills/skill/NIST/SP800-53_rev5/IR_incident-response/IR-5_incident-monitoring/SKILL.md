@@ -3,7 +3,7 @@ name: "IR-5_incident-monitoring"
 description: "Track and document incidents."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

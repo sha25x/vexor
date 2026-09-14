@@ -3,7 +3,7 @@ name: "T1036.009_break-process-trees"
 description: "An adversary may attempt to evade process tree-based analysis by modifying executed malware's parent process ID (PPID)."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

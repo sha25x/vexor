@@ -3,7 +3,7 @@ name: cis-gcp-foundations-1.9
 description: "Ensure That Cloud KMS Cryptokeys Are Not Anonymously or Publicly Accessible"
 category: cis-gcp-foundations
 version: "4.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gcp, iam, service-accounts, mfa, kms, api-keys]
 cis_id: "1.9"
 cis_benchmark: "CIS Google Cloud Platform Foundation Benchmark v4.0.0"

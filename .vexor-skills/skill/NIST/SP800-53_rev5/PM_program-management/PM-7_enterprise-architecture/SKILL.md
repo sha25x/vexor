@@ -3,7 +3,7 @@ name: "PM-7_enterprise-architecture"
 description: "Develop and maintain an enterprise architecture with consideration for information security, privacy, and the resulting risk to organizational operati"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

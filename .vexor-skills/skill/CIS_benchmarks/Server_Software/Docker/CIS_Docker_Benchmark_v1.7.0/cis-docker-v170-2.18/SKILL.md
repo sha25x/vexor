@@ -3,7 +3,7 @@ name: cis-docker-v170-2.18
 description: "Ensure that experimental features are not implemented in production"
 category: cis-docker
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, docker, daemon, configuration, experimental, production]
 cis_id: "2.18"
 cis_benchmark: "CIS Docker Benchmark v1.7.0"

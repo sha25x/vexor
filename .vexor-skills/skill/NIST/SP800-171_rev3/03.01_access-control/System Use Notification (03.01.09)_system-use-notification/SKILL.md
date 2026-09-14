@@ -3,7 +3,7 @@ name: "System Use Notification (03.01.09)_system-use-notification"
 description: "System Use Notification"
 category: "authorization"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

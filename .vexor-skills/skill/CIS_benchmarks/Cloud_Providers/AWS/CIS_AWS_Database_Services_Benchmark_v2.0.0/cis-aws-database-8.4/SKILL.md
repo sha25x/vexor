@@ -3,7 +3,7 @@ name: cis-aws-database-8.4
 description: "Ensure Amazon Keyspaces tables have Point-in-Time Recovery (PITR) enabled"
 category: cis-database
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, database, keyspaces, cassandra, backup, pitr, recovery]
 cis_id: "8.4"
 cis_benchmark: "CIS AWS Database Services Benchmark v2.0.0"

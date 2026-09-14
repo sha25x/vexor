@@ -3,7 +3,7 @@ name: "T1574.011_services-registry-permissions-weakness"
 description: "Adversaries may execute their own malicious payloads by hijacking the Registry entries used by services."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

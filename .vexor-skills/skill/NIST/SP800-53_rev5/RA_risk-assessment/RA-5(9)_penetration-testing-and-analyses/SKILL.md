@@ -3,7 +3,7 @@ name: "RA-5(9)_penetration-testing-and-analyses"
 description: "Penetration Testing and Analyses"
 category: "information-gathering"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

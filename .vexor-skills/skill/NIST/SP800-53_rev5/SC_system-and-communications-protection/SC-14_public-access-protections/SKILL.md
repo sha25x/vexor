@@ -3,7 +3,7 @@ name: "SC-14_public-access-protections"
 description: "Public Access Protections"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

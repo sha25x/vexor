@@ -3,7 +3,7 @@ name: "AT-3(2)_physical-security-controls"
 description: "Provide [organization-defined] with initial and [organization-defined] training in the employment and operation of physical security controls."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

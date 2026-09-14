@@ -3,7 +3,7 @@ name: cis-k8s-v200-1.1.7
 description: "Ensure that the etcd pod specification file permissions are set to 600 or more restrictive (Automated)"
 category: cis-k8s
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, control-plane, config-files, file-permissions, etcd]
 cis_id: "1.1.7"
 cis_benchmark: "CIS Kubernetes Benchmark v2.0.0"

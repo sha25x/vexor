@@ -3,7 +3,7 @@ name: "AU-14_session-audit"
 description: "Provide and implement the capability for [organization-defined] to [organization-defined] the content of a user session under [organization-defined] ;"
 category: "information-gathering"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

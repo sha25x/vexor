@@ -3,7 +3,7 @@ name: cis-azure-compute-2.2.4
 description: "Ensure 'Basic Authentication Publishing Credentials' are 'Disabled'"
 category: cis-azure-compute
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, app-service, deployment-slots, basic-auth, authentication, publishing-credentials]
 cis_id: "2.2.4"
 cis_benchmark: "CIS Microsoft Azure Compute Services Benchmark v2.0.0"

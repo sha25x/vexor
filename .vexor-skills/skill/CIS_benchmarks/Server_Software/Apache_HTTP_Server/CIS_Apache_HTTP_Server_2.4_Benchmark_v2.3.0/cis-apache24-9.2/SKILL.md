@@ -3,7 +3,7 @@ name: cis-apache24-9.2
 description: "Ensure KeepAlive Is Enabled (Automated)"
 category: cis-apache
 version: "2.3.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, apache, linux, dos, keepalive, tcp-reuse]
 cis_id: "9.2"
 cis_benchmark: "CIS Apache HTTP Server 2.4 Benchmark v2.3.0"

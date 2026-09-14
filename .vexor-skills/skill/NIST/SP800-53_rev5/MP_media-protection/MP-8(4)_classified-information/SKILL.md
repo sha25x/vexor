@@ -3,7 +3,7 @@ name: "MP-8(4)_classified-information"
 description: "Downgrade system media containing classified information prior to release to individuals without required access authorizations."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: "AC-19_access-control-for-mobile-devices"
 description: "Establish configuration requirements, connection requirements, and implementation guidance for organization-controlled mobile devices, to include w..."
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

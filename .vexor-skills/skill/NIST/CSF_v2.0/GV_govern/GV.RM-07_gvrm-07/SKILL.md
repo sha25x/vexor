@@ -3,7 +3,7 @@ name: "GV.RM-07_gvrm-07"
 description: "Strategic opportunities (i.e., positive risks) are characterized and are included in organizational cybersecurity risk discussions"
 category: "configuration"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

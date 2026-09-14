@@ -3,7 +3,7 @@ name: "T0822_external-remote-services"
 description: "Adversaries may leverage external remote services as a point of initial access into your network."
 category: "input-validation"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - ics

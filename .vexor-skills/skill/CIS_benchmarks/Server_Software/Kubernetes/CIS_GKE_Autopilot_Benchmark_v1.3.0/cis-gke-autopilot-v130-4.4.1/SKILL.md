@@ -3,7 +3,7 @@ name: cis-gke-autopilot-v130-4.4.1
 description: "Consider external secret storage (Manual)"
 category: cis-gke-autopilot
 version: "1.3.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gke-autopilot, kubernetes, gcp, secrets, encryption, secret-management, external-secrets]
 cis_id: "4.4.1"
 cis_benchmark: "CIS Google Kubernetes Engine (GKE) Autopilot Benchmark v1.3.0"

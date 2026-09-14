@@ -3,7 +3,7 @@ name: "PM-6_measures-of-performance"
 description: "Develop, monitor, and report on the results of information security and privacy measures of performance."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

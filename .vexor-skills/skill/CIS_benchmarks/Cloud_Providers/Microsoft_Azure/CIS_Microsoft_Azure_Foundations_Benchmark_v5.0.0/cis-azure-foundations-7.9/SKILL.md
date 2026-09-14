@@ -3,7 +3,7 @@ name: cis-azure-foundations-7.9
 description: "Ensure 'Authentication type' is set to 'Azure Active Directory' only for Azure VPN Gateway point-to-site"
 category: cis-azure-foundations
 version: "5.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, networking, vpn]
 cis_id: "7.9"
 cis_benchmark: "CIS Microsoft Azure Foundations Benchmark v5.0.0"

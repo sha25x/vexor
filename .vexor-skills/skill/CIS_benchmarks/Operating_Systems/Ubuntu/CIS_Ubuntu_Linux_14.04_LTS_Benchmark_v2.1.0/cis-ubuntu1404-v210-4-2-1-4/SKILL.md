@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 4.2.1.4 Ensure rsyslog is configured to send logs 
 description: "Configure rsyslog to forward logs to a remote log host for centralized logging"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

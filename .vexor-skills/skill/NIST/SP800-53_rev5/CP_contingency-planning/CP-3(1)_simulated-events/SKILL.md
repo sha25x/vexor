@@ -3,7 +3,7 @@ name: "CP-3(1)_simulated-events"
 description: "Incorporate simulated events into contingency training to facilitate effective response by personnel in crisis situations."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

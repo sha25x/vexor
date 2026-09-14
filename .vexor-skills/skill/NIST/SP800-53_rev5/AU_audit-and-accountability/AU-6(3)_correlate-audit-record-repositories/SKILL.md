@@ -3,7 +3,7 @@ name: "AU-6(3)_correlate-audit-record-repositories"
 description: "Analyze and correlate audit records across different repositories to gain organization-wide situational awareness."
 category: "information-gathering"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

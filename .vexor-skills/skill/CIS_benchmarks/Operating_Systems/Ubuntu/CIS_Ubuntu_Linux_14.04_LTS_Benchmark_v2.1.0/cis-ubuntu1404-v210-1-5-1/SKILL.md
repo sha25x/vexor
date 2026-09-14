@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 1.5.1 Ensure core dumps are restricted"
 description: "Verify that core dumps are restricted to prevent information disclosure from memory dumps"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

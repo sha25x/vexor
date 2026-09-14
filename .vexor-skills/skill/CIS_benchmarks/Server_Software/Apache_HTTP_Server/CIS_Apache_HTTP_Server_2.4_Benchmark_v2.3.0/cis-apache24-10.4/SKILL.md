@@ -3,7 +3,7 @@ name: cis-apache24-10.4
 description: "Ensure the LimitRequestBody Directive is Set to 102400 or Less but not 0 (Automated)"
 category: cis-apache
 version: "2.3.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, apache, linux, request-limits, buffer-overflow, limit-request-body]
 cis_id: "10.4"
 cis_benchmark: "CIS Apache HTTP Server 2.4 Benchmark v2.3.0"

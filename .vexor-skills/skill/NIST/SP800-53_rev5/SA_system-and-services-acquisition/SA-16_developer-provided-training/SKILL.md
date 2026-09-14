@@ -3,7 +3,7 @@ name: "SA-16_developer-provided-training"
 description: "Require the developer of the system, system component, or system service to provide the following training on the correct use and operation of the imp"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

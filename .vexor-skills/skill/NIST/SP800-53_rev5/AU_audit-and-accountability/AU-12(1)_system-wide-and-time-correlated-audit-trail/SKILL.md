@@ -3,7 +3,7 @@ name: "AU-12(1)_system-wide-and-time-correlated-audit-trail"
 description: "Compile audit records from [organization-defined] into a system-wide (logical or physical) audit trail that is time-correlated to within [organization"
 category: "information-gathering"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

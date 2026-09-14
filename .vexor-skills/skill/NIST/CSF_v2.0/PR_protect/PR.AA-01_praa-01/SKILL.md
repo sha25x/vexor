@@ -3,7 +3,7 @@ name: "PR.AA-01_praa-01"
 description: "Identities and credentials for authorized users, services, and hardware are managed by the organization"
 category: "authorization"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

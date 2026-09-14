@@ -3,7 +3,7 @@ name: "RS.MA-02_rsma-02"
 description: "Incident reports are triaged and validated"
 category: "configuration"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

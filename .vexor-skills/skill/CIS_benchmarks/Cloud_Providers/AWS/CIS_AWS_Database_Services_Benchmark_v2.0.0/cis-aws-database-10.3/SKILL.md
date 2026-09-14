@@ -3,7 +3,7 @@ name: cis-aws-database-10.3
 description: "Ensure Encryption in Transit is Configured"
 category: cis-database
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, database, timestream, time-series, encryption, tls, https]
 cis_id: "10.3"
 cis_benchmark: "CIS AWS Database Services Benchmark v2.0.0"

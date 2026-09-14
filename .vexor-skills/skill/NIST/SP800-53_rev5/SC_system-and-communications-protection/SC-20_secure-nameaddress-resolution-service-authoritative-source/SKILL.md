@@ -3,7 +3,7 @@ name: "SC-20_secure-nameaddress-resolution-service-authoritative-source"
 description: "Provide additional data origin authentication and integrity verification artifacts along with the authoritative name resolution data the system ret..."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: "PL-2(1)_concept-of-operations"
 description: "Concept of Operations"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

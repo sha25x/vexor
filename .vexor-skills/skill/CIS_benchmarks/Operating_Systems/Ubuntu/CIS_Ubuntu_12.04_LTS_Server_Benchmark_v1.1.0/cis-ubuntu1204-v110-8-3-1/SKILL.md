@@ -3,7 +3,7 @@ name: cis-ubuntu1204-v110-8-3-1
 description: "Install AIDE"
 category: cis-os-hardening
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, ubuntu, 12.04, linux, logging, aide, file-integrity, intrusion-detection]
 cis_id: "8.3.1"
 cis_benchmark: "CIS Ubuntu 12.04 LTS Server Benchmark v1.1.0"

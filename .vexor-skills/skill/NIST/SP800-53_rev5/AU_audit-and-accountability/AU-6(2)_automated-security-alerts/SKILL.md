@@ -3,7 +3,7 @@ name: "AU-6(2)_automated-security-alerts"
 description: "Automated Security Alerts"
 category: "information-gathering"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

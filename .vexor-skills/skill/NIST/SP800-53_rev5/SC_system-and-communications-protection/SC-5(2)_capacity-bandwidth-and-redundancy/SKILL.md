@@ -3,7 +3,7 @@ name: "SC-5(2)_capacity-bandwidth-and-redundancy"
 description: "Manage capacity, bandwidth, or other redundancy to limit the effects of information flooding denial-of-service attacks."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

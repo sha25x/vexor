@@ -3,7 +3,7 @@ name: "CP-2(4)_resume-all-mission-and-business-functions"
 description: "Resume All Mission and Business Functions"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

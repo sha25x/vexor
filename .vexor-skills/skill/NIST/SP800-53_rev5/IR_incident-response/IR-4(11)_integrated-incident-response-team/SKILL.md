@@ -3,7 +3,7 @@ name: "IR-4(11)_integrated-incident-response-team"
 description: "Establish and maintain an integrated incident response team that can be deployed to any location identified by the organization in [organization-defin"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

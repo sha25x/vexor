@@ -3,7 +3,7 @@ name: "Response to Audit Logging Process Failures (03.03.04)_response-to-audit-l
 description: "Alert organizational personnel or roles within [organization-defined] in the event of an audit logging process failure."
 category: "information-gathering"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

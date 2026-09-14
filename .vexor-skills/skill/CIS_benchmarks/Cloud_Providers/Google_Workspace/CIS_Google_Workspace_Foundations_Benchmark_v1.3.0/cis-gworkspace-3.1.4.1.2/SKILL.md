@@ -3,7 +3,7 @@ name: cis-gworkspace-3.1.4.1.2
 description: "Ensure internal filesharing in Google Chat and Hangouts is disabled"
 category: cis-gworkspace
 version: "1.3.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gcp, google-workspace, google-chat, filesharing]
 cis_id: "3.1.4.1.2"
 cis_benchmark: "CIS Google Workspace Foundations Benchmark v1.3.0"

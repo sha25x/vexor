@@ -3,7 +3,7 @@ name: "Least Privilege – Privileged Functions (03.01.07)_least-privilege-privi
 description: "Prevent non-privileged users from executing privileged functions."
 category: "authorization"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

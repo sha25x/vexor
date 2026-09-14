@@ -3,7 +3,7 @@ name: "ID.GV-02_idgv-02"
 description: "Cybersecurity roles and responsibilities are coordinated and aligned with internal roles and external partners"
 category: "information-gathering"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

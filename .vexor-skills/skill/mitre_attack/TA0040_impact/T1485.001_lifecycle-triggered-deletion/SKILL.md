@@ -3,7 +3,7 @@ name: "T1485.001_lifecycle-triggered-deletion"
 description: "Adversaries may modify the lifecycle policies of a cloud storage bucket to destroy all objects stored within."
 category: "business-logic"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

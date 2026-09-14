@@ -3,7 +3,7 @@ name: "PW.7.1_pw71"
 description: "Determine whether code review (a person looks directly at the code to find issues) and/or code analysis (tools are used to find issues in code, either"
 category: "input-validation"
 version: "1.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-218

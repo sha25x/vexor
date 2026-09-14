@@ -3,7 +3,7 @@ name: cis-ocp-v180-1.2.13
 description: "Ensure that the admission control plugin NodeRestriction is set (Manual)"
 category: cis-openshift
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, openshift, kubernetes, redhat, control-plane, api-server]
 cis_id: "1.2.13"
 cis_benchmark: "CIS Red Hat OpenShift Container Platform Benchmark v1.8.0"

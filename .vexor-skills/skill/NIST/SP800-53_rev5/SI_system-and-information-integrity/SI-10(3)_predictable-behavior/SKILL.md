@@ -3,7 +3,7 @@ name: "SI-10(3)_predictable-behavior"
 description: "Verify that the system behaves in a predictable and documented manner when invalid inputs are received."
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

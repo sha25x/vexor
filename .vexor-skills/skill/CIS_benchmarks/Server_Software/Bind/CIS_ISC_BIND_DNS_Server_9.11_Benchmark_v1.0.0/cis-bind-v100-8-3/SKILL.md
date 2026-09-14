@@ -3,7 +3,7 @@ name: cis-bind-v100-8-3
 description: "Ensure Any Signing Keys using RSA Have a Length of 2048 or Greater (Automated)"
 category: cis-bind
 version: "1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, bind, dns, isc-bind, bind9, dnssec]
 cis_id: "8.3"
 cis_benchmark: "CIS ISC BIND DNS Server 9.11 Benchmark v1.0.0"

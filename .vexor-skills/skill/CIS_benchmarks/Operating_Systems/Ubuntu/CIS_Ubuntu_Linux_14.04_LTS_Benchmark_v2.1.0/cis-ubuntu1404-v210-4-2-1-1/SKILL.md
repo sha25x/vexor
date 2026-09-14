@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 4.2.1.1 Ensure rsyslog Service is enabled"
 description: "Enable the rsyslog service to ensure system logging is active"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

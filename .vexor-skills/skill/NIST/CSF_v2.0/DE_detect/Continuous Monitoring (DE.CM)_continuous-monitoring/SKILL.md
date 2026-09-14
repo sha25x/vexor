@@ -3,7 +3,7 @@ name: "Continuous Monitoring (DE.CM)_continuous-monitoring"
 description: "Assets are monitored to find anomalies, indicators of compromise, and other potentially adverse events"
 category: "information-gathering"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

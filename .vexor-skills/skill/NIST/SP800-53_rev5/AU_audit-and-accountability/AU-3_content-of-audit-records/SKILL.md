@@ -3,7 +3,7 @@ name: "AU-3_content-of-audit-records"
 description: "Ensure that audit records contain information that establishes the following: What type of event occurred; When the event occurred; Where the event oc"
 category: "information-gathering"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

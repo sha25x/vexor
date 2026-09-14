@@ -3,7 +3,7 @@ name: "T1574.009_path-interception-by-unquoted-path"
 description: "Adversaries may execute their own malicious payloads by hijacking vulnerable file path references."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

@@ -52,7 +52,7 @@ All 28 SKILL.md files for CIS Docker Benchmark v1.7.0 sections 5.16-5.32, 6, and
 ## File Structure
 
 ```
-.***REMOVED***
+.vexor/skill/CIS_benchmarks/Server_Software/Docker/CIS_Docker_Benchmark_v1.7.0/
 ├── cis-docker-v170-5.16/
 │   └── SKILL.md
 ├── cis-docker-v170-5.17/

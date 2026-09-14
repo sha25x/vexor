@@ -3,7 +3,7 @@ name: cis-apache-4.1
 description: "Ensure Access to OS Root Directory Is Denied By Default"
 category: cis-apache
 version: "3.6.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, apache, linux, access-control, directory]
 cis_id: "4.1"
 cis_benchmark: "CIS Apache HTTP Server 2.2 Benchmark v3.6.0"

@@ -3,7 +3,7 @@ name: "SA-17(6)_structure-for-testing"
 description: "Require the developer of the system, system component, or system service to structure security-relevant hardware, software, and firmware to facilitate"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

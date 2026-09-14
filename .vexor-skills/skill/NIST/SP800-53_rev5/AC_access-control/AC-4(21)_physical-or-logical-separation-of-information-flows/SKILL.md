@@ -3,7 +3,7 @@ name: "AC-4(21)_physical-or-logical-separation-of-information-flows"
 description: "Separate information flows logically or physically using [organization-defined] to accomplish [organization-defined]."
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: cis-aws-database-4.4
 description: "Ensure DynamoDB Encryption in Transit"
 category: cis-database
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, database, dynamodb, encryption, tls, encryption-in-transit]
 cis_id: "4.4"
 cis_benchmark: "CIS AWS Database Services Benchmark v2.0.0"

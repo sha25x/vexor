@@ -3,7 +3,7 @@ name: "SA-8(30)_procedural-rigor"
 description: "Implement the security design principle of procedural rigor in [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

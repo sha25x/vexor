@@ -3,7 +3,7 @@ name: "SC-7(14)_protect-against-unauthorized-physical-connections"
 description: "Protect against unauthorized physical connections at [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

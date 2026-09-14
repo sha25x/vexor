@@ -3,7 +3,7 @@ name: cis-aws-database-3.3
 description: "Ensure to Create a Virtual Private Cloud (VPC)"
 category: cis-database
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, database, rds, vpc, network-security, segmentation]
 cis_id: "3.3"
 cis_benchmark: "CIS AWS Database Services Benchmark v2.0.0"

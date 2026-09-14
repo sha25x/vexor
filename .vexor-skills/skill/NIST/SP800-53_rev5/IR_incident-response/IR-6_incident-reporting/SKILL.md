@@ -3,7 +3,7 @@ name: "IR-6_incident-reporting"
 description: "Require personnel to report suspected incidents to the organizational incident response capability within [organization-defined] ;"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

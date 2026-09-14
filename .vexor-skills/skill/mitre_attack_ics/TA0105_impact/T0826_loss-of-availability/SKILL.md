@@ -3,7 +3,7 @@ name: "T0826_loss-of-availability"
 description: "Adversaries may attempt to disrupt essential components or systems to prevent owner and operator from delivering products or services."
 category: "business-logic"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - ics

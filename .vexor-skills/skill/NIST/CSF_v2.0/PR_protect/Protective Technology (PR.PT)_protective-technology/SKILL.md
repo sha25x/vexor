@@ -3,7 +3,7 @@ name: "Protective Technology (PR.PT)_protective-technology"
 description: "Protective Technology"
 category: "authorization"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

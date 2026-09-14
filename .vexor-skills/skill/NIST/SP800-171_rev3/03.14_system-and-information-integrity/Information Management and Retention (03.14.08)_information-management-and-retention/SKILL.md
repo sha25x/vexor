@@ -3,7 +3,7 @@ name: "Information Management and Retention (03.14.08)_information-management-an
 description: "Information Management and Retention"
 category: "input-validation"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

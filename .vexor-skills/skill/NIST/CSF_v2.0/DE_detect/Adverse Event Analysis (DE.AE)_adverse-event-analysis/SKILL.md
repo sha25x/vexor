@@ -3,7 +3,7 @@ name: "Adverse Event Analysis (DE.AE)_adverse-event-analysis"
 description: "Anomalies, indicators of compromise, and other potentially adverse events are analyzed to characterize the events and detect cybersecurity incidents"
 category: "information-gathering"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

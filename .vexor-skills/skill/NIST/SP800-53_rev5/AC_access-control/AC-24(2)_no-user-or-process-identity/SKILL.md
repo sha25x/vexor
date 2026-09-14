@@ -3,7 +3,7 @@ name: "AC-24(2)_no-user-or-process-identity"
 description: "Enforce access control decisions based on [organization-defined] that do not include the identity of the user or process acting on behalf of the user."
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

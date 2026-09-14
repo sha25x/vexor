@@ -3,7 +3,7 @@ name: "CM-7(5)_authorized-software-allow-by-exception"
 description: "Identify [organization-defined];"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

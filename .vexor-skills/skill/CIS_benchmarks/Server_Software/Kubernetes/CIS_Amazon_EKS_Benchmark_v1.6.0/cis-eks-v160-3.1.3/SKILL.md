@@ -3,7 +3,7 @@ name: cis-eks-v160-3.1.3
 description: "Ensure that the kubelet configuration file has permissions set to 644 or more restrictive (Automated)"
 category: cis-eks
 version: "1.6.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, eks, kubernetes, aws, worker-node, configuration-files, file-permissions, kubelet]
 cis_id: "3.1.3"
 cis_benchmark: "CIS Amazon Elastic Kubernetes Service (EKS) Benchmark v1.6.0"

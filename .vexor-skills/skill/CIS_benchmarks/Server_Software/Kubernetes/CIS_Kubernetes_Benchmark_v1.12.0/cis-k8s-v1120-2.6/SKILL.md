@@ -3,7 +3,7 @@ name: cis-k8s-v1120-2.6
 description: "Ensure that the --peer-auto-tls argument is not set to true (Automated)"
 category: cis-k8s
 version: "1.12.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, etcd]
 cis_id: "2.6"
 cis_benchmark: "CIS Kubernetes Benchmark v1.12.0"

@@ -3,7 +3,7 @@ name: "SI-19(3)_release"
 description: "Remove personally identifiable information elements from a dataset prior to its release if those elements in the dataset do not need to be part of the"
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

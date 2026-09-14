@@ -3,7 +3,7 @@ name: "T1021.005_vnc"
 description: "Adversaries may use Valid Accounts to remotely control machines using Virtual Network Computing (VNC)."
 category: "authorization"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

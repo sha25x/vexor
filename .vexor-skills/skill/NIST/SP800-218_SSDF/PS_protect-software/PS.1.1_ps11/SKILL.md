@@ -3,7 +3,7 @@ name: "PS.1.1_ps11"
 description: "Store all forms of code – including source code, executable code, and configuration-as-code – based on the principle of least privilege so that onl..."
 category: "authorization"
 version: "1.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-218

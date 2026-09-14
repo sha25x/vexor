@@ -3,7 +3,7 @@ name: cis-ubuntu1204-v110-5-1-3
 description: "Ensure rsh client is not installed"
 category: cis-os-hardening
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, ubuntu, 12.04, linux, rsh, legacy-services, package-management]
 cis_id: "5.1.3"
 cis_benchmark: "CIS Ubuntu 12.04 LTS Server Benchmark v1.1.0"

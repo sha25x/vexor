@@ -3,7 +3,7 @@ name: "IA-2(5)_individual-authentication-with-group-authentication"
 description: "When shared accounts or authenticators are employed, require users to be individually authenticated before granting access to the shared accounts or r"
 category: "authentication"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

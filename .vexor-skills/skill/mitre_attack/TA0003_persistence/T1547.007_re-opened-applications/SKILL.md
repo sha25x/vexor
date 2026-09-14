@@ -3,7 +3,7 @@ name: "T1547.007_re-opened-applications"
 description: "Adversaries may modify plist files to automatically run an application when a user logs in."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

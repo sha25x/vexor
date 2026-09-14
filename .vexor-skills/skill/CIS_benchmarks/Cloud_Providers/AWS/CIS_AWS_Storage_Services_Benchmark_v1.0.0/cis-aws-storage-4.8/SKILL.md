@@ -3,7 +3,7 @@ name: cis-aws-storage-4.8
 description: "Ensure exporting cache to S3"
 category: cis-storage-services
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, storage, fsx, s3, data-export, backup, level-2]
 cis_id: "4.8"
 cis_benchmark: "CIS AWS Storage Services Benchmark v1.0.0"

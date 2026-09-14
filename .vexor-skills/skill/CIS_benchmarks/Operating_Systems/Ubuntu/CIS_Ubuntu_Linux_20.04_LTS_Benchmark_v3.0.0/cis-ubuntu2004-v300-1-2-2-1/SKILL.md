@@ -3,7 +3,7 @@ name: cis-ubuntu2004-v300-1-2-2-1
 description: "Ensure updates, patches, and additional security software are installed"
 category: cis-storage
 version: "3.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, ubuntu, linux, ubuntu-20.04, package-management, patching, updates]
 cis_id: "1.2.2.1"
 cis_benchmark: "CIS Ubuntu Linux 20.04 LTS Benchmark v3.0.0"

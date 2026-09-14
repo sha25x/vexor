@@ -3,7 +3,7 @@ name: "T1055.012_process-hollowing"
 description: "Adversaries may inject malicious code into suspended and hollowed processes in order to evade process-based defenses."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

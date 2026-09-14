@@ -3,7 +3,7 @@ name: "SC-23(2)_user-initiated-logouts-and-message-displays"
 description: "User-initiated Logouts and Message Displays"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: "T1059.009_cloud-api"
 description: "Adversaries may abuse cloud APIs to execute malicious commands."
 category: "input-validation"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

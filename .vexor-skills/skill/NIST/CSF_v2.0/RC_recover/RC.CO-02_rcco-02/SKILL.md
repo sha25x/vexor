@@ -3,7 +3,7 @@ name: "RC.CO-02_rcco-02"
 description: "Reputation is repaired after an incident"
 category: "configuration"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

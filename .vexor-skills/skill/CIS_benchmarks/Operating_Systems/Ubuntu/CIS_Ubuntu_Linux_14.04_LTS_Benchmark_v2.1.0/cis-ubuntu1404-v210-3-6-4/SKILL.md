@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 3.6.4 Ensure outbound and established connections 
 description: "Verify that firewall rules for outbound and established connections are configured"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

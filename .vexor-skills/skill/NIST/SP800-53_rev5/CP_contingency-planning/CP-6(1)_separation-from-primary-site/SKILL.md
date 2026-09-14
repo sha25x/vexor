@@ -3,7 +3,7 @@ name: "CP-6(1)_separation-from-primary-site"
 description: "Identify an alternate storage site that is sufficiently separated from the primary storage site to reduce susceptibility to the same threats."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

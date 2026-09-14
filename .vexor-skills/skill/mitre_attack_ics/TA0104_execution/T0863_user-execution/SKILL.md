@@ -3,7 +3,7 @@ name: "T0863_user-execution"
 description: "Adversaries may rely on a targeted organizations user interaction for the execution of malicious code."
 category: "input-validation"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - ics

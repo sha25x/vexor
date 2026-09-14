@@ -3,7 +3,7 @@ name: "PS-3_personnel-screening"
 description: "Screen individuals prior to authorizing access to the system;"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

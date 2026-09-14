@@ -3,7 +3,7 @@ name: cis-azure-database-6.11
 description: "Ensure server parameter 'ssl_min_protocol_version' is set to 'TLSv1.2' or higher for PostgreSQL server"
 category: cis-azure-database
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, postgresql, database]
 cis_id: "6.11"
 cis_benchmark: "CIS Microsoft Azure Database Services Benchmark v2.0.0"

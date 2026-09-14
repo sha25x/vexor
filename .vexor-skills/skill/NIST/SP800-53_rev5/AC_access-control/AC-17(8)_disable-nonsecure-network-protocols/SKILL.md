@@ -3,7 +3,7 @@ name: "AC-17(8)_disable-nonsecure-network-protocols"
 description: "Disable Nonsecure Network Protocols"
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

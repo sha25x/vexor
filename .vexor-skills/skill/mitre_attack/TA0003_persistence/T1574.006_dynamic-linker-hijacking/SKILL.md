@@ -3,7 +3,7 @@ name: "T1574.006_dynamic-linker-hijacking"
 description: "Adversaries may execute their own malicious payloads by hijacking environment variables the dynamic linker uses to load shared libraries."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

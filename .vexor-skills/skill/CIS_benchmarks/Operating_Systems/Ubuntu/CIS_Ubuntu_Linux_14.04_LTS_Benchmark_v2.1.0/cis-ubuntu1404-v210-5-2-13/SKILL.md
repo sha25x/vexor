@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 5.2.13 Ensure SSH LoginGraceTime is set to one min
 description: "Verify SSH LoginGraceTime is set to 60 seconds or less to limit unauthenticated connections"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

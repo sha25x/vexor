@@ -3,7 +3,7 @@ name: cis-docker-3.20
 description: "Ensure that the /etc/default/docker file permissions are set to 644 or more restrictively"
 category: cis-docker
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, docker, linux, containers, daemon-files, file-permissions, ownership]
 cis_id: "3.20"
 cis_benchmark: "CIS Docker Benchmark v1.8.0"

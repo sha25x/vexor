@@ -3,7 +3,7 @@ name: cis-ubuntu1204-v110-2-23
 description: "Disable Mounting of squashfs Filesystems"
 category: cis-os-hardening
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, ubuntu, 12.04, linux, filesystem, squashfs, kernel-module, attack-surface]
 cis_id: "2.23"
 cis_benchmark: "CIS Ubuntu 12.04 LTS Server Benchmark v1.1.0"

@@ -3,7 +3,7 @@ name: "PO.3.2_po32"
 description: "Follow recommended security practices to deploy, operate, and maintain tools and toolchains."
 category: "configuration"
 version: "1.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-218

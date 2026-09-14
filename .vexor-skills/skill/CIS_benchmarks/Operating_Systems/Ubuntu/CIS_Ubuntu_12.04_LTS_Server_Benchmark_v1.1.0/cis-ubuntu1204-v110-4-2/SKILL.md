@@ -3,7 +3,7 @@ name: cis-ubuntu1204-v110-4-2
 description: "Enable XD/NX Support on 32-bit x86 Systems"
 category: cis-os-hardening
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, ubuntu, 12.04, linux, process-hardening, nx, xd, buffer-overflow, memory-protection]
 cis_id: "4.2"
 cis_benchmark: "CIS Ubuntu 12.04 LTS Server Benchmark v1.1.0"

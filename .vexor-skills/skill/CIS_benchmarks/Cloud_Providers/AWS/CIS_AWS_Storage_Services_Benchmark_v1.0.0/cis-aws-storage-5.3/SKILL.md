@@ -3,7 +3,7 @@ name: cis-aws-storage-5.3
 description: "Ensure Storage Classes are Configured"
 category: cis-storage-services
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, storage, s3, storage-classes, cost-optimization, lifecycle, intelligent-tiering, glacier, level-2]
 cis_id: "5.3"
 cis_benchmark: "CIS AWS Storage Services Benchmark v1.0.0"

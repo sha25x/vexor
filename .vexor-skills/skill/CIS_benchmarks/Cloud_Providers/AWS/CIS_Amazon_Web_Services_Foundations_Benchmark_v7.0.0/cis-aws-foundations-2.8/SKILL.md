@@ -3,7 +3,7 @@ name: cis-aws-foundations-2.8
 description: "Ensure IAM password policy requires minimum length of 14 or greater"
 category: cis-iam
 version: "7.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, iam, password-policy, minimum-length, brute-force]
 cis_id: "2.8"
 cis_benchmark: "CIS AWS Foundations Benchmark v7.0.0"

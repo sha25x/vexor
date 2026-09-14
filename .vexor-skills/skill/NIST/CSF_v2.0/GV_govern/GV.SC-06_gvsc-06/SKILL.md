@@ -3,7 +3,7 @@ name: "GV.SC-06_gvsc-06"
 description: "Planning and due diligence are performed to reduce risks before entering into formal supplier or other third-party relationships"
 category: "configuration"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

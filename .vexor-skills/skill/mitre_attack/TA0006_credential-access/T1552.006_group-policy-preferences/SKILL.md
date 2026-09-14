@@ -3,7 +3,7 @@ name: "T1552.006_group-policy-preferences"
 description: "Adversaries may attempt to find unsecured credentials in Group Policy Preferences (GPP)."
 category: "authentication"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

@@ -3,7 +3,7 @@ name: cis-k8s-v1111-5.2.4
 description: "Minimize the admission of containers wishing to share the host IPC namespace (Manual)"
 category: cis-k8s
 version: "1.11.1"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, policies, pod-security, pod-security-standards, host-ipc]
 cis_id: "5.2.4"
 cis_benchmark: "CIS Kubernetes Benchmark v1.11.1"

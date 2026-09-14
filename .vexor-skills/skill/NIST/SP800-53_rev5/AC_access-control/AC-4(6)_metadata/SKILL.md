@@ -3,7 +3,7 @@ name: "AC-4(6)_metadata"
 description: "Enforce information flow control based on [organization-defined]."
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

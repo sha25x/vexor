@@ -3,7 +3,7 @@ name: "SC-36(1)_polling-techniques"
 description: "Employ polling techniques to identify potential faults, errors, or compromises to the following processing and storage components: [organization-de..."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: "PT-3(1)_data-tagging"
 description: "Attach data tags containing the following purposes to [organization-defined]: [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

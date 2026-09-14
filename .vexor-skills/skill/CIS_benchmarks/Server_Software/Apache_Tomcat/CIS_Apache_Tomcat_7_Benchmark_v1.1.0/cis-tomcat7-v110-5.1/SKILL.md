@@ -3,7 +3,7 @@ name: cis-tomcat7-v110-5.1
 description: "Use secure Realms"
 category: cis-tomcat
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, tomcat, tomcat-7, authentication, realms, security]
 cis_id: "5.1"
 cis_benchmark: "CIS Apache Tomcat 7 Benchmark v1.1.0"

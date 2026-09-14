@@ -3,7 +3,7 @@ name: "ID.BE-03_idbe-03"
 description: "Priorities for organizational mission, objectives, and activities are established and communicated"
 category: "information-gathering"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

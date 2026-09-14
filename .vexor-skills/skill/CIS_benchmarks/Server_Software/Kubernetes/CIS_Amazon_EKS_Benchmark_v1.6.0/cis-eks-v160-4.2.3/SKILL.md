@@ -3,7 +3,7 @@ name: cis-eks-v160-4.2.3
 description: "Minimize the admission of containers wishing to share the host IPC namespace (Automated)"
 category: cis-eks
 version: "1.6.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, eks, kubernetes, aws, pod-security, hostIPC, namespace-sharing, pss]
 cis_id: "4.2.3"
 cis_benchmark: "CIS Amazon Elastic Kubernetes Service (EKS) Benchmark v1.6.0"

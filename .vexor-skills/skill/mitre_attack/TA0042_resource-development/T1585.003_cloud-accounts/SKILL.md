@@ -3,7 +3,7 @@ name: "T1585.003_cloud-accounts"
 description: "Adversaries may create accounts with cloud providers that can be used during targeting."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

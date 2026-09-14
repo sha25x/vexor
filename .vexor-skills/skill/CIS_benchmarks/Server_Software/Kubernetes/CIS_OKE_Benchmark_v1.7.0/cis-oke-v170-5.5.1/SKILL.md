@@ -3,7 +3,7 @@ name: cis-oke-v170-5.5.1
 description: "Access Control and Container Engine for Kubernetes (Manual)"
 category: cis-oke
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, oke, kubernetes, oci, managed-services, authentication, authorization]
 cis_id: "5.5.1"
 cis_benchmark: "CIS Oracle Cloud Infrastructure Container Engine for Kubernetes (OKE) Benchmark v1.7.0"

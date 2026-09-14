@@ -3,7 +3,7 @@ name: "T1134_access-token-manipulation"
 description: "Adversaries may modify access tokens to operate under a different user or system security context to perform actions and bypass access controls."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

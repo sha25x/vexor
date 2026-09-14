@@ -3,7 +3,7 @@ name: "Media Transport (03.08.05)_media-transport"
 description: "Protect and control system media that contain CUI during transport outside of controlled areas."
 category: "configuration"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

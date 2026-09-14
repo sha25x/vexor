@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 2.1.1 Ensure chargen services are not enabled"
 description: "Verify that chargen inetd services are disabled to reduce attack surface"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

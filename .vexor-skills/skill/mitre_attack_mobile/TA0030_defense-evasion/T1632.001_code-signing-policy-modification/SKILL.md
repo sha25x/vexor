@@ -3,7 +3,7 @@ name: "T1632.001_code-signing-policy-modification"
 description: "Adversaries may modify code signing policies to enable execution of applications signed with unofficial or unknown keys."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - mobile

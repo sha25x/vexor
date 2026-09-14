@@ -3,7 +3,7 @@ name: "IA-9(1)_information-exchange"
 description: "Information Exchange"
 category: "authentication"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

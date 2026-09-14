@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 1.3.2 Ensure filesystem integrity is regularly che
 description: "Verify that filesystem integrity checking is scheduled via cron to detect unauthorized changes"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

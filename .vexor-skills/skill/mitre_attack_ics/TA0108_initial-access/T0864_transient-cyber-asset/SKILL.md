@@ -3,7 +3,7 @@ name: "T0864_transient-cyber-asset"
 description: "Adversaries may target devices that are transient across ICS networks and external networks."
 category: "input-validation"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - ics

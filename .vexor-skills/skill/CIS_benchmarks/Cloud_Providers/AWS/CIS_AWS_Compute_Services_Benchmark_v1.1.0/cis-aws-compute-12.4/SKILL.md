@@ -3,7 +3,7 @@ name: cis-aws-compute-12.4
 description: "Ensure least privilege is used with Lambda function access"
 category: cis-compute
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, compute, lambda, serverless, iam, least-privilege, access-control]
 cis_id: "12.4"
 cis_benchmark: "CIS AWS Compute Services Benchmark v1.1.0"

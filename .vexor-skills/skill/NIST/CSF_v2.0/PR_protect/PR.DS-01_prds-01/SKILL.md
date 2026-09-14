@@ -3,7 +3,7 @@ name: "PR.DS-01_prds-01"
 description: "The confidentiality, integrity, and availability of data-at-rest are protected"
 category: "authorization"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

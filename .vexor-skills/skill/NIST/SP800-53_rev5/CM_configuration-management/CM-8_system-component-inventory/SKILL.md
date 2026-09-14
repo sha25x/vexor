@@ -3,7 +3,7 @@ name: "CM-8_system-component-inventory"
 description: "Develop and document an inventory of system components that: Accurately reflects the system; Includes all components within the system; Does not inclu"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

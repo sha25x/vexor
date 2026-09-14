@@ -3,7 +3,7 @@ name: "SC-51_hardware-based-protection"
 description: "Employ hardware-based, write-protect for [organization-defined] ;"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

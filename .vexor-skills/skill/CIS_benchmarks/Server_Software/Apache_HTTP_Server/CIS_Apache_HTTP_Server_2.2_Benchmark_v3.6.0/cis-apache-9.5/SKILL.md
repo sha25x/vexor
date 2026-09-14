@@ -3,7 +3,7 @@ name: cis-apache-9.5
 description: "Ensure the Timeout Limits for Request Headers is Set to 40 or Less"
 category: cis-apache
 version: "3.6.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, apache, linux, dos, denial-of-service, timeout]
 cis_id: "9.5"
 cis_benchmark: "CIS Apache HTTP Server 2.2 Benchmark v3.6.0"

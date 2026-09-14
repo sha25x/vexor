@@ -3,7 +3,7 @@ name: cis-aks-v170-2.1.1
 description: "Enable audit Logs (Manual)"
 category: cis-aks
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aks, kubernetes, azure, control-plane, logging, audit-logs]
 cis_id: "2.1.1"
 cis_benchmark: "CIS Azure Kubernetes Service (AKS) Benchmark v1.7.0"

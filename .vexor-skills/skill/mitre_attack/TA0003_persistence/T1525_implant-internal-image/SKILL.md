@@ -3,7 +3,7 @@ name: "T1525_implant-internal-image"
 description: "Adversaries may implant cloud or container images with malicious code to establish persistence after gaining access to an environment."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

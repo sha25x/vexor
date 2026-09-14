@@ -3,7 +3,7 @@ name: cis-azure-foundations-2.1.9
 description: "Ensure 'No Public IP' is set to 'Enabled'"
 category: cis-azure-foundations
 version: "5.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, databricks, analytics]
 cis_id: "2.1.9"
 cis_benchmark: "CIS Microsoft Azure Foundations Benchmark v5.0.0"

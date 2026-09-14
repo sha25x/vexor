@@ -3,7 +3,7 @@ name: cis-oke-v170-4.2.3
 description: "Minimize the admission of containers wishing to share the host IPC namespace (Automated)"
 category: cis-oke
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, oke, kubernetes, oci, policies, pod-security]
 cis_id: "4.2.3"
 cis_benchmark: "CIS Oracle Cloud Infrastructure Container Engine for Kubernetes (OKE) Benchmark v1.7.0"

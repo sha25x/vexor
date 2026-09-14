@@ -3,7 +3,7 @@ name: cis-ubuntu1204-v110-3-4
 description: "Require Authentication for Single-User Mode"
 category: cis-os-hardening
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, ubuntu, 12.04, linux, boot, single-user, authentication, root-password]
 cis_id: "3.4"
 cis_benchmark: "CIS Ubuntu 12.04 LTS Server Benchmark v1.1.0"

@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 2.2.2 Ensure X Window System is not installed"
 description: "Verify that X Window System packages are not installed on servers"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

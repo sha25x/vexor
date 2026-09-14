@@ -3,7 +3,7 @@ name: cis-aws-compute-8.2
 description: "Ensure Batch roles are configured for cross-service confused deputy prevention"
 category: cis-compute
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, compute, batch, iam, confused-deputy, cross-service, access-control]
 cis_id: "8.2"
 cis_benchmark: "CIS AWS Compute Services Benchmark v1.1.0"

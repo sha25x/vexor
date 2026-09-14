@@ -3,7 +3,7 @@ name: cis-aws-euc-2.17
 description: "Ensure WorkSpaces API requests flow through a VPC Endpoint"
 category: cis-end-user-compute
 version: "1.2.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, end-user-compute, workspaces, vpc-endpoint, network-security]
 cis_id: "2.17"
 cis_benchmark: "CIS AWS End User Compute Services Benchmark v1.2.0"

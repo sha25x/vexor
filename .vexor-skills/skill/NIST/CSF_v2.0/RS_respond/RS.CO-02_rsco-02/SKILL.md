@@ -3,7 +3,7 @@ name: "RS.CO-02_rsco-02"
 description: "Internal and external stakeholders are notified of incidents"
 category: "configuration"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

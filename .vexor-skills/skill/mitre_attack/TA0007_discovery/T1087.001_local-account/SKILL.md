@@ -3,7 +3,7 @@ name: "T1087.001_local-account"
 description: "Adversaries may attempt to get a listing of local system accounts."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

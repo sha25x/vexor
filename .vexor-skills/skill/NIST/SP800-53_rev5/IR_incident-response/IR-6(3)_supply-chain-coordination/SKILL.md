@@ -3,7 +3,7 @@ name: "IR-6(3)_supply-chain-coordination"
 description: "Provide incident information to the provider of the product or service and other organizations involved in the supply chain or supply chain governance"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

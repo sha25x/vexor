@@ -3,7 +3,7 @@ name: "PR.IP-04_prip-04"
 description: "Backups of information are conducted, maintained, and tested"
 category: "authorization"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

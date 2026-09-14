@@ -3,7 +3,7 @@ name: "SC-47_alternate-communications-paths"
 description: "Establish [organization-defined] for system operations organizational command and control."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

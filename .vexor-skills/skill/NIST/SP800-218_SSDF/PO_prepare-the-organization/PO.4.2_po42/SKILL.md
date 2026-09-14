@@ -3,7 +3,7 @@ name: "PO.4.2_po42"
 description: "Implement processes, mechanisms, etc."
 category: "configuration"
 version: "1.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-218

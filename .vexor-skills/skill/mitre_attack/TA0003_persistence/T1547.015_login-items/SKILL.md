@@ -3,7 +3,7 @@ name: "T1547.015_login-items"
 description: "Adversaries may add login items to execute upon user login to gain persistence or escalate privileges."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

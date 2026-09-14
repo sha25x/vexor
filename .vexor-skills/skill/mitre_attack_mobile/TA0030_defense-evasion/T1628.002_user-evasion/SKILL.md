@@ -3,7 +3,7 @@ name: "T1628.002_user-evasion"
 description: "Adversaries may attempt to avoid detection by hiding malicious behavior from the user."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - mobile

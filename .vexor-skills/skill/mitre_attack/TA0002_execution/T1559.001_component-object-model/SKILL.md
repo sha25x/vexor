@@ -3,7 +3,7 @@ name: "T1559.001_component-object-model"
 description: "Adversaries may use the Windows Component Object Model (COM) for local code execution."
 category: "input-validation"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

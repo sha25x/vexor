@@ -3,7 +3,7 @@ name: "SR-9_tamper-resistance-and-detection"
 description: "Implement a tamper protection program for the system, system component, or system service."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

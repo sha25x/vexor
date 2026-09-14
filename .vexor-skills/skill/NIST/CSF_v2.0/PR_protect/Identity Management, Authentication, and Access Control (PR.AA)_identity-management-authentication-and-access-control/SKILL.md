@@ -3,7 +3,7 @@ name: "Identity Management, Authentication, and Access Control (PR.AA)_identity-
 description: "Access to physical and logical assets is limited to authorized users, services, and hardware and managed commensurate with the assessed risk of unauth"
 category: "authorization"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

@@ -3,7 +3,7 @@ name: "SI-4(18)_analyze-traffic-and-covert-exfiltration"
 description: "Analyze outbound communications traffic at external interfaces to the system and at the following interior points to detect covert exfiltration of inf"
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

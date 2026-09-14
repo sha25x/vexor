@@ -3,7 +3,7 @@ name: "RS.MA-01_rsma-01"
 description: "The incident response plan is executed in coordination with relevant third parties once an incident is declared"
 category: "configuration"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

@@ -3,7 +3,7 @@ name: "AC-11(1)_pattern-hiding-displays"
 description: "Conceal, via the device lock, information previously visible on the display with a publicly viewable image."
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

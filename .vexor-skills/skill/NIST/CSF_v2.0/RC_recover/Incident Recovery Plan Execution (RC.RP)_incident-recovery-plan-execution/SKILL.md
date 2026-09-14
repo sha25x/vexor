@@ -3,7 +3,7 @@ name: "Incident Recovery Plan Execution (RC.RP)_incident-recovery-plan-execution
 description: "Restoration activities are performed to ensure operational availability of systems and services affected by cybersecurity incidents"
 category: "configuration"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

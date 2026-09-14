@@ -3,7 +3,7 @@ name: "T0856_spoof-reporting-message"
 description: "Adversaries may spoof reporting messages in control system environments for evasion and to impair process control."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - ics

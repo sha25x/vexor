@@ -3,7 +3,7 @@ name: "T1584.001_domains"
 description: "Adversaries may hijack domains and/or subdomains that can be used during targeting."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

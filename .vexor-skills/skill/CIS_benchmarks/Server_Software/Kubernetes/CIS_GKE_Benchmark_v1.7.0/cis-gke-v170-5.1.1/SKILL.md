@@ -3,7 +3,7 @@ name: cis-gke-v170-5.1.1
 description: "Ensure Image Vulnerability Scanning is enabled (Automated)"
 category: cis-gke
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags:
   [
     cis,

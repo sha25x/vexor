@@ -3,7 +3,7 @@ name: "AU-3(1)_additional-audit-information"
 description: "Generate audit records containing the following additional information: [organization-defined]."
 category: "information-gathering"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

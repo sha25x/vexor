@@ -3,7 +3,7 @@ name: "CP-3(2)_mechanisms-used-in-training-environments"
 description: "Employ mechanisms used in operations to provide a more thorough and realistic contingency training environment."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

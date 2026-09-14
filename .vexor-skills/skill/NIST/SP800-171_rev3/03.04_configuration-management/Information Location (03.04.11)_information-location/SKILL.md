@@ -3,7 +3,7 @@ name: "Information Location (03.04.11)_information-location"
 description: "Identify and document the location of CUI and the system components on which the information is processed and stored."
 category: "configuration"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

@@ -3,7 +3,7 @@ name: "PM-15_security-and-privacy-groups-and-associations"
 description: "Establish and institutionalize contact with selected groups and associations within the security and privacy communities: To facilitate ongoing securi"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

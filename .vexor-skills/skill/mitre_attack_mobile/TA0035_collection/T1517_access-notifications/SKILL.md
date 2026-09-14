@@ -3,7 +3,7 @@ name: "T1517_access-notifications"
 description: "Adversaries may collect data within notifications sent by the operating system or other applications."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - mobile

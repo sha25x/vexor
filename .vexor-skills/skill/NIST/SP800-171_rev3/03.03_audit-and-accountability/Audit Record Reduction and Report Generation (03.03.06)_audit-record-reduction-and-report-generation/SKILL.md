@@ -3,7 +3,7 @@ name: "Audit Record Reduction and Report Generation (03.03.06)_audit-record-redu
 description: "Implement an audit record reduction and report generation capability that supports audit record review, analysis, reporting requirements, and after..."
 category: "information-gathering"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

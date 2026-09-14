@@ -3,7 +3,7 @@ name: "SC-26(1)_detection-of-malicious-code"
 description: "Detection of Malicious Code"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

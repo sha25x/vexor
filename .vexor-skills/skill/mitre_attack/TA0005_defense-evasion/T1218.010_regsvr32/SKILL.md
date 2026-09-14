@@ -3,7 +3,7 @@ name: "T1218.010_regsvr32"
 description: "Adversaries may abuse Regsvr32.exe to proxy execution of malicious code."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

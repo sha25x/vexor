@@ -3,7 +3,7 @@ name: cis-docker-v170-3.7
 description: "Ensure that registry certificate file ownership is set to root:root"
 category: cis-docker
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, docker, daemon, files, permissions, ownership, registry, certificates]
 cis_id: "3.7"
 cis_benchmark: "CIS Docker Benchmark v1.7.0"

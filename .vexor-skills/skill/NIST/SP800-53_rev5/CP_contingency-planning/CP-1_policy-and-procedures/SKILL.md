@@ -3,7 +3,7 @@ name: "CP-1_policy-and-procedures"
 description: "Develop, document, and disseminate to [organization-defined]: [organization-defined] contingency planning policy that: Procedures to facilitate the im"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

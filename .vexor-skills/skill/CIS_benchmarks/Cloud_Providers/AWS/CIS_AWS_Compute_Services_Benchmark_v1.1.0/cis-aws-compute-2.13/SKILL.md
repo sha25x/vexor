@@ -3,7 +3,7 @@ name: cis-aws-compute-2.13
 description: "Ensure Secrets and Sensitive Data are not stored directly in EC2 User Data"
 category: cis-compute
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, compute, ec2, user-data, secrets, sensitive-data, secrets-manager]
 cis_id: "2.13"
 cis_benchmark: "CIS AWS Compute Services Benchmark v1.1.0"

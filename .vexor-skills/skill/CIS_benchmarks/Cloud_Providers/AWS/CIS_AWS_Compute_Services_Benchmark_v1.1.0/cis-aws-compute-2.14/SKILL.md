@@ -3,7 +3,7 @@ name: cis-aws-compute-2.14
 description: "Ensure EC2 Auto Scaling Groups Propagate Tags to EC2 Instances that it launches"
 category: cis-compute
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, compute, ec2, auto-scaling, tags, propagation, compliance]
 cis_id: "2.14"
 cis_benchmark: "CIS AWS Compute Services Benchmark v1.1.0"

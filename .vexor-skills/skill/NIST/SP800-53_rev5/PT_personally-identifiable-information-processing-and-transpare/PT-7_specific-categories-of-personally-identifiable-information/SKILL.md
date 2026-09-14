@@ -3,7 +3,7 @@ name: "PT-7_specific-categories-of-personally-identifiable-information"
 description: "Apply [organization-defined] for specific categories of personally identifiable information."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

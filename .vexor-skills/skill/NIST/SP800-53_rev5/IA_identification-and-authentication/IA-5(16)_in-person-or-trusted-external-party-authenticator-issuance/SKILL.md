@@ -3,7 +3,7 @@ name: "IA-5(16)_in-person-or-trusted-external-party-authenticator-issuance"
 description: "Require that the issuance of [organization-defined] be conducted [organization-defined] before [organization-defined] with authorization by [organizat"
 category: "authentication"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

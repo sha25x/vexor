@@ -3,7 +3,7 @@ name: cis-k8s-v1111-4.2.9
 description: "Ensure that the --tls-cert-file and --tls-private-key-file arguments are set as appropriate (Manual)"
 category: cis-k8s
 version: "1.11.1"
-author: ***REMOVED***
+author: vexor-official
 tags:
   [
     cis,

@@ -3,7 +3,7 @@ name: "Audit Record Generation (03.03.03)_audit-record-generation"
 description: "Generate audit records for the selected event types and audit record content specified in 03.03.01 and 03.03.02."
 category: "information-gathering"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

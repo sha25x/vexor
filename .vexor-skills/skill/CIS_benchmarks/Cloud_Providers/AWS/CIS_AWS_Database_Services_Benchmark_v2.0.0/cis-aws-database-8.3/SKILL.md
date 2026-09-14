@@ -3,7 +3,7 @@ name: cis-aws-database-8.3
 description: "Ensure Data at Rest and in Transit is Encrypted"
 category: cis-database
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, database, keyspaces, cassandra, encryption, kms, tls]
 cis_id: "8.3"
 cis_benchmark: "CIS AWS Database Services Benchmark v2.0.0"

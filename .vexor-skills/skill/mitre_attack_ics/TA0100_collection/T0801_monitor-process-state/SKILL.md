@@ -3,7 +3,7 @@ name: "T0801_monitor-process-state"
 description: "Adversaries may gather information about the physical process state."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - ics

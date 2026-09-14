@@ -3,7 +3,7 @@ name: "IA-5(6)_protection-of-authenticators"
 description: "Protect authenticators commensurate with the security category of the information to which use of the authenticator permits access."
 category: "authentication"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: cis-k8s-v1111-3.1.2
 description: "Service account token authentication should not be used for users (Manual)"
 category: cis-k8s
 version: "1.11.1"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, control-plane-configuration, authentication, authorization, logging, audit-policy]
 cis_id: "3.1.2"
 cis_benchmark: "CIS Kubernetes Benchmark v1.11.1"

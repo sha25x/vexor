@@ -3,7 +3,7 @@ name: cis-aws-database-7.2
 description: "Ensure VPC Security is Configured"
 category: cis-database
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, database, documentdb, vpc, security-groups, subnets]
 cis_id: "7.2"
 cis_benchmark: "CIS AWS Database Services Benchmark v2.0.0"

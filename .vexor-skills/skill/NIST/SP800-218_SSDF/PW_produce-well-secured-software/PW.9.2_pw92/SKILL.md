@@ -3,7 +3,7 @@ name: "PW.9.2_pw92"
 description: "Implement the default settings (or groups of default settings, if applicable), and document each setting for software administrators."
 category: "input-validation"
 version: "1.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-218

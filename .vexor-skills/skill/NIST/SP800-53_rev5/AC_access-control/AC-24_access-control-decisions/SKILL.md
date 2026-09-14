@@ -3,7 +3,7 @@ name: "AC-24_access-control-decisions"
 description: "[organization-defined] to ensure [organization-defined] are applied to each access request prior to access enforcement."
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

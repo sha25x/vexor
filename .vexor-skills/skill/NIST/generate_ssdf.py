@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-NIST SP 800-218 SSDF v1.1 SKILL.md Generator for ***REMOVED***
+NIST SP 800-218 SSDF v1.1 SKILL.md Generator for Vexor
 Follows SKILL_GUIDE.md conventions.
 
 Usage:
@@ -128,7 +128,7 @@ name: "{dir_name}"
 description: "{description}"
 category: "{category}"
 version: "1.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
 {tags_yaml}
 tech_stack:

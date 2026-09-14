@@ -3,7 +3,7 @@ name: "AC-18_wireless-access"
 description: "Establish configuration requirements, connection requirements, and implementation guidance for each type of wireless access;"
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

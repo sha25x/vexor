@@ -3,7 +3,7 @@ name: cis-tomcat7-v110-9.3
 description: "Disable deploy on startup of applications"
 category: cis-tomcat
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, tomcat, tomcat-7, deployment, startup, untrusted-code]
 cis_id: "9.3"
 cis_benchmark: "CIS Apache Tomcat 7 Benchmark v1.1.0"

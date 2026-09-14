@@ -3,7 +3,7 @@ name: cis-gke-v180-5.9.1
 description: "Enable Customer-Managed Encryption Keys (CMEK) for GKE Persistent Disks (PD) (Manual)"
 category: cis-gke
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gke, kubernetes, gcp, storage, cmek, persistent-disks, boot-disks, encryption, cloud-kms]
 cis_id: "5.9.1"
 cis_benchmark: "CIS Google Kubernetes Engine (GKE) Benchmark v1.8.0"

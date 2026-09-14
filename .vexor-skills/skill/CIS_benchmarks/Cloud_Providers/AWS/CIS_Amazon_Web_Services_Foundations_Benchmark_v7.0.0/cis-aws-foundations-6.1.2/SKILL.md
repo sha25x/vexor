@@ -3,7 +3,7 @@ name: cis-aws-foundations-6.1.2
 description: "Ensure CIFS access is restricted to trusted networks to prevent unauthorized access"
 category: cis-networking
 version: "7.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, networking, ec2, security-groups, cifs]
 cis_id: "6.1.2"
 cis_benchmark: "CIS AWS Foundations Benchmark v7.0.0"

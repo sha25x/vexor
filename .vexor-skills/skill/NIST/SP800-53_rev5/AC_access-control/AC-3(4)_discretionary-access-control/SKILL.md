@@ -3,7 +3,7 @@ name: "AC-3(4)_discretionary-access-control"
 description: "Enforce [organization-defined] over the set of covered subjects and objects specified in the policy, and where the policy specifies that a subject tha"
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

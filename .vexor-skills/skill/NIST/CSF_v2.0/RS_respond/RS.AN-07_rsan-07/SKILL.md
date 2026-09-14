@@ -3,7 +3,7 @@ name: "RS.AN-07_rsan-07"
 description: "Incident data and metadata are collected, and their integrity and provenance are preserved"
 category: "configuration"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

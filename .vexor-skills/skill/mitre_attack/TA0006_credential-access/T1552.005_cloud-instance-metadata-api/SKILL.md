@@ -3,7 +3,7 @@ name: "T1552.005_cloud-instance-metadata-api"
 description: "Adversaries may attempt to access the Cloud Instance Metadata API to collect credentials and other sensitive data."
 category: "authentication"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

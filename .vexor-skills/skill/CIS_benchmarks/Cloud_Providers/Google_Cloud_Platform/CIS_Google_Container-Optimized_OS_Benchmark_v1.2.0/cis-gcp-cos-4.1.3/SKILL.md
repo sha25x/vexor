@@ -3,7 +3,7 @@ name: cis-gcp-cos-4.1.3
 description: "Ensure permissions on all logfiles are configured"
 category: cis-gcp-cos
 version: "1.2.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gcp, container-optimized-os, logging, log-files, auditing]
 cis_id: "4.1.3"
 cis_benchmark: "CIS Google Container-Optimized OS Benchmark v1.2.0"

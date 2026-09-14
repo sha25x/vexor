@@ -3,7 +3,7 @@ name: "SC-7(18)_fail-secure"
 description: "Prevent systems from entering unsecure states in the event of an operational failure of a boundary protection device."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

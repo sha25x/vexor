@@ -3,7 +3,7 @@ name: cis-apache24-9.1
 description: "Ensure the TimeOut Is Set to 10 or Less (Automated)"
 category: cis-apache
 version: "2.3.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, apache, linux, dos, timeout, denial-of-service]
 cis_id: "9.1"
 cis_benchmark: "CIS Apache HTTP Server 2.4 Benchmark v2.3.0"

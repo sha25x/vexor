@@ -3,7 +3,7 @@ name: cis-gcp-cos-3.3.1.4
 description: "Ensure IPv6 firewall rules exist for all open ports"
 category: cis-gcp-cos
 version: "1.2.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gcp, container-optimized-os, firewall, ip6tables, ipv6, network-security, open-ports]
 cis_id: "3.3.1.4"
 cis_benchmark: "CIS Google Container-Optimized OS Benchmark v1.2.0"

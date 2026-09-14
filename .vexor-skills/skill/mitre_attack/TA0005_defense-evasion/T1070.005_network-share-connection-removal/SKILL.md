@@ -3,7 +3,7 @@ name: "T1070.005_network-share-connection-removal"
 description: "Adversaries may remove share connections that are no longer useful in order to clean up traces of their operation."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

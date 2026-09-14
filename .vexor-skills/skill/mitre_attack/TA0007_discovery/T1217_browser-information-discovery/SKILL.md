@@ -3,7 +3,7 @@ name: "T1217_browser-information-discovery"
 description: "Adversaries may enumerate information about browsers to learn more about compromised environments."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

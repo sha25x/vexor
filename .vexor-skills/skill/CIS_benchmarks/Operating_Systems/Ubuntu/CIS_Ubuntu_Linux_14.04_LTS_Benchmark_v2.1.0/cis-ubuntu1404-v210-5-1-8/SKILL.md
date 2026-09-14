@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 5.1.8 Ensure at/cron is restricted to authorized u
 description: "Verify at and cron access is restricted using allow files with proper ownership and permissions"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

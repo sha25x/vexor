@@ -3,7 +3,7 @@ name: "RC.RP-04_rcrp-04"
 description: "Critical mission functions and cybersecurity risk management are considered to establish post-incident operational norms"
 category: "configuration"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

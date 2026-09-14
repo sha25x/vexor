@@ -3,7 +3,7 @@ name: "T1070.006_timestomp"
 description: "Adversaries may modify file time attributes to hide new files or changes to existing files."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

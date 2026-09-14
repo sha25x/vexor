@@ -3,7 +3,7 @@ name: "SA-8(10)_hierarchical-trust"
 description: "Implement the security design principle of hierarchical trust in [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

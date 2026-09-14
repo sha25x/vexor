@@ -3,7 +3,7 @@ name: cis-aws-compute-2.5
 description: "Ensure no AWS EC2 Instances are Older than 180 days"
 category: cis-compute
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, compute, ec2, instance-age, lifecycle, patching]
 cis_id: "2.5"
 cis_benchmark: "CIS AWS Compute Services Benchmark v1.1.0"

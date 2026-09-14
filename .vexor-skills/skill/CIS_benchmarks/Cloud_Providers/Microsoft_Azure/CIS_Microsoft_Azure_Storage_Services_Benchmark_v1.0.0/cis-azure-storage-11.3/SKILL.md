@@ -3,7 +3,7 @@ name: cis-azure-storage-11.3
 description: "Ensure that soft delete for blobs on Azure Blob Storage storage accounts is Enabled"
 category: cis-azure-storage
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, storage, blob-storage, soft-delete]
 cis_id: "11.3"
 cis_benchmark: "CIS Microsoft Azure Storage Services Benchmark v1.0.0"

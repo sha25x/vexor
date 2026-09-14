@@ -3,7 +3,7 @@ name: cis-docker-v170-5.31
 description: "Ensure that the host's user namespaces are not shared"
 category: cis-docker
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, docker, runtime, namespace, userns]
 cis_id: "5.31"
 cis_benchmark: "CIS Docker Benchmark v1.7.0"

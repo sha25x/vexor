@@ -3,7 +3,7 @@ name: cis-apache-7.6
 description: "Ensure Insecure SSL Renegotiation Is Not Enabled"
 category: cis-apache
 version: "3.6.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, apache, linux, ssl, tls, encryption, certificates]
 cis_id: "7.6"
 cis_benchmark: "CIS Apache HTTP Server 2.2 Benchmark v3.6.0"

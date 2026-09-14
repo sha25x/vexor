@@ -3,7 +3,7 @@ name: cis-cassandra311-2.1
 description: "Ensure that authentication is enabled for Cassandra databases"
 category: cis-cassandra
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, cassandra, authentication, authorization]
 cis_id: "2.1"
 cis_benchmark: "CIS Apache Cassandra 3.11 Benchmark v1.1.0"

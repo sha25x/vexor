@@ -3,7 +3,7 @@ name: "SC-39(2)_separate-execution-domain-per-thread"
 description: "Maintain a separate execution domain for each thread in [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

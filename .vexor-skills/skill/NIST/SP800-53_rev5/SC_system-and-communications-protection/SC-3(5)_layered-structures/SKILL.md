@@ -3,7 +3,7 @@ name: "SC-3(5)_layered-structures"
 description: "Implement security functions as a layered structure minimizing interactions between layers of the design and avoiding any dependence by lower layers o"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

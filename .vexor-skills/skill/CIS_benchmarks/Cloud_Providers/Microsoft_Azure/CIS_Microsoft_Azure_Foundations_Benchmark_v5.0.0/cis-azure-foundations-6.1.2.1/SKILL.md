@@ -3,7 +3,7 @@ name: cis-azure-foundations-6.1.2.1
 description: "Ensure Activity Log Alert exists for Create Policy Assignment"
 category: cis-azure-foundations
 version: "5.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, logging, monitoring, activity-log-alerts, policy]
 cis_id: "6.1.2.1"
 cis_benchmark: "CIS Microsoft Azure Foundations Benchmark v5.0.0"

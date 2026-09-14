@@ -3,7 +3,7 @@ name: "T0865_spearphishing-attachment"
 description: "Adversaries may use a spearphishing attachment, a variant of spearphishing, as a form of a social engineering attack against specific targets."
 category: "input-validation"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - ics

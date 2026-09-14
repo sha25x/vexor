@@ -3,7 +3,7 @@ name: cis-aws-database-3.2
 description: "Ensure to Create The Appropriate Deployment Configuration"
 category: cis-database
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, database, rds, deployment, multi-az, high-availability]
 cis_id: "3.2"
 cis_benchmark: "CIS AWS Database Services Benchmark v2.0.0"

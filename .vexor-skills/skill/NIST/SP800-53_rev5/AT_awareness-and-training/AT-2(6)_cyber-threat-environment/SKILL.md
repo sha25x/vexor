@@ -3,7 +3,7 @@ name: "AT-2(6)_cyber-threat-environment"
 description: "Provide literacy training on the cyber threat environment;"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

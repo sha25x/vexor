@@ -3,7 +3,7 @@ name: "T1041_exfiltration-over-c2-channel"
 description: "Adversaries may steal data by exfiltrating it over an existing command and control channel."
 category: "client-side"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

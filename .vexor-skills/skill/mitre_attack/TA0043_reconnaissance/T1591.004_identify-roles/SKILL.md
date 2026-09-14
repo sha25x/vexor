@@ -3,7 +3,7 @@ name: "T1591.004_identify-roles"
 description: "Adversaries may gather information about identities and roles within the victim organization that can be used during targeting."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

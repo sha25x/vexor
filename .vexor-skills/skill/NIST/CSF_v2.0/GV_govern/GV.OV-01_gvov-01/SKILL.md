@@ -3,7 +3,7 @@ name: "GV.OV-01_gvov-01"
 description: "Cybersecurity risk management strategy outcomes are reviewed to inform and adjust strategy and direction"
 category: "configuration"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

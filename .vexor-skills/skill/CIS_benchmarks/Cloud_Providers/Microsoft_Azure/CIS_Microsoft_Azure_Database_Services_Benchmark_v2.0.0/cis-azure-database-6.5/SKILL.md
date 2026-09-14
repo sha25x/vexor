@@ -3,7 +3,7 @@ name: cis-azure-database-6.5
 description: "Ensure server parameter 'connection_throttle.enable' is set to 'ON' for PostgreSQL server"
 category: cis-azure-database
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, postgresql, database]
 cis_id: "6.5"
 cis_benchmark: "CIS Microsoft Azure Database Services Benchmark v2.0.0"

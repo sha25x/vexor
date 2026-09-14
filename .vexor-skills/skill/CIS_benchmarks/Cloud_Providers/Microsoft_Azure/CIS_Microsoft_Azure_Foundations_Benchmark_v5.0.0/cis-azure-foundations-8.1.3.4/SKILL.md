@@ -3,7 +3,7 @@ name: cis-azure-foundations-8.1.3.4
 description: "Ensure 'Agentless scanning for machines' component status is set to 'On'"
 category: cis-azure-foundations
 version: "5.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, security, defender, servers, agentless-scanning]
 cis_id: "8.1.3.4"
 cis_benchmark: "CIS Microsoft Azure Foundations Benchmark v5.0.0"

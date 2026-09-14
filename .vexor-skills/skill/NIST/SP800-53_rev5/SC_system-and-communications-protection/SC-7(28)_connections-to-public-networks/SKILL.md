@@ -3,7 +3,7 @@ name: "SC-7(28)_connections-to-public-networks"
 description: "Prohibit the direct connection of [organization-defined] to a public network."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

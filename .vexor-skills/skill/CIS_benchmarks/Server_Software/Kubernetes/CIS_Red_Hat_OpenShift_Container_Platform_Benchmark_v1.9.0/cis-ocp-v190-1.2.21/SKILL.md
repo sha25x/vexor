@@ -3,7 +3,7 @@ name: cis-ocp-v190-1.2.21
 description: "Configure Kubernetes API Server Maximum Audit Log Size (Manual)"
 category: cis-openshift
 version: "1.9.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, openshift, kubernetes, redhat, control-plane, api-server, audit, log-size]
 cis_id: "1.2.21"
 cis_benchmark: "CIS Red Hat OpenShift Container Platform Benchmark v1.9.0"

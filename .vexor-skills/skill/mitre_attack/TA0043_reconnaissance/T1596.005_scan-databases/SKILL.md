@@ -3,7 +3,7 @@ name: "T1596.005_scan-databases"
 description: "Adversaries may search within public scan databases for information about victims that can be used during targeting."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

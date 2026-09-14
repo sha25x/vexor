@@ -3,7 +3,7 @@ name: "External System Services (03.16.03)_external-system-services"
 description: "Require the providers of external system services used for the processing, storage, or transmission of CUI to comply with the following security re..."
 category: "configuration"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

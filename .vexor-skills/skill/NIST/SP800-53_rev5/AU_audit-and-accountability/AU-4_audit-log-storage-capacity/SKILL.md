@@ -3,7 +3,7 @@ name: "AU-4_audit-log-storage-capacity"
 description: "Allocate audit log storage capacity to accommodate [organization-defined]."
 category: "information-gathering"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: "CP-7(5)_equivalent-information-security-safeguards"
 description: "Equivalent Information Security Safeguards"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

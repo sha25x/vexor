@@ -3,7 +3,7 @@ name: cis-oke-v170-4.4.2
 description: "Consider external secret storage (Manual)"
 category: cis-oke
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, oke, kubernetes, oci, policies, secrets-management]
 cis_id: "4.4.2"
 cis_benchmark: "CIS Oracle Cloud Infrastructure Container Engine for Kubernetes (OKE) Benchmark v1.7.0"

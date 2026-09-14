@@ -3,7 +3,7 @@ name: cis-eks-v160-3.1.2
 description: "Ensure that the kubelet kubeconfig file ownership is set to root:root (Automated)"
 category: cis-eks
 version: "1.6.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, eks, kubernetes, aws, worker-node, configuration-files, file-ownership]
 cis_id: "3.1.2"
 cis_benchmark: "CIS Amazon Elastic Kubernetes Service (EKS) Benchmark v1.6.0"

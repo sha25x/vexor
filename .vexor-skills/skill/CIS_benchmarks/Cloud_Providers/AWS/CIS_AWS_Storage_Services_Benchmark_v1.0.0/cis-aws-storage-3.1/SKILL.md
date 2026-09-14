@@ -3,7 +3,7 @@ name: cis-aws-storage-3.1
 description: "EFS - Ensure AWS EFS is implemented for file system deployment"
 category: cis-storage-services
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, storage, efs, file-system, managed-storage]
 cis_id: "3.1"
 cis_benchmark: "CIS AWS Storage Services Benchmark v1.0.0"

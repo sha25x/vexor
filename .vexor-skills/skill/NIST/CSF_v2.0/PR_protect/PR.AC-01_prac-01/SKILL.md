@@ -3,7 +3,7 @@ name: "PR.AC-01_prac-01"
 description: "Identities and credentials are issued, managed, verified, revoked, and audited for authorized devices, users and processes"
 category: "authorization"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

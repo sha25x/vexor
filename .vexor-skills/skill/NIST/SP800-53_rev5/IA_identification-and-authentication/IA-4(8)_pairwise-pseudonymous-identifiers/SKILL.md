@@ -3,7 +3,7 @@ name: "IA-4(8)_pairwise-pseudonymous-identifiers"
 description: "Generate pairwise pseudonymous identifiers."
 category: "authentication"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

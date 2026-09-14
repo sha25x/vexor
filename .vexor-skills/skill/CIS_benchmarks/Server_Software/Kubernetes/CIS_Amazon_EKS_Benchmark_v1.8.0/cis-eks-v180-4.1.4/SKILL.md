@@ -3,7 +3,7 @@ name: cis-eks-v180-4.1.4
 description: "Minimize access to create pods (Manual)"
 category: cis-eks
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, eks, kubernetes, aws, rbac, service-accounts, pod-creation, privilege-escalation]
 cis_id: "4.1.4"
 cis_benchmark: "CIS Amazon Elastic Kubernetes Service (EKS) Benchmark v1.8.0"

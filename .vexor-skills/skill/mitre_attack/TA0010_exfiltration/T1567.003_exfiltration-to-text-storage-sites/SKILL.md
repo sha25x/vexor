@@ -3,7 +3,7 @@ name: "T1567.003_exfiltration-to-text-storage-sites"
 description: "Adversaries may exfiltrate data to text storage sites instead of their primary command and control channel."
 category: "client-side"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

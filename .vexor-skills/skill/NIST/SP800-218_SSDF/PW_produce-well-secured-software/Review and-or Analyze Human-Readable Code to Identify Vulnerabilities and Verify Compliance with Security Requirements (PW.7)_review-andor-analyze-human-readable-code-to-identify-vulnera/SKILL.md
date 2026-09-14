@@ -3,7 +3,7 @@ name: "Review and-or Analyze Human-Readable Code to Identify Vulnerabilities and
 description: "Help identify vulnerabilities so that they can be corrected before the software is released to prevent exploitation."
 category: "input-validation"
 version: "1.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-218

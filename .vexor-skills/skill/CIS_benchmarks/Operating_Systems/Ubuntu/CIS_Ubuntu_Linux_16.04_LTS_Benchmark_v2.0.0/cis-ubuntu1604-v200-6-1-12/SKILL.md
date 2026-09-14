@@ -3,7 +3,7 @@ name: cis-ubuntu1604-v200-6-1-12
 description: "Ensure no ungrouped files or directories exist"
 category: cis-storage
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, ubuntu, linux, ubuntu-16.04, file-permissions, maintenance]
 cis_id: "6.1.12"
 cis_benchmark: "CIS Ubuntu Linux 16.04 LTS Benchmark v2.0.0"

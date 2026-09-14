@@ -3,7 +3,7 @@ name: "T1656_impersonation"
 description: "Adversaries may impersonate a trusted person or organization in order to persuade and trick a target into performing some action on their behalf."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

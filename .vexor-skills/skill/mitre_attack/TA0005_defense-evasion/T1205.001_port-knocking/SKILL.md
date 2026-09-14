@@ -3,7 +3,7 @@ name: "T1205.001_port-knocking"
 description: "Adversaries may use port knocking to hide open ports used for persistence or command and control."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

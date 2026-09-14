@@ -3,7 +3,7 @@ name: cis-aws-database-7.9
 description: "Ensure to Implement Backup and Disaster Recovery"
 category: cis-database
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, database, documentdb, backup, disaster-recovery, automated-backups]
 cis_id: "7.9"
 cis_benchmark: "CIS AWS Database Services Benchmark v2.0.0"

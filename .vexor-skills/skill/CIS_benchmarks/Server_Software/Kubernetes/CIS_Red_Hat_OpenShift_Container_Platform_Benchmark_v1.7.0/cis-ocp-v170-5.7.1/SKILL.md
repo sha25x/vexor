@@ -3,7 +3,7 @@ name: cis-ocp-v170-5.7.1
 description: "Create administrative boundaries using namespaces (Manual)"
 category: cis-openshift
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, openshift, kubernetes, redhat, policies, general-policies]
 cis_id: "5.7.1"
 cis_benchmark: "CIS Red Hat OpenShift Container Platform Benchmark v1.7.0"

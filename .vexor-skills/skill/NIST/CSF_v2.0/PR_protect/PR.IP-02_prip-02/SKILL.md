@@ -3,7 +3,7 @@ name: "PR.IP-02_prip-02"
 description: "A System Development Life Cycle to manage systems is implemented"
 category: "authorization"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

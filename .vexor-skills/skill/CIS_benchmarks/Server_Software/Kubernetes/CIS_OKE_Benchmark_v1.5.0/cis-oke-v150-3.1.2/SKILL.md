@@ -3,7 +3,7 @@ name: cis-oke-v150-3.1.2
 description: "Ensure that the proxy oke_kubelet_conf.json file ownership is set to root:root (Automated)"
 category: cis-oke
 version: "1.5.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, oke, kubernetes, oci, worker-node, configuration-files, permissions]
 cis_id: "3.1.2"
 cis_benchmark: "CIS Oracle Cloud Infrastructure Container Engine for Kubernetes (OKE) Benchmark v1.5.0"

@@ -3,7 +3,7 @@ name: "IR-4_incident-handling"
 description: "Implement an incident handling capability for incidents that is consistent with the incident response plan and includes preparation, detection and ..."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

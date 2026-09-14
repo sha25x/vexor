@@ -3,7 +3,7 @@ name: "SC-7(5)_deny-by-default-allow-by-exception"
 description: "Deny network communications traffic by default and allow network communications traffic by exception [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

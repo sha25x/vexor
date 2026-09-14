@@ -3,7 +3,7 @@ name: "PR.AT-05_prat-05"
 description: "Physical and cybersecurity personnel understand their roles and responsibilities"
 category: "authorization"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

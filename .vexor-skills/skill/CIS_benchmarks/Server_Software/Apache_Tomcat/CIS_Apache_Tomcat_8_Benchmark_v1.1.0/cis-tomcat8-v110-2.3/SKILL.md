@@ -3,7 +3,7 @@ name: cis-tomcat8-v110-2.3
 description: "Alter the Advertised server.built Date (Scored)"
 category: cis-tomcat
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, tomcat, linux, java, information-leakage, server-built]
 cis_id: "2.3"
 cis_benchmark: "CIS Apache Tomcat 8 Benchmark v1.1.0"

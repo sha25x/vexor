@@ -3,7 +3,7 @@ name: cis-k8s-v200-4.1.7
 description: "Ensure that the certificate authorities file permissions are set to 644 or more restrictive (Manual)"
 category: cis-k8s
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, worker-node, config-files, file-permissions, certificates]
 cis_id: "4.1.7"
 cis_benchmark: "CIS Kubernetes Benchmark v2.0.0"

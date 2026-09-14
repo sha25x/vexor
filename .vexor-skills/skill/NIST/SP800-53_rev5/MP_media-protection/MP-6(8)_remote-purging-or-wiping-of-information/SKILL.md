@@ -3,7 +3,7 @@ name: "MP-6(8)_remote-purging-or-wiping-of-information"
 description: "Provide the capability to purge or wipe information from [organization-defined] [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

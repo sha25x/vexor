@@ -3,7 +3,7 @@ name: cis-gworkspace-4.1.4.1
 description: "Ensure login challenges are enforced"
 category: cis-gworkspace
 version: "1.3.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gcp, google-workspace, security, login-challenges, authentication, sso]
 cis_id: "4.1.4.1"
 cis_benchmark: "CIS Google Workspace Foundations Benchmark v1.3.0"

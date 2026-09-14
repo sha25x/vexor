@@ -3,7 +3,7 @@ name: cis-eks-v180-4.1.3
 description: "Minimize wildcard use in Roles and ClusterRoles (Manual)"
 category: cis-eks
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, eks, kubernetes, aws, rbac, service-accounts, wildcard, least-privilege]
 cis_id: "4.1.3"
 cis_benchmark: "CIS Amazon Elastic Kubernetes Service (EKS) Benchmark v1.8.0"

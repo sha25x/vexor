@@ -3,7 +3,7 @@ name: "T1665_hide-infrastructure"
 description: "Adversaries may manipulate network traffic in order to hide and evade detection of their C2 infrastructure."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

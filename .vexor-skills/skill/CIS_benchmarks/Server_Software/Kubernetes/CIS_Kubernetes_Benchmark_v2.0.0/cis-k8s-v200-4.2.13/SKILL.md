@@ -3,7 +3,7 @@ name: cis-k8s-v200-4.2.13
 description: "Ensure that a limit is set on pod PIDs (Manual)"
 category: cis-k8s
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, worker-node, kubelet, pod-pids, resource-limits]
 cis_id: "4.2.13"
 cis_benchmark: "CIS Kubernetes Benchmark v2.0.0"

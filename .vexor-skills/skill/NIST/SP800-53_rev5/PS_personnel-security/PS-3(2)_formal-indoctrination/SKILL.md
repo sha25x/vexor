@@ -3,7 +3,7 @@ name: "PS-3(2)_formal-indoctrination"
 description: "Verify that individuals accessing a system processing, storing, or transmitting types of classified information that require formal indoctrination, ar"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: "IR-6(2)_vulnerabilities-related-to-incidents"
 description: "Report system vulnerabilities associated with reported incidents to [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

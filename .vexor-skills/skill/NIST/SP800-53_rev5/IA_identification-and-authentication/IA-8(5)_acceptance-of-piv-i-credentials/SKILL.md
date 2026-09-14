@@ -3,7 +3,7 @@ name: "IA-8(5)_acceptance-of-piv-i-credentials"
 description: "Accept and verify federated or PKI credentials that meet [organization-defined]."
 category: "authentication"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

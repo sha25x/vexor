@@ -3,7 +3,7 @@ name: cis-ocp-v160-5.4.2
 description: "Consider external secret storage (Manual)"
 category: cis-openshift
 version: "1.6.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, openshift, kubernetes, redhat, policies, secrets-management]
 cis_id: "5.4.2"
 cis_benchmark: "CIS Red Hat OpenShift Container Platform Benchmark v1.6.0"

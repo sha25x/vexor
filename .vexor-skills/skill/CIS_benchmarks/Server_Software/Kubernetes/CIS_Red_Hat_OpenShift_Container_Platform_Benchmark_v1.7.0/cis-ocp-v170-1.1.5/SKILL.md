@@ -3,7 +3,7 @@ name: cis-ocp-v170-1.1.5
 description: "Ensure that the scheduler pod specification file permissions are set to 600 or more restrictive (Manual)"
 category: cis-openshift
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, openshift, kubernetes, redhat, control-plane, master-node, config-files]
 cis_id: "1.1.5"
 cis_benchmark: "CIS Red Hat OpenShift Container Platform Benchmark v1.7.0"

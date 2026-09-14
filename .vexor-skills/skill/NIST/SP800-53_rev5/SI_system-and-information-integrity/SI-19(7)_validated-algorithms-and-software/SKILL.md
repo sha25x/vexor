@@ -3,7 +3,7 @@ name: "SI-19(7)_validated-algorithms-and-software"
 description: "Perform de-identification using validated algorithms and software that is validated to implement the algorithms."
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

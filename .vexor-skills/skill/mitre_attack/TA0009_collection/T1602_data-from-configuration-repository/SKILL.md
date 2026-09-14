@@ -3,7 +3,7 @@ name: "T1602_data-from-configuration-repository"
 description: "Adversaries may collect data related to managed devices from configuration repositories."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

@@ -3,7 +3,7 @@ name: cis-aws-storage-3.3
 description: "Ensure EFS and VPC Integration for redundancy and scalability"
 category: cis-storage-services
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, storage, efs, vpc, ec2, redundancy, scalability, availability]
 cis_id: "3.3"
 cis_benchmark: "CIS AWS Storage Services Benchmark v1.0.0"

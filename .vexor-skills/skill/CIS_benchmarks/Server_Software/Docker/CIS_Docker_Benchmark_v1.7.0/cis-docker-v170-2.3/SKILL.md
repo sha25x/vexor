@@ -3,7 +3,7 @@ name: cis-docker-v170-2.3
 description: "Ensure the logging level is set to 'info'"
 category: cis-docker
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, docker, daemon, configuration, logging, audit]
 cis_id: "2.3"
 cis_benchmark: "CIS Docker Benchmark v1.7.0"

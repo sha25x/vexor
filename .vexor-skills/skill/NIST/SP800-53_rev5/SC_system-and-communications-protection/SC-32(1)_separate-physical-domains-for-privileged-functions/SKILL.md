@@ -3,7 +3,7 @@ name: "SC-32(1)_separate-physical-domains-for-privileged-functions"
 description: "Partition privileged functions into separate physical domains."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

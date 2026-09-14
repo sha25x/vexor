@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 6.2.20 Ensure shadow group is empty"
 description: "Verify the shadow group has no users assigned to it"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

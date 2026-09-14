@@ -3,7 +3,7 @@ name: "MP-4(2)_automated-restricted-access"
 description: "Restrict access to media storage areas and log access attempts and access granted using [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

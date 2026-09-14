@@ -3,7 +3,7 @@ name: "PM-18_privacy-program-plan"
 description: "Develop and disseminate an organization-wide privacy program plan that provides an overview of the agency’s privacy program, and: Includes a descripti"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

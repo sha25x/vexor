@@ -3,7 +3,7 @@ name: cis-gcp-foundations-6.2.4
 description: "Ensure 'Log_statement' Database Flag for Cloud SQL PostgreSQL Instance Is Set Appropriately"
 category: cis-gcp-foundations
 version: "4.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gcp, cloud-sql, postgresql]
 cis_id: "6.2.4"
 cis_benchmark: "CIS Google Cloud Platform Foundation Benchmark v4.0.0"

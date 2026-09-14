@@ -3,7 +3,7 @@ name: "PM-1_information-security-program-plan"
 description: "Develop and disseminate an organization-wide information security program plan that: Provides an overview of the requirements for the security program"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

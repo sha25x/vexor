@@ -3,7 +3,7 @@ name: "Incident Mitigation (RS.MI)_incident-mitigation"
 description: "Activities are performed to prevent expansion of an event and mitigate its effects"
 category: "configuration"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

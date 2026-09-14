@@ -3,7 +3,7 @@ name: cis-ubuntu1204-v110-2-3
 description: "Set nosuid option for /tmp Partition"
 category: cis-os-hardening
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, ubuntu, 12.04, linux, filesystem, tmp, nosuid, mount-options]
 cis_id: "2.3"
 cis_benchmark: "CIS Ubuntu 12.04 LTS Server Benchmark v1.1.0"

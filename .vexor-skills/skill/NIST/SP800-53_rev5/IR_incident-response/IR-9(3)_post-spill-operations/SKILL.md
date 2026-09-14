@@ -3,7 +3,7 @@ name: "IR-9(3)_post-spill-operations"
 description: "Implement the following procedures to ensure that organizational personnel impacted by information spills can continue to carry out assigned tasks whi"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

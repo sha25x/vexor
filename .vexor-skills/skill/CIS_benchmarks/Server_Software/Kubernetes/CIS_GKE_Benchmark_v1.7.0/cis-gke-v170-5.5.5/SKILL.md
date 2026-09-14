@@ -3,7 +3,7 @@ name: cis-gke-v170-5.5.5
 description: "Ensure Shielded GKE Nodes are Enabled (Automated)"
 category: cis-gke
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gke, kubernetes, gcp, node-config, shielded-nodes, secure-boot, vtpm, integrity]
 cis_id: "5.5.5"
 cis_benchmark: "CIS Google Kubernetes Engine (GKE) Benchmark v1.7.0"

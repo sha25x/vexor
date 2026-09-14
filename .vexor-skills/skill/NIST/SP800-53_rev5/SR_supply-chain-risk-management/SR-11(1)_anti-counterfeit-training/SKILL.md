@@ -3,7 +3,7 @@ name: "SR-11(1)_anti-counterfeit-training"
 description: "Train [organization-defined] to detect counterfeit system components (including hardware, software, and firmware)."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

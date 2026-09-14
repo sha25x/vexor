@@ -3,7 +3,7 @@ name: cis-tomcat101-10.14
 description: "Do not allow cross context requests (Automated)"
 category: cis-tomcat
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, tomcat, linux, java, configuration, hardening, security]
 cis_id: "10.14"
 cis_benchmark: "CIS Apache Tomcat 10.1 Benchmark v1.0.0"

@@ -3,7 +3,7 @@ name: cis-nginx-v300-3-3
 description: "Ensure error logging is enabled and set to the info logging level (Manual)"
 category: cis-nginx
 version: "3.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, nginx, web-server, reverse-proxy, logging]
 cis_id: "3.3"
 cis_benchmark: "CIS NGINX Benchmark v3.0.0"

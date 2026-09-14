@@ -3,7 +3,7 @@ name: cis-azure-foundations-5.8
 description: "Ensure 'Custom banned password list' is set to 'Enforce'"
 category: cis-azure-foundations
 version: "5.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, identity, password-policy, banned-passwords, password-protection]
 cis_id: "5.8"
 cis_benchmark: "CIS Microsoft Azure Foundations Benchmark v5.0.0"

@@ -3,7 +3,7 @@ name: cis-k8s-v1110-3.1.3
 description: "Bootstrap token authentication should not be used for users (Manual)"
 category: cis-k8s
 version: "1.11.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, control-plane-config, authentication, authorization]
 cis_id: "3.1.3"
 cis_benchmark: "CIS Kubernetes Benchmark v1.11.0"

@@ -3,7 +3,7 @@ name: cis-azure-foundations-6.1.2.11
 description: "Ensure that an Activity Log Alert exists for Service Health"
 category: cis-azure-foundations
 version: "5.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, logging, monitoring, activity-log-alerts, service-health]
 cis_id: "6.1.2.11"
 cis_benchmark: "CIS Microsoft Azure Foundations Benchmark v5.0.0"

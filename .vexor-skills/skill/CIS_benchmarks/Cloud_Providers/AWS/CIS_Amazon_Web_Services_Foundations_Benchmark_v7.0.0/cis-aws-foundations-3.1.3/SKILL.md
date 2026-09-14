@@ -3,7 +3,7 @@ name: cis-aws-foundations-3.1.3
 description: "Ensure all data in Amazon S3 has been discovered, classified, and secured when necessary"
 category: cis-storage
 version: "7.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, storage, s3, macie, data-classification, data-discovery]
 cis_id: "3.1.3"
 cis_benchmark: "CIS AWS Foundations Benchmark v7.0.0"

@@ -3,7 +3,7 @@ name: cis-oke-v180-2.1.1
 description: "Client certificate authentication should not be used for users (Manual)"
 category: cis-oke
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, oke, kubernetes, oci, control-plane-config, authentication, authorization]
 cis_id: "2.1.1"
 cis_benchmark: "CIS Oracle Cloud Infrastructure Container Engine for Kubernetes (OKE) Benchmark v1.8.0"

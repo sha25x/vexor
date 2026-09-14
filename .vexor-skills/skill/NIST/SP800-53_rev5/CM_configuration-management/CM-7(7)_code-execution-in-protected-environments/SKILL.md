@@ -3,7 +3,7 @@ name: "CM-7(7)_code-execution-in-protected-environments"
 description: "Allow execution of binary or machine-executable code only in confined physical or virtual machine environments and with the explicit approval of [orga"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

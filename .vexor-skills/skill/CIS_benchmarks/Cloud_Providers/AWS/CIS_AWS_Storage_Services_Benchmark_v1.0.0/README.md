@@ -1,6 +1,6 @@
 # CIS AWS Storage Services Benchmark v1.0.0 - Skills
 
-This directory contains ***REMOVED*** skills for CIS AWS Storage Services Benchmark v1.0.0, Section 1 (AWS Backup) and Section 2 (EBS) controls.
+This directory contains Vexor skills for CIS AWS Storage Services Benchmark v1.0.0, Section 1 (AWS Backup) and Section 2 (EBS) controls.
 
 ## Created Skills
 
@@ -51,7 +51,7 @@ cis-aws-storage-{id}/
 
 ## Usage
 
-These skills can be used in ***REMOVED*** for:
+These skills can be used in Vexor for:
 
 - AWS security assessments
 - Compliance audits
@@ -60,7 +60,7 @@ These skills can be used in ***REMOVED*** for:
 
 ## Author
 
-***REMOVED***
+vexor-official
 
 ## Created
 

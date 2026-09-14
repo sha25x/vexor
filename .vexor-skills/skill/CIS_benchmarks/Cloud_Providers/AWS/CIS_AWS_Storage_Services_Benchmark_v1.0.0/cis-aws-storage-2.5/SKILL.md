@@ -3,7 +3,7 @@ name: cis-aws-storage-2.5
 description: "Ensure creating snapshots of EBS volumes"
 category: cis-storage-services
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, storage, ebs, snapshot, backup, disaster-recovery, data-replication]
 cis_id: "2.5"
 cis_benchmark: "CIS AWS Storage Services Benchmark v1.0.0"

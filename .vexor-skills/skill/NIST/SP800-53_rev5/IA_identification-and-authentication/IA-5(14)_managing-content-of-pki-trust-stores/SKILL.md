@@ -3,7 +3,7 @@ name: "IA-5(14)_managing-content-of-pki-trust-stores"
 description: "For PKI-based authentication, employ an organization-wide methodology for managing the content of PKI trust stores installed across all platforms, inc"
 category: "authentication"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: cis-eks-v180-5.4.2
 description: "Ensure clusters are created with Private Endpoint Enabled and Public Access Disabled (Automated)"
 category: cis-eks
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, eks, kubernetes, aws, networking, private-endpoint, public-access, api-server]
 cis_id: "5.4.2"
 cis_benchmark: "CIS Amazon Elastic Kubernetes Service (EKS) Benchmark v1.8.0"

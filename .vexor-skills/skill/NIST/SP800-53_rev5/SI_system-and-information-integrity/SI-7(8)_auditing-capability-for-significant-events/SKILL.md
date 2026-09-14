@@ -3,7 +3,7 @@ name: "SI-7(8)_auditing-capability-for-significant-events"
 description: "Upon detection of a potential integrity violation, provide the capability to audit the event and initiate the following actions: [organization-defined"
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: cis-aws-foundations-5.14
 description: "Ensure VPC changes are monitored"
 category: cis-monitoring
 version: "7.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, monitoring, cloudwatch, cloudtrail, metric-filters, alarms, vpc, vpc-peering, networking]
 cis_id: "5.14"
 cis_benchmark: "CIS AWS Foundations Benchmark v7.0.0"

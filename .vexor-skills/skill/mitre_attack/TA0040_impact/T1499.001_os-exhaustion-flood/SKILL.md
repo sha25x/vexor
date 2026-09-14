@@ -3,7 +3,7 @@ name: "T1499.001_os-exhaustion-flood"
 description: "Adversaries may launch a denial of service (DoS) attack targeting an endpoint's operating system (OS)."
 category: "business-logic"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

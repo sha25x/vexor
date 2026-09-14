@@ -3,7 +3,7 @@ name: "SC-12(1)_availability"
 description: "Maintain availability of information in the event of the loss of cryptographic keys by users."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

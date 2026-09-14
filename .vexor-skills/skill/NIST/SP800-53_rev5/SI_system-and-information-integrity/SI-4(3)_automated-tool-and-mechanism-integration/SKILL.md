@@ -3,7 +3,7 @@ name: "SI-4(3)_automated-tool-and-mechanism-integration"
 description: "Employ automated tools and mechanisms to integrate intrusion detection tools and mechanisms into access control and flow control mechanisms."
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

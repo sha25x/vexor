@@ -3,7 +3,7 @@ name: cis-aws-compute-12.9
 description: "Ensure there are no Lambda functions with admin privileges within your AWS account"
 category: cis-compute
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, compute, lambda, serverless, iam, admin-privileges, least-privilege, over-permission]
 cis_id: "12.9"
 cis_benchmark: "CIS AWS Compute Services Benchmark v1.1.0"

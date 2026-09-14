@@ -3,7 +3,7 @@ name: "IA-13_identity-providers-and-authorization-servers"
 description: "Employ identity providers and authorization servers to manage user, device, and non-person entity (NPE) identities, attributes, and access rights supp"
 category: "authentication"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

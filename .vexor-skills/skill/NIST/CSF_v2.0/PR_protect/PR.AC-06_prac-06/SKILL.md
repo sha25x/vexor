@@ -3,7 +3,7 @@ name: "PR.AC-06_prac-06"
 description: "Identities are proofed and bound to credentials and asserted in interactions"
 category: "authorization"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

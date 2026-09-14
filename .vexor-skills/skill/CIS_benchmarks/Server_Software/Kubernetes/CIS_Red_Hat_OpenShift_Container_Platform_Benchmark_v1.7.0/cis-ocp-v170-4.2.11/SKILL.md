@@ -3,7 +3,7 @@ name: cis-ocp-v170-4.2.11
 description: "Verify that the RotateKubeletServerCertificate argument is set to true (Manual)"
 category: cis-openshift
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, openshift, kubernetes, redhat, worker-node, kubelet]
 cis_id: "4.2.11"
 cis_benchmark: "CIS Red Hat OpenShift Container Platform Benchmark v1.7.0"

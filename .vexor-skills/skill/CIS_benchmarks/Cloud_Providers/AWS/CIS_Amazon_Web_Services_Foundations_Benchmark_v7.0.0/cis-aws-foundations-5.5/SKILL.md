@@ -3,7 +3,7 @@ name: cis-aws-foundations-5.5
 description: "Ensure CloudTrail configuration changes are monitored"
 category: cis-monitoring
 version: "7.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, monitoring, cloudwatch, cloudtrail, metric-filters, alarms, cloudtrail-changes]
 cis_id: "5.5"
 cis_benchmark: "CIS AWS Foundations Benchmark v7.0.0"

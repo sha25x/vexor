@@ -3,7 +3,7 @@ name: "CM-2_baseline-configuration"
 description: "Develop, document, and maintain under configuration control, a current baseline configuration of the system;"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

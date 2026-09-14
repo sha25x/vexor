@@ -3,7 +3,7 @@ name: "SC-21_secure-nameaddress-resolution-service-recursive-or-caching-r"
 description: "Request and perform data origin authentication and data integrity verification on the name/address resolution responses the system receives from autho"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

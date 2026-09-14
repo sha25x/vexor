@@ -3,7 +3,7 @@ name: "T1680_local-storage-discovery"
 description: "Adversaries may enumerate local drives, disks, and/or volumes and their attributes like total or free space and volume serial number."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

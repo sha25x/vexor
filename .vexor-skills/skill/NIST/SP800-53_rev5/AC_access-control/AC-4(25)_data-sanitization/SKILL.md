@@ -3,7 +3,7 @@ name: "AC-4(25)_data-sanitization"
 description: "When transferring information between different security domains, sanitize data to minimize [organization-defined] in accordance with [organization-de"
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

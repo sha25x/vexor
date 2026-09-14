@@ -3,7 +3,7 @@ name: "T1546.008_accessibility-features"
 description: "Adversaries may establish persistence and/or elevate privileges by executing malicious content triggered by accessibility features."
 category: "authorization"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

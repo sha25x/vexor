@@ -3,7 +3,7 @@ name: cis-aks-v180-3.2.8
 description: "Ensure that the --rotate-certificates argument is not set to false (Automated)"
 category: cis-aks
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aks, kubernetes, azure, kubelet, certificate-rotation, tls]
 cis_id: "3.2.8"
 cis_benchmark: "CIS Azure Kubernetes Service (AKS) Benchmark v1.8.0"

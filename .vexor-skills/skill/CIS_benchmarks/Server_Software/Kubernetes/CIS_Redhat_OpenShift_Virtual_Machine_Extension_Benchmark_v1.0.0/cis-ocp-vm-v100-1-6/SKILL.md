@@ -3,7 +3,7 @@ name: cis-ocp-vm-v100-1-6
 description: "Restrict patching operations in the annotations for Hyperconverged (Manual)"
 category: cis-openshift-virtualization
 version: "1.0"
-author: ***REMOVED***
+author: vexor-official
 tags:
   [
     cis,

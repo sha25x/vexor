@@ -3,7 +3,7 @@ name: "AC-14_permitted-actions-without-identification-or-authentication"
 description: "Identify [organization-defined] that can be performed on the system without identification or authentication consistent with organizational mission..."
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

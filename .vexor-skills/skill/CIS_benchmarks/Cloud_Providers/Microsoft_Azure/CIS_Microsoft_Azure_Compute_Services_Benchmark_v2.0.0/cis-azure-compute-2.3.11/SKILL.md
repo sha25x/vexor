@@ -3,7 +3,7 @@ name: cis-azure-compute-2.3.11
 description: "Ensure 'App Service authentication' is set to 'Enabled'"
 category: cis-azure-compute
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, function-apps, app-service-auth, authentication, identity]
 cis_id: "2.3.11"
 cis_benchmark: "CIS Microsoft Azure Compute Services Benchmark v2.0.0"

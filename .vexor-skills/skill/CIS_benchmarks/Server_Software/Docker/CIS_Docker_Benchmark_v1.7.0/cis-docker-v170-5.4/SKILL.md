@@ -3,7 +3,7 @@ name: cis-docker-v170-5.4
 description: "Ensure that Linux kernel capabilities are restricted within containers"
 category: cis-docker
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, docker, runtime, configuration, capabilities]
 cis_id: "5.4"
 cis_benchmark: "CIS Docker Benchmark v1.7.0"

@@ -3,7 +3,7 @@ name: cis-apache24-7.3
 description: "Ensure the Server's Private Key Is Protected"
 category: cis-apache
 version: "2.3.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, apache, linux, ssl, tls, certificates, encryption]
 cis_id: "7.3"
 cis_benchmark: "CIS Apache HTTP Server 2.4 Benchmark v2.3.0"

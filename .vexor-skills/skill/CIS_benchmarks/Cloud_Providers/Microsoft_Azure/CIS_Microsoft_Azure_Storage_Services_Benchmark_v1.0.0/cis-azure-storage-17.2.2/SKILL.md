@@ -3,7 +3,7 @@ name: cis-azure-storage-17.2.2
 description: "Ensure that 'Public Network Access' is 'Disabled' for storage accounts"
 category: cis-azure-storage
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, storage, storage-accounts, networking, private-endpoints]
 cis_id: "17.2.2"
 cis_benchmark: "CIS Microsoft Azure Storage Services Benchmark v1.0.0"

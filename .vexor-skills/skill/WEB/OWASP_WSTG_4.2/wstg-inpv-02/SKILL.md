@@ -4,7 +4,7 @@ description: "Testing for Stored Cross-Site Scripting (XSS)"
 category: input-validation
 owasp_id: WSTG-INPV-02
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [injection, input-validation, xss, sqli, wstg, inpv]
 tech_stack: [javascript, html, php, java, python, nodejs, react, angular, vue]
 cwe_ids: [CWE-79]

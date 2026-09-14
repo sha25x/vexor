@@ -3,7 +3,7 @@ name: cis-aws-storage-4.6
 description: "Ensure EC2 Kernel compatibility with Lustre"
 category: cis-storage-services
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, storage, fsx, lustre, kernel, compatibility, ubuntu, level-2]
 cis_id: "4.6"
 cis_benchmark: "CIS AWS Storage Services Benchmark v1.0.0"

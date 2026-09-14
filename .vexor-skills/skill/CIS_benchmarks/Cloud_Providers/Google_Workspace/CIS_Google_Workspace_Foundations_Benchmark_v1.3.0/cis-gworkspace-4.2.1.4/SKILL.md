@@ -3,7 +3,7 @@ name: cis-gworkspace-4.2.1.4
 description: "Review domain-wide delegation for applications periodically"
 category: cis-gworkspace
 version: "1.3.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gcp, google-workspace, security, api-controls, oauth, domain-wide-delegation]
 cis_id: "4.2.1.4"
 cis_benchmark: "CIS Google Workspace Foundations Benchmark v1.3.0"

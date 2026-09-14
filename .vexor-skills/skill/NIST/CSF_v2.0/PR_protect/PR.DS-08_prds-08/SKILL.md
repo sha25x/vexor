@@ -3,7 +3,7 @@ name: "PR.DS-08_prds-08"
 description: "Integrity checking mechanisms are used to verify hardware integrity"
 category: "authorization"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

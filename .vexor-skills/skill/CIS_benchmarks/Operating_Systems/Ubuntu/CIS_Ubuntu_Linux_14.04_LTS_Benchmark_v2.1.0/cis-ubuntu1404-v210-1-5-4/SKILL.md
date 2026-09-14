@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 1.5.4 Ensure prelink is disabled"
 description: "Verify that prelink is disabled to prevent interference with AIDE integrity checking"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

@@ -3,7 +3,7 @@ name: cis-azure-storage-15.2
 description: "Ensure customer-managed keys (CMK) are used to encrypt data at rest on Azure Elastic SAN volume groups"
 category: cis-azure-storage
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, storage, elastic-san, encryption, cmk]
 cis_id: "15.2"
 cis_benchmark: "CIS Microsoft Azure Storage Services Benchmark v1.0.0"

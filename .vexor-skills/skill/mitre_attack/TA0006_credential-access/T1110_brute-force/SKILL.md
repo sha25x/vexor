@@ -3,7 +3,7 @@ name: "T1110_brute-force"
 description: "Adversaries may use brute force techniques to gain access to accounts when passwords are unknown or when password hashes are obtained."
 category: "authentication"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

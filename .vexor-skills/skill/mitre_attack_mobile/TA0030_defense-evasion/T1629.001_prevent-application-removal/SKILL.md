@@ -3,7 +3,7 @@ name: "T1629.001_prevent-application-removal"
 description: "Adversaries may abuse the Android device administration API to prevent the user from uninstalling a target application."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - mobile

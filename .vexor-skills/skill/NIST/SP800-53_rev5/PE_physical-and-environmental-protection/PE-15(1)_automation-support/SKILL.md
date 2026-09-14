@@ -3,7 +3,7 @@ name: "PE-15(1)_automation-support"
 description: "Detect the presence of water near the system and alert [organization-defined] using [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: "PM-20(1)_privacy-policies-on-websites-applications-and-digital-servic"
 description: "Develop and post privacy policies on all external-facing websites, mobile applications, and other digital services, that: Are written in plain languag"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

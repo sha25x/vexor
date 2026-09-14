@@ -3,7 +3,7 @@ name: cis-ubuntu2004-v300-1-7-2
 description: "Ensure GDM login banner is configured"
 category: cis-networking
 version: "3.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, ubuntu, linux, ubuntu-20.04, gnome, gdm, banner, login]
 cis_id: "1.7.2"
 cis_benchmark: "CIS Ubuntu Linux 20.04 LTS Benchmark v3.0.0"

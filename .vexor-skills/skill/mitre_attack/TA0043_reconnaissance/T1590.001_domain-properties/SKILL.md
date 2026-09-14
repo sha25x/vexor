@@ -3,7 +3,7 @@ name: "T1590.001_domain-properties"
 description: "Adversaries may gather information about the victim's network domain(s) that can be used during targeting."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

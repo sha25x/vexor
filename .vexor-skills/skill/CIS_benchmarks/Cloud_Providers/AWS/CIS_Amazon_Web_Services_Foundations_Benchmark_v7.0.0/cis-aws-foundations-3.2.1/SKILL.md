@@ -3,7 +3,7 @@ name: cis-aws-foundations-3.2.1
 description: "Ensure that encryption-at-rest is enabled for RDS instances"
 category: cis-storage
 version: "7.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, storage, rds, encryption, encryption-at-rest, kms]
 cis_id: "3.2.1"
 cis_benchmark: "CIS AWS Foundations Benchmark v7.0.0"

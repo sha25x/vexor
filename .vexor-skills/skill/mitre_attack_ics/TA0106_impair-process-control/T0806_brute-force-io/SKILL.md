@@ -3,7 +3,7 @@ name: "T0806_brute-force-io"
 description: "Adversaries may repetitively or successively change I/O point values to perform an action."
 category: "business-logic"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - ics

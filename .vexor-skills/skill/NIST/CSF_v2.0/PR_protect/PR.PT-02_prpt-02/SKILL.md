@@ -3,7 +3,7 @@ name: "PR.PT-02_prpt-02"
 description: "Removable media is protected and its use restricted according to policy"
 category: "authorization"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

@@ -3,7 +3,7 @@ name: cis-docker-4.12
 description: "Ensure all signed artifacts are validated"
 category: cis-docker
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, docker, linux, containers, images, build, artifact-validation, signatures]
 cis_id: "4.12"
 cis_benchmark: "CIS Docker Benchmark v1.8.0"

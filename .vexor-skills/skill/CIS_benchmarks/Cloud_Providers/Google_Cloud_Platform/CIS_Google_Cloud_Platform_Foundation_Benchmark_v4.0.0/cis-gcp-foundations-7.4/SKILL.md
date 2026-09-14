@@ -3,7 +3,7 @@ name: cis-gcp-foundations-7.4
 description: "Ensure all data in BigQuery has been classified"
 category: cis-gcp-foundations
 version: "4.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gcp, bigquery, encryption, cmek]
 cis_id: "7.4"
 cis_benchmark: "CIS Google Cloud Platform Foundation Benchmark v4.0.0"

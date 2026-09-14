@@ -3,7 +3,7 @@ name: cis-ocp-vm-v100-1-12
 description: "Restrict VNC access to cluster workloads (Manual)"
 category: cis-openshift-virtualization
 version: "1.0"
-author: ***REMOVED***
+author: vexor-official
 tags:
   [
     cis,

@@ -3,7 +3,7 @@ name: "IA-4(6)_cross-organization-management"
 description: "Coordinate with the following external organizations for cross-organization management of identifiers: [organization-defined]."
 category: "authentication"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

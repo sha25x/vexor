@@ -3,7 +3,7 @@ name: "T1548.003_sudo-and-sudo-caching"
 description: "Adversaries may perform sudo caching and/or use the sudoers file to elevate privileges."
 category: "authorization"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

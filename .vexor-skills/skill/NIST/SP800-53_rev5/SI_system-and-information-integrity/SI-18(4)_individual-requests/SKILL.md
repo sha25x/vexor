@@ -3,7 +3,7 @@ name: "SI-18(4)_individual-requests"
 description: "Correct or delete personally identifiable information upon request by individuals or their designated representatives."
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

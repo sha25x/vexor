@@ -3,7 +3,7 @@ name: "T1556.005_reversible-encryption"
 description: "An adversary may abuse Active Directory authentication encryption properties to gain access to credentials on Windows systems."
 category: "authentication"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

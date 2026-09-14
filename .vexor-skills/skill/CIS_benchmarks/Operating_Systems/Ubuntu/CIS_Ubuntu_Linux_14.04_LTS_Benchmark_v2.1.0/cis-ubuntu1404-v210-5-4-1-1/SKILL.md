@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 5.4.1.1 Ensure password expiration is 365 days or 
 description: "Verify PASS_MAX_DAYS is set to 365 or less in /etc/login.defs for password expiration"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

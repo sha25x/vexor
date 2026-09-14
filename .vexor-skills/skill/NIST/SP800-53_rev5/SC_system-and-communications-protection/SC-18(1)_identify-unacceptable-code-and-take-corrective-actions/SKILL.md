@@ -3,7 +3,7 @@ name: "SC-18(1)_identify-unacceptable-code-and-take-corrective-actions"
 description: "Identify [organization-defined] and take [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

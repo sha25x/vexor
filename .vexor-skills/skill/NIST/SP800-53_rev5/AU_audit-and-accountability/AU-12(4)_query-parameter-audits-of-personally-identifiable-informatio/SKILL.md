@@ -3,7 +3,7 @@ name: "AU-12(4)_query-parameter-audits-of-personally-identifiable-informatio"
 description: "Provide and implement the capability for auditing the parameters of user query events for data sets containing personally identifiable information."
 category: "information-gathering"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

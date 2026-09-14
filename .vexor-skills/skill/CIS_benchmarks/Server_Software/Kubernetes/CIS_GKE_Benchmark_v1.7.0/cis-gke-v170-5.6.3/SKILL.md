@@ -3,7 +3,7 @@ name: cis-gke-v170-5.6.3
 description: "Ensure Control Plane Authorized Networks is Enabled (Automated)"
 category: cis-gke
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gke, kubernetes, gcp, networking, authorized-networks, control-plane, access-control]
 cis_id: "5.6.3"
 cis_benchmark: "CIS Google Kubernetes Engine (GKE) Benchmark v1.7.0"

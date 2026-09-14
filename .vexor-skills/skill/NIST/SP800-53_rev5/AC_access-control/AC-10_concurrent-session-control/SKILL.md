@@ -3,7 +3,7 @@ name: "AC-10_concurrent-session-control"
 description: "Limit the number of concurrent sessions for each [organization-defined] to [organization-defined]."
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

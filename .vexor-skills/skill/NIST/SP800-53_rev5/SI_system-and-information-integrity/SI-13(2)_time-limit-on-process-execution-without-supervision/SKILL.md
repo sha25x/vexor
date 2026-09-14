@@ -3,7 +3,7 @@ name: "SI-13(2)_time-limit-on-process-execution-without-supervision"
 description: "Time Limit on Process Execution Without Supervision"
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

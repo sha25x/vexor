@@ -3,7 +3,7 @@ name: "T1612_build-image-on-host"
 description: "Adversaries may build a container image directly on a host to bypass defenses that monitor for the retrieval of malicious images from a public registry."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

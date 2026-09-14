@@ -3,7 +3,7 @@ name: cis-ocp-v160-1.1.10
 description: "Ensure that the Container Network Interface file ownership is set to root:root (Manual)"
 category: cis-openshift
 version: "1.6.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, openshift, kubernetes, redhat, control-plane, master-node-config-files, cni, networking, file-ownership]
 cis_id: "1.1.10"
 cis_benchmark: "CIS Red Hat OpenShift Container Platform Benchmark v1.6.0"

@@ -3,7 +3,7 @@ name: "T1629.002_device-lockout"
 description: "An adversary may seek to inhibit user interaction by locking the legitimate user out of the device."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - mobile

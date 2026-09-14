@@ -3,7 +3,7 @@ name: "DE.CM-04_decm-04"
 description: "Malicious code is detected"
 category: "information-gathering"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

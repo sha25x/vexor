@@ -3,7 +3,7 @@ name: "CM-8(5)_no-duplicate-accounting-of-components"
 description: "No Duplicate Accounting of Components"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

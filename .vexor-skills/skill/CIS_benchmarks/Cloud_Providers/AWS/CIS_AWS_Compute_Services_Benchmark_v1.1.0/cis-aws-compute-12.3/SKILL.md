@@ -3,7 +3,7 @@ name: cis-aws-compute-12.3
 description: "Ensure AWS Secrets manager is configured and being used by Lambda for databases"
 category: cis-compute
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, compute, lambda, serverless, secrets-manager, credentials, database]
 cis_id: "12.3"
 cis_benchmark: "CIS AWS Compute Services Benchmark v1.1.0"

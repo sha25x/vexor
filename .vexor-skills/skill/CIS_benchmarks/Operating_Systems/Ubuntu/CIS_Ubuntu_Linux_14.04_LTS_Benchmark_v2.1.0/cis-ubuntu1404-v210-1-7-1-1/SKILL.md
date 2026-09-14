@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 1.7.1.1 Ensure message of the day is configured pr
 description: "Verify that /etc/motd does not contain OS version or system information that could aid attackers"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

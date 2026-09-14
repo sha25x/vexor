@@ -3,7 +3,7 @@ name: "T0834_native-api"
 description: "Adversaries may directly interact with the native OS application programming interface (API) to access system functions."
 category: "input-validation"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - ics

@@ -3,7 +3,7 @@ name: "SC-8(2)_pre-and-post-transmission-handling"
 description: "Maintain the [organization-defined] of information during preparation for transmission and during reception."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

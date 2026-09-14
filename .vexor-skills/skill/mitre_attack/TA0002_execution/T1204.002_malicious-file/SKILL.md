@@ -3,7 +3,7 @@ name: "T1204.002_malicious-file"
 description: "An adversary may rely upon a user opening a malicious file in order to gain execution."
 category: "input-validation"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

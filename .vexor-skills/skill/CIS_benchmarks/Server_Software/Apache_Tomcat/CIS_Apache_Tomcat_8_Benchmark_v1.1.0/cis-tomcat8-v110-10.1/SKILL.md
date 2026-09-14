@@ -3,7 +3,7 @@ name: cis-tomcat8-v110-10.1
 description: "Ensure Web content directory is on a separate partition from the Tomcat system files (Manual)"
 category: cis-tomcat
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, tomcat, linux, java, configuration, hardening]
 cis_id: "10.1"
 cis_benchmark: "CIS Apache Tomcat 8 Benchmark v1.1.0"

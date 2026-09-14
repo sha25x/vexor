@@ -3,7 +3,7 @@ name: "CM-3(1)_automated-documentation-notification-and-prohibition-of-chan"
 description: "Use [organization-defined] to: Document proposed changes to the system; Notify [organization-defined] of proposed changes to the system and request ch"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 4.1.15 Ensure changes to system administration sco
 description: "Collect audit events for modifications to sudoers configuration files"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

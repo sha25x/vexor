@@ -3,7 +3,7 @@ name: cis-cassandra311-1.6
 description: "Ensure clocks are synchronized on all nodes"
 category: cis-cassandra
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, cassandra, installation, ntp]
 cis_id: "1.6"
 cis_benchmark: "CIS Apache Cassandra 3.11 Benchmark v1.1.0"

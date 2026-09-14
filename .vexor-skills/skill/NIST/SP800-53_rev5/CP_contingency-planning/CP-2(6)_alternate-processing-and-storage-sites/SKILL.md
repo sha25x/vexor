@@ -3,7 +3,7 @@ name: "CP-2(6)_alternate-processing-and-storage-sites"
 description: "Plan for the transfer of [organization-defined] mission and business functions to alternate processing and/or storage sites with minimal or no loss of"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: cis-ocp-v160-5.1.3
 description: "Minimize wildcard use in Roles and ClusterRoles (Manual)"
 category: cis-openshift
 version: "1.6.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, openshift, kubernetes, redhat, policies, rbac, service-accounts]
 cis_id: "5.1.3"
 cis_benchmark: "CIS Red Hat OpenShift Container Platform Benchmark v1.6.0"

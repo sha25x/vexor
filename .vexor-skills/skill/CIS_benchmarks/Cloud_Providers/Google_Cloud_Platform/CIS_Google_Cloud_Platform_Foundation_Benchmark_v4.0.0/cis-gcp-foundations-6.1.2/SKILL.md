@@ -3,7 +3,7 @@ name: cis-gcp-foundations-6.1.2
 description: "Ensure 'Skip_show_database' Database Flag for Cloud SQL MySQL Instance Is Set to 'On'"
 category: cis-gcp-foundations
 version: "4.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gcp, cloud-sql, mysql]
 cis_id: "6.1.2"
 cis_benchmark: "CIS Google Cloud Platform Foundation Benchmark v4.0.0"

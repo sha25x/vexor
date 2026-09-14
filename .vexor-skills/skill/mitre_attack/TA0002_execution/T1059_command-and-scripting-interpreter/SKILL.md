@@ -3,7 +3,7 @@ name: "T1059_command-and-scripting-interpreter"
 description: "Adversaries may abuse command and script interpreters to execute commands, scripts, or binaries."
 category: "input-validation"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

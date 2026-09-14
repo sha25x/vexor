@@ -3,7 +3,7 @@ name: "SC-7(26)_classified-national-security-system-connections"
 description: "Prohibit the direct connection of a classified national security system to an external network without the use of [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

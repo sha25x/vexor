@@ -3,7 +3,7 @@ name: "T1594_search-victim-owned-websites"
 description: "Adversaries may search websites owned by the victim for information that can be used during targeting."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

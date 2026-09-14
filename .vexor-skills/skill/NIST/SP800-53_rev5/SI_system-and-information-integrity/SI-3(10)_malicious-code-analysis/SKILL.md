@@ -3,7 +3,7 @@ name: "SI-3(10)_malicious-code-analysis"
 description: "Employ the following tools and techniques to analyze the characteristics and behavior of malicious code: [organization-defined] ;"
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

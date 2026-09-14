@@ -3,7 +3,7 @@ name: "SC-8(4)_conceal-or-randomize-communications"
 description: "Implement cryptographic mechanisms to conceal or randomize communication patterns unless otherwise protected by [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

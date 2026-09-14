@@ -3,7 +3,7 @@ name: "MA-5(1)_individuals-without-appropriate-access"
 description: "Implement procedures for the use of maintenance personnel that lack appropriate security clearances or are not U.S."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

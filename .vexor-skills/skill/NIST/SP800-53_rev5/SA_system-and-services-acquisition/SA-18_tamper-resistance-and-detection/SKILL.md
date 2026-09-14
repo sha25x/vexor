@@ -3,7 +3,7 @@ name: "SA-18_tamper-resistance-and-detection"
 description: "Tamper Resistance and Detection"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

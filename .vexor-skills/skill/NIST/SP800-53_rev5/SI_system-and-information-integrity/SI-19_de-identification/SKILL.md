@@ -3,7 +3,7 @@ name: "SI-19_de-identification"
 description: "Remove the following elements of personally identifiable information from datasets: [organization-defined] ;"
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

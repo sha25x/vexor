@@ -3,7 +3,7 @@ name: cis-aks-v180-3.2.5
 description: "Ensure that the --streaming-connection-idle-timeout argument is not set to 0 (Automated)"
 category: cis-aks
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aks, kubernetes, azure, kubelet, streaming-connection, idle-timeout]
 cis_id: "3.2.5"
 cis_benchmark: "CIS Azure Kubernetes Service (AKS) Benchmark v1.8.0"

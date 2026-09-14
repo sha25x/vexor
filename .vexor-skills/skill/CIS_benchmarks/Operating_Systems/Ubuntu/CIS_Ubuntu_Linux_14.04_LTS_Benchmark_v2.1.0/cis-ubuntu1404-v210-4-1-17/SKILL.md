@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 4.1.17 Ensure kernel module loading and unloading 
 description: "Collect audit events for kernel module loading and unloading operations"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

@@ -3,7 +3,7 @@ name: "SA-6_software-usage-restrictions"
 description: "Software Usage Restrictions"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

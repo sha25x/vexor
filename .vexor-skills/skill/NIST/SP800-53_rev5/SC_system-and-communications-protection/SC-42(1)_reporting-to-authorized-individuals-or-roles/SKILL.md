@@ -3,7 +3,7 @@ name: "SC-42(1)_reporting-to-authorized-individuals-or-roles"
 description: "Verify that the system is configured so that data or information collected by the [organization-defined] is only reported to authorized individuals or"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

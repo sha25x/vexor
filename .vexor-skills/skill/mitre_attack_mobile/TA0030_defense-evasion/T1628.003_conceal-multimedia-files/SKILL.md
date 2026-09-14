@@ -3,7 +3,7 @@ name: "T1628.003_conceal-multimedia-files"
 description: "Adversaries may attempt to hide multimedia files from the user."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - mobile

@@ -3,7 +3,7 @@ name: cis-apache-5.11
 description: "Ensure Access to Inappropriate File Extensions Is Restricted"
 category: cis-apache
 version: "3.6.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, apache, linux, features, content]
 cis_id: "5.11"
 cis_benchmark: "CIS Apache HTTP Server 2.2 Benchmark v3.6.0"

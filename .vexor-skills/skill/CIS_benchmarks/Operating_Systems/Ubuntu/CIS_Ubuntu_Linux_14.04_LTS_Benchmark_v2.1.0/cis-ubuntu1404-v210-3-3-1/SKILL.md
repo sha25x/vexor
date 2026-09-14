@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 3.3.1 Ensure IPv6 router advertisements are not ac
 description: "Verify that IPv6 router advertisements are not accepted to prevent routing to compromised machines"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

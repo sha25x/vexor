@@ -3,7 +3,7 @@ name: cis-aws-database-11.2
 description: "Ensure Network Access is Secure"
 category: cis-database
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, database, qldb, ledger, network-security, vpc, privatelink]
 cis_id: "11.2"
 cis_benchmark: "CIS AWS Database Services Benchmark v2.0.0"

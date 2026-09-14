@@ -3,7 +3,7 @@ name: "Define Security Requirements for Software Development (PO.1)_define-secur
 description: "Ensure that security requirements for software development are known at all times so that they can be taken into account throughout the SDLC and du..."
 category: "configuration"
 version: "1.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-218

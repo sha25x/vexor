@@ -3,7 +3,7 @@ name: "SI-21_information-refresh"
 description: "Refresh [organization-defined] at [organization-defined] or generate the information on demand and delete the information when no longer needed."
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

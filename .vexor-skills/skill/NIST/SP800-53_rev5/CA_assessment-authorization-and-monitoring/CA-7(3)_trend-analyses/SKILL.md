@@ -3,7 +3,7 @@ name: "CA-7(3)_trend-analyses"
 description: "Employ trend analyses to determine if control implementations, the frequency of continuous monitoring activities, and the types of activities used in "
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: "SI-3(7)_nonsignature-based-detection"
 description: "Nonsignature-based Detection"
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

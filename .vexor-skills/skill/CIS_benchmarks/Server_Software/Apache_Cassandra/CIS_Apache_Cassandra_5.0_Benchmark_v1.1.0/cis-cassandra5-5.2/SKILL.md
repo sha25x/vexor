@@ -3,7 +3,7 @@ name: cis-cassandra5-5.2
 description: "Client Encryption"
 category: cis-cassandra
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, cassandra, linux, database, nosql, encryption, tls]
 cis_id: "5.2"
 cis_benchmark: "CIS Apache Cassandra 5.0 Benchmark v1.1.0"

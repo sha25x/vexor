@@ -3,7 +3,7 @@ name: "Oversight (GV.OV)_oversight"
 description: "Results of organization-wide cybersecurity risk management activities and performance are used to inform, improve, and adjust the risk management stra"
 category: "configuration"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

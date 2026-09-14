@@ -3,7 +3,7 @@ name: "T1559.003_xpc-services"
 description: "Adversaries can provide malicious content to an XPC service daemon for local code execution."
 category: "input-validation"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

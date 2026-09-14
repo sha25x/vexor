@@ -3,7 +3,7 @@ name: cis-ubuntu1604-v200-3-5-3-1-2
 description: "Ensure nftables is not installed with iptables"
 category: cis-networking
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, ubuntu, linux, ubuntu-16.04, firewall]
 cis_id: "3.5.3.1.2"
 cis_benchmark: "CIS Ubuntu Linux 16.04 LTS Benchmark v2.0.0"

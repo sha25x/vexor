@@ -3,7 +3,7 @@ name: "CM-7(2)_prevent-program-execution"
 description: "Prevent program execution in accordance with [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

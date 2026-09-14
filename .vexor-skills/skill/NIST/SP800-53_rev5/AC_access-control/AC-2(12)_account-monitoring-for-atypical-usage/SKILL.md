@@ -3,7 +3,7 @@ name: "AC-2(12)_account-monitoring-for-atypical-usage"
 description: "Monitor system accounts for [organization-defined] ;"
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

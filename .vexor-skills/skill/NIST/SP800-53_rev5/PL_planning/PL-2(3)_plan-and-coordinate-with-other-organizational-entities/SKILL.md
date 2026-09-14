@@ -3,7 +3,7 @@ name: "PL-2(3)_plan-and-coordinate-with-other-organizational-entities"
 description: "Plan and Coordinate with Other Organizational Entities"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

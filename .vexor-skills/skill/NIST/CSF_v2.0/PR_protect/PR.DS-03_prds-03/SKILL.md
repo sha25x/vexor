@@ -3,7 +3,7 @@ name: "PR.DS-03_prds-03"
 description: "Assets are formally managed throughout removal, transfers, and disposition"
 category: "authorization"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

@@ -3,7 +3,7 @@ name: cis-k8s-v200-5.1.6
 description: "Ensure that Service Account Tokens are only mounted where necessary (Manual)"
 category: cis-k8s
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, policies, rbac, service-accounts, token-mount, automount]
 cis_id: "5.1.6"
 cis_benchmark: "CIS Kubernetes Benchmark v2.0.0"

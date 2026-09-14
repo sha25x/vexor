@@ -3,7 +3,7 @@ name: "CP-3_contingency-training"
 description: "Provide contingency training to system users consistent with assigned roles and responsibilities: Within [organization-defined] of assuming a continge"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

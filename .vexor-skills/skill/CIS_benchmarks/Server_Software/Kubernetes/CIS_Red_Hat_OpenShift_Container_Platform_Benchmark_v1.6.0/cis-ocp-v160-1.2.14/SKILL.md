@@ -3,7 +3,7 @@ name: cis-ocp-v160-1.2.14
 description: "Ensure that the admission control plugin SecurityContextConstraint is set (Manual)"
 category: cis-openshift
 version: "1.6.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, openshift, kubernetes, redhat, control-plane, api-server, security-context-constraint]
 cis_id: "1.2.14"
 cis_benchmark: "CIS Red Hat OpenShift Container Platform Benchmark v1.6.0"

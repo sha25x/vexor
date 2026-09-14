@@ -3,7 +3,7 @@ name: cis-azure-foundations-5.25
 description: "Ensure 'Subscription leaving/entering Microsoft Entra tenant' is set to 'Permit no one'"
 category: cis-azure-foundations
 version: "5.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, identity, subscription-management, tenant-security, access-control]
 cis_id: "5.25"
 cis_benchmark: "CIS Microsoft Azure Foundations Benchmark v5.0.0"

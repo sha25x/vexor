@@ -3,7 +3,7 @@ name: "ID.AM-03_idam-03"
 description: "Representations of the organization's authorized network communication and internal and external network data flows are maintained"
 category: "information-gathering"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

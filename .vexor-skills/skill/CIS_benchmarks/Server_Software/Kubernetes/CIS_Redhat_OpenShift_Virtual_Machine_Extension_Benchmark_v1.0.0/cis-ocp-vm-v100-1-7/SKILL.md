@@ -3,7 +3,7 @@ name: cis-ocp-vm-v100-1-7
 description: "Ensure KSM is disabled (Automated)"
 category: cis-openshift-virtualization
 version: "1.0"
-author: ***REMOVED***
+author: vexor-official
 tags:
   [
     cis,

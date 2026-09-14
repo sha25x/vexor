@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 1.5.2 Ensure XD/NX support is enabled"
 description: "Verify that XD/NX (Execute Disable/No Execute) CPU protection is enabled to prevent buffer overflow exploitation"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

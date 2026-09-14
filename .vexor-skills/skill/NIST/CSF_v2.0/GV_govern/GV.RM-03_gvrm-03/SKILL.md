@@ -3,7 +3,7 @@ name: "GV.RM-03_gvrm-03"
 description: "Cybersecurity risk management activities and outcomes are included in enterprise risk management processes"
 category: "configuration"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

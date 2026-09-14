@@ -3,7 +3,7 @@ name: cis-aks-v180-5.2.1
 description: "Prefer using dedicated AKS Service Accounts (Manual)"
 category: cis-aks
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aks, kubernetes, azure, iam, service-accounts, identity, azure-ad]
 cis_id: "5.2.1"
 cis_benchmark: "CIS Azure Kubernetes Service (AKS) Benchmark v1.8.0"

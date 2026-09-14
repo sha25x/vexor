@@ -3,7 +3,7 @@ name: "GV.SC-08_gvsc-08"
 description: "Relevant suppliers and other third parties are included in incident planning, response, and recovery activities"
 category: "configuration"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

@@ -3,7 +3,7 @@ name: "Information Flow Enforcement (03.01.03)_information-flow-enforcement"
 description: "Information Flow Enforcement"
 category: "authorization"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

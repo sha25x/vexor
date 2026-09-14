@@ -3,7 +3,7 @@ name: cis-gcp-cos-1.4.1
 description: "Ensure core dumps are restricted"
 category: cis-gcp-cos
 version: "1.2.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gcp, container-optimized-os, core-dumps, process-hardening]
 cis_id: "1.4.1"
 cis_benchmark: "CIS Google Container-Optimized OS Benchmark v1.2.0"

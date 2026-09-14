@@ -3,7 +3,7 @@ name: "CM-7(1)_periodic-review"
 description: "Review the system [organization-defined] to identify unnecessary and/or nonsecure functions, ports, protocols, software, and services;"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

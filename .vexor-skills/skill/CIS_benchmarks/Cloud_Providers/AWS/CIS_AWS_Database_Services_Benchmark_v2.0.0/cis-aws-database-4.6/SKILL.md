@@ -3,7 +3,7 @@ name: cis-aws-database-4.6
 description: "Ensure DynamoDB Streams and AWS Lambda for Automated Compliance Checking is Enabled"
 category: cis-database
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, database, dynamodb, streams, lambda, compliance, automation]
 cis_id: "4.6"
 cis_benchmark: "CIS AWS Database Services Benchmark v2.0.0"

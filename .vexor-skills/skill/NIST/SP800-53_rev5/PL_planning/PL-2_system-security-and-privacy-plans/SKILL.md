@@ -3,7 +3,7 @@ name: "PL-2_system-security-and-privacy-plans"
 description: "Develop security and privacy plans for the system that: Are consistent with the organization’s enterprise architecture; Explicitly define the constitu"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

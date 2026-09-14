@@ -3,7 +3,7 @@ name: "IR-4(12)_malicious-code-and-forensic-analysis"
 description: "Analyze malicious code and/or other residual artifacts remaining in the system after the incident."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: "T1518_software-discovery"
 description: "Adversaries may attempt to get a listing of software and software versions that are installed on a system or in a cloud environment."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

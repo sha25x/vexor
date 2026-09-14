@@ -3,7 +3,7 @@ name: "T1543_create-or-modify-system-process"
 description: "Adversaries may create or modify system-level processes to repeatedly execute malicious payloads as part of persistence."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

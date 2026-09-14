@@ -3,7 +3,7 @@ name: "MA-6(2)_predictive-maintenance"
 description: "Perform predictive maintenance on [organization-defined] at [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

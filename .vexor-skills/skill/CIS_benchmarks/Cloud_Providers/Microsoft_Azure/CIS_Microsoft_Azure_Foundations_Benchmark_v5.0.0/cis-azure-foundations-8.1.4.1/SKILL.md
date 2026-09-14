@@ -3,7 +3,7 @@ name: cis-azure-foundations-8.1.4.1
 description: "Ensure That Microsoft Defender for Containers Is Set To 'On'"
 category: cis-azure-foundations
 version: "5.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, security, defender, containers]
 cis_id: "8.1.4.1"
 cis_benchmark: "CIS Microsoft Azure Foundations Benchmark v5.0.0"

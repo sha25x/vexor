@@ -3,7 +3,7 @@ name: "Cryptographic Protection (03.13.11)_cryptographic-protection"
 description: "Cryptographic Protection"
 category: "configuration"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

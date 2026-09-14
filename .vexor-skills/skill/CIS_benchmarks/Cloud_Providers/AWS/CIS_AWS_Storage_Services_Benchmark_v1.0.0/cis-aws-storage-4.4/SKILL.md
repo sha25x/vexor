@@ -3,7 +3,7 @@ name: cis-aws-storage-4.4
 description: "Ensure the creation of Elastic File Cache"
 category: cis-storage-services
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, storage, fsx, file-cache, cache-creation, vpc, kms, level-2]
 cis_id: "4.4"
 cis_benchmark: "CIS AWS Storage Services Benchmark v1.0.0"

@@ -3,7 +3,7 @@ name: cis-k8s-v1111-1.2.6
 description: "Ensure that the --authorization-mode argument is not set to AlwaysAllow (Automated)"
 category: cis-k8s
 version: "1.11.1"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, control-plane, api-server, authorization, rbac]
 cis_id: "1.2.6"
 cis_benchmark: "CIS Kubernetes Benchmark v1.11.1"

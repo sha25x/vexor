@@ -3,7 +3,7 @@ name: cis-gcp-cos-3.2.6
 description: "Ensure bogus ICMP responses are ignored"
 category: cis-gcp-cos
 version: "1.2.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gcp, container-optimized-os, network, sysctl, icmp]
 cis_id: "3.2.6"
 cis_benchmark: "CIS Google Container-Optimized OS Benchmark v1.2.0"

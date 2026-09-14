@@ -3,7 +3,7 @@ name: "IA-13(1)_protection-of-cryptographic-keys"
 description: "Cryptographic keys that protect access tokens are generated, managed, and protected from disclosure and misuse."
 category: "authentication"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

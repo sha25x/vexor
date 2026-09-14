@@ -3,7 +3,7 @@ name: "SC-34_non-modifiable-executable-programs"
 description: "For [organization-defined] , load and execute: The operating environment from hardware-enforced, read-only media; and The following applications from "
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

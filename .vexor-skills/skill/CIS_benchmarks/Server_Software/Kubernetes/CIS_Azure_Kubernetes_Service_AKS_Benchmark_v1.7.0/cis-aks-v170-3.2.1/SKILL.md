@@ -3,7 +3,7 @@ name: cis-aks-v170-3.2.1
 description: "Ensure that the --anonymous-auth argument is set to false (Automated)"
 category: cis-aks
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aks, kubernetes, azure, kubelet, authentication, anonymous-auth]
 cis_id: "3.2.1"
 cis_benchmark: "CIS Azure Kubernetes Service (AKS) Benchmark v1.7.0"

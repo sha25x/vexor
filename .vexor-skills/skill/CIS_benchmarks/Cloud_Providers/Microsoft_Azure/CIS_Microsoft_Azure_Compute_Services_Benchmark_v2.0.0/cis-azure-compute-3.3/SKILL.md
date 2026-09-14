@@ -3,7 +3,7 @@ name: cis-azure-compute-3.3
 description: "Ensure the principle of least privilege is used when assigning roles to a Managed Identity"
 category: cis-azure-compute
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, container-instances, aci]
 cis_id: "3.3"
 cis_benchmark: "CIS Microsoft Azure Compute Services Benchmark v2.0.0"

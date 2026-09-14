@@ -3,7 +3,7 @@ name: cis-eks-v180-4.1.12
 description: "Minimize access to the service account token creation (Manual)"
 category: cis-eks
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, eks, kubernetes, aws, rbac, service-accounts, token-creation]
 cis_id: "4.1.12"
 cis_benchmark: "CIS Amazon Elastic Kubernetes Service (EKS) Benchmark v1.8.0"

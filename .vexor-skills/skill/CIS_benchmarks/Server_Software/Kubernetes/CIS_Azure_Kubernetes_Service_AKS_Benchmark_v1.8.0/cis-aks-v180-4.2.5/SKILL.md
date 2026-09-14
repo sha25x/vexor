@@ -3,7 +3,7 @@ name: cis-aks-v180-4.2.5
 description: "Minimize the admission of containers with allowPrivilegeEscalation (Manual)"
 category: cis-aks
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aks, kubernetes, azure, pod-security, privilege-escalation, allowPrivilegeEscalation, admission-control]
 cis_id: "4.2.5"
 cis_benchmark: "CIS Azure Kubernetes Service (AKS) Benchmark v1.8.0"

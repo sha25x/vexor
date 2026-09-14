@@ -3,7 +3,7 @@ name: "AU-9_protection-of-audit-information"
 description: "Protect audit information and audit logging tools from unauthorized access, modification, and deletion;"
 category: "information-gathering"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

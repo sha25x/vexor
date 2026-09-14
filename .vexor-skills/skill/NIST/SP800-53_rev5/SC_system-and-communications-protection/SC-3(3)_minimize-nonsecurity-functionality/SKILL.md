@@ -3,7 +3,7 @@ name: "SC-3(3)_minimize-nonsecurity-functionality"
 description: "Minimize the number of nonsecurity functions included within the isolation boundary containing security functions."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: cis-aws-database-3.1
 description: "Ensure to Choose the Appropriate Database Engine"
 category: cis-database
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, database, rds, engine-selection, architecture]
 cis_id: "3.1"
 cis_benchmark: "CIS AWS Database Services Benchmark v2.0.0"

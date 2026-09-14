@@ -3,7 +3,7 @@ name: "T0861_point-tag-identification"
 description: "Adversaries may collect point and tag values to gain a more comprehensive understanding of the process environment."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - ics

@@ -3,7 +3,7 @@ name: "SI-6(2)_automation-support-for-distributed-testing"
 description: "Implement automated mechanisms to support the management of distributed security and privacy function testing."
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

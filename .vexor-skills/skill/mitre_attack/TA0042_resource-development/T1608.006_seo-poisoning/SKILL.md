@@ -3,7 +3,7 @@ name: "T1608.006_seo-poisoning"
 description: "Adversaries may poison mechanisms that influence search engine optimization (SEO) to further lure staged capabilities towards potential victims."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

@@ -3,7 +3,7 @@ name: "SC-45(1)_synchronization-with-authoritative-time-source"
 description: "Compare the internal system clocks [organization-defined] with [organization-defined] ;"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

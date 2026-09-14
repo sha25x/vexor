@@ -3,7 +3,7 @@ name: "SA-4(4)_assignment-of-components-to-systems"
 description: "Assignment of Components to Systems"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

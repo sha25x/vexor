@@ -3,7 +3,7 @@ name: cis-aws-compute-5.9
 description: "Ensure that your Lightsail buckets are not publicly accessible"
 category: cis-compute
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, compute, lightsail, buckets, public-access, permissions, storage]
 cis_id: "5.9"
 cis_benchmark: "CIS AWS Compute Services Benchmark v1.1.0"

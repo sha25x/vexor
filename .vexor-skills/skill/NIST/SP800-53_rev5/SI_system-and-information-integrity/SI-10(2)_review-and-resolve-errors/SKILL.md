@@ -3,7 +3,7 @@ name: "SI-10(2)_review-and-resolve-errors"
 description: "Review and resolve input validation errors within [organization-defined]."
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

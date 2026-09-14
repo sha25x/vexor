@@ -3,7 +3,7 @@ name: "SI-2(5)_automatic-software-and-firmware-updates"
 description: "Install [organization-defined] automatically to [organization-defined]."
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

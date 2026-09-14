@@ -3,7 +3,7 @@ name: "Plan of Action and Milestones (03.12.02)_plan-of-action-and-milestones"
 description: "Develop a plan of action and milestones for the system: To document the planned remediation actions to correct weaknesses or deficiencies noted during"
 category: "configuration"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

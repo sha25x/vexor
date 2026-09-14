@@ -3,7 +3,7 @@ name: cis-aws-storage-1.2
 description: "Ensure securing AWS Backups"
 category: cis-storage-services
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, storage, backup, aws-backup, security, disaster-recovery, iam]
 cis_id: "1.2"
 cis_benchmark: "CIS AWS Storage Services Benchmark v1.0.0"

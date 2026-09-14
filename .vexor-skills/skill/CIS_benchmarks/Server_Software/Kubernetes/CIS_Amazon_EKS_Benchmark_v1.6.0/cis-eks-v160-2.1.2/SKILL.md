@@ -3,7 +3,7 @@ name: cis-eks-v160-2.1.2
 description: "Ensure audit logs are collected and managed (Manual)"
 category: cis-eks
 version: "1.6.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, eks, kubernetes, aws, logging, audit, control-plane]
 cis_id: "2.1.2"
 cis_benchmark: "CIS Amazon Elastic Kubernetes Service (EKS) Benchmark v1.6.0"

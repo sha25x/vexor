@@ -3,7 +3,7 @@ name: cis-gcp-foundations-4.6
 description: "Ensure That IP Forwarding Is Not Enabled on Instances"
 category: cis-gcp-foundations
 version: "4.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gcp, compute, virtual-machines, service-accounts]
 cis_id: "4.6"
 cis_benchmark: "CIS Google Cloud Platform Foundation Benchmark v4.0.0"

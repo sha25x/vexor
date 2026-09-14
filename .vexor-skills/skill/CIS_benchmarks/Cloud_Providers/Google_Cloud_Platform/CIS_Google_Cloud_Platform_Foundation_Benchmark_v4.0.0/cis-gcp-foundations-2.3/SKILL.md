@@ -3,7 +3,7 @@ name: cis-gcp-foundations-2.3
 description: "Ensure That Retention Policies on Cloud Storage Buckets Used for Exporting Logs Are Configured Using Bucket Lock"
 category: cis-gcp-foundations
 version: "4.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gcp, logging, monitoring, bucket-lock, log-sinks, cloud-storage]
 cis_id: "2.3"
 cis_benchmark: "CIS Google Cloud Platform Foundation Benchmark v4.0.0"

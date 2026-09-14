@@ -3,7 +3,7 @@ name: cis-azure-foundations-9.3.11
 description: "Ensure Redundancy is set to 'geo-redundant storage (GRS)' on critical Azure Storage Accounts"
 category: cis-azure-foundations
 version: "5.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, storage-accounts, geo-redundancy, grs, disaster-recovery, availability]
 cis_id: "9.3.11"
 cis_benchmark: "CIS Microsoft Azure Foundations Benchmark v5.0.0"

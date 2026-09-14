@@ -3,7 +3,7 @@ name: cis-k8s-v1110-1.2.8
 description: "Ensure that the --authorization-mode argument includes RBAC (Automated)"
 category: cis-k8s
 version: "1.11.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, control-plane, api-server, authorization-mode, rbac, role-based-access-control]
 cis_id: "1.2.8"
 cis_benchmark: "CIS Kubernetes Benchmark v1.11.0"

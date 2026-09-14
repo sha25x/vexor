@@ -3,7 +3,7 @@ name: "T1222.002_linux-and-mac-file-and-directory-permissions-modification"
 description: "Adversaries may modify file or directory permissions/attributes to evade access control lists (ACLs) and access protected files."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

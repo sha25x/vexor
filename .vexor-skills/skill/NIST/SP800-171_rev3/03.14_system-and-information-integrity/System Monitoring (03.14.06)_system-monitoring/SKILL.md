@@ -3,7 +3,7 @@ name: "System Monitoring (03.14.06)_system-monitoring"
 description: "Monitor the system to detect: Attacks and indicators of potential attacks and Unauthorized connections. Identify unauthorized use of the system. Monit"
 category: "input-validation"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

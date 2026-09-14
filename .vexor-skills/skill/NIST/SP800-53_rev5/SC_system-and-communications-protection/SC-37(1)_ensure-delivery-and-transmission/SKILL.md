@@ -3,7 +3,7 @@ name: "SC-37(1)_ensure-delivery-and-transmission"
 description: "Employ [organization-defined] to ensure that only [organization-defined] receive the following information, system components, or devices: [organizati"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

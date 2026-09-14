@@ -3,7 +3,7 @@ name: "T1110.003_password-spraying"
 description: "Adversaries may use a single or small list of commonly used passwords against many different accounts to attempt to acquire valid account credentials."
 category: "authentication"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

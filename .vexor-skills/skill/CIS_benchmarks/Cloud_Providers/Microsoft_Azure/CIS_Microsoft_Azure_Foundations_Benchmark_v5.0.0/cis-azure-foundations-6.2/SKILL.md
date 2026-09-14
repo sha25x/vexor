@@ -3,7 +3,7 @@ name: cis-azure-foundations-6.2
 description: "Ensure that Resource Locks are set for Mission-Critical Azure Resources"
 category: cis-azure-foundations
 version: "5.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, governance, resource-locks, access-control]
 cis_id: "6.2"
 cis_benchmark: "CIS Microsoft Azure Foundations Benchmark v5.0.0"

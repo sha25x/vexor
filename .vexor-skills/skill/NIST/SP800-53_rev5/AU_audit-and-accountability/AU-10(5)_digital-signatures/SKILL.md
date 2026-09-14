@@ -3,7 +3,7 @@ name: "AU-10(5)_digital-signatures"
 description: "Digital Signatures"
 category: "information-gathering"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

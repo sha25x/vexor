@@ -3,7 +3,7 @@ name: cis-ocp-v170-1.3.4
 description: "Ensure --root-ca-file set as appropriate (Manual)"
 category: cis-openshift
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, openshift, kubernetes, redhat, control-plane, controller-manager]
 cis_id: "1.3.4"
 cis_benchmark: "CIS Red Hat OpenShift Container Platform Benchmark v1.7.0"

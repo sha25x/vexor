@@ -3,7 +3,7 @@ name: cis-aws-database-2.8
 description: "Ensure Automatic Backups and Retention Policies are configured"
 category: cis-database
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, database, aurora, backup, retention, disaster-recovery, data-protection]
 cis_id: "2.8"
 cis_benchmark: "CIS AWS Database Services Benchmark v2.0.0"

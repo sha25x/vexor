@@ -3,7 +3,7 @@ name: cis-aws-storage-6.8
 description: "Ensure execution of a recovery drill"
 category: cis-storage-services
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, storage, edr, disaster-recovery, drill, testing, recovery-testing, rto, rpo]
 cis_id: "6.8"
 cis_benchmark: "CIS AWS Storage Services Benchmark v1.0.0"

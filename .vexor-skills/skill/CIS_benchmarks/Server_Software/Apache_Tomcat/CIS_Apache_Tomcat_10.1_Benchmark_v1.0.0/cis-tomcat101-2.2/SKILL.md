@@ -3,7 +3,7 @@ name: cis-tomcat101-2.2
 description: "Alter the Advertised server.number String (Manual)"
 category: cis-tomcat
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, tomcat, linux, java, information-leakage, server-info]
 cis_id: "2.2"
 cis_benchmark: "CIS Apache Tomcat 10.1 Benchmark v1.0.0"

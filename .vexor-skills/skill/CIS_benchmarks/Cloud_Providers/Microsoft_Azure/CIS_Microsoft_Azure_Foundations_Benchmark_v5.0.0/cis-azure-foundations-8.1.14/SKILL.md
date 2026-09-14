@@ -3,7 +3,7 @@ name: cis-azure-foundations-8.1.14
 description: "Ensure That 'Notify about alerts with the following severity' is Set to 'High'"
 category: cis-azure-foundations
 version: "5.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, security, defender, alert-notifications]
 cis_id: "8.1.14"
 cis_benchmark: "CIS Microsoft Azure Foundations Benchmark v5.0.0"

@@ -3,7 +3,7 @@ name: "Replay-Resistant Authentication (03.05.04)_replay-resistant-authenticatio
 description: "Replay-Resistant Authentication"
 category: "authentication"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

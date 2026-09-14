@@ -3,7 +3,7 @@ name: cis-ocp-vm-v100-3-3
 description: "Ensure errorPolicy is not set to ignore (Manual)"
 category: cis-openshift-virtualization
 version: "1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, openshift, kubernetes, openshift-virtualization, kubevirt, vm, storage-components]
 cis_id: "3.3"
 cis_benchmark: "CIS Redhat OpenShift Virtual Machine Extension Benchmark v1.0.0"

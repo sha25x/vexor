@@ -3,7 +3,7 @@ name: cis-gke-v180-3.1.2
 description: "Ensure that the kubelet kubeconfig file ownership is set to root:root (Automated)"
 category: cis-gke
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gke, kubernetes, gcp, worker-nodes, configuration-files, ownership, kubeconfig, kubelet]
 cis_id: "3.1.2"
 cis_benchmark: "CIS Google Kubernetes Engine (GKE) Benchmark v1.8.0"

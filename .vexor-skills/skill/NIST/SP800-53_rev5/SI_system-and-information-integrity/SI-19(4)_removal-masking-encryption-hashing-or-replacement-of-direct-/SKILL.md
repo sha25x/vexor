@@ -3,7 +3,7 @@ name: "SI-19(4)_removal-masking-encryption-hashing-or-replacement-of-direct-"
 description: "Remove, mask, encrypt, hash, or replace direct identifiers in a dataset."
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

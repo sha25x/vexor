@@ -3,7 +3,7 @@ name: "AC-3(12)_assert-and-enforce-application-access"
 description: "Require applications to assert, as part of the installation process, the access needed to the following system applications and functions: [organiz..."
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

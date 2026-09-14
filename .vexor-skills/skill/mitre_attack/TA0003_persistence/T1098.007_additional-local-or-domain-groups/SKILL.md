@@ -3,7 +3,7 @@ name: "T1098.007_additional-local-or-domain-groups"
 description: "An adversary may add additional local or domain groups to an adversary-controlled account to maintain persistent access to a system or domain."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

@@ -3,7 +3,7 @@ name: "GV.OC-04_gvoc-04"
 description: "Critical objectives, capabilities, and services that external stakeholders depend on or expect from the organization are understood and communicated"
 category: "configuration"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

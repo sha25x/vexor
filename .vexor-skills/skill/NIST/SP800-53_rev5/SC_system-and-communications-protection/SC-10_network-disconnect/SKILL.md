@@ -3,7 +3,7 @@ name: "SC-10_network-disconnect"
 description: "Terminate the network connection associated with a communications session at the end of the session or after [organization-defined] of inactivity."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

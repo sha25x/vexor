@@ -3,7 +3,7 @@ name: cis-gcp-cos-6.2.4
 description: 'Ensure no legacy "+" entries exist in /etc/group'
 category: cis-gcp-cos
 version: "1.2.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gcp, container-optimized-os, group-settings, legacy-entries]
 cis_id: "6.2.4"
 cis_benchmark: "CIS Google Container-Optimized OS Benchmark v1.2.0"

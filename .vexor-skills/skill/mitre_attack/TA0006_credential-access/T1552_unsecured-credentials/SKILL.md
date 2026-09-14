@@ -3,7 +3,7 @@ name: "T1552_unsecured-credentials"
 description: "Adversaries may search compromised systems to find and obtain insecurely stored credentials."
 category: "authentication"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

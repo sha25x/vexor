@@ -3,7 +3,7 @@ name: cis-gworkspace-6.4
 description: "Ensure User granted Admin privilege is configured"
 category: cis-gworkspace
 version: "1.3.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gcp, google-workspace, rules, alerts, admin-privilege]
 cis_id: "6.4"
 cis_benchmark: "CIS Google Workspace Foundations Benchmark v1.3.0"

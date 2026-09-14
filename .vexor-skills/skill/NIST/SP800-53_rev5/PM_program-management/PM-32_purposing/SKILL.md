@@ -3,7 +3,7 @@ name: "PM-32_purposing"
 description: "Analyze [organization-defined] supporting mission essential services or functions to ensure that the information resources are being used consistent w"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

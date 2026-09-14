@@ -3,7 +3,7 @@ name: cis-aks-v170-3.1.4
 description: "Ensure that the azure.json file ownership is set to root:root (Automated)"
 category: cis-aks
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aks, kubernetes, azure, worker-node, file-ownership, azure-json]
 cis_id: "3.1.4"
 cis_benchmark: "CIS Azure Kubernetes Service (AKS) Benchmark v1.7.0"

@@ -3,7 +3,7 @@ name: cis-aws-foundations-2.10
 description: "Ensure multi-factor authentication (MFA) is enabled for all IAM users that have a console password"
 category: cis-iam
 version: "7.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, iam, mfa, console-password, authentication, users]
 cis_id: "2.10"
 cis_benchmark: "CIS AWS Foundations Benchmark v7.0.0"

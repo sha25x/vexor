@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 3.2.1 Ensure source routed packets are not accepte
 description: "Verify that source routed packets are not accepted to prevent source routing attacks"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

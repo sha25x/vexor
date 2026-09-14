@@ -3,7 +3,7 @@ name: "SR-11_component-authenticity"
 description: "Develop and implement anti-counterfeit policy and procedures that include the means to detect and prevent counterfeit components from entering the ..."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

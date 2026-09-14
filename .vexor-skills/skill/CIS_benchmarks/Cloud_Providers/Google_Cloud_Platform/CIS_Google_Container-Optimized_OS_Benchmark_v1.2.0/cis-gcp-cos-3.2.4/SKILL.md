@@ -3,7 +3,7 @@ name: cis-gcp-cos-3.2.4
 description: "Ensure suspicious packets are logged"
 category: cis-gcp-cos
 version: "1.2.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gcp, container-optimized-os, network, sysctl, routing]
 cis_id: "3.2.4"
 cis_benchmark: "CIS Google Container-Optimized OS Benchmark v1.2.0"

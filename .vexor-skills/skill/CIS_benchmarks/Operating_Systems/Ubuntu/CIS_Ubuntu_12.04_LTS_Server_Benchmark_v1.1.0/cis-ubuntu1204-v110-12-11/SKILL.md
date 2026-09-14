@@ -3,7 +3,7 @@ name: cis-ubuntu1204-v110-12-11
 description: "Find SGID System Executables"
 category: cis-os-hardening
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, ubuntu, 12.04, linux, sgid, file-permissions, privilege-escalation]
 cis_id: "12.11"
 cis_benchmark: "CIS Ubuntu 12.04 LTS Server Benchmark v1.1.0"

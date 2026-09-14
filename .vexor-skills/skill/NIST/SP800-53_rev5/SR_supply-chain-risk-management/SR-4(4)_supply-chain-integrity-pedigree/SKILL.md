@@ -3,7 +3,7 @@ name: "SR-4(4)_supply-chain-integrity-pedigree"
 description: "Employ [organization-defined] and conduct [organization-defined] to ensure the integrity of the system and system components by validating the interna"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

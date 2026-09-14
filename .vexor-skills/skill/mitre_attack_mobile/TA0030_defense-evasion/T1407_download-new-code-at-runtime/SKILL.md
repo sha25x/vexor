@@ -3,7 +3,7 @@ name: "T1407_download-new-code-at-runtime"
 description: "Adversaries may download and execute dynamic code not included in the original application package after installation."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - mobile

@@ -3,7 +3,7 @@ name: cis-aws-database-9.11
 description: "Ensure Neptune DB instances are deployed across multiple Availability Zones (AZs)"
 category: cis-database
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, database, neptune, graph-database, multi-az, high-availability]
 cis_id: "9.11"
 cis_benchmark: "CIS AWS Database Services Benchmark v2.0.0"

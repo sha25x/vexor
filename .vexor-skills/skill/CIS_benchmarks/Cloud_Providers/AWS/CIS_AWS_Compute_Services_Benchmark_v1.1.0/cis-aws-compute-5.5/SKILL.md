@@ -3,7 +3,7 @@ name: cis-aws-compute-5.5
 description: "Ensure RDP is restricted to only IP address that should have this access"
 category: cis-compute
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, compute, lightsail, rdp, ip-restriction, access-control, windows, firewall]
 cis_id: "5.5"
 cis_benchmark: "CIS AWS Compute Services Benchmark v1.1.0"

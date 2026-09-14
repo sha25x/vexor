@@ -3,7 +3,7 @@ name: cis-azure-foundations-9.2.3
 description: "Ensure 'Versioning' is set to 'Enabled' on Azure Blob Storage storage accounts"
 category: cis-azure-foundations
 version: "5.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, blob-storage, storage, versioning, data-protection]
 cis_id: "9.2.3"
 cis_benchmark: "CIS Microsoft Azure Foundations Benchmark v5.0.0"

@@ -3,7 +3,7 @@ name: cis-k8s-v1111-5.1.3
 description: "Minimize wildcard use in Roles and ClusterRoles (Manual)"
 category: cis-k8s
 version: "1.11.1"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, policies, rbac, service-accounts, cluster-roles, wildcards]
 cis_id: "5.1.3"
 cis_benchmark: "CIS Kubernetes Benchmark v1.11.1"

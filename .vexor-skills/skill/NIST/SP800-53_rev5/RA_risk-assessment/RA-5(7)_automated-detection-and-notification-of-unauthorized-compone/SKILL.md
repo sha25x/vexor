@@ -3,7 +3,7 @@ name: "RA-5(7)_automated-detection-and-notification-of-unauthorized-compone"
 description: "Automated Detection and Notification of Unauthorized Components"
 category: "information-gathering"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: "PS-7_external-personnel-security"
 description: "Establish personnel security requirements, including security roles and responsibilities for external providers;"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

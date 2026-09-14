@@ -3,7 +3,7 @@ name: "T1069.001_local-groups"
 description: "Adversaries may attempt to find local system groups and permission settings."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

@@ -3,7 +3,7 @@ name: cis-bind9-v301-2-1
 description: "Run BIND as a non-root User (Automated)"
 category: cis-bind
 version: "3.0.1"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, bind, dns, isc-bind, bind9, permissions-ownership]
 cis_id: "2.1"
 cis_benchmark: "CIS ISC BIND DNS Server 9.9 Benchmark v3.0.1"

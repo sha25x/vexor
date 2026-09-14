@@ -3,7 +3,7 @@ name: "T1564.008_email-hiding-rules"
 description: "Adversaries may use email rules to hide inbound emails in a compromised user's mailbox."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

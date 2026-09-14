@@ -3,7 +3,7 @@ name: "GV.OC-02_gvoc-02"
 description: "Internal and external stakeholders are understood, and their needs and expectations regarding cybersecurity risk management are understood and conside"
 category: "configuration"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

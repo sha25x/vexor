@@ -3,7 +3,7 @@ name: "AT-5_contacts-with-security-groups-and-associations"
 description: "Contacts with Security Groups and Associations"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

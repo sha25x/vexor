@@ -3,7 +3,7 @@ name: "PS-8_personnel-sanctions"
 description: "Employ a formal sanctions process for individuals failing to comply with established information security and privacy policies and procedures;"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

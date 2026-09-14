@@ -3,7 +3,7 @@ name: "T0877_io-image"
 description: "Adversaries may seek to capture process values related to the inputs and outputs of a PLC."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - ics

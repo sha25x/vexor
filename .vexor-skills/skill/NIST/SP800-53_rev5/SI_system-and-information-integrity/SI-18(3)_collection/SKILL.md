@@ -3,7 +3,7 @@ name: "SI-18(3)_collection"
 description: "Collect personally identifiable information directly from the individual."
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

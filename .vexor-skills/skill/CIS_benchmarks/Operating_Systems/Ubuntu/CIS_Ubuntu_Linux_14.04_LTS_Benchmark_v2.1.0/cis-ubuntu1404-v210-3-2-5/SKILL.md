@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 3.2.5 Ensure broadcast ICMP requests are ignored"
 description: "Verify that broadcast ICMP echo and timestamp requests are ignored to prevent Smurf attacks"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

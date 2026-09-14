@@ -3,7 +3,7 @@ name: cis-aws-foundations-2.20
 description: "Ensure access to AWSCloudShellFullAccess is restricted"
 category: cis-iam
 version: "7.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, iam, cloudshell, data-exfiltration, least-privilege, policies]
 cis_id: "2.20"
 cis_benchmark: "CIS AWS Foundations Benchmark v7.0.0"

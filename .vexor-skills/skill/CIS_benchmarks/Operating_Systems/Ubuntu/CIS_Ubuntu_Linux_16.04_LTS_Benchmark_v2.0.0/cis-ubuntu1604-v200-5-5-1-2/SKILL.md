@@ -3,7 +3,7 @@ name: cis-ubuntu1604-v200-5-5-1-2
 description: "Ensure password expiration is 365 days or less"
 category: cis-iam
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, ubuntu, linux, ubuntu-16.04, authentication, pam]
 cis_id: "5.5.1.2"
 cis_benchmark: "CIS Ubuntu Linux 16.04 LTS Benchmark v2.0.0"

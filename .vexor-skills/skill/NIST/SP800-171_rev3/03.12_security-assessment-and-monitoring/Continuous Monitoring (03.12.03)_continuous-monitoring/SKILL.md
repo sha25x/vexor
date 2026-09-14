@@ -3,7 +3,7 @@ name: "Continuous Monitoring (03.12.03)_continuous-monitoring"
 description: "Continuous Monitoring"
 category: "configuration"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

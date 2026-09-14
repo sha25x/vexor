@@ -3,7 +3,7 @@ name: "ID.BE-01_idbe-01"
 description: "The organization’s role in the supply chain is identified and communicated"
 category: "information-gathering"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

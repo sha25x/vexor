@@ -3,7 +3,7 @@ name: cis-aws-euc-2.2
 description: "Ensure MFA is enabled for WorkSpaces users"
 category: cis-end-user-compute
 version: "1.2.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, end-user-compute, workspaces, mfa, authentication, radius]
 cis_id: "2.2"
 cis_benchmark: "CIS AWS End User Compute Services Benchmark v1.2.0"

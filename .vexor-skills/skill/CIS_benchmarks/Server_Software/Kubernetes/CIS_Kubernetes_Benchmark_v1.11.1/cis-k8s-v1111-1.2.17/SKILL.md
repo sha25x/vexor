@@ -3,7 +3,7 @@ name: cis-k8s-v1111-1.2.17
 description: "Ensure that the --audit-log-maxage argument is set to 30 or as appropriate (Automated)"
 category: cis-k8s
 version: "1.11.1"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, control-plane, api-server, audit-logging, log-retention]
 cis_id: "1.2.17"
 cis_benchmark: "CIS Kubernetes Benchmark v1.11.1"

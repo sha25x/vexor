@@ -3,7 +3,7 @@ name: "IA-12(1)_supervisor-authorization"
 description: "Require that the registration process to receive an account for logical access includes supervisor or sponsor authorization."
 category: "authentication"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

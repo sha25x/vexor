@@ -3,7 +3,7 @@ name: "PM-8_critical-infrastructure-plan"
 description: "Address information security and privacy issues in the development, documentation, and updating of a critical infrastructure and key resources protect"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

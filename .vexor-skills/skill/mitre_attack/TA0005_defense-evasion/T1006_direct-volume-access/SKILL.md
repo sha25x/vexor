@@ -3,7 +3,7 @@ name: "T1006_direct-volume-access"
 description: "Adversaries may directly access a volume to bypass file access controls and file system monitoring."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

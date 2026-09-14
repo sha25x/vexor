@@ -3,7 +3,7 @@ name: "T1480.002_mutual-exclusion"
 description: "Adversaries may constrain execution or actions based on the presence of a mutex associated with malware."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

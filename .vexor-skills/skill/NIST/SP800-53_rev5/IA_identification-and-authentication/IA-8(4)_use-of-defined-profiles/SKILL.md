@@ -3,7 +3,7 @@ name: "IA-8(4)_use-of-defined-profiles"
 description: "Conform to the following profiles for identity management [organization-defined]."
 category: "authentication"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

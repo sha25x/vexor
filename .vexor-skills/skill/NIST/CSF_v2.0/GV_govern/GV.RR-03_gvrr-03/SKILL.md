@@ -3,7 +3,7 @@ name: "GV.RR-03_gvrr-03"
 description: "Adequate resources are allocated commensurate with the cybersecurity risk strategy, roles, responsibilities, and policies"
 category: "configuration"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

@@ -3,7 +3,7 @@ name: cis-docker-v170-7.3
 description: "Ensure that all Docker swarm overlay networks are encrypted"
 category: cis-docker
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, docker, swarm, network, encryption]
 cis_id: "7.3"
 cis_benchmark: "CIS Docker Benchmark v1.7.0"

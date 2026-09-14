@@ -3,7 +3,7 @@ name: "T1553_subvert-trust-controls"
 description: "Adversaries may undermine security controls that will either warn users of untrusted activity or prevent execution of untrusted programs."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

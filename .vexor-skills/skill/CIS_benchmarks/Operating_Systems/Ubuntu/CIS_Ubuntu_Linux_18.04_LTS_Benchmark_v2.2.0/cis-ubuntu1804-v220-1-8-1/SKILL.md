@@ -3,7 +3,7 @@ name: cis-ubuntu1804-v220-1-8-1
 description: "Ensure GNOME Display Manager is removed"
 category: cis-networking
 version: "2.2.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, ubuntu, linux, ubuntu-18.04, gdm, gnome, display-manager]
 cis_id: "1.8.1"
 cis_benchmark: "CIS Ubuntu Linux 18.04 LTS Benchmark v2.2.0"

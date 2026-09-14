@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 2.2.7 Ensure NFS and RPC are not enabled"
 description: "Verify that NFS and RPC services are disabled when not required"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

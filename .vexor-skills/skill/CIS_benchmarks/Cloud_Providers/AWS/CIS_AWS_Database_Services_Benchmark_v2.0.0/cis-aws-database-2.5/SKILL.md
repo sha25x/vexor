@@ -3,7 +3,7 @@ name: cis-aws-database-2.5
 description: "Ensure Database Audit Logging is Enabled"
 category: cis-database
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, database, aurora, logging, audit, cloudtrail, activity-streams]
 cis_id: "2.5"
 cis_benchmark: "CIS AWS Database Services Benchmark v2.0.0"

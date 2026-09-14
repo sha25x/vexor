@@ -3,7 +3,7 @@ name: "T1059.004_unix-shell"
 description: "Adversaries may abuse Unix shell commands and scripts for execution."
 category: "input-validation"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

@@ -3,7 +3,7 @@ name: cis-gcp-foundations-7.3
 description: "Ensure That a Default Customer-Managed Encryption Key (CMEK) Is Specified for All BigQuery Data Sets"
 category: cis-gcp-foundations
 version: "4.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gcp, bigquery, encryption, cmek]
 cis_id: "7.3"
 cis_benchmark: "CIS Google Cloud Platform Foundation Benchmark v4.0.0"

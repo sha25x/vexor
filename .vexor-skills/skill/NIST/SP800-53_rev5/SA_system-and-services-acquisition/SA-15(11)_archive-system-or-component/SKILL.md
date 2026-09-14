@@ -3,7 +3,7 @@ name: "SA-15(11)_archive-system-or-component"
 description: "Require the developer of the system or system component to archive the system or component to be released or delivered together with the corresponding"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

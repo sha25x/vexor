@@ -3,7 +3,7 @@ name: "SC-7(19)_block-communication-from-non-organizationally-configured-hos"
 description: "Block inbound and outbound communications traffic between [organization-defined] that are independently configured by end users and external service p"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

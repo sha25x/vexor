@@ -3,7 +3,7 @@ name: "T1569_system-services"
 description: "Adversaries may abuse system services or daemons to execute commands or programs."
 category: "input-validation"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

@@ -3,7 +3,7 @@ name: cis-apache-6.4
 description: "Ensure Log Storage and Rotation Is Configured Correctly"
 category: cis-apache
 version: "3.6.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, apache, linux, logging, monitoring, maintenance]
 cis_id: "6.4"
 cis_benchmark: "CIS Apache HTTP Server 2.2 Benchmark v3.6.0"

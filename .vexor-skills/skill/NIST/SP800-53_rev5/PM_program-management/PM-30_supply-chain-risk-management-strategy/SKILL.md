@@ -3,7 +3,7 @@ name: "PM-30_supply-chain-risk-management-strategy"
 description: "Develop an organization-wide strategy for managing supply chain risks associated with the development, acquisition, maintenance, and disposal of sy..."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

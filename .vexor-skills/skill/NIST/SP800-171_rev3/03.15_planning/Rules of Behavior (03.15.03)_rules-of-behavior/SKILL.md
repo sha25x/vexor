@@ -3,7 +3,7 @@ name: "Rules of Behavior (03.15.03)_rules-of-behavior"
 description: "Establish rules that describe the responsibilities and expected behavior for system usage and protecting CUI."
 category: "configuration"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

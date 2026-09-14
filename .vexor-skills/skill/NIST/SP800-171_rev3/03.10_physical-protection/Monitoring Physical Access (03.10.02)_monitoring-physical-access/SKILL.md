@@ -3,7 +3,7 @@ name: "Monitoring Physical Access (03.10.02)_monitoring-physical-access"
 description: "Monitor physical access to the facility where the system resides to detect and respond to physical security incidents."
 category: "configuration"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

@@ -3,7 +3,7 @@ name: "SI-7(2)_automated-notifications-of-integrity-violations"
 description: "Employ automated tools that provide notification to [organization-defined] upon discovering discrepancies during integrity verification."
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

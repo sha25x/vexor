@@ -3,7 +3,7 @@ name: "IA-7_cryptographic-module-authentication"
 description: "Implement mechanisms for authentication to a cryptographic module that meet the requirements of applicable laws, executive orders, directives, policie"
 category: "authentication"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

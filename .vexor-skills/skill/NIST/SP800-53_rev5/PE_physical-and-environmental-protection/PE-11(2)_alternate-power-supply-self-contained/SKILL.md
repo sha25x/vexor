@@ -3,7 +3,7 @@ name: "PE-11(2)_alternate-power-supply-self-contained"
 description: "Provide an alternate power supply for the system that is activated [organization-defined] and that is: Self-contained; Not reliant on external power g"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

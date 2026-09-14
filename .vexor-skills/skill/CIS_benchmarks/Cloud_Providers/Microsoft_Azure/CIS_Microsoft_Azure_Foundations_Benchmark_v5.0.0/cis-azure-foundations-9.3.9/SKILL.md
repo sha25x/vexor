@@ -3,7 +3,7 @@ name: cis-azure-foundations-9.3.9
 description: "Ensure Azure Resource Manager Delete locks are applied to Azure Storage Accounts"
 category: cis-azure-foundations
 version: "5.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, storage-accounts, resource-locks, delete-lock, data-protection]
 cis_id: "9.3.9"
 cis_benchmark: "CIS Microsoft Azure Foundations Benchmark v5.0.0"

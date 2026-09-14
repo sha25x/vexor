@@ -3,7 +3,7 @@ name: cis-k8s-v1111-1.1.1
 description: "Ensure that the API server pod specification file permissions are set to 600 or more restrictive (Automated)"
 category: cis-k8s
 version: "1.11.1"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, control-plane, configuration-files, permissions, api-server]
 cis_id: "1.1.1"
 cis_benchmark: "CIS Kubernetes Benchmark v1.11.1"

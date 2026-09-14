@@ -3,7 +3,7 @@ name: cis-aws-compute-3.11
 description: "Ensure Amazon ECS clusters are tagged"
 category: cis-compute
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, compute, ecs, containers, clusters, tagging, asset-management, compliance]
 cis_id: "3.11"
 cis_benchmark: "CIS AWS Compute Services Benchmark v1.1.0"

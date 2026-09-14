@@ -3,7 +3,7 @@ name: "RA-8_privacy-impact-assessments"
 description: "Conduct privacy impact assessments for systems, programs, or other activities before: Developing or procuring information technology that processes pe"
 category: "information-gathering"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

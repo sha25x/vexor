@@ -3,7 +3,7 @@ name: "T1601.002_downgrade-system-image"
 description: "Adversaries may install an older version of the operating system of a network device to weaken security."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

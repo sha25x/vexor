@@ -3,7 +3,7 @@ name: "AC-24(1)_transmit-access-authorization-information"
 description: "Transmit [organization-defined] using [organization-defined] to [organization-defined] that enforce access control decisions."
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: cis-aws-compute-5.6
 description: "Disable IPv6 Networking if not in use within your organization"
 category: cis-compute
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, compute, lightsail, ipv6, networking, attack-surface]
 cis_id: "5.6"
 cis_benchmark: "CIS AWS Compute Services Benchmark v1.1.0"

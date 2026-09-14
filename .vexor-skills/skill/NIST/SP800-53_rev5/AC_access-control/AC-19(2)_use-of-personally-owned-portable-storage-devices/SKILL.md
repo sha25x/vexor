@@ -3,7 +3,7 @@ name: "AC-19(2)_use-of-personally-owned-portable-storage-devices"
 description: "Use of Personally Owned Portable Storage Devices"
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

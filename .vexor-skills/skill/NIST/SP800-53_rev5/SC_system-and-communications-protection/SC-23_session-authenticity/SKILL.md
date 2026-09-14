@@ -3,7 +3,7 @@ name: "SC-23_session-authenticity"
 description: "Protect the authenticity of communications sessions."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

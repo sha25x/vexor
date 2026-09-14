@@ -3,7 +3,7 @@ name: "Collaborative Computing Devices and Applications (03.13.12)_collaborative
 description: "Prohibit the remote activation of collaborative computing devices and applications with the following exceptions: [organization-defined]."
 category: "configuration"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

@@ -3,7 +3,7 @@ name: cis-apache24-2.1
 description: "Ensure Only Necessary Authentication and Authorization Modules Are Enabled"
 category: cis-apache
 version: "2.3.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, apache, linux, modules, authentication]
 cis_id: "2.1"
 cis_benchmark: "CIS Apache HTTP Server 2.4 Benchmark v2.3.0"

@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 5.3.2 Ensure lockout for failed password attempts 
 description: "Verify PAM is configured to lock out users after repeated failed password attempts"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

@@ -3,7 +3,7 @@ name: "IA-2(13)_out-of-band-authentication"
 description: "Implement the following out-of-band authentication mechanisms under [organization-defined]: [organization-defined]."
 category: "authentication"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

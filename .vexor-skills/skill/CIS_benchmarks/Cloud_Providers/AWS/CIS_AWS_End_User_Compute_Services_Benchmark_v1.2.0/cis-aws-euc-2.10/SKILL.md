@@ -3,7 +3,7 @@ name: cis-aws-euc-2.10
 description: "Ensure that patches and updates are performed on the operating system for Workstations"
 category: cis-end-user-compute
 version: "1.2.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, end-user-compute, workspaces, patching, updates, maintenance-mode]
 cis_id: "2.10"
 cis_benchmark: "CIS AWS End User Compute Services Benchmark v1.2.0"

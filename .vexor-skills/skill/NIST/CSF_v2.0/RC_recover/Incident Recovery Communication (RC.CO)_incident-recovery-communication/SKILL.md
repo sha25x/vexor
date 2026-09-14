@@ -3,7 +3,7 @@ name: "Incident Recovery Communication (RC.CO)_incident-recovery-communication"
 description: "Restoration activities are coordinated with internal and external parties"
 category: "configuration"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

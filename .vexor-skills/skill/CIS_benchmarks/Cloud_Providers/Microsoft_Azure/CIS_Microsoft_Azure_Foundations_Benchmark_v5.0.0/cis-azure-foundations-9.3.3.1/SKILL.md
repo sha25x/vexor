@@ -3,7 +3,7 @@ name: cis-azure-foundations-9.3.3.1
 description: "Ensure 'Default to Microsoft Entra authorization in the Azure portal' is set to 'Enabled'"
 category: cis-azure-foundations
 version: "5.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, storage-accounts, entra-id, authorization, iam]
 cis_id: "9.3.3.1"
 cis_benchmark: "CIS Microsoft Azure Foundations Benchmark v5.0.0"

@@ -3,7 +3,7 @@ name: cis-ubuntu1804-v220-3-3-11
 description: "Ensure IPv6 router advertisements are not accepted"
 category: cis-networking
 version: "2.2.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, ubuntu, linux, ubuntu-18.04, networking, kernel-parameter, ipv6]
 cis_id: "3.3.11"
 cis_benchmark: "CIS Ubuntu Linux 18.04 LTS Benchmark v2.2.0"

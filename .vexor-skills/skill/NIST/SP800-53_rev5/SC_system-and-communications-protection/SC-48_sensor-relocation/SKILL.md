@@ -3,7 +3,7 @@ name: "SC-48_sensor-relocation"
 description: "Relocate [organization-defined] to [organization-defined] under the following conditions or circumstances: [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

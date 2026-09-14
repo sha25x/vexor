@@ -3,7 +3,7 @@ name: "SA-8(31)_secure-system-modification"
 description: "Implement the security design principle of secure system modification in [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

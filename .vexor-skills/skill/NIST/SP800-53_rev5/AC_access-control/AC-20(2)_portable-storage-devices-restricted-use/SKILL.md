@@ -3,7 +3,7 @@ name: "AC-20(2)_portable-storage-devices-restricted-use"
 description: "Restrict the use of organization-controlled portable storage devices by authorized individuals on external systems using [organization-defined]."
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

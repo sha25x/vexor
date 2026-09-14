@@ -3,7 +3,7 @@ name: cis-docker-v170-5.13
 description: "Ensure that the container's root filesystem is mounted as read only"
 category: cis-docker
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, docker, runtime, configuration, read-only]
 cis_id: "5.13"
 cis_benchmark: "CIS Docker Benchmark v1.7.0"

@@ -3,7 +3,7 @@ name: cis-ubuntu1204-v110-4-3
 description: "Enable Randomized Virtual Memory Region Placement"
 category: cis-os-hardening
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, ubuntu, 12.04, linux, process-hardening, aslr, memory-protection, sysctl]
 cis_id: "4.3"
 cis_benchmark: "CIS Ubuntu 12.04 LTS Server Benchmark v1.1.0"

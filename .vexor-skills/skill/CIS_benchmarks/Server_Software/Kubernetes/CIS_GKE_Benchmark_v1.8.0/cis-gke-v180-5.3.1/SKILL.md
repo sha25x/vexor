@@ -3,7 +3,7 @@ name: cis-gke-v180-5.3.1
 description: "Ensure Kubernetes Secrets are encrypted using keys managed in Cloud KMS (Automated)"
 category: cis-gke
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gke, kubernetes, gcp, kms, encryption, cmek]
 cis_id: "5.3.1"
 cis_benchmark: "CIS Google Kubernetes Engine (GKE) Benchmark v1.8.0"

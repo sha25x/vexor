@@ -3,7 +3,7 @@ name: "SC-7(4)_external-telecommunications-services"
 description: "Implement a managed interface for each external telecommunication service;"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

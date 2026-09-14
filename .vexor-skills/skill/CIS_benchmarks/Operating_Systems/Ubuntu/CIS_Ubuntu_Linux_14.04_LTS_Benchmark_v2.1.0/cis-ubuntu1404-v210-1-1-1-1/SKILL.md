@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 1.1.1.1 Ensure mounting of cramfs filesystems is d
 description: "Ensure the cramfs filesystem type is disabled to reduce attack surface"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

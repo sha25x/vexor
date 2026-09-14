@@ -3,7 +3,7 @@ name: "SA-4(2)_design-and-implementation-information-for-controls"
 description: "Require the developer of the system, system component, or system service to provide design and implementation information for the controls that includ"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

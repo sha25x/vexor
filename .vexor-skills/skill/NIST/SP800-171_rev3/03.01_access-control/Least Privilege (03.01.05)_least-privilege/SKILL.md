@@ -3,7 +3,7 @@ name: "Least Privilege (03.01.05)_least-privilege"
 description: "Allow only authorized system access for users (or processes acting on behalf of users) that is necessary to accomplish assigned organizational tasks."
 category: "authorization"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

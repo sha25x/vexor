@@ -3,7 +3,7 @@ name: "T1218.011_rundll32"
 description: "Adversaries may abuse rundll32.exe to proxy execution of malicious code."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

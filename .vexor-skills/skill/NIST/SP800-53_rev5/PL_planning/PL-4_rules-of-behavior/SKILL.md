@@ -3,7 +3,7 @@ name: "PL-4_rules-of-behavior"
 description: "Establish and provide to individuals requiring access to the system, the rules that describe their responsibilities and expected behavior for infor..."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

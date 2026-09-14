@@ -3,7 +3,7 @@ name: "PM-12_insider-threat-program"
 description: "Implement an insider threat program that includes a cross-discipline insider threat incident handling team."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: "RA-5(11)_public-disclosure-program"
 description: "Establish a public reporting channel for receiving reports of vulnerabilities in organizational systems and system components."
 category: "information-gathering"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

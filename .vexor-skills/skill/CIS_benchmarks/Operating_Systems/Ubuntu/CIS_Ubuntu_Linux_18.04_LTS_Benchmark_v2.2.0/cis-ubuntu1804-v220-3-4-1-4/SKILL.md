@@ -3,7 +3,7 @@ name: cis-ubuntu1804-v220-3-4-1-4
 description: "Ensure ufw loopback traffic is configured"
 category: cis-networking
 version: "2.2.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, ubuntu, linux, ubuntu-18.04, networking, firewall, ufw]
 cis_id: "3.4.1.4"
 cis_benchmark: "CIS Ubuntu Linux 18.04 LTS Benchmark v2.2.0"

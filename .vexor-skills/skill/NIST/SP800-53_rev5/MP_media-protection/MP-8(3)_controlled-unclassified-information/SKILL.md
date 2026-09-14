@@ -3,7 +3,7 @@ name: "MP-8(3)_controlled-unclassified-information"
 description: "Downgrade system media containing controlled unclassified information prior to public release."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: cis-tomcat8-v110-10.10
 description: "Configure maxHttpHeaderSize (Automated)"
 category: cis-tomcat
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, tomcat, linux, java, configuration, hardening, security]
 cis_id: "10.10"
 cis_benchmark: "CIS Apache Tomcat 8 Benchmark v1.1.0"

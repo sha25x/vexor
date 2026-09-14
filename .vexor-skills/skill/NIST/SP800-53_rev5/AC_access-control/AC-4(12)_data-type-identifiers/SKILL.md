@@ -3,7 +3,7 @@ name: "AC-4(12)_data-type-identifiers"
 description: "When transferring information between different security domains, use [organization-defined] to validate data essential for information flow decisions"
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

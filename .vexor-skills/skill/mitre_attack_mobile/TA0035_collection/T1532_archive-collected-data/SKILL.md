@@ -3,7 +3,7 @@ name: "T1532_archive-collected-data"
 description: "Adversaries may compress and/or encrypt data that is collected prior to exfiltration."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - mobile

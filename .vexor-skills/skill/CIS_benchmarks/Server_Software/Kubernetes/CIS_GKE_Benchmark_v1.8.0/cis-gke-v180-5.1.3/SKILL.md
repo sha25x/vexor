@@ -3,7 +3,7 @@ name: cis-gke-v180-5.1.3
 description: "Minimize cluster access to read-only for Container Image repositories (Manual)"
 category: cis-gke
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gke, kubernetes, gcp, image-registry, image-scanning, artifact-registry, vulnerability-scanning]
 cis_id: "5.1.3"
 cis_benchmark: "CIS Google Kubernetes Engine (GKE) Benchmark v1.8.0"

@@ -3,7 +3,7 @@ name: "T1426_system-information-discovery"
 description: "Adversaries may attempt to get detailed information about a device’s operating system and hardware, including versions, patches, and architecture."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - mobile

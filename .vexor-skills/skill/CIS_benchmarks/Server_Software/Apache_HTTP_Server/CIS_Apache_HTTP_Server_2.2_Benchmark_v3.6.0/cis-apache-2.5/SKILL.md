@@ -3,7 +3,7 @@ name: cis-apache-2.5
 description: "Ensure the Autoindex Module Is Disabled"
 category: cis-apache
 version: "3.6.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, apache, linux, modules, autoindex]
 cis_id: "2.5"
 cis_benchmark: "CIS Apache HTTP Server 2.2 Benchmark v3.6.0"

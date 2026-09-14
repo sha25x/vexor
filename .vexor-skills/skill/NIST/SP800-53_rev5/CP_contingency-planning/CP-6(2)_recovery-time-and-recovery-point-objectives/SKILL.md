@@ -3,7 +3,7 @@ name: "CP-6(2)_recovery-time-and-recovery-point-objectives"
 description: "Configure the alternate storage site to facilitate recovery operations in accordance with recovery time and recovery point objectives."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

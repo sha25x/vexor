@@ -3,7 +3,7 @@ name: cis-cassandra41-4.2
 description: "Ensure that auditing is enabled"
 category: cis-cassandra
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, cassandra, auditing, logging, compliance]
 cis_id: "4.2"
 cis_benchmark: "CIS Apache Cassandra 4.1 Benchmark v1.0.0"

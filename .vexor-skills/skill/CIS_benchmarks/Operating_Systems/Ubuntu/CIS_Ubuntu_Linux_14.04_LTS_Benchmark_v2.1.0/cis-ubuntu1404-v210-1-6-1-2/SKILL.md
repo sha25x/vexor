@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 1.6.1.2 Ensure the SELinux state is enforcing"
 description: "Verify that SELinux is set to enforcing mode for mandatory access control"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

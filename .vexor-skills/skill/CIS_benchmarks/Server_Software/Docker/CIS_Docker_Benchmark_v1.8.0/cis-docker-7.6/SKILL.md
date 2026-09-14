@@ -3,7 +3,7 @@ name: cis-docker-7.6
 description: "Ensure that the swarm manager auto-lock key is rotated periodically"
 category: cis-docker
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, docker, swarm, orchestration, encryption, certificates]
 cis_id: "7.6"
 cis_benchmark: "CIS Docker Benchmark v1.8.0"

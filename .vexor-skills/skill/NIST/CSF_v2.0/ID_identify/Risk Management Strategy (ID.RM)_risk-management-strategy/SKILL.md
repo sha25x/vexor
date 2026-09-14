@@ -3,7 +3,7 @@ name: "Risk Management Strategy (ID.RM)_risk-management-strategy"
 description: "Risk Management Strategy"
 category: "information-gathering"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

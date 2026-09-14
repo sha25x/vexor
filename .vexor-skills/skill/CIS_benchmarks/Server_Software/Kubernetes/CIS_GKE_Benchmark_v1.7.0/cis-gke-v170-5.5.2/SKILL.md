@@ -3,7 +3,7 @@ name: cis-gke-v170-5.5.2
 description: "Ensure Node Auto-Repair is enabled for GKE nodes (Automated)"
 category: cis-gke
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gke, kubernetes, gcp, node-config, auto-repair, node-maintenance, availability]
 cis_id: "5.5.2"
 cis_benchmark: "CIS Google Kubernetes Engine (GKE) Benchmark v1.7.0"

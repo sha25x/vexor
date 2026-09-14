@@ -3,7 +3,7 @@ name: "AC-4(22)_access-only"
 description: "Provide access from a single device to computing platforms, applications, or data residing in multiple different security domains, while preventing in"
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

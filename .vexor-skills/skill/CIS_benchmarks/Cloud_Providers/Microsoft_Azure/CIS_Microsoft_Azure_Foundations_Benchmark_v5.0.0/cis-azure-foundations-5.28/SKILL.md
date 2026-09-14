@@ -3,7 +3,7 @@ name: cis-azure-foundations-5.28
 description: "Ensure passwordless authentication methods are considered"
 category: cis-azure-foundations
 version: "5.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, identity, passwordless, fido2, authentication, mfa]
 cis_id: "5.28"
 cis_benchmark: "CIS Microsoft Azure Foundations Benchmark v5.0.0"

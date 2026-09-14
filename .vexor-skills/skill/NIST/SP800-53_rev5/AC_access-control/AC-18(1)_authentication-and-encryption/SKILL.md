@@ -3,7 +3,7 @@ name: "AC-18(1)_authentication-and-encryption"
 description: "Protect wireless access to the system using authentication of [organization-defined] and encryption."
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

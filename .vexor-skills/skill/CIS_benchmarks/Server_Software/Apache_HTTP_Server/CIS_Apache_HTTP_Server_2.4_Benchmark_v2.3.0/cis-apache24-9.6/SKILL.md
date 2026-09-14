@@ -3,7 +3,7 @@ name: cis-apache24-9.6
 description: "Ensure Timeout Limits for the Request Body is Set to 20 or Less (Manual)"
 category: cis-apache
 version: "2.3.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, apache, linux, dos, timeout, slow-post, request-body]
 cis_id: "9.6"
 cis_benchmark: "CIS Apache HTTP Server 2.4 Benchmark v2.3.0"

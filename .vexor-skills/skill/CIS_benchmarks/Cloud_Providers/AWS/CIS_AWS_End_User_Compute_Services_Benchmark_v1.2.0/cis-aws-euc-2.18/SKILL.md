@@ -3,7 +3,7 @@ name: cis-aws-euc-2.18
 description: "Ensure Radius server is using the recommended security protocol"
 category: cis-end-user-compute
 version: "1.2.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, end-user-compute, workspaces, radius, mfa, authentication]
 cis_id: "2.18"
 cis_benchmark: "CIS AWS End User Compute Services Benchmark v1.2.0"

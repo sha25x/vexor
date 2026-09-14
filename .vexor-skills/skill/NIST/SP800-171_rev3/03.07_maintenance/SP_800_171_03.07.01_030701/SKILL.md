@@ -3,7 +3,7 @@ name: "SP_800_171_03.07.01_030701"
 description: "03.07.01"
 category: "configuration"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

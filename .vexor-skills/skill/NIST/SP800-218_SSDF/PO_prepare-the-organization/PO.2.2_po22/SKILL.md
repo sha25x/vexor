@@ -3,7 +3,7 @@ name: "PO.2.2_po22"
 description: "Provide role-based training for all personnel with responsibilities that contribute to secure development."
 category: "configuration"
 version: "1.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-218

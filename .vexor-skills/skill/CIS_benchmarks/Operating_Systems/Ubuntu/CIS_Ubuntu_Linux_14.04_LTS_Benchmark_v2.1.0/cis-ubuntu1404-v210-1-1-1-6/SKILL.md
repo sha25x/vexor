@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 1.1.1.6 Ensure mounting of udf filesystems is disa
 description: "Ensure the udf filesystem type is disabled to reduce attack surface"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

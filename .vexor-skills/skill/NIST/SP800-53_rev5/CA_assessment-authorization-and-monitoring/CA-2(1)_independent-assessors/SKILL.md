@@ -3,7 +3,7 @@ name: "CA-2(1)_independent-assessors"
 description: "Employ independent assessors or assessment teams to conduct control assessments."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

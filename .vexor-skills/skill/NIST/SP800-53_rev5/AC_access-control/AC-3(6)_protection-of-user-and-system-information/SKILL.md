@@ -3,7 +3,7 @@ name: "AC-3(6)_protection-of-user-and-system-information"
 description: "Protection of User and System Information"
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

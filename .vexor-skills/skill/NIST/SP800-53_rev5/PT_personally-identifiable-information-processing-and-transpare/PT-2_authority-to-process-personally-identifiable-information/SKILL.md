@@ -3,7 +3,7 @@ name: "PT-2_authority-to-process-personally-identifiable-information"
 description: "Determine and document the [organization-defined] that permits the [organization-defined] of personally identifiable information;"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

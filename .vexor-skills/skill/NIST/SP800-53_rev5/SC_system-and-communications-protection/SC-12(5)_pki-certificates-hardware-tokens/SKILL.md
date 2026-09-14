@@ -3,7 +3,7 @@ name: "SC-12(5)_pki-certificates-hardware-tokens"
 description: "PKI Certificates / Hardware Tokens"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

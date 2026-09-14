@@ -3,7 +3,7 @@ name: "GV.OC-05_gvoc-05"
 description: "Outcomes, capabilities, and services that the organization depends on are understood and communicated"
 category: "configuration"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

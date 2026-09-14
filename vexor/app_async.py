@@ -28,7 +28,7 @@ warnings.filterwarnings("ignore")
 
 # Prompt toolkit for async input
 from prompt_toolkit import PromptSession
-from prompt_toolkit.history import InMemoryHistory
+from prompt_toolkit.history import FileHistory
 from prompt_toolkit.styles import Style as PTStyle
 
 # Rich for markdown rendering and copyable output
@@ -140,6 +140,7 @@ try:
     from .evidence import ReceiptStore
     from .context import StructuredContext
     from .memory import ***REMOVED***
+    from .context_manager import ContextManager
     TOOLS_AVAILABLE = ASSESSOR_AVAILABLE = True
 except ImportError:
     try:
@@ -155,13 +156,14 @@ except ImportError:
         from evidence import ReceiptStore
         from context import StructuredContext
         from memory import ***REMOVED***
+        from context_manager import ContextManager
         TOOLS_AVAILABLE = ASSESSOR_AVAILABLE = True
     except ImportError:
         ToolRegistry = SessionManager = Session = SkillLoader = BedrockLLM = None
         is_refusal = VulnerabilityAssessor = run_assessment = ExecutionBudget = None
         BudgetExhausted = Exception
         ScopePolicy = FindingStore = FindingStatus = CredentialStore = CredentialRef = None
-        ReceiptStore = StructuredContext = ***REMOVED*** = None
+        ReceiptStore = StructuredContext = ***REMOVED*** = ContextManager = None
         TOOLS_AVAILABLE = ASSESSOR_AVAILABLE = False
 
 
@@ -204,9 +206,15 @@ class AsyncVexor:
         # Semantic memory for context retrieval (ChromaDB via ***REMOVED***)
         self._memory = ***REMOVED***(self.palace_path, project=project) if ***REMOVED*** else None
         
-        # Prompt session
+        # Shared context manager for master + sub-agents (token-efficient state)
+        self._context_manager = None  # Created when session is available
+        
+        # Prompt session with persistent history
         self._prompt_session = None
-        self._history = InMemoryHistory()
+        # ponytail: FileHistory persists across sessions, up-arrow recalls previous inputs
+        history_path = Path.home() / ".vexor" / "input_history"
+        history_path.parent.mkdir(parents=True, exist_ok=True)
+        self._history = FileHistory(str(history_path))
     
     @property
     def session_manager(self):
@@ -270,6 +278,16 @@ class AsyncVexor:
                 self._finding_store = FindingStore(
                     scope_policy=self._scope_policy,
                     receipt_store=self._receipt_store)
+        # Create/update ContextManager for shared state across agents
+        if self._session and ContextManager:
+            if not self._context_manager:
+                self._context_manager = ContextManager(
+                    session=self._session,
+                    target=self._target or ""
+                )
+            elif self._target and not self._context_manager.state.target:
+                self._context_manager.state.target = self._target
+                self._context_manager.state.scope = [self._target]
         if TOOLS_AVAILABLE and self._session:
             self._tool_registry = ToolRegistry(
                 session=self._session,
@@ -281,6 +299,9 @@ class AsyncVexor:
                 receipt_store=self._receipt_store,
                 structured_context=self._structured_context,
             )
+            # Wire context_manager to tool_registry
+            if self._context_manager:
+                self._tool_registry.context_manager = self._context_manager
     
     def show_banner(self):
         """Show startup banner."""
@@ -1055,10 +1076,8 @@ GO NOW."""
         # Build resume context so the agent doesn't forget what it was doing
         effective_message = self._build_resume_message(user_message)
         
-        # ponytail: load conversation history so LLM sees prior turns.
-        # This enables NL continuity — "test those 3 curls" works because
-        # the LLM remembers what "those" refers to from earlier messages.
-        messages = self._load_conversation_history()
+        # ponytail: reduced from 20 to 5 — less history, more state context
+        messages = self._load_conversation_history(limit=5)
         messages.append({"role": "user", "content": effective_message})
         
         if self._session:
@@ -1081,6 +1100,16 @@ GO NOW."""
                         completion_state = "budget_exhausted"
                         cprint(("yellow", f"BUDGET EXHAUSTED: {be}"))
                         break
+                
+                # Token estimation and compaction check
+                if self._context_manager:
+                    estimated = self._context_manager.estimate_tokens(system, messages, tools)
+                    if self._context_manager.should_compact(estimated):
+                        cprint(("yellow", f"Compacting context ({estimated} tokens)..."))
+                        await self._context_manager.compact(self.llm, messages)
+                        # Reset to minimal history after compaction
+                        state_ctx = self._context_manager.build_context_for_llm()
+                        messages = [{"role": "user", "content": f"{state_ctx}\n\n{user_message}"}]
                 
                 # Check for steering
                 steering_msgs = []
@@ -1137,7 +1166,6 @@ GO NOW."""
                         })
                 
                 # Show text with markdown rendering (copyable)
-                # ponytail: make LLM thinking/response clearly visible
                 if text_content.strip():
                     cprint("")
                     cprint(("cyan", "━" * 50))
@@ -1166,7 +1194,6 @@ GO NOW."""
                     break
                 
                 # Ensure content_blocks is properly formatted for the API
-                # The API expects a list of dicts with proper structure
                 formatted_content = []
                 for block in content_blocks:
                     if isinstance(block, dict):
@@ -1263,24 +1290,22 @@ GO NOW."""
                     except:
                         pass
                 
-                # Add results - ensure content is always a string
+                # Add results - truncate for history to save tokens
                 tool_result_content = []
                 for tr in processed_results:
-                    # Content MUST be a string for the API
                     content_val = tr.get("content", "")
                     if not isinstance(content_val, str):
                         content_val = json.dumps(content_val, default=str)
+                    # ponytail: truncate tool results to save tokens
+                    content_val = self._truncate_for_history(content_val)
                     
                     tool_result_content.append({
                         "type": "tool_result",
-                        "tool_use_id": str(tr["id"]),  # Ensure string
+                        "tool_use_id": str(tr["id"]),
                         "content": content_val
                     })
                 
-                # Stitch: inject accumulated context every 3 iterations so the
-                # LLM sees what it's learned and what's LEFT to test.
-                # ponytail: append a text block to tool_result_content rather
-                # than a separate user message — avoids role-alternation issues.
+                # Stitch: inject accumulated context every 3 iterations
                 if self._structured_context and iteration % 3 == 0:
                     digest = self._structured_context.render(max_chars=1500)
                     phase = self._structured_context.current_phase
@@ -1289,7 +1314,6 @@ GO NOW."""
                         gap = self._build_coverage_gap()
                     elif phase == "recon":
                         gap = self._phase_skill_block()
-                    # ponytail: debug — show loaded skills at stitch time
                     loaded = list(self._tool_registry._loaded_skills.keys()) if hasattr(self._tool_registry, '_loaded_skills') else []
                     log.info(f"[STITCH iter={iteration}] phase={self._structured_context.current_phase} "
                              f"skills_loaded={loaded} gap_len={len(gap)}")
@@ -1299,6 +1323,10 @@ GO NOW."""
                     })
                 
                 messages.append({"role": "user", "content": tool_result_content})
+                
+                # Periodic save of context manager state
+                if self._context_manager and iteration % 3 == 0:
+                    self._context_manager.save()
         
         except asyncio.CancelledError:
             completion_state = "cancelled"
@@ -1369,6 +1397,9 @@ GO NOW."""
                 # Persist FindingStore so findings survive across runs
                 if self._finding_store:
                     self._finding_store.save_to_session(self._session)
+                # Persist ContextManager state
+                if self._context_manager:
+                    self._context_manager.save()
     
     def _sanitize_messages(self, messages: list) -> list:
         """Sanitize messages to ensure proper format for API."""
@@ -1483,24 +1514,16 @@ GO NOW."""
         else:
             raise RuntimeError("No LLM client")
     
-    def _load_conversation_history(self, limit: int = 20) -> list:
-        """Load recent conversation history from session for multi-turn continuity.
-        
-        ponytail: This is the key to natural language commands working.
-        When user pastes 3 curls and then says "test the second one",
-        the LLM needs to see the prior turn to know what "the second one" means.
-        """
+    def _load_conversation_history(self, limit: int = 5) -> list:
+        """Load recent conversation history from session for multi-turn continuity."""
         if not self._session:
             return []
         
         try:
             msgs = self._session.get_messages(limit=limit)
-            # Convert to API format, alternating user/assistant
             history = []
             for m in msgs:
-                # Skip if same role as last (API requires alternation)
                 if history and history[-1]["role"] == m.role:
-                    # Merge into previous message
                     history[-1]["content"] += f"\n\n{m.content}"
                 else:
                     history.append({"role": m.role, "content": m.content})
@@ -1509,12 +1532,48 @@ GO NOW."""
             log.warning(f"Failed to load conversation history: {e}")
             return []
     
-    def _semantic_search_context(self, query: str, limit: int = 5) -> str:
-        """Search ***REMOVED*** for relevant past findings/requests.
+    def _truncate_for_history(self, result: str, max_len: int = 2000) -> str:
+        """Truncate tool results to save tokens in conversation history.
         
-        ponytail: this uses the ChromaDB that session.py writes to but
-        was never being read. Now we query it to inject relevant context.
+        Preserves critical fields (receipt_id, status, error) while truncating body content.
         """
+        if len(result) <= max_len:
+            return result
+        
+        # Try to parse as JSON and truncate intelligently
+        try:
+            import json
+            data = json.loads(result)
+            if isinstance(data, dict):
+                # Preserve critical fields, truncate body/content
+                preserved = {}
+                for key in ("receipt_id", "status", "error", "url", "method", "headers"):
+                    if key in data:
+                        preserved[key] = data[key]
+                # Truncate body/content fields
+                for key in ("body", "content", "output", "stdout", "stderr"):
+                    if key in data and isinstance(data[key], str):
+                        val = data[key]
+                        if len(val) > 1000:
+                            preserved[key] = val[:1000] + f"... [truncated, {len(val)} chars]"
+                        else:
+                            preserved[key] = val
+                # Copy remaining small fields
+                for key, val in data.items():
+                    if key not in preserved:
+                        if isinstance(val, str) and len(val) > 500:
+                            preserved[key] = val[:500] + "..."
+                        else:
+                            preserved[key] = val
+                return json.dumps(preserved, default=str)
+        except (json.JSONDecodeError, TypeError):
+            pass
+        
+        # Fallback: simple truncation
+        return result[:max_len] + f"\n[truncated, {len(result)} total chars]"
+    
+    def _semantic_search_context(self, query: str, limit: int = 5) -> str:
+        """Search ***REMOVED*** for relevant past findings/requests."""
         if not self._memory:
             return ""
         try:
@@ -1524,7 +1583,7 @@ GO NOW."""
             lines = ["\n### Relevant Past Context (semantic search):"]
             for r in results:
                 relevance = r.get("relevance", 0)
-                if relevance < 0.3:  # skip low relevance
+                if relevance < 0.3:
                     continue
                 content = r.get("content", "")[:200]
                 lines.append(f"- [{r.get('type', '?')}] {content}")
@@ -1774,6 +1833,7 @@ Authorization: CONFIRMED
             "5. NO HALLUCINATION - Only report what tools actually returned",
             "6. CONTEXT IS INJECTED - Prior findings and intelligence are in your context. Do NOT waste a turn on memory_list.",
             "7. USE SKILLS - Load relevant skills before investigating a vulnerability type",
+            "8. ASK, DON'T DISCARD - If you find something promising but need credentials/access to confirm it, STOP and ASK the human. Say exactly what you found and what you need. Do not silently move on or deprioritize.",
             "",
             "## TOOL SELECTION — CHOOSE THE RIGHT TOOL",
             "",
@@ -1978,7 +2038,7 @@ The operator will review findings and /dismiss any false positives.
 """,
     }
     
-    # ── Skill injection (***REMOVED*** pattern) ────────────────────────────
+    # ── Skill injection (Vexor pattern) ────────────────────────────
     # ponytail: heuristic picks attack categories per endpoint, skill_loader.search
     # picks skills per category. Cached per category so search runs once.
     _category_skill_cache: Dict[str, list] = {}  # category → [skill_name, ...]
@@ -2016,7 +2076,7 @@ The operator will review findings and /dismiss any false positives.
     def _categorize_endpoint(endpoint: str) -> list:
         """Heuristic: pick attack categories for an endpoint string.
 
-        Mirrors ***REMOVED*** _select_testers but works on endpoint strings
+        Mirrors Vexor _select_testers but works on endpoint strings
         like 'GET /api/Users' instead of full raw HTTP requests.
         """
         parts = endpoint.split()
@@ -2076,7 +2136,7 @@ The operator will review findings and /dismiss any false positives.
     def _build_coverage_gap(self) -> str:
         """Return untested endpoints with per-endpoint attack instructions + embedded skills.
 
-        ponytail: mirrors ***REMOVED*** orchestrator pattern:
+        ponytail: mirrors Vexor orchestrator pattern:
         1. Heuristic categorizes each endpoint (like _select_testers)
         2. Static skill map picks WSTG skills per category (like AGENT_SKILL_MAP)
         3. Skills for untested categories are embedded in the stitch
@@ -2383,6 +2443,12 @@ The operator will review findings and /dismiss any false positives.
                     self.get_prompt,
                     bottom_toolbar=self.get_toolbar,
                 )
+                
+                # ponytail: support line continuation with trailing backslash
+                while user_input and user_input.rstrip().endswith('\\'):
+                    user_input = user_input.rstrip()[:-1]  # remove trailing \
+                    continuation = await self._prompt_session.prompt_async('... ')
+                    user_input += '\n' + continuation
                 
                 if user_input:
                     await self.handle_input(user_input)

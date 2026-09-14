@@ -3,7 +3,7 @@ name: cis-aws-euc-2.12
 description: "Restrict WorkSpaces Bundle options to organization approved versions"
 category: cis-end-user-compute
 version: "1.2.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, end-user-compute, workspaces, bundle-management, compliance]
 cis_id: "2.12"
 cis_benchmark: "CIS AWS End User Compute Services Benchmark v1.2.0"

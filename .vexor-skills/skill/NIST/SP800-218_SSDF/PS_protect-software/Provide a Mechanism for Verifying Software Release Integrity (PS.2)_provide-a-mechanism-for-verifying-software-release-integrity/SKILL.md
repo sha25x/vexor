@@ -3,7 +3,7 @@ name: "Provide a Mechanism for Verifying Software Release Integrity (PS.2)_provi
 description: "Help software acquirers ensure that the software they acquire is legitimate and has not been tampered with."
 category: "authorization"
 version: "1.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-218

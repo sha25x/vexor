@@ -3,7 +3,7 @@ name: cis-aws-foundations-4.9
 description: "Ensure that object-level logging for read events is enabled for S3 buckets"
 category: cis-logging
 version: "7.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, logging, s3, object-level, cloudtrail, data-events, read]
 cis_id: "4.9"
 cis_benchmark: "CIS AWS Foundations Benchmark v7.0.0"

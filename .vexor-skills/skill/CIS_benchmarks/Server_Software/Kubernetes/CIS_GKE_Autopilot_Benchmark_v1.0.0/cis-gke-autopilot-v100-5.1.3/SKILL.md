@@ -3,7 +3,7 @@ name: cis-gke-autopilot-v100-5.1.3
 description: "Minimize cluster access to read-only for Container Image repositories (Manual)"
 category: cis-gke-autopilot
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gke-autopilot, kubernetes, gcp, image-registry, image-scanning, artifact-registry, vulnerability-scanning]
 cis_id: "5.1.3"
 cis_benchmark: "CIS Google Kubernetes Engine (GKE) Autopilot Benchmark v1.0.0"

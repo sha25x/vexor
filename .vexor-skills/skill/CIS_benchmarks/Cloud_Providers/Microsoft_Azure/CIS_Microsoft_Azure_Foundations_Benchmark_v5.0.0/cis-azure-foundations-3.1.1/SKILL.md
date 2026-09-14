@@ -3,7 +3,7 @@ name: cis-azure-foundations-3.1.1
 description: "Ensure only MFA enabled identities can access privileged Virtual Machine"
 category: cis-azure-foundations
 version: "5.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, virtual-machines, vm]
 cis_id: "3.1.1"
 cis_benchmark: "CIS Microsoft Azure Foundations Benchmark v5.0.0"

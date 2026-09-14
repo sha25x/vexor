@@ -3,7 +3,7 @@ name: "SA-12(7)_assessments-prior-to-selection-acceptance-update"
 description: "Assessments Prior to Selection / Acceptance / Update"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

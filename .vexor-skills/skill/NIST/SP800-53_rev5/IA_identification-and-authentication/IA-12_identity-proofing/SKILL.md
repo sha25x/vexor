@@ -3,7 +3,7 @@ name: "IA-12_identity-proofing"
 description: "Identity proof users that require accounts for logical access to systems based on appropriate identity assurance level requirements as specified in..."
 category: "authentication"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

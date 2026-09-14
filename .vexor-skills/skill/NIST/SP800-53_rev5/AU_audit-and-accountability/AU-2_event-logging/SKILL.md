@@ -3,7 +3,7 @@ name: "AU-2_event-logging"
 description: "Identify the types of events that the system is capable of logging in support of the audit function: [organization-defined];"
 category: "information-gathering"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

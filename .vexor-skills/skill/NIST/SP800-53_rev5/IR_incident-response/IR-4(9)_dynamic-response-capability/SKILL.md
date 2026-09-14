@@ -3,7 +3,7 @@ name: "IR-4(9)_dynamic-response-capability"
 description: "Employ [organization-defined] to respond to incidents."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

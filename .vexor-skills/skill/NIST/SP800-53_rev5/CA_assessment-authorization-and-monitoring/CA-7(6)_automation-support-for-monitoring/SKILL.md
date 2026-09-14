@@ -3,7 +3,7 @@ name: "CA-7(6)_automation-support-for-monitoring"
 description: "Ensure the accuracy, currency, and availability of monitoring results for the system using [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

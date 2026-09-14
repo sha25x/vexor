@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 4.3 Ensure logrotate is configured"
 description: "Configure logrotate to ensure logs are rotated regularly to prevent disk exhaustion"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

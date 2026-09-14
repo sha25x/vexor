@@ -3,7 +3,7 @@ name: cis-k8s-v200-1.1.16
 description: "Ensure that the scheduler.conf file ownership is set to root:root (Automated)"
 category: cis-k8s
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, control-plane, config-files, file-ownership, scheduler, kubeconfig]
 cis_id: "1.1.16"
 cis_benchmark: "CIS Kubernetes Benchmark v2.0.0"

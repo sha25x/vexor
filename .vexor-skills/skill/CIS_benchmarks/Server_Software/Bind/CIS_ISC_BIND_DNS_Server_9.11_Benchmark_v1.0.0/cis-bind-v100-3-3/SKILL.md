@@ -3,7 +3,7 @@ name: cis-bind-v100-3-3
 description: "Restrict Query Origins (Manual)"
 category: cis-bind
 version: "1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, bind, dns, isc-bind, bind9, restricting-queries]
 cis_id: "3.3"
 cis_benchmark: "CIS ISC BIND DNS Server 9.11 Benchmark v1.0.0"

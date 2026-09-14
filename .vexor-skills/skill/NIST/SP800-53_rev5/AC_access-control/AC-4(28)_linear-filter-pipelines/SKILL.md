@@ -3,7 +3,7 @@ name: "AC-4(28)_linear-filter-pipelines"
 description: "When transferring information between different security domains, implement a linear content filter pipeline that is enforced with discretionary and m"
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

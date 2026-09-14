@@ -3,7 +3,7 @@ name: "RC.RP-01_rcrp-01"
 description: "The recovery portion of the incident response plan is executed once initiated from the incident response process"
 category: "configuration"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

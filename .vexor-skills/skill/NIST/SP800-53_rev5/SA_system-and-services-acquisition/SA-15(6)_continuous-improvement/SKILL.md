@@ -3,7 +3,7 @@ name: "SA-15(6)_continuous-improvement"
 description: "Require the developer of the system, system component, or system service to implement an explicit process to continuously improve the development proc"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

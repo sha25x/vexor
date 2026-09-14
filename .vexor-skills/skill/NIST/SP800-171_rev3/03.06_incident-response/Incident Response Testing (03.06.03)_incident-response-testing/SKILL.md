@@ -3,7 +3,7 @@ name: "Incident Response Testing (03.06.03)_incident-response-testing"
 description: "Incident Response Testing"
 category: "configuration"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

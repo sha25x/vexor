@@ -3,7 +3,7 @@ name: "T1070.002_clear-linux-or-mac-system-logs"
 description: "Adversaries may clear system logs to hide evidence of an intrusion."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

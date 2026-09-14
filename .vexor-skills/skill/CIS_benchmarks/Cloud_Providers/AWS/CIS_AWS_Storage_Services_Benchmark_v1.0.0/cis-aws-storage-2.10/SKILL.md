@@ -3,7 +3,7 @@ name: cis-aws-storage-2.10
 description: "Ensure Resource Access via Tag-based Policies"
 category: cis-storage-services
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, storage, iam, tags, abac, tag-based-policy, ec2]
 cis_id: "2.10"
 cis_benchmark: "CIS AWS Storage Services Benchmark v1.0.0"

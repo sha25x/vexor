@@ -3,7 +3,7 @@ name: "IA-2(12)_acceptance-of-piv-credentials"
 description: "Accept and electronically verify Personal Identity Verification-compliant credentials."
 category: "authentication"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

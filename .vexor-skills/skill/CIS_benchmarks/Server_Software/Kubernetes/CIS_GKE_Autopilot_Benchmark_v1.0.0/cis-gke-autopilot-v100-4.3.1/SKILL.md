@@ -3,7 +3,7 @@ name: cis-gke-autopilot-v100-4.3.1
 description: "Ensure that all Namespaces have Network Policies defined (Automated)"
 category: cis-gke-autopilot
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gke-autopilot, kubernetes, gcp, network-policies, cni, network-segmentation]
 cis_id: "4.3.1"
 cis_benchmark: "CIS Google Kubernetes Engine (GKE) Autopilot Benchmark v1.0.0"

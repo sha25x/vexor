@@ -3,7 +3,7 @@ name: "CM-2(3)_retention-of-previous-configurations"
 description: "Retain [organization-defined] of previous versions of baseline configurations of the system to support rollback."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

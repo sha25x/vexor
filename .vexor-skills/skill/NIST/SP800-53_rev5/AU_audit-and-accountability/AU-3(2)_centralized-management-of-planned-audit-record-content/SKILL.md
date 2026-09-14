@@ -3,7 +3,7 @@ name: "AU-3(2)_centralized-management-of-planned-audit-record-content"
 description: "Centralized Management of Planned Audit Record Content"
 category: "information-gathering"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: cis-azure-foundations-9.3.1.3
 description: "Ensure 'Allow storage account key access' for Azure Storage Accounts is 'Disabled'"
 category: cis-azure-foundations
 version: "5.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, storage-accounts, shared-key, access-keys, entra-id, authorization]
 cis_id: "9.3.1.3"
 cis_benchmark: "CIS Microsoft Azure Foundations Benchmark v5.0.0"

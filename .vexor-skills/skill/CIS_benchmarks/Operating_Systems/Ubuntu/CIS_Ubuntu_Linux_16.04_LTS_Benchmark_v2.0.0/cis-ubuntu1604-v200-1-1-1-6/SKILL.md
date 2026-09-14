@@ -3,7 +3,7 @@ name: cis-ubuntu1604-v200-1-1-1-6
 description: "Ensure mounting of udf filesystems is disabled"
 category: cis-storage
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, ubuntu, linux, ubuntu-16.04, filesystem, udf, kernel-module]
 cis_id: "1.1.1.6"
 cis_benchmark: "CIS Ubuntu Linux 16.04 LTS Benchmark v2.0.0"

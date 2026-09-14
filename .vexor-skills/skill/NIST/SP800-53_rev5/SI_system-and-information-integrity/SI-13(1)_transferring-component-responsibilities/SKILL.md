@@ -3,7 +3,7 @@ name: "SI-13(1)_transferring-component-responsibilities"
 description: "Take system components out of service by transferring component responsibilities to substitute components no later than [organization-defined] of mean"
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

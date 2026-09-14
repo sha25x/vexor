@@ -3,7 +3,7 @@ name: cis-aws-euc-2.5
 description: "Ensure WorkSpaces traffic is controlled and routed through a NAT Gateway"
 category: cis-end-user-compute
 version: "1.2.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, end-user-compute, workspaces, nat-gateway, routing, network-traffic]
 cis_id: "2.5"
 cis_benchmark: "CIS AWS End User Compute Services Benchmark v1.2.0"

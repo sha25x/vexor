@@ -3,7 +3,7 @@ name: cis-azure-foundations-5.6
 description: "Ensure account 'Lockout threshold' is less than or equal to '10'"
 category: cis-azure-foundations
 version: "5.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, identity, account-lockout, brute-force, password-protection]
 cis_id: "5.6"
 cis_benchmark: "CIS Microsoft Azure Foundations Benchmark v5.0.0"

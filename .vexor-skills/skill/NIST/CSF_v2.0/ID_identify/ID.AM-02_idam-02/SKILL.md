@@ -3,7 +3,7 @@ name: "ID.AM-02_idam-02"
 description: "Inventories of software, services, and systems managed by the organization are maintained"
 category: "information-gathering"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

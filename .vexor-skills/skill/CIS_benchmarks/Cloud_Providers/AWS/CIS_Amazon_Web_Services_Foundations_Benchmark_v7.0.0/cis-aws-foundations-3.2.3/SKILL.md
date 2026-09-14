@@ -3,7 +3,7 @@ name: cis-aws-foundations-3.2.3
 description: "Ensure that RDS instances are not publicly accessible"
 category: cis-storage
 version: "7.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, storage, rds, public-access, network-security, vpc]
 cis_id: "3.2.3"
 cis_benchmark: "CIS AWS Foundations Benchmark v7.0.0"

@@ -3,7 +3,7 @@ name: "T1566.001_spearphishing-attachment"
 description: "Adversaries may send spearphishing emails with a malicious attachment in an attempt to gain access to victim systems."
 category: "input-validation"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

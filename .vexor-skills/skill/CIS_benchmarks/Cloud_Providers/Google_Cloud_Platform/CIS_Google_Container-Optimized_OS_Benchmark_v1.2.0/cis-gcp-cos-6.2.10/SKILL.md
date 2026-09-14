@@ -3,7 +3,7 @@ name: cis-gcp-cos-6.2.10
 description: "Ensure users' dot files are not group or world writable"
 category: cis-gcp-cos
 version: "1.2.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gcp, container-optimized-os, user-accounts, dot-files]
 cis_id: "6.2.10"
 cis_benchmark: "CIS Google Container-Optimized OS Benchmark v1.2.0"

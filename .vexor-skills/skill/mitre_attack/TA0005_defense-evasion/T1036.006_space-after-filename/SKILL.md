@@ -3,7 +3,7 @@ name: "T1036.006_space-after-filename"
 description: "Adversaries can hide a program's true filetype by changing the extension of a file."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

@@ -3,7 +3,7 @@ name: "T1574.007_path-interception-by-path-environment-variable"
 description: "Adversaries may execute their own malicious payloads by hijacking environment variables used to load libraries."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

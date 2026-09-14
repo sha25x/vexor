@@ -3,7 +3,7 @@ name: cis-gworkspace-3.1.3.4.2.3
 description: "Ensure warning prompt is shown for any click on links to untrusted domains"
 category: cis-gworkspace
 version: "1.3.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gcp, google-workspace, gmail, links, phishing, email-security]
 cis_id: "3.1.3.4.2.3"
 cis_benchmark: "CIS Google Workspace Foundations Benchmark v1.3.0"

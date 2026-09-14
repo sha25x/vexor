@@ -3,7 +3,7 @@ name: "PR.IR-04_prir-04"
 description: "Adequate resource capacity to ensure availability is maintained"
 category: "authorization"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

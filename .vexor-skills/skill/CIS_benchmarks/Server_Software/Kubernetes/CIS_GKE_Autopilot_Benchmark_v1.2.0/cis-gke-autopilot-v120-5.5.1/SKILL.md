@@ -3,7 +3,7 @@ name: cis-gke-autopilot-v120-5.5.1
 description: "Manage Kubernetes RBAC users with Google Groups for GKE (Manual)"
 category: cis-gke-autopilot
 version: "1.2.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gke-autopilot, kubernetes, gcp, authentication, authorization, google-groups]
 cis_id: "5.5.1"
 cis_benchmark: "CIS Google Kubernetes Engine (GKE) Autopilot Benchmark v1.2.0"

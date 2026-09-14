@@ -3,7 +3,7 @@ name: "AC-4(14)_security-or-privacy-policy-filter-constraints"
 description: "When transferring information between different security domains, implement [organization-defined] requiring fully enumerated formats that restrict da"
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: "SR-4(3)_validate-as-genuine-and-not-altered"
 description: "Employ the following controls to validate that the system or system component received is genuine and has not been altered: [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

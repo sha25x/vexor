@@ -3,7 +3,7 @@ name: "CM-3(4)_security-and-privacy-representatives"
 description: "Require [organization-defined] to be members of the [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

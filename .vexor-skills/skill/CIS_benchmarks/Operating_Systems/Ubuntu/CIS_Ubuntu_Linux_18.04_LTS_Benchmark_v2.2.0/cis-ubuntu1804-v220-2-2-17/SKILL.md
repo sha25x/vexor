@@ -3,7 +3,7 @@ name: cis-ubuntu1804-v220-2-2-17
 description: "Ensure rsync service is either not installed or is masked"
 category: cis-networking
 version: "2.2.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, ubuntu, linux, ubuntu-18.04, services, rsync]
 cis_id: "2.2.17"
 cis_benchmark: "CIS Ubuntu Linux 18.04 LTS Benchmark v2.2.0"

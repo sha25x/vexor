@@ -3,7 +3,7 @@ name: "T0845_program-upload"
 description: "Adversaries may attempt to upload a program from a PLC to gather information about an industrial process."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - ics

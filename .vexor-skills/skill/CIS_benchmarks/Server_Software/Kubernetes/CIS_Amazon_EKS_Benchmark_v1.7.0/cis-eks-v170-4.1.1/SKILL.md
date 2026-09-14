@@ -3,7 +3,7 @@ name: cis-eks-v170-4.1.1
 description: "Ensure that the cluster-admin role is only used where required (Automated)"
 category: cis-eks
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, eks, kubernetes, aws, rbac, service-accounts, cluster-admin, privilege-escalation]
 cis_id: "4.1.1"
 cis_benchmark: "CIS Amazon Elastic Kubernetes Service (EKS) Benchmark v1.7.0"

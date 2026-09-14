@@ -79,5 +79,5 @@ Example: `cis-bind-v100-1-1/SKILL.md` for control 1.1, `cis-bind-v100-10-4/SKILL
 
 ## Contact
 
-- ***REMOVED***: ***REMOVED***
+- Vexor: vexor.io
 - CIS Benchmarks: cisecurity.org

@@ -3,7 +3,7 @@ name: "ID.SC-02_idsc-02"
 description: "Suppliers and third party partners of information systems, components, and services are identified, prioritized, and assessed using a cyber supply cha"
 category: "information-gathering"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

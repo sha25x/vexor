@@ -3,7 +3,7 @@ name: cis-gke-autopilot-v120-4.6.3
 description: "Apply Security Context to Pods and Containers (Manual)"
 category: cis-gke-autopilot
 version: "1.2.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gke-autopilot, kubernetes, gcp, general-policies, security-context, pod-security, container-security]
 cis_id: "4.6.3"
 cis_benchmark: "CIS Google Kubernetes Engine (GKE) Autopilot Benchmark v1.2.0"

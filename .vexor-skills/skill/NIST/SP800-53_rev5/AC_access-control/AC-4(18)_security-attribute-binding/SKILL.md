@@ -3,7 +3,7 @@ name: "AC-4(18)_security-attribute-binding"
 description: "Security Attribute Binding"
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

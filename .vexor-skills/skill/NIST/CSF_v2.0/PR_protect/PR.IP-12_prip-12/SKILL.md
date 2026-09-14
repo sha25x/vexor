@@ -3,7 +3,7 @@ name: "PR.IP-12_prip-12"
 description: "A vulnerability management plan is developed and implemented"
 category: "authorization"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

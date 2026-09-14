@@ -3,7 +3,7 @@ name: cis-ubuntu1804-v220-2-1-3-1
 description: "Ensure systemd-timesyncd configured with authorized timeserver"
 category: cis-networking
 version: "2.2.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, ubuntu, linux, ubuntu-18.04, services, systemd-timesyncd]
 cis_id: "2.1.3.1"
 cis_benchmark: "CIS Ubuntu Linux 18.04 LTS Benchmark v2.2.0"

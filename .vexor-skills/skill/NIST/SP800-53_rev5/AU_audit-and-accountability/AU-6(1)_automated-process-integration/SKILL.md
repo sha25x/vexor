@@ -3,7 +3,7 @@ name: "AU-6(1)_automated-process-integration"
 description: "Integrate audit record review, analysis, and reporting processes using [organization-defined]."
 category: "information-gathering"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: "RC.RP-06_rcrp-06"
 description: "The end of incident recovery is declared based on criteria, and incident-related documentation is completed"
 category: "configuration"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

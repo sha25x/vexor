@@ -3,7 +3,7 @@ name: "PE-6(2)_automated-intrusion-recognition-and-responses"
 description: "Recognize [organization-defined] and initiate [organization-defined] using [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

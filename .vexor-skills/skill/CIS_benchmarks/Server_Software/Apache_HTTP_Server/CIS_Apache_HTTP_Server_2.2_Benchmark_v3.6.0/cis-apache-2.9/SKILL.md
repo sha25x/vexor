@@ -3,7 +3,7 @@ name: cis-apache-2.9
 description: "Ensure the Basic and Digest Authentication Modules are Disabled"
 category: cis-apache
 version: "3.6.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, apache, linux, modules, authentication, basic-auth, digest-auth]
 cis_id: "2.9"
 cis_benchmark: "CIS Apache HTTP Server 2.2 Benchmark v3.6.0"

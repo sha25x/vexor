@@ -3,7 +3,7 @@ name: "PW.1.2_pw12"
 description: "Track and maintain the software’s security requirements, risks, and design decisions."
 category: "input-validation"
 version: "1.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-218

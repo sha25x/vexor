@@ -3,7 +3,7 @@ name: "SA-12(2)_supplier-reviews"
 description: "Supplier Reviews"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: "T1616_call-control"
 description: "Adversaries may make, forward, or block phone calls without user authorization."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - mobile

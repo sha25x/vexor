@@ -3,7 +3,7 @@ name: "SA-11(4)_manual-code-reviews"
 description: "Require the developer of the system, system component, or system service to perform a manual code review of [organization-defined] using the following"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

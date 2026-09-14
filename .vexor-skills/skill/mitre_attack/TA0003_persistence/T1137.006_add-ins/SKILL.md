@@ -3,7 +3,7 @@ name: "T1137.006_add-ins"
 description: "Adversaries may abuse Microsoft Office add-ins to obtain persistence on a compromised system."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

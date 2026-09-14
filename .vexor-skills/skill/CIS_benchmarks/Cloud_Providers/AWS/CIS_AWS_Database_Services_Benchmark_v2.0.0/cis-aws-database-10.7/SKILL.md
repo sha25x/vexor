@@ -3,7 +3,7 @@ name: cis-aws-database-10.7
 description: "Ensure Regular Updates and Patches are Installed"
 category: cis-database
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, database, timestream, time-series, patching, vulnerability-management]
 cis_id: "10.7"
 cis_benchmark: "CIS AWS Database Services Benchmark v2.0.0"

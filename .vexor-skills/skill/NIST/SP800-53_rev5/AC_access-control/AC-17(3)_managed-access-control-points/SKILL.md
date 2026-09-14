@@ -3,7 +3,7 @@ name: "AC-17(3)_managed-access-control-points"
 description: "Route remote accesses through authorized and managed network access control points."
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

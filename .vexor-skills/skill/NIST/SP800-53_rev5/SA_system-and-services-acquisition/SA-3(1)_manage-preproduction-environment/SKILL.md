@@ -3,7 +3,7 @@ name: "SA-3(1)_manage-preproduction-environment"
 description: "Protect system preproduction environments commensurate with risk throughout the system development life cycle for the system, system component, or sys"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: cis-tomcat7-v100-10.1
 description: "Ensure Web content directory is on a separate partition from the Tomcat system files"
 category: cis-tomcat
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, tomcat, tomcat-7, partitioning]
 cis_id: "10.1"
 cis_benchmark: "CIS Apache Tomcat 7 Benchmark v1.0.0"

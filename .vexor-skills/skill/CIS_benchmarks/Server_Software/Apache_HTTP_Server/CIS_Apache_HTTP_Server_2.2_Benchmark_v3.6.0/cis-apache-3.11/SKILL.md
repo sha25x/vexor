@@ -3,7 +3,7 @@ name: cis-apache-3.11
 description: "Ensure Group Write Access for the Apache Directories and Files Is Properly Restricted"
 category: cis-apache
 version: "3.6.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, apache, linux, privileges, permissions, ownership]
 cis_id: "3.11"
 cis_benchmark: "CIS Apache HTTP Server 2.2 Benchmark v3.6.0"

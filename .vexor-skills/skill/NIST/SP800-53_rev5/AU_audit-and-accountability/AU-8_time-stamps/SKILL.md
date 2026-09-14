@@ -3,7 +3,7 @@ name: "AU-8_time-stamps"
 description: "Use internal system clocks to generate time stamps for audit records;"
 category: "information-gathering"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

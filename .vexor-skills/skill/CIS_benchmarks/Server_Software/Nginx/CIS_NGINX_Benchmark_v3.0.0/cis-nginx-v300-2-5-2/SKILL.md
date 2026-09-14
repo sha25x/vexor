@@ -3,7 +3,7 @@ name: cis-nginx-v300-2-5-2
 description: "Ensure default error and index.html pages do not reference NGINX (Manual)"
 category: cis-nginx
 version: "3.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, nginx, web-server, reverse-proxy, information-disclosure, basic-configuration]
 cis_id: "2.5.2"
 cis_benchmark: "CIS NGINX Benchmark v3.0.0"

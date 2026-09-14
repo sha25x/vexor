@@ -3,7 +3,7 @@ name: cis-apache-8.2
 description: "Ensure ServerSignature Is Not Enabled"
 category: cis-apache
 version: "3.6.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, apache, linux, information-leakage, server-signature, error-pages]
 cis_id: "8.2"
 cis_benchmark: "CIS Apache HTTP Server 2.2 Benchmark v3.6.0"

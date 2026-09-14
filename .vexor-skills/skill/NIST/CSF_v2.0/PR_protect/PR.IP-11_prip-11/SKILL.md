@@ -3,7 +3,7 @@ name: "PR.IP-11_prip-11"
 description: "Cybersecurity is included in human resources practices (e.g., deprovisioning, personnel screening)"
 category: "authorization"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

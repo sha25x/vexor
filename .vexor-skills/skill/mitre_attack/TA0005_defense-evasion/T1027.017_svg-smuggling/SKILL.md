@@ -3,7 +3,7 @@ name: "T1027.017_svg-smuggling"
 description: "Adversaries may smuggle data and files past content filters by hiding malicious payloads inside of seemingly benign SVG files."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

@@ -3,7 +3,7 @@ name: cis-ocp-v190-5.5.1
 description: "Configure Image Provenance using image controller configuration parameters (Manual)"
 category: cis-openshift
 version: "1.9.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, openshift, kubernetes, redhat, policies, admission-control]
 cis_id: "5.5.1"
 cis_benchmark: "CIS Red Hat OpenShift Container Platform Benchmark v1.9.0"

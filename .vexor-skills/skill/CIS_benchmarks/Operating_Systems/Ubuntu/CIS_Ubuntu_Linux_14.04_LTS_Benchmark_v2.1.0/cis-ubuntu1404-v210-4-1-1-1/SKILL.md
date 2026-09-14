@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 4.1.1.1 Ensure audit log storage size is configure
 description: "Configure the maximum size of the audit log file to prevent disk space exhaustion"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

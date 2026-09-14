@@ -3,7 +3,7 @@ name: "SI-14(3)_non-persistent-connectivity"
 description: "Establish connections to the system on demand and terminate connections after [organization-defined]."
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

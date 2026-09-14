@@ -3,7 +3,7 @@ name: cis-aws-compute-2.6
 description: "Ensure detailed monitoring is enabled for production EC2 Instances"
 category: cis-compute
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, compute, ec2, monitoring, cloudwatch, detailed-monitoring]
 cis_id: "2.6"
 cis_benchmark: "CIS AWS Compute Services Benchmark v1.1.0"

@@ -3,7 +3,7 @@ name: "SC-40(2)_reduce-detection-potential"
 description: "Implement cryptographic mechanisms to reduce the detection potential of wireless links to [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

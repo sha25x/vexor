@@ -3,7 +3,7 @@ name: cis-azure-storage-8.2
 description: "Ensure root squash for NFS file shares is configured"
 category: cis-azure-storage
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, storage, azure-files, nfs, soft-delete]
 cis_id: "8.2"
 cis_benchmark: "CIS Microsoft Azure Storage Services Benchmark v1.0.0"

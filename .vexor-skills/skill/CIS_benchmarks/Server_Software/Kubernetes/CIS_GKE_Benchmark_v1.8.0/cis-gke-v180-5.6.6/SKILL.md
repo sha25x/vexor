@@ -3,7 +3,7 @@ name: cis-gke-v180-5.6.6
 description: "Consider firewalling GKE worker nodes (Manual)"
 category: cis-gke
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags:
   [
     cis,

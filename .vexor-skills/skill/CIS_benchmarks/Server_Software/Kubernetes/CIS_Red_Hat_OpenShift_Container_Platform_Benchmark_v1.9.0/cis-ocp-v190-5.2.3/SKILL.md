@@ -3,7 +3,7 @@ name: cis-ocp-v190-5.2.3
 description: "Minimize the admission of containers wishing to share the host IPC namespace (Manual)"
 category: cis-openshift
 version: "1.9.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, openshift, kubernetes, redhat, policies, security-context-constraints]
 cis_id: "5.2.3"
 cis_benchmark: "CIS Red Hat OpenShift Container Platform Benchmark v1.9.0"

@@ -3,7 +3,7 @@ name: cis-azure-storage-18.3
 description: "Ensure Storage Explorer is using the latest version"
 category: cis-azure-storage
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, storage, storage-explorer]
 cis_id: "18.3"
 cis_benchmark: "CIS Microsoft Azure Storage Services Benchmark v1.0.0"

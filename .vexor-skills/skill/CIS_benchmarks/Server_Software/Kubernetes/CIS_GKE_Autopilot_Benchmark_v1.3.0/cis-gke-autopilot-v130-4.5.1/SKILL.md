@@ -3,7 +3,7 @@ name: cis-gke-autopilot-v130-4.5.1
 description: "Configure Image Provenance using ImagePolicyWebhook admission controller (Manual)"
 category: cis-gke-autopilot
 version: "1.3.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gke-autopilot, kubernetes, gcp, admission-control, webhooks, image-provenance, image-policy]
 cis_id: "4.5.1"
 cis_benchmark: "CIS Google Kubernetes Engine (GKE) Autopilot Benchmark v1.3.0"

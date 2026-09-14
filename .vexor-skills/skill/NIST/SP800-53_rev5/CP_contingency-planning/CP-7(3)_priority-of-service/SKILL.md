@@ -3,7 +3,7 @@ name: "CP-7(3)_priority-of-service"
 description: "Develop alternate processing site agreements that contain priority-of-service provisions in accordance with availability requirements (including recov"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

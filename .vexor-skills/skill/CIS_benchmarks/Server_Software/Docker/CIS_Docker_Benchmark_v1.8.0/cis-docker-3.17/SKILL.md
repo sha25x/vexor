@@ -3,7 +3,7 @@ name: cis-docker-3.17
 description: "Ensure that the daemon.json file ownership is set to root:root"
 category: cis-docker
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, docker, linux, containers, daemon-files, file-permissions, ownership]
 cis_id: "3.17"
 cis_benchmark: "CIS Docker Benchmark v1.8.0"

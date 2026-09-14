@@ -3,7 +3,7 @@ name: "SC-15(4)_explicitly-indicate-current-participants"
 description: "Provide an explicit indication of current participants in [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 1.7.1.4 Ensure permissions on /etc/motd are config
 description: "Verify that /etc/motd has correct ownership and permissions to prevent unauthorized modification"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

@@ -3,7 +3,7 @@ name: "PR.AA-04_praa-04"
 description: "Identity assertions are protected, conveyed, and verified"
 category: "authorization"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

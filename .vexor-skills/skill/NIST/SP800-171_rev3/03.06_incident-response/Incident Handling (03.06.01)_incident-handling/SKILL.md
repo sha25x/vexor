@@ -3,7 +3,7 @@ name: "Incident Handling (03.06.01)_incident-handling"
 description: "Incident Handling"
 category: "configuration"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

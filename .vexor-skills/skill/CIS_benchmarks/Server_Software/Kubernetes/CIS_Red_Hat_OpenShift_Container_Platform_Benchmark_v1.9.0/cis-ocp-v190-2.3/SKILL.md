@@ -3,7 +3,7 @@ name: cis-ocp-v190-2.3
 description: "Ensure that the --auto-tls argument is not set to true (Manual)"
 category: cis-openshift
 version: "1.9.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, openshift, kubernetes, redhat, etcd, auto-tls, certificates, tls]
 cis_id: "2.3"
 cis_benchmark: "CIS Red Hat OpenShift Container Platform Benchmark v1.9.0"

@@ -3,7 +3,7 @@ name: cis-ocp-v160-2.1
 description: "Ensure that the --cert-file and --key-file arguments are set as appropriate (Manual)"
 category: cis-openshift
 version: "1.6.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, openshift, kubernetes, redhat, etcd, tls, certificate, encryption]
 cis_id: "2.1"
 cis_benchmark: "CIS Red Hat OpenShift Container Platform Benchmark v1.6.0"

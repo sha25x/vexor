@@ -3,7 +3,7 @@ name: "T1036.007_double-file-extension"
 description: "Adversaries may abuse a double extension in the filename as a means of masquerading the true file type."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

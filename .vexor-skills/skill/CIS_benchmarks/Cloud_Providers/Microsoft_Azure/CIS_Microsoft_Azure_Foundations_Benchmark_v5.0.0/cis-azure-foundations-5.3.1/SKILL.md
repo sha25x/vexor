@@ -3,7 +3,7 @@ name: cis-azure-foundations-5.3.1
 description: "Ensure Azure admin accounts are not used for daily operations"
 category: cis-azure-foundations
 version: "5.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, identity, identity-reviews]
 cis_id: "5.3.1"
 cis_benchmark: "CIS Microsoft Azure Foundations Benchmark v5.0.0"

@@ -3,7 +3,7 @@ name: "T1129_shared-modules"
 description: "Adversaries may execute malicious payloads via loading shared modules."
 category: "input-validation"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

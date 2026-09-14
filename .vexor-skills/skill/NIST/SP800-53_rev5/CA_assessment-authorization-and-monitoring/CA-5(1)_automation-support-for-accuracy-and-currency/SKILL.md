@@ -3,7 +3,7 @@ name: "CA-5(1)_automation-support-for-accuracy-and-currency"
 description: "Ensure the accuracy, currency, and availability of the plan of action and milestones for the system using [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

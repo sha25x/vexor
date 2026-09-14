@@ -3,7 +3,7 @@ name: cis-azure-compute-4.1
 description: "Ensure SSL is configured for CycleCloud"
 category: cis-azure-compute
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, cyclecloud]
 cis_id: "4.1"
 cis_benchmark: "CIS Microsoft Azure Compute Services Benchmark v2.0.0"

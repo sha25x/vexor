@@ -3,7 +3,7 @@ name: "AC-18(4)_restrict-configurations-by-users"
 description: "Identify and explicitly authorize users allowed to independently configure wireless networking capabilities."
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

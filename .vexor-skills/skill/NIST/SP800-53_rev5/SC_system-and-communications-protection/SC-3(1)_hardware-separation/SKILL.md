@@ -3,7 +3,7 @@ name: "SC-3(1)_hardware-separation"
 description: "Employ hardware separation mechanisms to implement security function isolation."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

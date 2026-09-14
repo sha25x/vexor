@@ -3,7 +3,7 @@ name: cis-aws-compute-5.2
 description: "Change default Administrator login names and passwords for applications"
 category: cis-compute
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, compute, lightsail, passwords, default-credentials, authentication]
 cis_id: "5.2"
 cis_benchmark: "CIS AWS Compute Services Benchmark v1.1.0"

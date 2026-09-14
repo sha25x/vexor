@@ -3,7 +3,7 @@ name: cis-gke-v180-5.6.7
 description: "Ensure use of Google-managed SSL Certificates (Automated)"
 category: cis-gke
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags:
   [
     cis,

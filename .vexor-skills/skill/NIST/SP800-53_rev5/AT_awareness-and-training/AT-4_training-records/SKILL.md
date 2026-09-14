@@ -3,7 +3,7 @@ name: "AT-4_training-records"
 description: "Document and monitor information security and privacy training activities, including security and privacy awareness training and specific role-base..."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: cis-aks-v170-5.4.1
 description: "Restrict Access to the Control Plane Endpoint (Automated)"
 category: cis-aks
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aks, kubernetes, azure, networking, control-plane, api-server, private-endpoint, authorized-ip]
 cis_id: "5.4.1"
 cis_benchmark: "CIS Azure Kubernetes Service (AKS) Benchmark v1.7.0"

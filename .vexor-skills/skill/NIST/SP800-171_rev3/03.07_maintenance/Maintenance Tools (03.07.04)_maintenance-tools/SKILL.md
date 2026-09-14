@@ -3,7 +3,7 @@ name: "Maintenance Tools (03.07.04)_maintenance-tools"
 description: "Approve, control, and monitor the use of system maintenance tools."
 category: "configuration"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

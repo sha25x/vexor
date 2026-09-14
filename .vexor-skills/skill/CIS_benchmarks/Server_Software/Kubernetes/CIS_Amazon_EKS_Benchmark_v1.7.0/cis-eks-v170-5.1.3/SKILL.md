@@ -3,7 +3,7 @@ name: cis-eks-v170-5.1.3
 description: "Minimize cluster access to read-only for Amazon ECR (Manual)"
 category: cis-eks
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, eks, kubernetes, aws, ecr, iam, least-privilege, read-only]
 cis_id: "5.1.3"
 cis_benchmark: "CIS Amazon Elastic Kubernetes Service (EKS) Benchmark v1.7.0"

@@ -3,7 +3,7 @@ name: "IA-5(1)_password-based-authentication"
 description: "For password-based authentication: Maintain a list of commonly-used, expected, or compromised passwords and update the list [organization-defined] and"
 category: "authentication"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

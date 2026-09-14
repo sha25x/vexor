@@ -3,7 +3,7 @@ name: "SA-17(2)_security-relevant-components"
 description: "Require the developer of the system, system component, or system service to: Define security-relevant hardware, software, and firmware; and Provide a "
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

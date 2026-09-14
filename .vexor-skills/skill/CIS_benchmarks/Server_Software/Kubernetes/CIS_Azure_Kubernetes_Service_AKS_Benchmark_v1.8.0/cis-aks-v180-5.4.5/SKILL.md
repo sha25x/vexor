@@ -3,7 +3,7 @@ name: cis-aks-v180-5.4.5
 description: "Encrypt traffic to HTTPS load balancers with TLS certificates (Manual)"
 category: cis-aks
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aks, kubernetes, azure, networking, tls, https, encryption, load-balancer]
 cis_id: "5.4.5"
 cis_benchmark: "CIS Azure Kubernetes Service (AKS) Benchmark v1.8.0"

@@ -3,7 +3,7 @@ name: cis-aws-compute-5.1
 description: "Apply updates to any apps running in Lightsail"
 category: cis-compute
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, compute, lightsail, patching, updates, applications]
 cis_id: "5.1"
 cis_benchmark: "CIS AWS Compute Services Benchmark v1.1.0"

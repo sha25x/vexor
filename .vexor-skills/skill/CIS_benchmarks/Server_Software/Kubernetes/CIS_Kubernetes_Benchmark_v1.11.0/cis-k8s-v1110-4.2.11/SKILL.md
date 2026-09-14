@@ -3,7 +3,7 @@ name: cis-k8s-v1110-4.2.11
 description: "Verify that the RotateKubeletServerCertificate argument is set to true (Manual)"
 category: cis-k8s
 version: "1.11.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, worker-node, kubelet, rotate-kubelet-server-certificate, certificate-rotation]
 cis_id: "4.2.11"
 cis_benchmark: "CIS Kubernetes Benchmark v1.11.0"

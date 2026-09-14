@@ -3,7 +3,7 @@ name: "SR-2_supply-chain-risk-management-plan"
 description: "Develop a plan for managing supply chain risks associated with the research and development, design, manufacturing, acquisition, delivery, integrat..."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

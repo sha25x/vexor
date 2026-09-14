@@ -3,7 +3,7 @@ name: "SI-4(12)_automated-organization-generated-alerts"
 description: "Alert [organization-defined] using [organization-defined] when the following indications of inappropriate or unusual activities with security or priva"
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

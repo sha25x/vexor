@@ -3,7 +3,7 @@ name: cis-k8s-v1110-2.3
 description: "Ensure that the --client-cert-auth argument is set to true (Automated)"
 category: cis-k8s
 version: "1.11.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, etcd, client-auth, tls]
 cis_id: "2.3"
 cis_benchmark: "CIS Kubernetes Benchmark v1.11.0"

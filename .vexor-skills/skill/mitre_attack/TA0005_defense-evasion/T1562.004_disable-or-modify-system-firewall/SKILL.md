@@ -3,7 +3,7 @@ name: "T1562.004_disable-or-modify-system-firewall"
 description: "Adversaries may disable or modify system firewalls in order to bypass controls limiting network usage."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

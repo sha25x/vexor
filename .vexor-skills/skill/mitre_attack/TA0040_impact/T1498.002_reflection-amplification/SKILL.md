@@ -3,7 +3,7 @@ name: "T1498.002_reflection-amplification"
 description: "Adversaries may attempt to cause a denial of service (DoS) by reflecting a high-volume of network traffic to a target."
 category: "business-logic"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

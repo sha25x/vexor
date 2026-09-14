@@ -3,7 +3,7 @@ name: "AU-4(1)_transfer-to-alternate-storage"
 description: "Transfer audit logs [organization-defined] to a different system, system component, or media other than the system or system component conducting the "
 category: "information-gathering"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

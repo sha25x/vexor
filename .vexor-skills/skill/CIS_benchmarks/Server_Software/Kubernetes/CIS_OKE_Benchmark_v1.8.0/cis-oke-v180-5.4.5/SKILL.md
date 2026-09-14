@@ -3,7 +3,7 @@ name: cis-oke-v180-5.4.5
 description: "Encrypt traffic to HTTPS load balancers with TLS certificates (Manual)"
 category: cis-oke
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags:
   [cis, oke, kubernetes, oci, managed-services, cluster-networking, tls, https, load-balancer, encryption-in-transit]
 cis_id: "5.4.5"

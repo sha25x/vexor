@@ -3,7 +3,7 @@ name: "T1027.013_encryptedencoded-file"
 description: "Adversaries may encrypt or encode files to obfuscate strings, bytes, and other specific patterns to impede detection."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

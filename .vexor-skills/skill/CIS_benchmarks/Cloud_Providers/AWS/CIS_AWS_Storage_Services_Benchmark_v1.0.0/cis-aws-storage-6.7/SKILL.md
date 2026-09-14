@@ -3,7 +3,7 @@ name: cis-aws-storage-6.7
 description: "Ensure proper configuration of the Launch Settings"
 category: cis-storage-services
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, storage, edr, launch-settings, ec2, configuration, startup]
 cis_id: "6.7"
 cis_benchmark: "CIS AWS Storage Services Benchmark v1.0.0"

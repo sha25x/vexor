@@ -3,7 +3,7 @@ name: cis-gke-v170-5.1.3
 description: "Minimize cluster access to read-only for Container Image repositories (Manual)"
 category: cis-gke
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags:
   [
     cis,

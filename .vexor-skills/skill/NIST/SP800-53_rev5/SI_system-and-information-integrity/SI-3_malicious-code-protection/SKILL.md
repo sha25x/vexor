@@ -3,7 +3,7 @@ name: "SI-3_malicious-code-protection"
 description: "Implement [organization-defined] malicious code protection mechanisms at system entry and exit points to detect and eradicate malicious code;"
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

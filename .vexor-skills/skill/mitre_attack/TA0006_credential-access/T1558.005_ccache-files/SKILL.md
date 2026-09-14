@@ -3,7 +3,7 @@ name: "T1558.005_ccache-files"
 description: "Adversaries may attempt to steal Kerberos tickets stored in credential cache files (or ccache)."
 category: "authentication"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

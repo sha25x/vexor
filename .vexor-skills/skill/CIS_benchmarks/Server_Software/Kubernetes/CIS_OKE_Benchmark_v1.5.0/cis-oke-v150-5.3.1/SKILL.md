@@ -3,7 +3,7 @@ name: cis-oke-v150-5.3.1
 description: "Ensure Kubernetes Secrets are encrypted (Manual)"
 category: cis-oke
 version: "1.5.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, oke, kubernetes, oci, managed-services, kms, encryption]
 cis_id: "5.3.1"
 cis_benchmark: "CIS Oracle Cloud Infrastructure Container Engine for Kubernetes (OKE) Benchmark v1.5.0"

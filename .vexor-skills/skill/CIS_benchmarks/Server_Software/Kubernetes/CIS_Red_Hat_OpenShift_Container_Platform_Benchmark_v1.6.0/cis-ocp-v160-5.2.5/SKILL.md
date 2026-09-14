@@ -3,7 +3,7 @@ name: cis-ocp-v160-5.2.5
 description: "Minimize the admission of containers with allowPrivilegeEscalation (Manual)"
 category: cis-openshift
 version: "1.6.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, openshift, kubernetes, redhat, policies, security-context-constraints]
 cis_id: "5.2.5"
 cis_benchmark: "CIS Red Hat OpenShift Container Platform Benchmark v1.6.0"

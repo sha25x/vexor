@@ -3,7 +3,7 @@ name: "T1633.001_system-checks"
 description: "Adversaries may employ various system checks to detect and avoid virtualization and analysis environments."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - mobile

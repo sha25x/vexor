@@ -3,7 +3,7 @@ name: "IR-9(2)_training"
 description: "Provide information spillage response training [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

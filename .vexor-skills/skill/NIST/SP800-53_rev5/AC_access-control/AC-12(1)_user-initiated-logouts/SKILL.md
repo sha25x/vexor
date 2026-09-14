@@ -3,7 +3,7 @@ name: "AC-12(1)_user-initiated-logouts"
 description: "Provide a logout capability for user-initiated communications sessions whenever authentication is used to gain access to [organization-defined]."
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

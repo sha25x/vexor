@@ -3,7 +3,7 @@ name: "CM-5(2)_review-system-changes"
 description: "Review System Changes"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

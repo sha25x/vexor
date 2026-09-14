@@ -3,7 +3,7 @@ name: cis-tomcat8-v100-6.5
 description: "Ensure 'sslProtocol' is Configured Correctly for Secure Connectors"
 category: cis-tomcat
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, tomcat, linux, java, connector, ssl, tls]
 cis_id: "6.5"
 cis_benchmark: "CIS Apache Tomcat 8 Benchmark v1.0.0"

@@ -3,7 +3,7 @@ name: cis-gke-v180-4.3.2
 description: "Ensure that all Namespaces have Network Policies defined (Automated)"
 category: cis-gke
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gke, kubernetes, gcp, network-policies, cni]
 cis_id: "4.3.2"
 cis_benchmark: "CIS Google Kubernetes Engine (GKE) Benchmark v1.8.0"

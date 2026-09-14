@@ -3,7 +3,7 @@ name: "T0813_denial-of-control"
 description: "Adversaries may cause a denial of control to temporarily prevent operators and engineers from interacting with process controls."
 category: "business-logic"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - ics

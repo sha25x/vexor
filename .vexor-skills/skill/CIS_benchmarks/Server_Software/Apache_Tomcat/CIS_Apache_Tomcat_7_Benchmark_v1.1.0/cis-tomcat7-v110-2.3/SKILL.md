@@ -3,7 +3,7 @@ name: cis-tomcat7-v110-2.3
 description: "Alter the Advertised server.built Date"
 category: cis-tomcat
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, tomcat, tomcat-7, information-disclosure, fingerprinting, obscurity]
 cis_id: "2.3"
 cis_benchmark: "CIS Apache Tomcat 7 Benchmark v1.1.0"

@@ -3,7 +3,7 @@ name: "Alternate Work Site (03.10.06)_alternate-work-site"
 description: "Determine alternate work sites allowed for use by employees."
 category: "configuration"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

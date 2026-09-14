@@ -3,7 +3,7 @@ name: "T1213.002_sharepoint"
 description: "Adversaries may leverage the SharePoint repository as a source to mine valuable information."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

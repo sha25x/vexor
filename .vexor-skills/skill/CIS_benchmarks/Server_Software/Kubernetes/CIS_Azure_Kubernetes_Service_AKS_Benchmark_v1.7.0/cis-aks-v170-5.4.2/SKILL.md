@@ -3,7 +3,7 @@ name: cis-aks-v170-5.4.2
 description: "Ensure clusters are created with Private Endpoint Enabled and Public Access Disabled (Automated)"
 category: cis-aks
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aks, kubernetes, azure, networking, private-endpoint, private-cluster, api-server]
 cis_id: "5.4.2"
 cis_benchmark: "CIS Azure Kubernetes Service (AKS) Benchmark v1.7.0"

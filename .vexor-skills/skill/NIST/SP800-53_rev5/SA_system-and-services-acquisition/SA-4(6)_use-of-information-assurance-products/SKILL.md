@@ -3,7 +3,7 @@ name: "SA-4(6)_use-of-information-assurance-products"
 description: "Employ only government off-the-shelf or commercial off-the-shelf information assurance and information assurance-enabled information technology pro..."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

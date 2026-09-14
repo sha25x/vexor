@@ -3,7 +3,7 @@ name: cis-docker-5.32
 description: "Ensure that the Docker socket is not mounted inside any containers"
 category: cis-docker
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, docker, linux, containers, runtime]
 cis_id: "5.32"
 cis_benchmark: "CIS Docker Benchmark v1.8.0"

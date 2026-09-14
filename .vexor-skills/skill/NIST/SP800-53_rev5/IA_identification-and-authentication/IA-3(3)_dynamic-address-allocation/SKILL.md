@@ -3,7 +3,7 @@ name: "IA-3(3)_dynamic-address-allocation"
 description: "Where addresses are allocated dynamically, standardize dynamic address allocation lease information and the lease duration assigned to devices in a..."
 category: "authentication"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

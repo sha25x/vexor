@@ -3,7 +3,7 @@ name: cis-gke-v170-4.5.1
 description: "Configure Image Provenance using ImagePolicyWebhook admission controller (Manual)"
 category: cis-gke
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gke, kubernetes, gcp, admission-control, webhooks, image-provenance]
 cis_id: "4.5.1"
 cis_benchmark: "CIS Google Kubernetes Engine (GKE) Benchmark v1.7.0"

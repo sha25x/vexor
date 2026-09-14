@@ -3,7 +3,7 @@ name: "AC-17(7)_additional-protection-for-security-function-access"
 description: "Additional Protection for Security Function Access"
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

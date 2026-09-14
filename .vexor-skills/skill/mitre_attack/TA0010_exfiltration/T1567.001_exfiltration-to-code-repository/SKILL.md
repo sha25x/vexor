@@ -3,7 +3,7 @@ name: "T1567.001_exfiltration-to-code-repository"
 description: "Adversaries may exfiltrate data to a code repository rather than over their primary command and control channel."
 category: "client-side"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

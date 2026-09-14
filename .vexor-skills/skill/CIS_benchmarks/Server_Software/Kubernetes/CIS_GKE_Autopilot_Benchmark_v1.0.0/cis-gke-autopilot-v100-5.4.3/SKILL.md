@@ -3,7 +3,7 @@ name: cis-gke-autopilot-v100-5.4.3
 description: "Ensure clusters are created with Private Endpoint Enabled and Public Access Disabled (Automated)"
 category: cis-gke-autopilot
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gke-autopilot, kubernetes, gcp, networking, private-cluster, vpc, flow-logs, firewall]
 cis_id: "5.4.3"
 cis_benchmark: "CIS Google Kubernetes Engine (GKE) Autopilot Benchmark v1.0.0"

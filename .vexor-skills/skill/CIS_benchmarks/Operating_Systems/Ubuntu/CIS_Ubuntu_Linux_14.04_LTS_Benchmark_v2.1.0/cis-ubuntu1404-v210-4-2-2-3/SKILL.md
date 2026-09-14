@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 4.2.2.3 Ensure syslog-ng default file permissions 
 description: "Configure syslog-ng to create log files with restrictive permissions (0640)"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

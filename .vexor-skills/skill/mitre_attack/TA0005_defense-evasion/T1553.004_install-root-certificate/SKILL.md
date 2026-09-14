@@ -3,7 +3,7 @@ name: "T1553.004_install-root-certificate"
 description: "Adversaries may install a root certificate on a compromised system to avoid warnings when connecting to adversary controlled web servers."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

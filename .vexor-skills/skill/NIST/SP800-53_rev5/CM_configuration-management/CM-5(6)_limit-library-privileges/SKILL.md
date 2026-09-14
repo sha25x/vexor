@@ -3,7 +3,7 @@ name: "CM-5(6)_limit-library-privileges"
 description: "Limit privileges to change software resident within software libraries."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

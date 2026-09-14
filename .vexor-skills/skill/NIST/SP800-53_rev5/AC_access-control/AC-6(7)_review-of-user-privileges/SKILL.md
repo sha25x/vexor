@@ -3,7 +3,7 @@ name: "AC-6(7)_review-of-user-privileges"
 description: "Review [organization-defined] the privileges assigned to [organization-defined] to validate the need for such privileges;"
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: cis-gke-v170-4.1.1
 description: "Ensure that the cluster-admin role is only used where required (Automated)"
 category: cis-gke
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gke, kubernetes, gcp, rbac, service-accounts, cluster-roles, secrets, wildcards]
 cis_id: "4.1.1"
 cis_benchmark: "CIS Google Kubernetes Engine (GKE) Benchmark v1.7.0"

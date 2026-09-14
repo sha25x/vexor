@@ -3,7 +3,7 @@ name: cis-nginx-v300-4-1-1
 description: "Ensure HTTP is redirected to HTTPS (Manual)"
 category: cis-nginx
 version: "3.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, nginx, web-server, reverse-proxy, tls-ssl, encryption]
 cis_id: "4.1.1"
 cis_benchmark: "CIS NGINX Benchmark v3.0.0"

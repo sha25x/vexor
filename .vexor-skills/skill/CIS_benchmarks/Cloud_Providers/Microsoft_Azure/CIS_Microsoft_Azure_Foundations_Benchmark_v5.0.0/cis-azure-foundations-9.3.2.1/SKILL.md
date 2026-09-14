@@ -3,7 +3,7 @@ name: cis-azure-foundations-9.3.2.1
 description: "Ensure Private Endpoints are used to access Storage Accounts"
 category: cis-azure-foundations
 version: "5.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, storage-accounts, private-endpoints, networking, private-link]
 cis_id: "9.3.2.1"
 cis_benchmark: "CIS Microsoft Azure Foundations Benchmark v5.0.0"

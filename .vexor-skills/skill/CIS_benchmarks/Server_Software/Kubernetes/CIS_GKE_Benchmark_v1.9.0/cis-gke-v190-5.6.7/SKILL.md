@@ -3,7 +3,7 @@ name: cis-gke-v190-5.6.7
 description: "Ensure use of Google-managed SSL Certificates (Automated)"
 category: cis-gke
 version: "1.9.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gke, kubernetes, gcp, networking, ssl-certificates, tls, ingress, load-balancer]
 cis_id: "5.6.7"
 cis_benchmark: "CIS Google Kubernetes Engine (GKE) Benchmark v1.9.0"

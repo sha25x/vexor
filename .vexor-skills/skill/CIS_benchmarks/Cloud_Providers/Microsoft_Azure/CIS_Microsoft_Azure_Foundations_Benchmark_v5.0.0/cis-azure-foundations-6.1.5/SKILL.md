@@ -3,7 +3,7 @@ name: cis-azure-foundations-6.1.5
 description: "Ensure that SKU Basic/Consumption is not used on artifacts that need to be monitored"
 category: cis-azure-foundations
 version: "5.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, logging, monitoring, sku, production-workloads]
 cis_id: "6.1.5"
 cis_benchmark: "CIS Microsoft Azure Foundations Benchmark v5.0.0"

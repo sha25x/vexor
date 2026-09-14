@@ -3,7 +3,7 @@ name: "T1547.010_port-monitors"
 description: "Adversaries may use port monitors to run an adversary supplied DLL during system boot for persistence or privilege escalation."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

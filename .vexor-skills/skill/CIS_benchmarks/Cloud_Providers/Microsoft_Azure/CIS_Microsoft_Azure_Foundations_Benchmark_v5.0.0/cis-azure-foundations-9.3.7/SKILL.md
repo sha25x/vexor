@@ -3,7 +3,7 @@ name: cis-azure-foundations-9.3.7
 description: "Ensure 'Cross Tenant Replication' is not enabled"
 category: cis-azure-foundations
 version: "5.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, storage-accounts, cross-tenant-replication, data-protection, data-governance]
 cis_id: "9.3.7"
 cis_benchmark: "CIS Microsoft Azure Foundations Benchmark v5.0.0"

@@ -3,7 +3,7 @@ name: "SI-7(5)_automated-response-to-integrity-violations"
 description: "Automatically [organization-defined] when integrity violations are discovered."
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

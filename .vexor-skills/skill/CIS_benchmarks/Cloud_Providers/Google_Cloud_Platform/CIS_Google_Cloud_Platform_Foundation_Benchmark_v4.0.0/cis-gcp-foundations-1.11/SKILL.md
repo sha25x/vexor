@@ -3,7 +3,7 @@ name: cis-gcp-foundations-1.11
 description: "Ensure That Separation of Duties Is Enforced While Assigning KMS Related Roles to Users"
 category: cis-gcp-foundations
 version: "4.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gcp, iam, kms, encryption]
 cis_id: "1.11"
 cis_benchmark: "CIS Google Cloud Platform Foundation Benchmark v4.0.0"

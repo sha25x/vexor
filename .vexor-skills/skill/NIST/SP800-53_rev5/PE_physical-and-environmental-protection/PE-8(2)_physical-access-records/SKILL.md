@@ -3,7 +3,7 @@ name: "PE-8(2)_physical-access-records"
 description: "Physical Access Records"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

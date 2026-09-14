@@ -3,7 +3,7 @@ name: "PR.AC-05_prac-05"
 description: "Network integrity is protected (e.g., network segregation, network segmentation)"
 category: "authorization"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

@@ -3,7 +3,7 @@ name: "T1087.002_domain-account"
 description: "Adversaries may attempt to get a listing of domain accounts."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

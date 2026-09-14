@@ -3,7 +3,7 @@ name: "Unsuccessful Logon Attempts (03.01.08)_unsuccessful-logon-attempts"
 description: "Enforce a limit of [organization-defined] consecutive invalid logon attempts by a user during a [organization-defined]."
 category: "authorization"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

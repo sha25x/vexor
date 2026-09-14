@@ -3,7 +3,7 @@ name: cis-oke-v180-5.1.3
 description: "Minimize cluster access to read-only (Manual)"
 category: cis-oke
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags:
   [
     cis,

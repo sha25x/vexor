@@ -30,7 +30,7 @@ from typing import Optional, List, Dict, Any, Union
 
 # ***REMOVED*** imports
 try:
-    from ***REMOVED*** import get_collection, PalaceRef
+    from ***REMOVED*** import get_collection
     from ***REMOVED*** import add_drawer
     from ***REMOVED*** import search_memories
     ***REMOVED*** = True

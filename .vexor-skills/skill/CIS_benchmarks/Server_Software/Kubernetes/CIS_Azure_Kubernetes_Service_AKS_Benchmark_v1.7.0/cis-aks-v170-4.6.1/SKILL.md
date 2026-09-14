@@ -3,7 +3,7 @@ name: cis-aks-v170-4.6.1
 description: "Create administrative boundaries between resources using namespaces (Manual)"
 category: cis-aks
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aks, kubernetes, azure, general-policies, namespaces, resource-isolation, administrative-boundaries]
 cis_id: "4.6.1"
 cis_benchmark: "CIS Azure Kubernetes Service (AKS) Benchmark v1.7.0"

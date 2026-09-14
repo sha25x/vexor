@@ -3,7 +3,7 @@ name: cis-docker-5.11
 description: "Ensure that the memory usage for containers is limited"
 category: cis-docker
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, docker, linux, containers, runtime, resources, memory, security]
 cis_id: "5.11"
 cis_benchmark: "CIS Docker Benchmark v1.8.0"

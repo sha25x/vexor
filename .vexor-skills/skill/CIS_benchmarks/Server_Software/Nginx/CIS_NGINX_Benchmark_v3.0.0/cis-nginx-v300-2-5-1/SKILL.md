@@ -3,7 +3,7 @@ name: cis-nginx-v300-2-5-1
 description: "Ensure server_tokens directive is set to off (Manual)"
 category: cis-nginx
 version: "3.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, nginx, web-server, reverse-proxy, information-disclosure, basic-configuration]
 cis_id: "2.5.1"
 cis_benchmark: "CIS NGINX Benchmark v3.0.0"

@@ -3,7 +3,7 @@ name: "PR.AA-02_praa-02"
 description: "Identities are proofed and bound to credentials based on the context of interactions"
 category: "authorization"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

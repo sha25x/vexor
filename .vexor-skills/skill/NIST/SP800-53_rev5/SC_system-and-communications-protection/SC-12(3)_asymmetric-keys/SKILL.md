@@ -3,7 +3,7 @@ name: "SC-12(3)_asymmetric-keys"
 description: "Produce, control, and distribute asymmetric cryptographic keys using [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

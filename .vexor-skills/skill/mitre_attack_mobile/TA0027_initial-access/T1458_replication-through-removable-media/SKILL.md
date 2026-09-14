@@ -3,7 +3,7 @@ name: "T1458_replication-through-removable-media"
 description: "Adversaries may move onto devices by exploiting or copying malware to devices connected via USB."
 category: "input-validation"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - mobile

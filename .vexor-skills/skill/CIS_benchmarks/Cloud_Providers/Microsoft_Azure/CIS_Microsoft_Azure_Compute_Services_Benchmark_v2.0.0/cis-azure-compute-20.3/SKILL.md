@@ -3,7 +3,7 @@ name: cis-azure-compute-20.3
 description: "Ensure that 'Unattached disks' are encrypted with 'Customer Managed Key' (CMK)"
 category: cis-azure-compute
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, virtual-machines, vm, disks, encryption]
 cis_id: "20.3"
 cis_benchmark: "CIS Microsoft Azure Compute Services Benchmark v2.0.0"

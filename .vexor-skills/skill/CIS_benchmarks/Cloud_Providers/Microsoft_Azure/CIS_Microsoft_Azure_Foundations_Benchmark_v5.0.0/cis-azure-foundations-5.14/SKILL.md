@@ -3,7 +3,7 @@ name: cis-azure-foundations-5.14
 description: "Ensure 'Users can register applications' is set to 'No'"
 category: cis-azure-foundations
 version: "5.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, identity, application-registration, access-control, least-privilege]
 cis_id: "5.14"
 cis_benchmark: "CIS Microsoft Azure Foundations Benchmark v5.0.0"

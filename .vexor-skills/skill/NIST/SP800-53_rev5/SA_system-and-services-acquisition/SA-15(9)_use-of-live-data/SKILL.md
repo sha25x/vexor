@@ -3,7 +3,7 @@ name: "SA-15(9)_use-of-live-data"
 description: "Use of Live Data"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

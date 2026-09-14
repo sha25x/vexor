@@ -3,7 +3,7 @@ name: cis-aks-v170-5.5.2
 description: "Use Azure RBAC for Kubernetes Authorization (Manual)"
 category: cis-aks
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aks, kubernetes, azure, authentication, azure-rbac, authorization, identity]
 cis_id: "5.5.2"
 cis_benchmark: "CIS Azure Kubernetes Service (AKS) Benchmark v1.7.0"

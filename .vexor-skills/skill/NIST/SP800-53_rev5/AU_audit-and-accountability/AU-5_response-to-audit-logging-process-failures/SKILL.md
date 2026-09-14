@@ -3,7 +3,7 @@ name: "AU-5_response-to-audit-logging-process-failures"
 description: "Alert [organization-defined] within [organization-defined] in the event of an audit logging process failure;"
 category: "information-gathering"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

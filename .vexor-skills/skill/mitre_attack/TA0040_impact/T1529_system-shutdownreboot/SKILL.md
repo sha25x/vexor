@@ -3,7 +3,7 @@ name: "T1529_system-shutdownreboot"
 description: "Adversaries may shutdown/reboot systems to interrupt access to, or aid in the destruction of, those systems."
 category: "business-logic"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

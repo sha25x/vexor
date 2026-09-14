@@ -3,7 +3,7 @@ name: "AC-7(3)_biometric-attempt-limiting"
 description: "Limit the number of unsuccessful biometric logon attempts to [organization-defined]."
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

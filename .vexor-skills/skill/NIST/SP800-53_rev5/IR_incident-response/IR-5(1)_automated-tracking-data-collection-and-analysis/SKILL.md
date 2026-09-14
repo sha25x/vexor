@@ -3,7 +3,7 @@ name: "IR-5(1)_automated-tracking-data-collection-and-analysis"
 description: "Track incidents and collect and analyze incident information using [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: cis-gcp-foundations-6.2.5
 description: "Ensure That the 'Log_min_messages' Flag for a Cloud SQL PostgreSQL Instance Is Set at Minimum to 'Warning'"
 category: cis-gcp-foundations
 version: "4.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gcp, cloud-sql, postgresql]
 cis_id: "6.2.5"
 cis_benchmark: "CIS Google Cloud Platform Foundation Benchmark v4.0.0"

@@ -3,7 +3,7 @@ name: cis-ubuntu1804-v220-1-5-1
 description: "Ensure ptrace_scope is restricted"
 category: cis-storage
 version: "2.2.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, ubuntu, linux, ubuntu-18.04, ptrace, process-hardening, kernel]
 cis_id: "1.5.1"
 cis_benchmark: "CIS Ubuntu Linux 18.04 LTS Benchmark v2.2.0"

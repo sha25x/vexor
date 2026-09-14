@@ -3,7 +3,7 @@ name: "T1547.005_security-support-provider"
 description: "Adversaries may abuse security support providers (SSPs) to execute DLLs when the system boots."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

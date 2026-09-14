@@ -3,7 +3,7 @@ name: "PE-20_asset-monitoring-and-tracking"
 description: "Employ [organization-defined] to track and monitor the location and movement of [organization-defined] within [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

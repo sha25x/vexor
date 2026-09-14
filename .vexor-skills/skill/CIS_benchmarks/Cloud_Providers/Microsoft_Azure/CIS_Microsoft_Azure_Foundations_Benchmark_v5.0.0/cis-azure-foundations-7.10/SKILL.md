@@ -3,7 +3,7 @@ name: cis-azure-foundations-7.10
 description: "Ensure Azure Web Application Firewall (WAF) is enabled on Azure Application Gateway"
 category: cis-azure-foundations
 version: "5.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, networking, waf, application-gateway]
 cis_id: "7.10"
 cis_benchmark: "CIS Microsoft Azure Foundations Benchmark v5.0.0"

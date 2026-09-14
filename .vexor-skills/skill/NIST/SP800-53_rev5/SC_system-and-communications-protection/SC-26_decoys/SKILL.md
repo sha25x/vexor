@@ -3,7 +3,7 @@ name: "SC-26_decoys"
 description: "Include components within organizational systems specifically designed to be the target of malicious attacks for detecting, deflecting, and analyzing "
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

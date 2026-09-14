@@ -3,7 +3,7 @@ name: "SI-4(24)_indicators-of-compromise"
 description: "Discover, collect, and distribute to [organization-defined] , indicators of compromise provided by [organization-defined]."
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

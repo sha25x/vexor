@@ -3,7 +3,7 @@ name: "PR.PT-01_prpt-01"
 description: "Audit/log records are determined, documented, implemented, and reviewed in accordance with policy"
 category: "authorization"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

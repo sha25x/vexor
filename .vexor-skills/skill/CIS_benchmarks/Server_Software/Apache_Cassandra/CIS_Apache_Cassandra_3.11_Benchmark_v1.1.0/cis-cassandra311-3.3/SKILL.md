@@ -3,7 +3,7 @@ name: cis-cassandra311-3.3
 description: "Ensure there are no unnecessary roles or excessive privileges"
 category: cis-cassandra
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, cassandra, access-control, roles, privileges]
 cis_id: "3.3"
 cis_benchmark: "CIS Apache Cassandra 3.11 Benchmark v1.1.0"

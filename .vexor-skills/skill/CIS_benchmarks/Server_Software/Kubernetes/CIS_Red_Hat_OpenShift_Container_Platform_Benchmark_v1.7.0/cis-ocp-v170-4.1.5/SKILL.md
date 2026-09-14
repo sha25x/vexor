@@ -3,7 +3,7 @@ name: cis-ocp-v170-4.1.5
 description: "Ensure that the --kubeconfig kubelet.conf file permissions are set to 644 or more restrictive (Automated)"
 category: cis-openshift
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, openshift, kubernetes, redhat, worker-node, config-files]
 cis_id: "4.1.5"
 cis_benchmark: "CIS Red Hat OpenShift Container Platform Benchmark v1.7.0"

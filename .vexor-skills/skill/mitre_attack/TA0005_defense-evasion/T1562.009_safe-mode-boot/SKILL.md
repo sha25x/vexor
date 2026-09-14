@@ -3,7 +3,7 @@ name: "T1562.009_safe-mode-boot"
 description: "Adversaries may abuse Windows safe mode to disable endpoint defenses."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

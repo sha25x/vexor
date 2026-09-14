@@ -3,7 +3,7 @@ name: cis-gworkspace-3.1.2.2.3
 description: "Ensure Add-Ons is disabled"
 category: cis-gworkspace
 version: "1.3.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gcp, google-workspace, drive, docs, add-ons]
 cis_id: "3.1.2.2.3"
 cis_benchmark: "CIS Google Workspace Foundations Benchmark v1.3.0"

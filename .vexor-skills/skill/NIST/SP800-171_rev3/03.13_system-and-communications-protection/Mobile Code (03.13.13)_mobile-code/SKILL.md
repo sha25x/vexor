@@ -3,7 +3,7 @@ name: "Mobile Code (03.13.13)_mobile-code"
 description: "Define acceptable mobile code and mobile code technologies."
 category: "configuration"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

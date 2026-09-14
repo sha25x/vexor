@@ -3,7 +3,7 @@ name: "CM-12(1)_automated-tools-to-support-information-location"
 description: "Use automated tools to identify [organization-defined] on [organization-defined] to ensure controls are in place to protect organizational information"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

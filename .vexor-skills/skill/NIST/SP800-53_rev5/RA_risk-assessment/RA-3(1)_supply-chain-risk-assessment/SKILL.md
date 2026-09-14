@@ -3,7 +3,7 @@ name: "RA-3(1)_supply-chain-risk-assessment"
 description: "Assess supply chain risks associated with [organization-defined] ;"
 category: "information-gathering"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

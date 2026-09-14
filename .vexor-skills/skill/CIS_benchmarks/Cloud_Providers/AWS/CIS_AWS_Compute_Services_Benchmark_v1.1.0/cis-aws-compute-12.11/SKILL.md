@@ -3,7 +3,7 @@ name: cis-aws-compute-12.11
 description: "Ensure that the runtime environment versions used for your Lambda functions do not have end of support dates"
 category: cis-compute
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, compute, lambda, serverless, runtime, eol, patching, deprecation]
 cis_id: "12.11"
 cis_benchmark: "CIS AWS Compute Services Benchmark v1.1.0"

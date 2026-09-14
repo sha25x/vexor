@@ -3,7 +3,7 @@ name: "SR-3(1)_diverse-supply-base"
 description: "Employ a diverse set of sources for the following system components and services: [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

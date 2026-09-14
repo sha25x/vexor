@@ -3,7 +3,7 @@ name: "T1072_software-deployment-tools"
 description: "Adversaries may gain access to and use centralized software suites installed within an enterprise to execute commands and move laterally through the network."
 category: "input-validation"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

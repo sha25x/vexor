@@ -3,7 +3,7 @@ name: "SI-19(1)_collection"
 description: "De-identify the dataset upon collection by not collecting personally identifiable information."
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

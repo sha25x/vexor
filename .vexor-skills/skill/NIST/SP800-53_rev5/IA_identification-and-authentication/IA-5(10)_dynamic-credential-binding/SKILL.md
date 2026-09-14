@@ -3,7 +3,7 @@ name: "IA-5(10)_dynamic-credential-binding"
 description: "Bind identities and authenticators dynamically using the following rules: [organization-defined]."
 category: "authentication"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

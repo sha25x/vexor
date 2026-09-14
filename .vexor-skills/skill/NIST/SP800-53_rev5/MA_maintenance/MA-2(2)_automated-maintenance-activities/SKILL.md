@@ -3,7 +3,7 @@ name: "MA-2(2)_automated-maintenance-activities"
 description: "Schedule, conduct, and document maintenance, repair, and replacement actions for the system using [organization-defined] ;"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

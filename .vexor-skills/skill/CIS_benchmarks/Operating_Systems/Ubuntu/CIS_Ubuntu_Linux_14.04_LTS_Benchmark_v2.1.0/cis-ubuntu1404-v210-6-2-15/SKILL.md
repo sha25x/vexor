@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 6.2.15 Ensure all groups in /etc/passwd exist in /
 description: "Verify all groups referenced in /etc/passwd exist in /etc/group"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

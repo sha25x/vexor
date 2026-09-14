@@ -3,7 +3,7 @@ name: "T1546.006_lcloaddylib-addition"
 description: "Adversaries may establish persistence by executing malicious content triggered by the execution of tainted binaries."
 category: "authorization"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

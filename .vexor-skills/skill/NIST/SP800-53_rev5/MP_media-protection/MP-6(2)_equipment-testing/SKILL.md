@@ -3,7 +3,7 @@ name: "MP-6(2)_equipment-testing"
 description: "Test sanitization equipment and procedures [organization-defined] to ensure that the intended sanitization is being achieved."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

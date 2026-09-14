@@ -3,7 +3,7 @@ name: cis-gke-v170-5.1.4
 description: "Ensure only trusted container images are used (Manual)"
 category: cis-gke
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags:
   [
     cis,

@@ -3,7 +3,7 @@ name: "Event Logging (03.03.01)_event-logging"
 description: "Specify the following event types selected for logging within the system: [organization-defined]."
 category: "information-gathering"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

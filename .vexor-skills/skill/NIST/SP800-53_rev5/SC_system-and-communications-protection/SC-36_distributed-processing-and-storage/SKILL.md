@@ -3,7 +3,7 @@ name: "SC-36_distributed-processing-and-storage"
 description: "Distribute the following processing and storage components across multiple [organization-defined]: [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

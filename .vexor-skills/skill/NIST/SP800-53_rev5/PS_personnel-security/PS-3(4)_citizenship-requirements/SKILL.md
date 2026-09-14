@@ -3,7 +3,7 @@ name: "PS-3(4)_citizenship-requirements"
 description: "Verify that individuals accessing a system processing, storing, or transmitting [organization-defined] meet [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

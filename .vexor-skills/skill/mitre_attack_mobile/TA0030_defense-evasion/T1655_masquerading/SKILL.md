@@ -3,7 +3,7 @@ name: "T1655_masquerading"
 description: "Adversaries may attempt to manipulate features of their artifacts to make them appear legitimate or benign to users and/or security tools."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - mobile

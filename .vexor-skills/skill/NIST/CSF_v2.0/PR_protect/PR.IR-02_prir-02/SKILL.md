@@ -3,7 +3,7 @@ name: "PR.IR-02_prir-02"
 description: "The organization's technology assets are protected from environmental threats"
 category: "authorization"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

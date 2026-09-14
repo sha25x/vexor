@@ -3,7 +3,7 @@ name: "T1596_search-open-technical-databases"
 description: "Adversaries may search freely available technical databases for information about victims that can be used during targeting."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

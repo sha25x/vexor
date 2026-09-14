@@ -3,7 +3,7 @@ name: "SA-10(3)_hardware-integrity-verification"
 description: "Require the developer of the system, system component, or system service to enable integrity verification of hardware components."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

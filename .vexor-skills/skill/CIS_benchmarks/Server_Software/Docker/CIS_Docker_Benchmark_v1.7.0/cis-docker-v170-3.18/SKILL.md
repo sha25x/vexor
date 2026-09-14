@@ -3,7 +3,7 @@ name: cis-docker-v170-3.18
 description: "Ensure that daemon.json file permissions are set to 644 or more restrictive"
 category: cis-docker
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, docker, daemon, files, permissions, configuration]
 cis_id: "3.18"
 cis_benchmark: "CIS Docker Benchmark v1.7.0"

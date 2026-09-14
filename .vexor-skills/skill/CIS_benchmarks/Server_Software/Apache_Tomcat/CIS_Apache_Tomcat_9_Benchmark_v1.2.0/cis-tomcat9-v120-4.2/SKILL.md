@@ -3,7 +3,7 @@ name: cis-tomcat9-v120-4.2
 description: "Restrict access to $CATALINA_BASE (Automated)"
 category: cis-tomcat
 version: "1.2.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, tomcat, linux, java, configuration, file-permissions]
 cis_id: "4.2"
 cis_benchmark: "CIS Apache Tomcat 9 Benchmark v1.2.0"

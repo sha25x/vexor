@@ -3,7 +3,7 @@ name: "SA-5(1)_functional-properties-of-security-controls"
 description: "Functional Properties of Security Controls"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

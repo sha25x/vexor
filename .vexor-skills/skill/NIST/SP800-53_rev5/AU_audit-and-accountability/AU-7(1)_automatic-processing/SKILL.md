@@ -3,7 +3,7 @@ name: "AU-7(1)_automatic-processing"
 description: "Provide and implement the capability to process, sort, and search audit records for events of interest based on the following content: [organization-d"
 category: "information-gathering"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: "T1577_compromise-application-executable"
 description: "Adversaries may modify applications installed on a device to establish persistent access to a victim."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - mobile

@@ -3,7 +3,7 @@ name: cis-azure-foundations-5.15
 description: "Ensure 'Guest users access restrictions' is set to 'Guest user access is restricted to properties and memberships of their own directory objects'"
 category: cis-azure-foundations
 version: "5.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, identity, guest-access, external-identities, least-privilege]
 cis_id: "5.15"
 cis_benchmark: "CIS Microsoft Azure Foundations Benchmark v5.0.0"

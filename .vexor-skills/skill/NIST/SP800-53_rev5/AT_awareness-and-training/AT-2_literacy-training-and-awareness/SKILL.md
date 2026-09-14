@@ -3,7 +3,7 @@ name: "AT-2_literacy-training-and-awareness"
 description: "Provide security and privacy literacy training to system users (including managers, senior executives, and contractors): As part of initial training f"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

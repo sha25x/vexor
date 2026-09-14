@@ -3,7 +3,7 @@ name: "MP-5_media-transport"
 description: "Protect and control [organization-defined] during transport outside of controlled areas using [organization-defined];"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: "PR.PS-01_prps-01"
 description: "Configuration management practices are established and applied"
 category: "authorization"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

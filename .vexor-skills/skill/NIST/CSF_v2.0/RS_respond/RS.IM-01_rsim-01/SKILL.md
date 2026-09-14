@@ -3,7 +3,7 @@ name: "RS.IM-01_rsim-01"
 description: "Response plans incorporate lessons learned"
 category: "configuration"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

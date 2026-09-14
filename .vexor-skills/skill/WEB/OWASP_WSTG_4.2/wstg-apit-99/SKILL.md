@@ -4,7 +4,7 @@ description: "Testing GraphQL"
 category: api-testing
 owasp_id: WSTG-APIT-99
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [api, rest, graphql, soap, wstg, apit]
 tech_stack: []
 cwe_ids: []

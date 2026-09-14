@@ -3,7 +3,7 @@ name: "SA-10_developer-configuration-management"
 description: "Require the developer of the system, system component, or system service to: Perform configuration management during system, component, or service [or"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

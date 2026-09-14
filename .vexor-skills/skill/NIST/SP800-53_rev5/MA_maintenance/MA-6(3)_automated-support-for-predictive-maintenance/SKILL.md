@@ -3,7 +3,7 @@ name: "MA-6(3)_automated-support-for-predictive-maintenance"
 description: "Transfer predictive maintenance data to a maintenance management system using [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

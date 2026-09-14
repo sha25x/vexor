@@ -3,7 +3,7 @@ name: "T1560.003_archive-via-custom-method"
 description: "An adversary may compress or encrypt data that is collected prior to exfiltration using a custom method."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

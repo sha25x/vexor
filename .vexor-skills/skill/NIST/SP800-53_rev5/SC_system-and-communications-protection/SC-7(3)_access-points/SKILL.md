@@ -3,7 +3,7 @@ name: "SC-7(3)_access-points"
 description: "Limit the number of external network connections to the system."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

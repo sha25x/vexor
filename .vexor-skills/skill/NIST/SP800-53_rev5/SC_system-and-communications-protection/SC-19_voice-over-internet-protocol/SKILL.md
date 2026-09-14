@@ -3,7 +3,7 @@ name: "SC-19_voice-over-internet-protocol"
 description: "Technology-specific;"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

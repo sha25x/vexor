@@ -3,7 +3,7 @@ name: cis-azure-foundations-6.1.4
 description: "Ensure that Azure Monitor Resource Logging is Enabled for All Services that Support it"
 category: cis-azure-foundations
 version: "5.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, logging, monitoring, resource-logging, diagnostic-settings]
 cis_id: "6.1.4"
 cis_benchmark: "CIS Microsoft Azure Foundations Benchmark v5.0.0"

@@ -3,7 +3,7 @@ name: "PL-6_security-related-activity-planning"
 description: "Security-related Activity Planning"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

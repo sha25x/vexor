@@ -3,7 +3,7 @@ name: cis-aws-foundations-6.8
 description: "Ensure VPC Endpoints are used for access to AWS Services"
 category: cis-networking
 version: "7.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, networking, vpc, vpc-endpoints, privatelink, s3, dynamodb]
 cis_id: "6.8"
 cis_benchmark: "CIS AWS Foundations Benchmark v7.0.0"

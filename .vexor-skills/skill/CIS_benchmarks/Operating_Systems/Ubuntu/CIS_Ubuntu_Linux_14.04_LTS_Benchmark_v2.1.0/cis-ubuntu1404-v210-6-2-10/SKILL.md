@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 6.2.10 Ensure users' dot files are not group or wo
 description: "Verify user dot files do not have group or world write permissions"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

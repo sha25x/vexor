@@ -3,7 +3,7 @@ name: cis-gke-v190-5.5.4
 description: "When creating New Clusters - Automate GKE version management using Release Channels (Automated)"
 category: cis-gke
 version: "1.9.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gke, kubernetes, gcp, node-config, release-channels, version-management, patching]
 cis_id: "5.5.4"
 cis_benchmark: "CIS Google Kubernetes Engine (GKE) Benchmark v1.9.0"

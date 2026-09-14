@@ -3,7 +3,7 @@ name: cis-apache-5.2
 description: "Ensure Options for the Web Root Directory Are Restricted"
 category: cis-apache
 version: "3.6.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, apache, linux, features, content, options]
 cis_id: "5.2"
 cis_benchmark: "CIS Apache HTTP Server 2.2 Benchmark v3.6.0"

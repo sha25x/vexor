@@ -3,7 +3,7 @@ name: cis-azure-storage-5.2.4
 description: "Ensure 'Use infrastructure encryption for this vault' is enabled on Recovery Services vaults"
 category: cis-azure-storage
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, storage, recovery-services, backup, encryption, infrastructure-encryption, double-encryption, cmk]
 cis_id: "5.2.4"
 cis_benchmark: "CIS Microsoft Azure Storage Services Benchmark v1.0.0"

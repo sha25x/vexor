@@ -3,7 +3,7 @@ name: "Roles, Responsibilities, and Authorities (GV.RR)_roles-responsibilities-a
 description: "Cybersecurity roles, responsibilities, and authorities to foster accountability, performance assessment, and continuous improvement are established an"
 category: "configuration"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

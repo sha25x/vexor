@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 5.4.4 Ensure default user umask is 027 or more res
 description: "Verify default umask is set to 027 or more restrictive in shell configuration files"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

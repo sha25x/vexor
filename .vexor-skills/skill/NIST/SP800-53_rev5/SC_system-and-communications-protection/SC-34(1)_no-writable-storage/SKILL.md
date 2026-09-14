@@ -3,7 +3,7 @@ name: "SC-34(1)_no-writable-storage"
 description: "Employ [organization-defined] with no writeable storage that is persistent across component restart or power on/off."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

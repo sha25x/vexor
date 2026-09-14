@@ -3,7 +3,7 @@ name: "AC-3(2)_dual-authorization"
 description: "Enforce dual authorization for [organization-defined]."
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

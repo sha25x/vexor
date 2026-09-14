@@ -3,7 +3,7 @@ name: "CM-11(1)_alerts-for-unauthorized-installations"
 description: "Alerts for Unauthorized Installations"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

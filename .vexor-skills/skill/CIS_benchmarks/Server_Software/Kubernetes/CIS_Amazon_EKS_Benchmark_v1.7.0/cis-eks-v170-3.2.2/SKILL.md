@@ -3,7 +3,7 @@ name: cis-eks-v170-3.2.2
 description: "Ensure that the --authorization-mode argument is not set to AlwaysAllow (Automated)"
 category: cis-eks
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, eks, kubernetes, aws, worker-node, kubelet, authorization, webhook]
 cis_id: "3.2.2"
 cis_benchmark: "CIS Amazon Elastic Kubernetes Service (EKS) Benchmark v1.7.0"

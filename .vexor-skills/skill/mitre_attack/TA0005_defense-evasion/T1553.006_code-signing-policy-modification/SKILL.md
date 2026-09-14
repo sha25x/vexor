@@ -3,7 +3,7 @@ name: "T1553.006_code-signing-policy-modification"
 description: "Adversaries may modify code signing policies to enable execution of unsigned or self-signed code."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

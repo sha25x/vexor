@@ -3,7 +3,7 @@ name: cis-tomcat8-v110-11.1
 description: "Limit HTTP Request Methods (Scored)"
 category: cis-tomcat
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, tomcat, tomcat-8, hardening, http-methods, security]
 cis_id: "11.1"
 cis_benchmark: "CIS Apache Tomcat 8 Benchmark v1.1.0"

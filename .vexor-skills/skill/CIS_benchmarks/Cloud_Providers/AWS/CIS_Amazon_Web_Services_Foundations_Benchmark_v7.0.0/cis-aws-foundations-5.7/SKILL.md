@@ -3,7 +3,7 @@ name: cis-aws-foundations-5.7
 description: "Ensure disabling or scheduled deletion of customer created CMKs is monitored"
 category: cis-monitoring
 version: "7.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, monitoring, cloudwatch, cloudtrail, metric-filters, alarms, kms, cmk, encryption]
 cis_id: "5.7"
 cis_benchmark: "CIS AWS Foundations Benchmark v7.0.0"

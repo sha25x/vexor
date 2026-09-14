@@ -3,7 +3,7 @@ name: "SC-27_platform-independent-applications"
 description: "Include within organizational systems the following platform independent applications: [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

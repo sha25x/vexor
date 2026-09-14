@@ -3,7 +3,7 @@ name: "SA-4(3)_development-methods-techniques-and-practices"
 description: "Require the developer of the system, system component, or system service to demonstrate the use of a system development life cycle process that includ"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: "SC-48(1)_dynamic-relocation-of-sensors-or-monitoring-capabilities"
 description: "Dynamically relocate [organization-defined] to [organization-defined] under the following conditions or circumstances: [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

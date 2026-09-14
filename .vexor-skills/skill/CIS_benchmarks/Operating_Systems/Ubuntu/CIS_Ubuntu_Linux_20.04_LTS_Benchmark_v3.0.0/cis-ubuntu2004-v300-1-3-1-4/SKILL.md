@@ -3,7 +3,7 @@ name: cis-ubuntu2004-v300-1-3-1-4
 description: "Ensure all AppArmor Profiles are enforcing"
 category: cis-iam
 version: "3.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, ubuntu, linux, ubuntu-20.04, apparmor, profiles, enforce]
 cis_id: "1.3.1.4"
 cis_benchmark: "CIS Ubuntu Linux 20.04 LTS Benchmark v3.0.0"

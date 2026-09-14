@@ -3,7 +3,7 @@ name: "T1069_permission-groups-discovery"
 description: "Adversaries may attempt to discover group and permission settings."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

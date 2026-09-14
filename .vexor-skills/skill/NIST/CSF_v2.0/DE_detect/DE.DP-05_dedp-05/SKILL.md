@@ -3,7 +3,7 @@ name: "DE.DP-05_dedp-05"
 description: "Detection processes are continuously improved"
 category: "information-gathering"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

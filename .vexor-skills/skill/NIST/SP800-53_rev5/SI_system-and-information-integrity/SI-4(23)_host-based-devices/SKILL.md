@@ -3,7 +3,7 @@ name: "SI-4(23)_host-based-devices"
 description: "Implement the following host-based monitoring mechanisms at [organization-defined]: [organization-defined]."
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

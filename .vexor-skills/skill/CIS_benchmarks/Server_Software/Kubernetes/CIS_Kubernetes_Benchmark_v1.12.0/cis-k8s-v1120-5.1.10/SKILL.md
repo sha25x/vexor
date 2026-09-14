@@ -3,7 +3,7 @@ name: cis-k8s-v1120-5.1.10
 description: "Minimize access to the proxy sub-resource of nodes (Manual)"
 category: cis-k8s
 version: "1.12.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, policies, rbac, service-accounts]
 cis_id: "5.1.10"
 cis_benchmark: "CIS Kubernetes Benchmark v1.12.0"

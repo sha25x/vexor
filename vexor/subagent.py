@@ -4,10 +4,9 @@ Vexor Sub-Agent System
 
 Spawns parallel autonomous agents for independent tasks.
 Each sub-agent has its own LLM loop, tools, and memory scope.
-Features live streaming output like ***REMOVED***
+Features live streaming output like Vexor.
 """
 
-import os
 import sys
 import json
 import asyncio
@@ -92,6 +91,7 @@ class SubAgent:
     - Reports results back to orchestrator
     - Saves findings to shared session memory
     - STREAMS live output to terminal
+    - Syncs state with ContextManager periodically
     """
     
     # Color assignments for different agents
@@ -104,13 +104,15 @@ class SubAgent:
         llm,
         tool_registry,
         session,
-        on_progress: Optional[Callable] = None
+        on_progress: Optional[Callable] = None,
+        context_manager=None
     ):
         self.task = task
         self.llm = llm
         self.tool_registry = tool_registry
         self.session = session
         self.on_progress = on_progress
+        self.context_manager = context_manager
         
         self.status = SubAgentStatus.PENDING
         self.findings: List[Dict] = []
@@ -131,6 +133,36 @@ class SubAgent:
             cprint((self.color, prefix), " ", (style, message))
         else:
             cprint((self.color, prefix), " ", message)
+    
+    def _refresh_known_state(self):
+        """Refresh knowledge of what master/other agents have discovered.
+        
+        ponytail: sub-agents drift without this. They re-test endpoints
+        already confirmed as vulns or re-discover what's already known.
+        """
+        if not self.context_manager:
+            return
+        try:
+            known = self.context_manager.get_known_state_summary()
+            self._known_endpoints = known.get("endpoints", set())
+            self._known_vulns = known.get("vulns", set())
+            self._known_failed = known.get("failed", set())
+        except Exception as e:
+            log.debug(f"State refresh failed: {e}")
+    
+    def _update_shared_state(self):
+        """Push local discoveries to shared context.
+        
+        ponytail: findings stay local until sync. This pushes them
+        so master and other sub-agents see what we found.
+        """
+        if not self.context_manager:
+            return
+        try:
+            for finding in self.findings:
+                self.context_manager.add_vuln(finding, source=self.task.name)
+        except Exception as e:
+            log.debug(f"State push failed: {e}")
     
     def _build_system_prompt(self) -> str:
         """Build focused system prompt for this sub-agent's task."""
@@ -173,6 +205,10 @@ You have {self.task.max_iterations} iterations maximum. Work efficiently.
         start_time = datetime.now()
         self.status = SubAgentStatus.RUNNING
         
+        # Register with context manager
+        if self.context_manager:
+            self.context_manager.register_subagent(self.task.id, self.task.name)
+        
         self._log("STARTED", "bold")
         self._log(f"Objective: {self.task.objective[:60]}...")
         
@@ -199,6 +235,9 @@ START IMMEDIATELY. Use tools to accomplish your objective.
         iteration = 0
         last_text = ""
         
+        # Initial state sync
+        self._refresh_known_state()
+        
         try:
             while iteration < self.task.max_iterations and not self._cancelled:
                 iteration += 1
@@ -213,6 +252,12 @@ START IMMEDIATELY. Use tools to accomplish your objective.
                         self._log("BUDGET EXHAUSTED — stopping subagent", "yellow")
                         self.status = SubAgentStatus.COMPLETED
                         break
+                
+                # ponytail: periodic state refresh every 3 iterations
+                # keeps sub-agent aware of master's progress, prevents drift
+                if iteration % 3 == 0:
+                    self._refresh_known_state()
+                    self._update_shared_state()
                 
                 self._log(f"Iteration {iteration}/{self.task.max_iterations}", "dim")
                 
@@ -310,6 +355,16 @@ START IMMEDIATELY. Use tools to accomplish your objective.
             # Task completed
             duration = (datetime.now() - start_time).total_seconds()
             
+            # Final state sync
+            self._update_shared_state()
+            
+            # Unregister from context manager
+            if self.context_manager:
+                self.context_manager.complete_subagent(
+                    self.task.id, 
+                    "cancelled" if self._cancelled else "completed"
+                )
+            
             if self._cancelled:
                 self.status = SubAgentStatus.CANCELLED
                 self._log("CANCELLED", "yellow")
@@ -387,10 +442,10 @@ START IMMEDIATELY. Use tools to accomplish your objective.
                             self._log(f"  ... ({len(output.split(chr(10)))} lines total)", "dim")
                 
                 # Track findings from vulnerability reports
-                if tool_name == "report_vulnerability" and isinstance(result, dict):
-                    if result.get("status") == "accepted":
+                if tool_name in ("report_vulnerability", "log_candidate_finding") and isinstance(result, dict):
+                    if result.get("logged") or result.get("status") == "accepted":
                         self.findings.append(result)
-                        self._log(f"🚨 VULN FOUND: {result.get('title', 'Unknown')}", "red")
+                        self._log(f"🚨 FINDING: {result.get('title', 'Unknown')}", "red")
                 
                 # Save to memory
                 if self.session and tool_name == "bash":
@@ -517,11 +572,13 @@ class SubAgentOrchestrator:
     runs them all in parallel, and aggregates results.
     """
     
-    def __init__(self, llm, tool_registry, session, on_update: Optional[Callable] = None):
+    def __init__(self, llm, tool_registry, session, on_update: Optional[Callable] = None,
+                 context_manager=None):
         self.llm = llm
         self.tool_registry = tool_registry
         self.session = session
         self.on_update = on_update
+        self.context_manager = context_manager
         
         self._agents: Dict[str, SubAgent] = {}
         self._results: Dict[str, SubAgentResult] = {}
@@ -640,7 +697,8 @@ class SubAgentOrchestrator:
                     llm=self.llm,
                     tool_registry=self.tool_registry,
                     session=self.session,
-                    on_progress=self._on_agent_progress
+                    on_progress=self._on_agent_progress,
+                    context_manager=self.context_manager
                 )
                 self._agents[task.id] = agent
                 

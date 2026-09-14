@@ -3,7 +3,7 @@ name: "T1204.001_malicious-link"
 description: "An adversary may rely upon a user clicking a malicious link in order to gain execution."
 category: "input-validation"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

@@ -3,7 +3,7 @@ name: cis-aws-foundations-2.3
 description: "Ensure security contact information is registered"
 category: cis-iam
 version: "7.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, iam, account, security-contact, alternate-contact]
 cis_id: "2.3"
 cis_benchmark: "CIS AWS Foundations Benchmark v7.0.0"

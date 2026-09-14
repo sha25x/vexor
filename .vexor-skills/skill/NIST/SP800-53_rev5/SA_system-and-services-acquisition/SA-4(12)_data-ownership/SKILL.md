@@ -3,7 +3,7 @@ name: "SA-4(12)_data-ownership"
 description: "Include organizational data ownership requirements in the acquisition contract;"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

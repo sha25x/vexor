@@ -3,7 +3,7 @@ name: cis-docker-5.22
 description: "Ensure the default seccomp profile is not Disabled"
 category: cis-docker
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, docker, linux, containers, runtime, seccomp]
 cis_id: "5.22"
 cis_benchmark: "CIS Docker Benchmark v1.8.0"

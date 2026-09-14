@@ -3,7 +3,7 @@ name: "AU-6(4)_central-review-and-analysis"
 description: "Provide and implement the capability to centrally review and analyze audit records from multiple components within the system."
 category: "information-gathering"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

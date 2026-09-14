@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 5.1.2 Ensure permissions on /etc/crontab are confi
 description: "Verify /etc/crontab ownership and permissions are restricted to root with no group/other access"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

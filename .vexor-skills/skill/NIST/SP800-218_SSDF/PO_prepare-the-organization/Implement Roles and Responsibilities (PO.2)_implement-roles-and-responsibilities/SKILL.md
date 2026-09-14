@@ -3,7 +3,7 @@ name: "Implement Roles and Responsibilities (PO.2)_implement-roles-and-responsib
 description: "Ensure that everyone inside and outside of the organization involved in the SDLC is prepared to perform their SDLC-related roles and responsibilities "
 category: "configuration"
 version: "1.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-218

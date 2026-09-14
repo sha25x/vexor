@@ -3,7 +3,7 @@ name: "RA-5(2)_update-vulnerabilities-to-be-scanned"
 description: "Update the system vulnerabilities to be scanned [organization-defined]."
 category: "information-gathering"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

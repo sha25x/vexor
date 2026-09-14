@@ -3,7 +3,7 @@ name: "CM-11(3)_automated-enforcement-and-monitoring"
 description: "Enforce and monitor compliance with software installation policies using [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: "SI-4(11)_analyze-communications-traffic-anomalies"
 description: "Analyze outbound communications traffic at the external interfaces to the system and selected [organization-defined] to discover anomalies."
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

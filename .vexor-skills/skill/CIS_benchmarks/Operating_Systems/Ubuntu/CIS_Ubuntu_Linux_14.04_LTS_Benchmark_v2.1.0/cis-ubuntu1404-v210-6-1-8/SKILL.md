@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 6.1.8 Ensure permissions on /etc/group- are config
 description: "Verify /etc/group- has correct ownership (root:root) and permissions (644 or more restrictive)"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

@@ -3,7 +3,7 @@ name: cis-k8s-v1110-1.2.19
 description: "Ensure that the --audit-log-maxsize argument is set to 100 or as appropriate (Automated)"
 category: cis-k8s
 version: "1.11.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, control-plane, api-server, audit-log, audit-log-maxsize, log-rotation]
 cis_id: "1.2.19"
 cis_benchmark: "CIS Kubernetes Benchmark v1.11.0"

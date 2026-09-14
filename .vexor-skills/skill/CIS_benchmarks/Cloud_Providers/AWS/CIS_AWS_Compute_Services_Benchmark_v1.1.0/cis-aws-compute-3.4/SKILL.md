@@ -3,7 +3,7 @@ name: cis-aws-compute-3.4
 description: "Ensure Amazon ECS task definitions do not have 'privileged' set to 'true'"
 category: cis-compute
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, compute, ecs, containers, task-definitions, privileged, isolation]
 cis_id: "3.4"
 cis_benchmark: "CIS AWS Compute Services Benchmark v1.1.0"

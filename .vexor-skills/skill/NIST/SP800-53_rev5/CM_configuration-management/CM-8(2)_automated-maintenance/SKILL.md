@@ -3,7 +3,7 @@ name: "CM-8(2)_automated-maintenance"
 description: "Maintain the currency, completeness, accuracy, and availability of the inventory of system components using [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

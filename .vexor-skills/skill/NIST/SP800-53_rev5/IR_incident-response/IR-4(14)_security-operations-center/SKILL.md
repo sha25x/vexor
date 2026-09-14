@@ -3,7 +3,7 @@ name: "IR-4(14)_security-operations-center"
 description: "Establish and maintain a security operations center."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

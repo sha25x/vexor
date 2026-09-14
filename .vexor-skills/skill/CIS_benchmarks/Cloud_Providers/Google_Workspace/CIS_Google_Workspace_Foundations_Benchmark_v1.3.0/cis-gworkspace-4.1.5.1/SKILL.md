@@ -3,7 +3,7 @@ name: cis-gworkspace-4.1.5.1
 description: "Ensure password policy is configured for enhanced security"
 category: cis-gworkspace
 version: "1.3.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gcp, google-workspace, security, password-policy, authentication]
 cis_id: "4.1.5.1"
 cis_benchmark: "CIS Google Workspace Foundations Benchmark v1.3.0"

@@ -3,7 +3,7 @@ name: "AC-2(2)_automated-temporary-and-emergency-account-management"
 description: "Automatically [organization-defined] temporary and emergency accounts after [organization-defined]."
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

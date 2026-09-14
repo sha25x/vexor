@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 6.1.2 Ensure permissions on /etc/passwd are config
 description: "Verify /etc/passwd has correct ownership (root:root) and permissions (644)"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

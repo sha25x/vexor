@@ -3,7 +3,7 @@ name: "GV.SC-02_gvsc-02"
 description: "Cybersecurity roles and responsibilities for suppliers, customers, and partners are established, communicated, and coordinated internally and external"
 category: "configuration"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

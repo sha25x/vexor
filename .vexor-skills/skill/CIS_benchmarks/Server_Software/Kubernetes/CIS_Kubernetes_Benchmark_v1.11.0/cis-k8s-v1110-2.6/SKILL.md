@@ -3,7 +3,7 @@ name: cis-k8s-v1110-2.6
 description: "Ensure that the --peer-client-cert-auth argument is set to true (Automated)"
 category: cis-k8s
 version: "1.11.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, etcd, peer-auth, tls]
 cis_id: "2.6"
 cis_benchmark: "CIS Kubernetes Benchmark v1.11.0"

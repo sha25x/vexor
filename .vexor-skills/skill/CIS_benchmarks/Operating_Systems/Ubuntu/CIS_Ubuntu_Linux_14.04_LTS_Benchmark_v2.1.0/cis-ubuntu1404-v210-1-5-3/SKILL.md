@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 1.5.3 Ensure address space layout randomization (A
 description: "Verify that ASLR is enabled to randomize process memory layout and mitigate exploits"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

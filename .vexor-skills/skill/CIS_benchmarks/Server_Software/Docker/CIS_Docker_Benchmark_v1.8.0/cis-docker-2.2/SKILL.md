@@ -3,7 +3,7 @@ name: cis-docker-2.2
 description: "Ensure network traffic is restricted between containers on the default bridge"
 category: cis-docker
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, docker, linux, containers, daemon-configuration, networking, icc]
 cis_id: "2.2"
 cis_benchmark: "CIS Docker Benchmark v1.8.0"

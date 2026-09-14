@@ -3,7 +3,7 @@ name: "PR.IP-06_prip-06"
 description: "Data is destroyed according to policy"
 category: "authorization"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

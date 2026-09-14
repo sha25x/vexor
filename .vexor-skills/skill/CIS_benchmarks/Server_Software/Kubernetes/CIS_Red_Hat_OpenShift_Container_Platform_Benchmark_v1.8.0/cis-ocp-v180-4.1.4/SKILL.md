@@ -3,7 +3,7 @@ name: cis-ocp-v180-4.1.4
 description: "If proxy kubeconfig file exists ensure ownership is set to root:root (Manual)"
 category: cis-openshift
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, openshift, kubernetes, redhat, worker-node, config-files]
 cis_id: "4.1.4"
 cis_benchmark: "CIS Red Hat OpenShift Container Platform Benchmark v1.8.0"

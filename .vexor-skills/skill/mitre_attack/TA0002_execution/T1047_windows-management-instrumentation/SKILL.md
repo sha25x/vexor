@@ -3,7 +3,7 @@ name: "T1047_windows-management-instrumentation"
 description: "Adversaries may abuse Windows Management Instrumentation (WMI) to execute malicious commands and payloads."
 category: "input-validation"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

@@ -3,7 +3,7 @@ name: cis-ocp-v180-1.2.20
 description: "Ensure that the maximumRetainedFiles argument is set to 10 or as appropriate (Manual)"
 category: cis-openshift
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, openshift, kubernetes, redhat, control-plane, api-server]
 cis_id: "1.2.20"
 cis_benchmark: "CIS Red Hat OpenShift Container Platform Benchmark v1.8.0"

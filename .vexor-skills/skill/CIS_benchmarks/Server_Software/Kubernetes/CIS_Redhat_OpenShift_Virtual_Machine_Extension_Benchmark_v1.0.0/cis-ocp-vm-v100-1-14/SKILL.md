@@ -3,7 +3,7 @@ name: cis-ocp-vm-v100-1-14
 description: "Restrict update access to the CDI CR (Manual)"
 category: cis-openshift-virtualization
 version: "1.0"
-author: ***REMOVED***
+author: vexor-official
 tags:
   [
     cis,

@@ -3,7 +3,7 @@ name: "T1422.002_wi-fi-discovery"
 description: "Adversaries may search for information about Wi-Fi networks, such as network names and passwords, on compromised systems."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - mobile

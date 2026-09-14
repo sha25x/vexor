@@ -3,7 +3,7 @@ name: cis-ubuntu1204-v110-10-1-1
 description: "Set Password Expiration Days"
 category: cis-os-hardening
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, ubuntu, 12.04, linux, password, expiration, login-defs, authentication]
 cis_id: "10.1.1"
 cis_benchmark: "CIS Ubuntu 12.04 LTS Server Benchmark v1.1.0"

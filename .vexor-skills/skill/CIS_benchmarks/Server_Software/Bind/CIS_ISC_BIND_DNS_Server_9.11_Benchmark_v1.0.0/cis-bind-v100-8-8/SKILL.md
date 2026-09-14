@@ -3,7 +3,7 @@ name: cis-bind-v100-8-8
 description: "Ensure Zones are Signed with NSEC or NSEC3 (Automated)"
 category: cis-bind
 version: "1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, bind, dns, isc-bind, bind9, dnssec]
 cis_id: "8.8"
 cis_benchmark: "CIS ISC BIND DNS Server 9.11 Benchmark v1.0.0"

@@ -3,7 +3,7 @@ name: "AC-18(3)_disable-wireless-networking"
 description: "Disable, when not intended for use, wireless networking capabilities embedded within system components prior to issuance and deployment."
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

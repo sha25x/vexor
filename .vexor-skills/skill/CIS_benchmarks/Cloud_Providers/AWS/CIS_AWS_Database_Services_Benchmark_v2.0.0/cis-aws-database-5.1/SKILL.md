@@ -3,7 +3,7 @@ name: cis-aws-database-5.1
 description: "Ensure Secure Access to ElastiCache"
 category: cis-database
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, database, elasticache, redis, iam, access-control, security]
 cis_id: "5.1"
 cis_benchmark: "CIS AWS Database Services Benchmark v2.0.0"

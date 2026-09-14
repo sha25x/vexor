@@ -3,7 +3,7 @@ name: cis-ocp-v160-1.2.28
 description: "Ensure that the --tls-cert-file and --tls-private-key-file arguments are set as appropriate (Manual)"
 category: cis-openshift
 version: "1.6.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, openshift, kubernetes, redhat, control-plane, api-server, tls-cert]
 cis_id: "1.2.28"
 cis_benchmark: "CIS Red Hat OpenShift Container Platform Benchmark v1.6.0"

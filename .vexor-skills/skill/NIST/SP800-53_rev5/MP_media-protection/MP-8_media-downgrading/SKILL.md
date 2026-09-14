@@ -3,7 +3,7 @@ name: "MP-8_media-downgrading"
 description: "Establish [organization-defined] that includes employing downgrading mechanisms with strength and integrity commensurate with the security category..."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

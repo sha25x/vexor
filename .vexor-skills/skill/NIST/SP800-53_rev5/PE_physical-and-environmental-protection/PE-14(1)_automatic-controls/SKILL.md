@@ -3,7 +3,7 @@ name: "PE-14(1)_automatic-controls"
 description: "Employ the following automatic environmental controls in the facility to prevent fluctuations potentially harmful to the system: [organization-defined"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

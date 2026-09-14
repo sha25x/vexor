@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 5.4.1.3 Ensure password expiration warning days is
 description: "Verify PASS_WARN_AGE is set to 7 or more in /etc/login.defs for password expiry warnings"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

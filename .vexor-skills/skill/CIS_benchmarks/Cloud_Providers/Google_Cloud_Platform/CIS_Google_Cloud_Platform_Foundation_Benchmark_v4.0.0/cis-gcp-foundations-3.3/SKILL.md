@@ -3,7 +3,7 @@ name: cis-gcp-foundations-3.3
 description: "Ensure That DNSSEC Is Enabled for Cloud DNS"
 category: cis-gcp-foundations
 version: "4.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gcp, networking, dns, dnssec]
 cis_id: "3.3"
 cis_benchmark: "CIS Google Cloud Platform Foundation Benchmark v4.0.0"

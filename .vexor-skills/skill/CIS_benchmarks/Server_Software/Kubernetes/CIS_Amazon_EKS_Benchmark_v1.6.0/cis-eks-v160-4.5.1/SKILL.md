@@ -3,7 +3,7 @@ name: cis-eks-v160-4.5.1
 description: "Create administrative boundaries between resources using namespaces (Manual)"
 category: cis-eks
 version: "1.6.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, eks, kubernetes, aws, general-policies, namespaces, resource-isolation, multi-tenancy]
 cis_id: "4.5.1"
 cis_benchmark: "CIS Amazon Elastic Kubernetes Service (EKS) Benchmark v1.6.0"

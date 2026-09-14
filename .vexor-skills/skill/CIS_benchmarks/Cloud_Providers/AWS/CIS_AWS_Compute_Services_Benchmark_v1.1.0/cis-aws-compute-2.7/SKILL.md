@@ -3,7 +3,7 @@ name: cis-aws-compute-2.7
 description: "Ensure Default EC2 Security groups are not being used"
 category: cis-compute
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, compute, ec2, security-groups, default, network-security]
 cis_id: "2.7"
 cis_benchmark: "CIS AWS Compute Services Benchmark v1.1.0"

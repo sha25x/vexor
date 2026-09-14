@@ -3,7 +3,7 @@ name: "SC-18_mobile-code"
 description: "Define acceptable and unacceptable mobile code and mobile code technologies;"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

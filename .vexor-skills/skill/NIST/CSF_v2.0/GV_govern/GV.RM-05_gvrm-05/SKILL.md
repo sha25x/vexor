@@ -3,7 +3,7 @@ name: "GV.RM-05_gvrm-05"
 description: "Lines of communication across the organization are established for cybersecurity risks, including risks from suppliers and other third parties"
 category: "configuration"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

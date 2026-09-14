@@ -3,7 +3,7 @@ name: "T1643_generate-traffic-from-victim"
 description: "Adversaries may generate outbound traffic from devices."
 category: "business-logic"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - mobile

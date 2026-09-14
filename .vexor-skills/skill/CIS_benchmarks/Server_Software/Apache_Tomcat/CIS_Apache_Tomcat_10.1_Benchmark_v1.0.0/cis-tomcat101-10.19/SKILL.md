@@ -3,7 +3,7 @@ name: cis-tomcat101-10.19
 description: "Ensure Manager Application Passwords are Encrypted (Manual)"
 category: cis-tomcat
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, tomcat, linux, java, configuration, manager, security, password]
 cis_id: "10.19"
 cis_benchmark: "CIS Apache Tomcat 10.1 Benchmark v1.0.0"

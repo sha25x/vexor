@@ -3,7 +3,7 @@ name: "Flaw Remediation (03.14.01)_flaw-remediation"
 description: "Identify, report, and correct system flaws."
 category: "input-validation"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

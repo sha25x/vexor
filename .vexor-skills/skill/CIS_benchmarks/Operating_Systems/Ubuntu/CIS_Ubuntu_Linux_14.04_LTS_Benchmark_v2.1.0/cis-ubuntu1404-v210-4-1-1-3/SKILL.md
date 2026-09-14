@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 4.1.1.3 Ensure audit logs are not automatically de
 description: "Configure auditd to retain all audit logs by setting max_log_file_action to keep_logs"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

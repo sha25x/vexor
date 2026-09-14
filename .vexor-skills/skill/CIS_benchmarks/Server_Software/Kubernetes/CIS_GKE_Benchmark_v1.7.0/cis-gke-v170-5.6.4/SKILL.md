@@ -3,7 +3,7 @@ name: cis-gke-v170-5.6.4
 description: "Ensure clusters are created with Private Endpoint Enabled and Public Access Disabled (Automated)"
 category: cis-gke
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gke, kubernetes, gcp, networking, private-endpoint, private-cluster, public-access]
 cis_id: "5.6.4"
 cis_benchmark: "CIS Google Kubernetes Engine (GKE) Benchmark v1.7.0"

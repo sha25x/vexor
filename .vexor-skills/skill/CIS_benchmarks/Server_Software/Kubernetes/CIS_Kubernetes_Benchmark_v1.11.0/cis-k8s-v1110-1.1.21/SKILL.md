@@ -3,7 +3,7 @@ name: cis-k8s-v1110-1.1.21
 description: "Ensure that the Kubernetes PKI key file permissions are set to 600 (Manual)"
 category: cis-k8s
 version: "1.11.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, control-plane, config-files, file-permissions, pki, private-keys]
 cis_id: "1.1.21"
 cis_benchmark: "CIS Kubernetes Benchmark v1.11.0"

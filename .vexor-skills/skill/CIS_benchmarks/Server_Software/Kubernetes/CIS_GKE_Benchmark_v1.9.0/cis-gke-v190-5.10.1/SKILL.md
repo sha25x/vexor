@@ -3,7 +3,7 @@ name: cis-gke-v190-5.10.1
 description: "Ensure Kubernetes Web UI is Disabled (Automated)"
 category: cis-gke
 version: "1.9.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gke, kubernetes, gcp, cluster-config, dashboard, web-ui, attack-surface]
 cis_id: "5.10.1"
 cis_benchmark: "CIS Google Kubernetes Engine (GKE) Benchmark v1.9.0"

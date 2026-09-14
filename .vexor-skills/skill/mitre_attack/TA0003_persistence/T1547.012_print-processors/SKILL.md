@@ -3,7 +3,7 @@ name: "T1547.012_print-processors"
 description: "Adversaries may abuse print processors to run malicious DLLs during system boot for persistence and/or privilege escalation."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

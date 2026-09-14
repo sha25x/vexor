@@ -3,7 +3,7 @@ name: cis-ubuntu2004-v300-7-2-9
 description: "Ensure local interactive user home directories are configured"
 category: cis-iam
 version: "3.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, ubuntu, linux, ubuntu-20.04, users]
 cis_id: "7.2.9"
 cis_benchmark: "CIS Ubuntu Linux 20.04 LTS Benchmark v3.0.0"

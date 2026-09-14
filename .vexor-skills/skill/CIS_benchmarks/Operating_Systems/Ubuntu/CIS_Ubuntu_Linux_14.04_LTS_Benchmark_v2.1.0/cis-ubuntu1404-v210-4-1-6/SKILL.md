@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 4.1.6 Ensure events that modify the system's netwo
 description: "Collect audit events for changes to network environment files and system calls"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

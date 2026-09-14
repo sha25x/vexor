@@ -3,7 +3,7 @@ name: "AU-13(1)_use-of-automated-tools"
 description: "Monitor open-source information and information sites using [organization-defined]."
 category: "information-gathering"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

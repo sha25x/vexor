@@ -3,7 +3,7 @@ name: cis-azure-foundations-5.26
 description: "Ensure fewer than 5 users have global administrator assignment"
 category: cis-azure-foundations
 version: "5.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, identity, global-admin, privileged-access, least-privilege]
 cis_id: "5.26"
 cis_benchmark: "CIS Microsoft Azure Foundations Benchmark v5.0.0"

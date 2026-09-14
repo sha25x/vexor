@@ -3,7 +3,7 @@ name: "SA-9(8)_processing-and-storage-location-us-jurisdiction"
 description: "Restrict the geographic location of information processing and data storage to facilities located within in the legal jurisdictional boundary of the U"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

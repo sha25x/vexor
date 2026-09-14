@@ -3,7 +3,7 @@ name: "SP_800_171_03.01.21_030121"
 description: "03.01.21"
 category: "authorization"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

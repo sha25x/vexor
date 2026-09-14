@@ -3,7 +3,7 @@ name: "SA-10(1)_software-and-firmware-integrity-verification"
 description: "Require the developer of the system, system component, or system service to enable integrity verification of software and firmware components."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: cis-apache-10.3
 description: "Ensure the LimitRequestFieldsize Directive is Set to 1024 or Less"
 category: cis-apache
 version: "3.6.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, apache, linux, request-limits, hardening]
 cis_id: "10.3"
 cis_benchmark: "CIS Apache HTTP Server 2.2 Benchmark v3.6.0"

@@ -3,7 +3,7 @@ name: "T1547.004_winlogon-helper-dll"
 description: "Adversaries may abuse features of Winlogon to execute DLLs and/or executables when a user logs in."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

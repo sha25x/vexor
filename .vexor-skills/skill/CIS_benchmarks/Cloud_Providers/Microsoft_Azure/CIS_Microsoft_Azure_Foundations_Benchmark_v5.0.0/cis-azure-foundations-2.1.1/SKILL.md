@@ -3,7 +3,7 @@ name: cis-azure-foundations-2.1.1
 description: "Ensure Azure Databricks is deployed in a customer-managed VNet"
 category: cis-azure-foundations
 version: "5.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, databricks, analytics]
 cis_id: "2.1.1"
 cis_benchmark: "CIS Microsoft Azure Foundations Benchmark v5.0.0"

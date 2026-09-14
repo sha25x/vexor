@@ -3,7 +3,7 @@ name: "SI-4(6)_restrict-non-privileged-users"
 description: "Restrict Non-privileged Users"
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

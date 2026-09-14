@@ -3,7 +3,7 @@ name: cis-azure-foundations-7.7
 description: "Ensure Public IP addresses are Evaluated on a Periodic Basis"
 category: cis-azure-foundations
 version: "5.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, networking, nsg]
 cis_id: "7.7"
 cis_benchmark: "CIS Microsoft Azure Foundations Benchmark v5.0.0"

@@ -3,7 +3,7 @@ name: cis-tomcat8-v100-1.2
 description: "Disable Unused Connectors"
 category: cis-tomcat
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, tomcat, tomcat-8, hardening, connectors]
 cis_id: "1.2"
 cis_benchmark: "CIS Apache Tomcat 8 Benchmark v1.0.0"

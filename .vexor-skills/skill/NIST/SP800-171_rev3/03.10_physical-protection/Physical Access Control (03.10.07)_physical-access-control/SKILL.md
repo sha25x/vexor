@@ -3,7 +3,7 @@ name: "Physical Access Control (03.10.07)_physical-access-control"
 description: "Enforce physical access authorizations at entry and exit points to the facility where the system resides by: Verifying individual physical access auth"
 category: "configuration"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

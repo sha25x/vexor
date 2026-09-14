@@ -3,7 +3,7 @@ name: "Incident Management (RS.MA)_incident-management"
 description: "Responses to detected cybersecurity incidents are managed"
 category: "configuration"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

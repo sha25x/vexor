@@ -3,7 +3,7 @@ name: "IR-7(1)_automation-support-for-availability-of-information-and-suppo"
 description: "Increase the availability of incident response information and support using [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: cis-aws-storage-6.3
 description: "Ensure functionality of Endpoint Detection and Response (EDR)"
 category: cis-storage-services
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, storage, edr, endpoint-detection, security, threat-detection, malware]
 cis_id: "6.3"
 cis_benchmark: "CIS AWS Storage Services Benchmark v1.0.0"

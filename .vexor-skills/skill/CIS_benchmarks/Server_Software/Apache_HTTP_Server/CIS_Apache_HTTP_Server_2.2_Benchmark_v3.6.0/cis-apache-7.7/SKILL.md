@@ -3,7 +3,7 @@ name: cis-apache-7.7
 description: "Ensure SSL Compression is Not Enabled"
 category: cis-apache
 version: "3.6.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, apache, linux, ssl, tls, compression, crime-attack]
 cis_id: "7.7"
 cis_benchmark: "CIS Apache HTTP Server 2.2 Benchmark v3.6.0"

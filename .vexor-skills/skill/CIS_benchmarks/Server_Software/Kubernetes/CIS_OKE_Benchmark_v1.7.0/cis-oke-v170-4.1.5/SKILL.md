@@ -3,7 +3,7 @@ name: cis-oke-v170-4.1.5
 description: "Ensure that default service accounts are not actively used (Automated)"
 category: cis-oke
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, oke, kubernetes, oci, policies, rbac, service-accounts]
 cis_id: "4.1.5"
 cis_benchmark: "CIS Oracle Cloud Infrastructure Container Engine for Kubernetes (OKE) Benchmark v1.7.0"

@@ -3,7 +3,7 @@ name: cis-gke-autopilot-v100-4.1.6
 description: "Avoid use of system:masters group (Automated)"
 category: cis-gke-autopilot
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gke-autopilot, kubernetes, gcp, rbac, service-accounts, system-masters, cluster-roles]
 cis_id: "4.1.6"
 cis_benchmark: "CIS Google Kubernetes Engine (GKE) Autopilot Benchmark v1.0.0"

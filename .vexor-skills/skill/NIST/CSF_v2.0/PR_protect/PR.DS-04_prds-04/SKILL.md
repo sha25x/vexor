@@ -3,7 +3,7 @@ name: "PR.DS-04_prds-04"
 description: "Adequate capacity to ensure availability is maintained"
 category: "authorization"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

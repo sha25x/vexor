@@ -3,7 +3,7 @@ name: cis-azure-foundations-9.2.2
 description: "Ensure soft delete for containers on Azure Blob Storage storage accounts is Enabled"
 category: cis-azure-foundations
 version: "5.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, blob-storage, storage, soft-delete, containers, data-protection]
 cis_id: "9.2.2"
 cis_benchmark: "CIS Microsoft Azure Foundations Benchmark v5.0.0"

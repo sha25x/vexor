@@ -3,7 +3,7 @@ name: "ID.RM-01_idrm-01"
 description: "Risk management processes are established, managed, and agreed to by organizational stakeholders"
 category: "information-gathering"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

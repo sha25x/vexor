@@ -3,7 +3,7 @@ name: "IA-12(3)_identity-evidence-validation-and-verification"
 description: "Require that the presented identity evidence be validated and verified through [organization-defined]."
 category: "authentication"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

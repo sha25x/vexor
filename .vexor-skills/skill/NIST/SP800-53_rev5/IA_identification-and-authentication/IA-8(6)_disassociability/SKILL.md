@@ -3,7 +3,7 @@ name: "IA-8(6)_disassociability"
 description: "Implement the following measures to disassociate user attributes or identifier assertion relationships among individuals, credential service providers"
 category: "authentication"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

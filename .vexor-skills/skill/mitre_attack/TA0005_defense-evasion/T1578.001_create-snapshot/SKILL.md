@@ -3,7 +3,7 @@ name: "T1578.001_create-snapshot"
 description: "An adversary may create a snapshot or data backup within a cloud account to evade defenses."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

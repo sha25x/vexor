@@ -3,7 +3,7 @@ name: "PR.AC-02_prac-02"
 description: "Physical access to assets is managed and protected"
 category: "authorization"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

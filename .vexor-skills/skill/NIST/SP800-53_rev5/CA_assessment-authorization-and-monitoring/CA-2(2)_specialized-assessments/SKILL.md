@@ -3,7 +3,7 @@ name: "CA-2(2)_specialized-assessments"
 description: "Include as part of control assessments, [organization-defined], [organization-defined], [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: cis-ubuntu1204-v110-6-1
 description: "Ensure the X Window system is not installed"
 category: cis-os-hardening
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, ubuntu, 12.04, linux, x-window, gui, attack-surface]
 cis_id: "6.1"
 cis_benchmark: "CIS Ubuntu 12.04 LTS Server Benchmark v1.1.0"

@@ -3,7 +3,7 @@ name: cis-azure-foundations-5.11
 description: "Ensure 'Notify all admins when other admins reset their password?' is set to 'Yes'"
 category: cis-azure-foundations
 version: "5.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, identity, password-reset, admin-notification, monitoring]
 cis_id: "5.11"
 cis_benchmark: "CIS Microsoft Azure Foundations Benchmark v5.0.0"

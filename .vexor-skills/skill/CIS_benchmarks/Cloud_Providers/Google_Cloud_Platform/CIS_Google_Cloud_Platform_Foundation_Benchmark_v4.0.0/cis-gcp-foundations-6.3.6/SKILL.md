@@ -3,7 +3,7 @@ name: cis-gcp-foundations-6.3.6
 description: "Ensure '3625 (trace flag)' Database Flag for all Cloud SQL SQL Server Instances Is Set to 'on'"
 category: cis-gcp-foundations
 version: "4.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gcp, cloud-sql, sql-server]
 cis_id: "6.3.6"
 cis_benchmark: "CIS Google Cloud Platform Foundation Benchmark v4.0.0"

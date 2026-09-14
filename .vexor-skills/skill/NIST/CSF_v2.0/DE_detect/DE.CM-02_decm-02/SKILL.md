@@ -3,7 +3,7 @@ name: "DE.CM-02_decm-02"
 description: "The physical environment is monitored to find potentially adverse events"
 category: "information-gathering"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

@@ -3,7 +3,7 @@ name: "MA-7_field-maintenance"
 description: "Restrict or prohibit field maintenance on [organization-defined] to [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

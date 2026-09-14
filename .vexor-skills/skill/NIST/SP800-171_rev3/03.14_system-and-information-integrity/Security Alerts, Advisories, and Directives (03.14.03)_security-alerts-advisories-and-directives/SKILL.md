@@ -3,7 +3,7 @@ name: "Security Alerts, Advisories, and Directives (03.14.03)_security-alerts-ad
 description: "Receive system security alerts, advisories, and directives from external organizations on an ongoing basis."
 category: "input-validation"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

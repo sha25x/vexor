@@ -3,7 +3,7 @@ name: "T1583.002_dns-server"
 description: "Adversaries may set up their own Domain Name System (DNS) servers that can be used during targeting."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

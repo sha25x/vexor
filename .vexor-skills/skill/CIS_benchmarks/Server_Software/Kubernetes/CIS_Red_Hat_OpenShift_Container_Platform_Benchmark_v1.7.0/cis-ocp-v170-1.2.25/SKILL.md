@@ -3,7 +3,7 @@ name: cis-ocp-v170-1.2.25
 description: "Ensure that the --service-account-lookup argument is set to true (Manual)"
 category: cis-openshift
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, openshift, kubernetes, redhat, control-plane, api-server]
 cis_id: "1.2.25"
 cis_benchmark: "CIS Red Hat OpenShift Container Platform Benchmark v1.7.0"

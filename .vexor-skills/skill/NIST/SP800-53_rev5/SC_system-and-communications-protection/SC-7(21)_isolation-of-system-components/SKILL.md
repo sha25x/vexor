@@ -3,7 +3,7 @@ name: "SC-7(21)_isolation-of-system-components"
 description: "Employ boundary protection mechanisms to isolate [organization-defined] supporting [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: cis-gke-v170-3.2.6
 description: "Ensure that the --make-iptables-util-chains argument is set to true (Automated)"
 category: cis-gke
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gke, kubernetes, gcp, kubelet, authentication, authorization, tls, event-capture, certificate-rotation]
 cis_id: "3.2.6"
 cis_benchmark: "CIS Google Kubernetes Engine (GKE) Benchmark v1.7.0"

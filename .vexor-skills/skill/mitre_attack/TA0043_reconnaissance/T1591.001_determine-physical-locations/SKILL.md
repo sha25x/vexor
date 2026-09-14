@@ -3,7 +3,7 @@ name: "T1591.001_determine-physical-locations"
 description: "Adversaries may gather the victim's physical location(s) that can be used during targeting."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

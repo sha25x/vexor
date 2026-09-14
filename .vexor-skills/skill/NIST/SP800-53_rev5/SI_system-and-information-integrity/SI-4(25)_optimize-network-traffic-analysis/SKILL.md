@@ -3,7 +3,7 @@ name: "SI-4(25)_optimize-network-traffic-analysis"
 description: "Provide visibility into network traffic at external and key internal system interfaces to optimize the effectiveness of monitoring devices."
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

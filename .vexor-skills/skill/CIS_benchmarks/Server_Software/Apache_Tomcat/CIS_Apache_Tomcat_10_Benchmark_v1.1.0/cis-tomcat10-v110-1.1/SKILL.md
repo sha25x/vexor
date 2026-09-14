@@ -3,7 +3,7 @@ name: cis-tomcat10-v110-1.1
 description: "Remove extraneous files and directories (Manual)"
 category: cis-tomcat
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, tomcat, linux, java, cleanup]
 cis_id: "1.1"
 cis_benchmark: "CIS Apache Tomcat 10 Benchmark v1.1.0"

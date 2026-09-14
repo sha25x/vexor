@@ -3,7 +3,7 @@ name: cis-docker-4.5
 description: "Ensure Content trust for Docker is Enabled"
 category: cis-docker
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, docker, linux, containers, images, content-trust, security]
 cis_id: "4.5"
 cis_benchmark: "CIS Docker Benchmark v1.8.0"

@@ -3,7 +3,7 @@ name: "SC-45(2)_secondary-authoritative-time-source"
 description: "Identify a secondary authoritative time source that is in a different geographic region than the primary authoritative time source;"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

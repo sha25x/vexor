@@ -3,7 +3,7 @@ name: "T1461_lockscreen-bypass"
 description: "An adversary with physical access to a mobile device may seek to bypass the device’s lockscreen."
 category: "input-validation"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - mobile

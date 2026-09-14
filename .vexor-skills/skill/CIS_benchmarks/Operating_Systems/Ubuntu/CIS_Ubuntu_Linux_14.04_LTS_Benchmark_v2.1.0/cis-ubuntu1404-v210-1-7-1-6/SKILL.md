@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 1.7.1.6 Ensure permissions on /etc/issue.net are c
 description: "Verify that /etc/issue.net has correct ownership and permissions to prevent unauthorized modification"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

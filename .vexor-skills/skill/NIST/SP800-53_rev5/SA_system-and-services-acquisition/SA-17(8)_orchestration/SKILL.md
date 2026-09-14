@@ -3,7 +3,7 @@ name: "SA-17(8)_orchestration"
 description: "Design [organization-defined] with coordinated behavior to implement the following capabilities: [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

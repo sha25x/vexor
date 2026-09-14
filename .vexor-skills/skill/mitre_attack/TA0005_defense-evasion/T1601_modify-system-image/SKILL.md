@@ -3,7 +3,7 @@ name: "T1601_modify-system-image"
 description: "Adversaries may make changes to the operating system of embedded network devices to weaken defenses and provide new capabilities for themselves."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

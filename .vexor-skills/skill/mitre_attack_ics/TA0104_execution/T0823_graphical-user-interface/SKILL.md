@@ -3,7 +3,7 @@ name: "T0823_graphical-user-interface"
 description: "Adversaries may attempt to gain access to a machine via a Graphical User Interface (GUI) to enhance execution capabilities."
 category: "input-validation"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - ics

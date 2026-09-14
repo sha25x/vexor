@@ -3,7 +3,7 @@ name: "IA-5(15)_gsa-approved-products-and-services"
 description: "Use only General Services Administration-approved products and services for identity, credential, and access management."
 category: "authentication"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

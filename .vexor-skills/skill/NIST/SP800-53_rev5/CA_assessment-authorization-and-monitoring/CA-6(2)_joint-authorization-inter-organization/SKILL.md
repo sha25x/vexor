@@ -3,7 +3,7 @@ name: "CA-6(2)_joint-authorization-inter-organization"
 description: "Employ a joint authorization process for the system that includes multiple authorizing officials with at least one authorizing official from an organi"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

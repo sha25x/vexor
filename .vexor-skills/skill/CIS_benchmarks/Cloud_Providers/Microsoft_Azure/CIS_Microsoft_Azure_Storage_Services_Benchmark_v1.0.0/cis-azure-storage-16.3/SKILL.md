@@ -3,7 +3,7 @@ name: cis-azure-storage-16.3
 description: "Ensure stored access policies (SAP) are used when generating shared access signature (SAS) tokens"
 category: cis-azure-storage
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, storage, queue-storage, sas]
 cis_id: "16.3"
 cis_benchmark: "CIS Microsoft Azure Storage Services Benchmark v1.0.0"

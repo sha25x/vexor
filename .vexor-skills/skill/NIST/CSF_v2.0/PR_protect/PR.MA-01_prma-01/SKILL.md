@@ -3,7 +3,7 @@ name: "PR.MA-01_prma-01"
 description: "Maintenance and repair of organizational assets are performed and logged, with approved and controlled tools"
 category: "authorization"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

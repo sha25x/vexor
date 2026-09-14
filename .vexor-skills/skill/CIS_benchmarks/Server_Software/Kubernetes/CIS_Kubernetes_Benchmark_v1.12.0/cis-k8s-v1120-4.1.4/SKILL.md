@@ -3,7 +3,7 @@ name: cis-k8s-v1120-4.1.4
 description: "If proxy kubeconfig file exists ensure ownership is set to root:root (Manual)"
 category: cis-k8s
 version: "1.12.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, worker-nodes, worker-node-config, file-permissions]
 cis_id: "4.1.4"
 cis_benchmark: "CIS Kubernetes Benchmark v1.12.0"

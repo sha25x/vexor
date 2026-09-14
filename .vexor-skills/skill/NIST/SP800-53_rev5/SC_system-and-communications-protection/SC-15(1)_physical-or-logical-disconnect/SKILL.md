@@ -3,7 +3,7 @@ name: "SC-15(1)_physical-or-logical-disconnect"
 description: "Provide [organization-defined] disconnect of collaborative computing devices in a manner that supports ease of use."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

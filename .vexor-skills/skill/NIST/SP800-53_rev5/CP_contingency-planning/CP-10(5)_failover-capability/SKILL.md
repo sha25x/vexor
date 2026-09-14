@@ -3,7 +3,7 @@ name: "CP-10(5)_failover-capability"
 description: "Failover Capability"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

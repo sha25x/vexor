@@ -3,7 +3,7 @@ name: cis-k8s-v1111-4.2.2
 description: "Ensure that the --authorization-mode argument is not set to AlwaysAllow (Automated)"
 category: cis-k8s
 version: "1.11.1"
-author: ***REMOVED***
+author: vexor-official
 tags:
   [
     cis,

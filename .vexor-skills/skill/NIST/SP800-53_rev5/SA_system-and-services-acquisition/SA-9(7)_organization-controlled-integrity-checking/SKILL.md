@@ -3,7 +3,7 @@ name: "SA-9(7)_organization-controlled-integrity-checking"
 description: "Provide the capability to check the integrity of information while it resides in the external system."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

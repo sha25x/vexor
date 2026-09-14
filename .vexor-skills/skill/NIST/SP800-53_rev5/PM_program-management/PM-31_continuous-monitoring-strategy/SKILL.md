@@ -3,7 +3,7 @@ name: "PM-31_continuous-monitoring-strategy"
 description: "Develop an organization-wide continuous monitoring strategy and implement continuous monitoring programs that include: Establishing the following orga"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

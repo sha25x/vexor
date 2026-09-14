@@ -3,7 +3,7 @@ name: "ID.RA-01_idra-01"
 description: "Vulnerabilities in assets are identified, validated, and recorded"
 category: "information-gathering"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

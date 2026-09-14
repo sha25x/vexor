@@ -3,7 +3,7 @@ name: "MA-2_controlled-maintenance"
 description: "Schedule, document, and review records of maintenance, repair, and replacement on system components in accordance with manufacturer or vendor speci..."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

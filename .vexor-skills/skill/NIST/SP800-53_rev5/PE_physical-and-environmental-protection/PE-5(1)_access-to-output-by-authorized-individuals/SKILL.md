@@ -3,7 +3,7 @@ name: "PE-5(1)_access-to-output-by-authorized-individuals"
 description: "Access to Output by Authorized Individuals"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

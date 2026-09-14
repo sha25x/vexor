@@ -3,7 +3,7 @@ name: "AU-2(4)_privileged-functions"
 description: "Privileged Functions"
 category: "information-gathering"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

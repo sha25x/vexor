@@ -3,7 +3,7 @@ name: cis-aws-database-4.5
 description: "Ensure VPC Endpoints are configured"
 category: cis-database
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, database, dynamodb, vpc, endpoint, network-security]
 cis_id: "4.5"
 cis_benchmark: "CIS AWS Database Services Benchmark v2.0.0"

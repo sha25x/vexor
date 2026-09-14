@@ -3,7 +3,7 @@ name: "SI-10(1)_manual-override-capability"
 description: "Provide a manual override capability for input validation of the following information inputs: [organization-defined];"
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: cis-tomcat101-1.2
 description: "Disable Unused Connectors (Manual)"
 category: cis-tomcat
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, tomcat, linux, java, connectors]
 cis_id: "1.2"
 cis_benchmark: "CIS Apache Tomcat 10.1 Benchmark v1.0.0"

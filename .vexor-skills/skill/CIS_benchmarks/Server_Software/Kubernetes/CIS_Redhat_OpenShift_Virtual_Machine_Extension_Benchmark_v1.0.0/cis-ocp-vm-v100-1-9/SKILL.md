@@ -3,7 +3,7 @@ name: cis-ocp-vm-v100-1-9
 description: "Ensure kubevirt cache directory permission is set to 755 or more restrictive (Automated)"
 category: cis-openshift-virtualization
 version: "1.0"
-author: ***REMOVED***
+author: vexor-official
 tags:
   [
     cis,

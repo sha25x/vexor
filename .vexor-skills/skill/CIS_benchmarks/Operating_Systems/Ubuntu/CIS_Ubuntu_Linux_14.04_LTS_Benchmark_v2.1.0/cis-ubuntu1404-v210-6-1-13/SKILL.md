@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 6.1.13 Audit SUID executables"
 description: "Identify and review all SUID executables to ensure they are legitimate"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

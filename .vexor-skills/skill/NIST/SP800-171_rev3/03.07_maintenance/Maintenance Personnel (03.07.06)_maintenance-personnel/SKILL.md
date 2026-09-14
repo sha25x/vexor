@@ -3,7 +3,7 @@ name: "Maintenance Personnel (03.07.06)_maintenance-personnel"
 description: "Establish a process for maintenance personnel authorization."
 category: "configuration"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

@@ -3,7 +3,7 @@ name: cis-ubuntu2004-v300-3-1-3
 description: "Ensure bluetooth services are not in use"
 category: cis-networking
 version: "3.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, ubuntu, linux, ubuntu-20.04, network]
 cis_id: "3.1.3"
 cis_benchmark: "CIS Ubuntu Linux 20.04 LTS Benchmark v3.0.0"

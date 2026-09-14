@@ -3,7 +3,7 @@ name: "T1417.001_keylogging"
 description: "Adversaries may log user keystrokes to intercept credentials or other information from the user as the user types them."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - mobile

@@ -3,7 +3,7 @@ name: cis-ocp-vm-v100-1-8
 description: "Ensure kubevirt seccomp profile file permission is set to 700 or more restrictive (Automated)"
 category: cis-openshift-virtualization
 version: "1.0"
-author: ***REMOVED***
+author: vexor-official
 tags:
   [
     cis,

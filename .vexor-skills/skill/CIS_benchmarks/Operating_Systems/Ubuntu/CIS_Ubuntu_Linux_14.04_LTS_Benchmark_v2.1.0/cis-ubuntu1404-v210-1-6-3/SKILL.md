@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 1.6.3 Ensure SELinux or AppArmor are installed"
 description: "Verify that either SELinux or AppArmor mandatory access control system is installed"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

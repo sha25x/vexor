@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 2.1.9 Ensure tftp server is not enabled"
 description: "Verify that tftp inetd service is disabled to prevent unauthenticated file transfers"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

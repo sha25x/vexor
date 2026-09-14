@@ -3,7 +3,7 @@ name: "SC-39(1)_hardware-separation"
 description: "Implement hardware separation mechanisms to facilitate process isolation."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

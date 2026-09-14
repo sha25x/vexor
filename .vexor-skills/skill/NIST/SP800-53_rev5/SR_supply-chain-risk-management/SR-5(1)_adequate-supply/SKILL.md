@@ -3,7 +3,7 @@ name: "SR-5(1)_adequate-supply"
 description: "Employ the following controls to ensure an adequate supply of [organization-defined]: [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

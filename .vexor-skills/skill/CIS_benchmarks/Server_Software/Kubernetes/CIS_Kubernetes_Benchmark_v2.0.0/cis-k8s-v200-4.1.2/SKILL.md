@@ -3,7 +3,7 @@ name: cis-k8s-v200-4.1.2
 description: "Ensure that the kubelet service file ownership is set to root:root (Automated)"
 category: cis-k8s
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, worker-node, config-files, file-ownership, kubelet]
 cis_id: "4.1.2"
 cis_benchmark: "CIS Kubernetes Benchmark v2.0.0"

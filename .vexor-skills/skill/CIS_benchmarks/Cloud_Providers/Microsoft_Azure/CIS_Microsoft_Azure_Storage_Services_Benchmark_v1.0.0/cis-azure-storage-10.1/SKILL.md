@@ -3,7 +3,7 @@ name: cis-azure-storage-10.1
 description: "Ensure 'Encryption key source' is set to 'Customer Managed Key' for Azure NetApp Files accounts"
 category: cis-azure-storage
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, storage, netapp, encryption, cmk]
 cis_id: "10.1"
 cis_benchmark: "CIS Microsoft Azure Storage Services Benchmark v1.0.0"

@@ -3,7 +3,7 @@ name: "Wireless Access (03.01.16)_wireless-access"
 description: "Establish usage restrictions, configuration requirements, and connection requirements for each type of wireless access to the system."
 category: "authorization"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

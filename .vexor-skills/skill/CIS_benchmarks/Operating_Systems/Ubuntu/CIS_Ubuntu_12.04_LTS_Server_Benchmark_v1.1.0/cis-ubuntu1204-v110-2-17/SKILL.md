@@ -3,7 +3,7 @@ name: cis-ubuntu1204-v110-2-17
 description: "Set Sticky Bit on All World-Writable Directories"
 category: cis-os-hardening
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, ubuntu, 12.04, linux, filesystem, sticky-bit, permissions, world-writable]
 cis_id: "2.17"
 cis_benchmark: "CIS Ubuntu 12.04 LTS Server Benchmark v1.1.0"

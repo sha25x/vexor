@@ -3,7 +3,7 @@ name: cis-eks-v180-5.1.2
 description: "Minimize user access to Amazon ECR (Manual)"
 category: cis-eks
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, eks, kubernetes, aws, ecr, iam, access-control, least-privilege]
 cis_id: "5.1.2"
 cis_benchmark: "CIS Amazon Elastic Kubernetes Service (EKS) Benchmark v1.8.0"

@@ -3,7 +3,7 @@ name: cis-ubuntu1804-v220-2-2-9
 description: "Ensure HTTP server is not installed"
 category: cis-networking
 version: "2.2.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, ubuntu, linux, ubuntu-18.04, services, http]
 cis_id: "2.2.9"
 cis_benchmark: "CIS Ubuntu Linux 18.04 LTS Benchmark v2.2.0"

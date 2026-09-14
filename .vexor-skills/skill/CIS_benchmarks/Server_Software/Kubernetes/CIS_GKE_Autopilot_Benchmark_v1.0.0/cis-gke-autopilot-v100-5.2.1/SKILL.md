@@ -3,7 +3,7 @@ name: cis-gke-autopilot-v100-5.2.1
 description: "Ensure GKE clusters are not running using the Compute Engine default service account (Automated)"
 category: cis-gke-autopilot
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gke-autopilot, kubernetes, gcp, iam, identity, workload-identity]
 cis_id: "5.2.1"
 cis_benchmark: "CIS Google Kubernetes Engine (GKE) Autopilot Benchmark v1.0.0"

@@ -3,7 +3,7 @@ name: "SA-4(7)_niap-approved-protection-profiles"
 description: "Limit the use of commercially provided information assurance and information assurance-enabled information technology products to those products th..."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

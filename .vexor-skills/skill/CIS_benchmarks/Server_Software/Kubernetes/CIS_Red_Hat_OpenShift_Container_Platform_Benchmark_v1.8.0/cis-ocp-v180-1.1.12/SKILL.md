@@ -3,7 +3,7 @@ name: cis-ocp-v180-1.1.12
 description: "Ensure that the etcd data directory ownership is set to etcd:etcd (Manual)"
 category: cis-openshift
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, openshift, kubernetes, redhat, control-plane, master-node, config-files]
 cis_id: "1.1.12"
 cis_benchmark: "CIS Red Hat OpenShift Container Platform Benchmark v1.8.0"

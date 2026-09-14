@@ -4,7 +4,7 @@ description: "Testing for Server-Side Request Forgery (SSRF)"
 category: input-validation
 owasp_id: WSTG-INPV-19
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [injection, input-validation, xss, sqli, wstg, inpv]
 tech_stack: []
 cwe_ids: []

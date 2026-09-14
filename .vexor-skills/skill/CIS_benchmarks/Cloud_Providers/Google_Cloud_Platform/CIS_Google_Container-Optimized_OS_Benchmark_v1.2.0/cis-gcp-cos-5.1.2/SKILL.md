@@ -3,7 +3,7 @@ name: cis-gcp-cos-5.1.2
 description: "Ensure permissions on SSH private host key files are configured"
 category: cis-gcp-cos
 version: "1.2.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gcp, container-optimized-os, ssh, sshd, permissions, authentication]
 cis_id: "5.1.2"
 cis_benchmark: "CIS Google Container-Optimized OS Benchmark v1.2.0"

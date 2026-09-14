@@ -3,7 +3,7 @@ name: cis-gke-autopilot-v100-4.1.10
 description: "Avoid non-default bindings to system:authenticated (Automated)"
 category: cis-gke-autopilot
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gke-autopilot, kubernetes, gcp, rbac, service-accounts, authenticated, cluster-role-bindings]
 cis_id: "4.1.10"
 cis_benchmark: "CIS Google Kubernetes Engine (GKE) Autopilot Benchmark v1.0.0"

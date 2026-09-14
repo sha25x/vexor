@@ -3,7 +3,7 @@ name: "T1564.004_ntfs-file-attributes"
 description: "Adversaries may use NTFS file attributes to hide their malicious data in order to evade detection."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

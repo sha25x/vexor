@@ -3,7 +3,7 @@ name: cis-gcp-cos-2.1.4
 description: "Ensure rsync service is not enabled"
 category: cis-gcp-cos
 version: "1.2.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gcp, container-optimized-os, rsync, services]
 cis_id: "2.1.4"
 cis_benchmark: "CIS Google Container-Optimized OS Benchmark v1.2.0"

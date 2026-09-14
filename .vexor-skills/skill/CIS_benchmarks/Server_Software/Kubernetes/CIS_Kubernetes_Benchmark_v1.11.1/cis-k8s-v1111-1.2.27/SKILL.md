@@ -3,7 +3,7 @@ name: cis-k8s-v1111-1.2.27
 description: "Ensure that the --encryption-provider-config argument is set as appropriate (Manual)"
 category: cis-k8s
 version: "1.11.1"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, control-plane, api-server, encryption, etcd, secrets]
 cis_id: "1.2.27"
 cis_benchmark: "CIS Kubernetes Benchmark v1.11.1"

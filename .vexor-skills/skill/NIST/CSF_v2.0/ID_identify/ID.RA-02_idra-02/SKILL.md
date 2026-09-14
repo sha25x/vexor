@@ -3,7 +3,7 @@ name: "ID.RA-02_idra-02"
 description: "Cyber threat intelligence is received from information sharing forums and sources"
 category: "information-gathering"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

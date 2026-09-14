@@ -3,7 +3,7 @@ name: cis-k8s-v1111-1.2.12
 description: "Ensure that the admission control plugin ServiceAccount is set (Automated)"
 category: cis-k8s
 version: "1.11.1"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, control-plane, api-server, admission-control, service-account]
 cis_id: "1.2.12"
 cis_benchmark: "CIS Kubernetes Benchmark v1.11.1"

@@ -3,7 +3,7 @@ name: "CP-9(5)_transfer-to-alternate-storage-site"
 description: "Transfer system backup information to the alternate storage site [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

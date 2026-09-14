@@ -3,7 +3,7 @@ name: "T1027.008_stripped-payloads"
 description: "Adversaries may attempt to make a payload difficult to analyze by removing symbols, strings, and other human readable information."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

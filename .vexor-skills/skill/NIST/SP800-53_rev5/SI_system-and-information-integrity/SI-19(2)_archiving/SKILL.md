@@ -3,7 +3,7 @@ name: "SI-19(2)_archiving"
 description: "Prohibit archiving of personally identifiable information elements if those elements in a dataset will not be needed after the dataset is archived."
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

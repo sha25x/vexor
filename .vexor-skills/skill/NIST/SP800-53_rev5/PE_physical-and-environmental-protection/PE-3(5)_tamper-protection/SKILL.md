@@ -3,7 +3,7 @@ name: "PE-3(5)_tamper-protection"
 description: "Employ [organization-defined] to [organization-defined] physical tampering or alteration of [organization-defined] within the system."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

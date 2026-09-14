@@ -3,7 +3,7 @@ name: cis-k8s-v1120-1.2.13
 description: "Ensure that the admission control plugin NamespaceLifecycle is set (Automated)"
 category: cis-k8s
 version: "1.12.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, control-plane, api-server, admission-control, namespace-lifecycle]
 cis_id: "1.2.13"
 cis_benchmark: "CIS Kubernetes Benchmark v1.12.0"

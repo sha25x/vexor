@@ -3,7 +3,7 @@ name: "T0862_supply-chain-compromise"
 description: "Adversaries may perform supply chain compromise to gain control systems environment access by means of infected products, software, and workflows."
 category: "input-validation"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - ics

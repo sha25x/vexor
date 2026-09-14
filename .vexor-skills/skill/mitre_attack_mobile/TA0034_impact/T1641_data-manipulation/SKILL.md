@@ -3,7 +3,7 @@ name: "T1641_data-manipulation"
 description: "Adversaries may insert, delete, or alter data in order to manipulate external outcomes or hide activity."
 category: "business-logic"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - mobile

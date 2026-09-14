@@ -3,7 +3,7 @@ name: "PS-4_personnel-termination"
 description: "Upon termination of individual employment: Disable system access within [organization-defined]; Terminate or revoke any authenticators and credentials"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

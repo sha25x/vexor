@@ -101,5 +101,5 @@ Example: `cis-ubuntu1204-v110-1-1/SKILL.md` for control 1.1, `cis-ubuntu1204-v11
 
 ## Contact
 
-- ***REMOVED***: ***REMOVED***
+- Vexor: vexor.io
 - CIS Benchmarks: cisecurity.org

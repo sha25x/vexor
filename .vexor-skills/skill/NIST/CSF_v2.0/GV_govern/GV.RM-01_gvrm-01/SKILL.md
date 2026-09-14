@@ -3,7 +3,7 @@ name: "GV.RM-01_gvrm-01"
 description: "Risk management objectives are established and agreed to by organizational stakeholders"
 category: "configuration"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

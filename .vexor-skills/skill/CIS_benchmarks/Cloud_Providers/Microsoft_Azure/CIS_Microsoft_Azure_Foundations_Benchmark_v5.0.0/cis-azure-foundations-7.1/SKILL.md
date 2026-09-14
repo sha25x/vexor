@@ -3,7 +3,7 @@ name: cis-azure-foundations-7.1
 description: "Ensure RDP access from the Internet is evaluated and restricted"
 category: cis-azure-foundations
 version: "5.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, networking, nsg]
 cis_id: "7.1"
 cis_benchmark: "CIS Microsoft Azure Foundations Benchmark v5.0.0"

@@ -3,7 +3,7 @@ name: "CM-8(3)_automated-unauthorized-component-detection"
 description: "Detect the presence of unauthorized hardware, software, and firmware components within the system using [organization-defined] [organization-define..."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

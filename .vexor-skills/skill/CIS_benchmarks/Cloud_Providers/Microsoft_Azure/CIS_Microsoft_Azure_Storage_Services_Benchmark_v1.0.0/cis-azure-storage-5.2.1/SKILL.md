@@ -3,7 +3,7 @@ name: cis-azure-storage-5.2.1
 description: "Ensure soft delete on Recovery Services vaults is Enabled"
 category: cis-azure-storage
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, storage, recovery-services, backup, soft-delete, data-protection, retention]
 cis_id: "5.2.1"
 cis_benchmark: "CIS Microsoft Azure Storage Services Benchmark v1.0.0"

@@ -3,7 +3,7 @@ name: "T1575_native-api"
 description: "Adversaries may use Android’s Native Development Kit (NDK) to write native functions that can achieve execution of binaries or functions."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - mobile

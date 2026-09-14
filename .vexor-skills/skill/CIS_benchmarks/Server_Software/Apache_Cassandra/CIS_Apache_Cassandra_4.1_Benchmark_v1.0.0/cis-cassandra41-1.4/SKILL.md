@@ -3,7 +3,7 @@ name: cis-cassandra41-1.4
 description: "Ensure latest version of Cassandra is installed"
 category: cis-cassandra
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, cassandra, installation, updates, version-management]
 cis_id: "1.4"
 cis_benchmark: "CIS Apache Cassandra 4.1 Benchmark v1.0.0"

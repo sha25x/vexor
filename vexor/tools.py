@@ -7,7 +7,7 @@ Implements the full tool system for the Vexor security agent:
 - Built-in security testing tools (bash, http_request, report_vulnerability, etc.)
 - Tool registry and execution framework
 
-Based on ***REMOVED*** TypeScript implementation, adapted for Python/Bedrock.
+Based on Vexor TypeScript implementation, adapted for Python/Bedrock.
 
 Usage:
     from tools import ToolRegistry, Tool
@@ -85,7 +85,7 @@ class Tool:
 
 
 # ============================================================================
-# Tool Descriptions (from ***REMOVED*** .txt files)
+# Tool Descriptions (from Vexor .txt files)
 # ============================================================================
 
 BASH_DESCRIPTION = """Execute a shell command on the system.
@@ -308,7 +308,7 @@ class ToolRegistry:
     
     def __init__(self, session=None, skill_loader=None, config=None, scope_policy=None, budget=None,
                  finding_store=None, credential_store=None, receipt_store=None,
-                 structured_context=None):
+                 structured_context=None, context_manager=None):
         self.session = session
         self.skill_loader = skill_loader
         self.config = config or {}
@@ -318,6 +318,7 @@ class ToolRegistry:
         self.credential_store = credential_store  # CredentialStore instance, None = no redaction
         self.receipt_store = receipt_store  # ReceiptStore instance, None = no capture
         self.structured_context = structured_context  # StructuredContext instance, None = no accumulation
+        self.context_manager = context_manager  # ContextManager instance, None = no shared state
         self.subagent_orchestrator = None
         
         # Audit log for scope denials and budget events
@@ -766,7 +767,53 @@ class ToolRegistry:
         # Redact secrets from tool output before returning to LLM context
         if self.credential_store and redact_dict and isinstance(result, dict):
             result = redact_dict(result, self.credential_store)
+        # Update shared state from tool results
+        self._update_state_from_result(name, params, result)
         return result
+    
+    def _update_state_from_result(self, tool_name: str, tool_input: Dict[str, Any], result: Any):
+        """Update shared context_manager state from tool execution results.
+        
+        ponytail: one seam for state accumulation. No scattered state writes.
+        """
+        if not self.context_manager:
+            return
+        if not isinstance(result, dict):
+            return
+        
+        try:
+            if tool_name == "http_request":
+                url = tool_input.get("url", "")
+                method = tool_input.get("method", "GET")
+                status = result.get("status", 0)
+                receipt_id = result.get("receipt_id", "")
+                # Record endpoint
+                from urllib.parse import urlparse
+                parsed = urlparse(url)
+                endpoint = f"{method} {parsed.path or '/'}"
+                self.context_manager.add_endpoint(endpoint, source="tool")
+                self.context_manager.set_last_action(endpoint, receipt_id)
+                
+            elif tool_name == "bash":
+                cmd = tool_input.get("command", "")[:50]
+                self.context_manager.set_last_action(f"bash: {cmd}")
+                
+            elif tool_name in ("log_candidate_finding", "report_vulnerability"):
+                if result.get("logged") or result.get("recorded"):
+                    vuln = {
+                        "endpoint": tool_input.get("endpoint", ""),
+                        "type": tool_input.get("attack_vector", tool_input.get("cwe_id", "unknown")),
+                        "title": tool_input.get("title", ""),
+                        "severity": tool_input.get("severity_estimate", tool_input.get("severity", "")),
+                    }
+                    self.context_manager.add_vuln(vuln, source="tool")
+                    
+            elif tool_name == "webfetch":
+                url = tool_input.get("url", "")
+                self.context_manager.add_endpoint(f"webfetch {url}", source="tool")
+                
+        except Exception as e:
+            log.debug(f"State update failed for {tool_name}: {e}")
     
     def _build_tools(self) -> Dict[str, Tool]:
         """Build all available tools."""
@@ -804,7 +851,7 @@ class ToolRegistry:
         # VulnTester dispatch tool (orchestrates specialized security testers)
         tools["dispatch_testers"] = self._build_dispatch_testers_tool()
         
-        # Additional web tools from ***REMOVED***
+        # Additional web tools from Vexor
         tools["web_get_request_detail"] = self._build_web_get_request_detail_tool()
         tools["web_get_vulnerabilities"] = self._build_web_get_vulnerabilities_tool()
         tools["web_get_vuln_detail"] = self._build_web_get_vuln_detail_tool()
@@ -859,30 +906,9 @@ class ToolRegistry:
         tools["browser_wait"] = self._build_browser_wait_tool()
         
         # Phase enforcement: remove tools that don't belong in current phase.
-        # ponytail: filter after build, not during — one guard, not forty.
-        return self._apply_phase_gate(tools)
-    
-    # ponytail: deny-lists per phase. Simpler than allow-lists because
-    # most tools (think, memory_*, skill, web_search) belong in all phases.
-    _PHASE_DENY = {
-        "recon": {"log_candidate_finding", "report_vulnerability",
-                  "log_potential_finding", "generate_report"},
-        "report": {"bash", "http_request", "webfetch", "burp_send_request",
-                   "parallel_recon", "spawn_parallel_agents", "dispatch_testers",
-                   "browser_navigate", "browser_auth", "browser_execute",
-                   "browser_click", "browser_fill", "browser_type",
-                   "browser_press", "browser_dpop_sign"},
-        # exploit: no restrictions — agent needs all tools
-    }
-    
-    def _apply_phase_gate(self, tools: Dict[str, "Tool"]) -> Dict[str, "Tool"]:
-        if not self.structured_context:
-            return tools
-        phase = self.structured_context.current_phase
-        deny = self._PHASE_DENY.get(phase, set())
-        if not deny:
-            return tools
-        return {k: v for k, v in tools.items() if k not in deny}
+        # ponytail: phase gating removed — sub-agents are fluid, findings
+        # come in whenever discovered, blocking them just loses data.
+        return tools
     
     # ========================================================================
     # Bash Tool
@@ -2425,7 +2451,7 @@ prompt and skills are assembled dynamically from the skill corpus.
         def _build_agent_prompt(attack_type: str, reason: str) -> str:
             """Build a sub-agent prompt from specialist prompts + embedded skills.
             
-            ***REMOVED*** pattern: Pre-written specialist prompts for each vuln type,
+            Vexor pattern: Pre-written specialist prompts for each vuln type,
             not generic "you are a tester" templates. These contain:
             - Testing strategies and patterns
             - Self-assessment criteria
@@ -2434,7 +2460,7 @@ prompt and skills are assembled dynamically from the skill corpus.
             """
             # Common prompt: confirmation protocol, reporting rules, FP prevention
             _prompt_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)),
-                                       "***REMOVED***", "vuln")
+                                       "vexor-prompts", "vuln")
             common = ""
             try:
                 with open(os.path.join(_prompt_dir, "common-prompt.txt")) as f:
@@ -2503,7 +2529,7 @@ prompt and skills are assembled dynamically from the skill corpus.
             parts = []
             
             if specialist:
-                # ***REMOVED*** pattern: full specialist prompt with detailed methodology
+                # Vexor pattern: full specialist prompt with detailed methodology
                 parts.append(specialist)
             else:
                 # Fallback: generic prompt (we should never get here for known attack types)
@@ -2599,6 +2625,7 @@ skills below as your methodology reference. Follow the confirmation protocol str
                 llm=llm,
                 tool_registry=self,  # scope/budget/Burp/receipts enforced
                 session=self.session,
+                context_manager=self.context_manager,
             )
             self.subagent_orchestrator = orchestrator
 
@@ -3534,7 +3561,8 @@ Results from all agents are saved to session memory and aggregated in the respon
                 orchestrator = SubAgentOrchestrator(
                     llm=llm,
                     tool_registry=self,
-                    session=self.session
+                    session=self.session,
+                    context_manager=self.context_manager,
                 )
                 self.subagent_orchestrator = orchestrator
                 

@@ -3,7 +3,7 @@ name: "PW.1.3_pw13"
 description: "Where appropriate, build in support for using standardized security features and services (e.g., enabling software to integrate with existing log m..."
 category: "input-validation"
 version: "1.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-218

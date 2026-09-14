@@ -3,7 +3,7 @@ name: "T1644_out-of-band-data"
 description: "Adversaries may communicate with compromised devices using out of band data streams."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - mobile

@@ -3,7 +3,7 @@ name: "PE-2(3)_restrict-unescorted-access"
 description: "Restrict unescorted access to the facility where the system resides to personnel with [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

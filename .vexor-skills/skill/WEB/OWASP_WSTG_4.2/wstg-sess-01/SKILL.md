@@ -4,7 +4,7 @@ description: "Testing for Session Management Schema"
 category: session-management
 owasp_id: WSTG-SESS-01
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [session, cookies, csrf, token, wstg, sess]
 tech_stack: [cookies, jwt, session]
 cwe_ids: [CWE-539]

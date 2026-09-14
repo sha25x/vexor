@@ -3,7 +3,7 @@ name: "CA-3(2)_classified-national-security-system-connections"
 description: "Classified National Security System Connections"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

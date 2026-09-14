@@ -3,7 +3,7 @@ name: cis-aws-database-2.1
 description: "Ensure the Use of Security Groups"
 category: cis-database
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, database, aurora, security-groups, vpc, network, firewall]
 cis_id: "2.1"
 cis_benchmark: "CIS AWS Database Services Benchmark v2.0.0"

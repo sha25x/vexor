@@ -3,7 +3,7 @@ name: "IR-2(1)_simulated-events"
 description: "Incorporate simulated events into incident response training to facilitate the required response by personnel in crisis situations."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

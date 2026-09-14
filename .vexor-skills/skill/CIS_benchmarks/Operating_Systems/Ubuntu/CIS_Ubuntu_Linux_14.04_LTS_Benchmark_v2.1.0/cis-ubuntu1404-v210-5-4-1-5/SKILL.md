@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 5.4.1.5 Ensure all users last password change date
 description: "Verify no users have a password change date set in the future which could bypass expiration"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

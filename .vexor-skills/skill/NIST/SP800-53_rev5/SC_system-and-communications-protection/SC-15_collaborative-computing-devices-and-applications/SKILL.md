@@ -3,7 +3,7 @@ name: "SC-15_collaborative-computing-devices-and-applications"
 description: "Prohibit remote activation of collaborative computing devices and applications with the following exceptions: [organization-defined] ;"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

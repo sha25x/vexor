@@ -3,7 +3,7 @@ name: "AC-20_use-of-external-systems"
 description: "[organization-defined] , consistent with the trust relationships established with other organizations owning, operating, and/or maintaining external s"
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: cis-aws-database-2.11
 description: "Ensure Database has delete protection enabled"
 category: cis-database
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, database, aurora, deletion-protection, data-protection, availability]
 cis_id: "2.11"
 cis_benchmark: "CIS AWS Database Services Benchmark v2.0.0"

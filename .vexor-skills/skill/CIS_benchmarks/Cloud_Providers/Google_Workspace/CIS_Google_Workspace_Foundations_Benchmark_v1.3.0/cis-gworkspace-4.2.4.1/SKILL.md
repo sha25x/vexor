@@ -3,7 +3,7 @@ name: cis-gworkspace-4.2.4.1
 description: "Ensure Google session control is configured"
 category: cis-gworkspace
 version: "1.3.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gcp, google-workspace, security, session-control, access-control]
 cis_id: "4.2.4.1"
 cis_benchmark: "CIS Google Workspace Foundations Benchmark v1.3.0"

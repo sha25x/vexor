@@ -3,7 +3,7 @@ name: cis-aws-storage-6.11
 description: "Ensure execution of a failback"
 category: cis-storage-services
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, storage, edr, disaster-recovery, failback, recovery, restoration]
 cis_id: "6.11"
 cis_benchmark: "CIS AWS Storage Services Benchmark v1.0.0"

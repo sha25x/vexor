@@ -3,7 +3,7 @@ name: cis-gke-v190-5.6.5
 description: "Ensure clusters are created with Private Nodes (Automated)"
 category: cis-gke
 version: "1.9.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gke, kubernetes, gcp, networking, private-nodes, private-cluster, ip-allocation]
 cis_id: "5.6.5"
 cis_benchmark: "CIS Google Kubernetes Engine (GKE) Benchmark v1.9.0"

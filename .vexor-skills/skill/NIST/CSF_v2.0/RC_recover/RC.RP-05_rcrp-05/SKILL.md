@@ -3,7 +3,7 @@ name: "RC.RP-05_rcrp-05"
 description: "The integrity of restored assets is verified, systems and services are restored, and normal operating status is confirmed"
 category: "configuration"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

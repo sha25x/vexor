@@ -3,7 +3,7 @@ name: cis-k8s-v200-4.2.14
 description: "Ensure that the --seccomp-default parameter is set to true (Manual)"
 category: cis-k8s
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, worker-node, kubelet, seccomp, security-profile]
 cis_id: "4.2.14"
 cis_benchmark: "CIS Kubernetes Benchmark v2.0.0"

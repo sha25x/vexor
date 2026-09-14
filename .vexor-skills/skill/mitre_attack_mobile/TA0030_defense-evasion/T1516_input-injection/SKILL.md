@@ -3,7 +3,7 @@ name: "T1516_input-injection"
 description: "A malicious application can inject input to the user interface to mimic user interaction through the abuse of Android's accessibility APIs."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - mobile

@@ -3,7 +3,7 @@ name: "Account Management (03.01.01)_account-management"
 description: "Define the types of system accounts allowed and prohibited."
 category: "authorization"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

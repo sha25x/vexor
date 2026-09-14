@@ -3,7 +3,7 @@ name: "RA-4_risk-assessment-update"
 description: "Risk Assessment Update"
 category: "information-gathering"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: "PO.1.1_po11"
 description: "Identify and document all security requirements for the organization’s software development infrastructures and processes, and maintain the requiremen"
 category: "configuration"
 version: "1.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-218

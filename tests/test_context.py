@@ -151,7 +151,6 @@ class TestContextWiring(unittest.TestCase):
         rs.capture("GET", "https://app.test/", {}, None, 200, {}, "baseline")
         rs.capture("GET", "https://app.test/?q=x", {}, None, 200, {}, "<script>")
         ctx = StructuredContext()
-        ctx.current_phase = "exploit"  # recon phase denies log_candidate_finding
         fs = FindingStore(receipt_store=rs)
         tr = ToolRegistry(finding_store=fs, structured_context=ctx, receipt_store=rs)
 
@@ -249,54 +248,6 @@ class TestAutoVerifyStitch(unittest.TestCase):
         # Real differential: stays as suspected, filed immediately
         assert result["evidence_verdict"] == "suspected"
         assert result["status"] == "confirmed"
-
-
-class TestPhaseEnforcement(unittest.TestCase):
-    """Stitch 2: phase deny-lists actually remove tools."""
-
-    def test_recon_denies_log_candidate(self):
-        from vexor.tools import ToolRegistry
-        from vexor.findings import FindingStore
-
-        ctx = StructuredContext()
-        ctx.current_phase = "recon"
-        fs = FindingStore()
-        tr = ToolRegistry(finding_store=fs, structured_context=ctx)
-        assert tr.get_tool("log_candidate_finding") is None
-        # But recon tools should exist
-        assert tr.get_tool("bash") is not None
-        assert tr.get_tool("http_request") is not None
-
-    def test_exploit_has_all_tools(self):
-        from vexor.tools import ToolRegistry
-        from vexor.findings import FindingStore
-
-        ctx = StructuredContext()
-        ctx.current_phase = "exploit"
-        fs = FindingStore()
-        tr = ToolRegistry(finding_store=fs, structured_context=ctx)
-        assert tr.get_tool("log_candidate_finding") is not None
-        assert tr.get_tool("bash") is not None
-        assert tr.get_tool("http_request") is not None
-
-    def test_report_denies_bash_and_http(self):
-        from vexor.tools import ToolRegistry
-
-        ctx = StructuredContext()
-        ctx.current_phase = "report"
-        tr = ToolRegistry(structured_context=ctx)
-        assert tr.get_tool("bash") is None
-        assert tr.get_tool("http_request") is None
-        # Report tools should exist
-        assert tr.get_tool("generate_report") is not None
-        assert tr.get_tool("think") is not None
-
-    def test_no_context_means_no_gating(self):
-        from vexor.tools import ToolRegistry
-
-        tr = ToolRegistry()  # no structured_context
-        assert tr.get_tool("bash") is not None
-        assert tr.get_tool("http_request") is not None
 
 
 if __name__ == "__main__":

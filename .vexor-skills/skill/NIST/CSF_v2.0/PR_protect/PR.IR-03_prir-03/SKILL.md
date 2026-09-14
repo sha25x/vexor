@@ -3,7 +3,7 @@ name: "PR.IR-03_prir-03"
 description: "Mechanisms are implemented to achieve resilience requirements in normal and adverse situations"
 category: "authorization"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

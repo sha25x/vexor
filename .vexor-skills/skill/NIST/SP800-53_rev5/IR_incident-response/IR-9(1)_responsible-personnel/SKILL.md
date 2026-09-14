@@ -3,7 +3,7 @@ name: "IR-9(1)_responsible-personnel"
 description: "Responsible Personnel"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

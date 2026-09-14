@@ -3,7 +3,7 @@ name: "User Identification and Authentication (03.05.01)_user-identification-and
 description: "Uniquely identify and authenticate system users, and associate that unique identification with processes acting on behalf of those users."
 category: "authentication"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

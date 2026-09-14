@@ -3,7 +3,7 @@ name: cis-apache24-7.6
 description: "Ensure Insecure SSL Renegotiation Is Not Enabled (Manual)"
 category: cis-apache
 version: "2.3.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, apache, linux, ssl, tls, renegotiation, cve-2009-3555]
 cis_id: "7.6"
 cis_benchmark: "CIS Apache HTTP Server 2.4 Benchmark v2.3.0"

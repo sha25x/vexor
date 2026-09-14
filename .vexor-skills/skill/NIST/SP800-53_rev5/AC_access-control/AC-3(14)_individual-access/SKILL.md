@@ -3,7 +3,7 @@ name: "AC-3(14)_individual-access"
 description: "Provide [organization-defined] to enable individuals to have access to the following elements of their personally identifiable information: [organizat"
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

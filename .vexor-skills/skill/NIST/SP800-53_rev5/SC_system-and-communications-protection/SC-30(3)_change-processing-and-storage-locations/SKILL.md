@@ -3,7 +3,7 @@ name: "SC-30(3)_change-processing-and-storage-locations"
 description: "Change the location of [organization-defined] [organization-defined]]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

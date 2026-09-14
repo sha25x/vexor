@@ -3,7 +3,7 @@ name: cis-cassandra5-1.5
 description: "Ensure the Cassandra service is run as a non-root user"
 category: cis-cassandra
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, cassandra, linux, database, nosql, installation, access-control]
 cis_id: "1.5"
 cis_benchmark: "CIS Apache Cassandra 5.0 Benchmark v1.1.0"

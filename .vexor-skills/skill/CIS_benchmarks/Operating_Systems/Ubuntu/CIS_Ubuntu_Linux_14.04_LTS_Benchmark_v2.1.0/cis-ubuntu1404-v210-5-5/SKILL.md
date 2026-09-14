@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 5.5 Ensure root login is restricted to system cons
 description: "Verify root login is restricted to physically secure system consoles via /etc/securetty"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

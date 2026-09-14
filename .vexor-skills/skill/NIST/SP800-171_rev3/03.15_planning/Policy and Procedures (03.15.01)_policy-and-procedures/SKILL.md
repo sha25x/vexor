@@ -3,7 +3,7 @@ name: "Policy and Procedures (03.15.01)_policy-and-procedures"
 description: "Develop, document, and disseminate to organizational personnel or roles the policies and procedures needed to satisfy the security requirements for..."
 category: "configuration"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

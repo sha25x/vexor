@@ -3,7 +3,7 @@ name: cis-aws-euc-5.7
 description: "Ensure Operating system updates are applied to your base image every 30 days"
 category: cis-end-user-compute
 version: "1.2.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, end-user-compute, appstream, patch-management, image-management]
 cis_id: "5.7"
 cis_benchmark: "CIS AWS End User Compute Services Benchmark v1.2.0"

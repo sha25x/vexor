@@ -3,7 +3,7 @@ name: "DE.CM-09_decm-09"
 description: "Computing hardware and software, runtime environments, and their data are monitored to find potentially adverse events"
 category: "information-gathering"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

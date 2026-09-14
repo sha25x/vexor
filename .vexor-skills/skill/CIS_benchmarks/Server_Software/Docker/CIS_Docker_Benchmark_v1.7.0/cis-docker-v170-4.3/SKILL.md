@@ -3,7 +3,7 @@ name: cis-docker-v170-4.3
 description: "Ensure that unnecessary packages are not installed in the container"
 category: cis-docker
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, docker, images, configuration, attack-surface]
 cis_id: "4.3"
 cis_benchmark: "CIS Docker Benchmark v1.7.0"

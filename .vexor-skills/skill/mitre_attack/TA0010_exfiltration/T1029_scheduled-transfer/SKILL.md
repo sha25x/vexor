@@ -3,7 +3,7 @@ name: "T1029_scheduled-transfer"
 description: "Adversaries may schedule data exfiltration to be performed only at certain times of day or at certain intervals."
 category: "client-side"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

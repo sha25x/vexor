@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 1.7.2 Ensure GDM login banner is configured"
 description: "Verify that GDM graphical login banner is configured with appropriate warning message"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

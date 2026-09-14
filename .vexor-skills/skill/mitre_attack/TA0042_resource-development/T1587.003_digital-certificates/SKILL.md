@@ -3,7 +3,7 @@ name: "T1587.003_digital-certificates"
 description: "Adversaries may create self-signed SSL/TLS certificates that can be used during targeting."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

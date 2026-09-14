@@ -3,7 +3,7 @@ name: "T1653_power-settings"
 description: "Adversaries may impair a system's ability to hibernate, reboot, or shut down in order to extend access to infected machines."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

@@ -3,7 +3,7 @@ name: "T0880_loss-of-safety"
 description: "Adversaries may compromise safety system functions designed to maintain safe operation of a process when unacceptable or dangerous conditions occur."
 category: "business-logic"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - ics

@@ -3,7 +3,7 @@ name: cis-docker-v170-5.7
 description: "Ensure sshd is not run within containers"
 category: cis-docker
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, docker, runtime, configuration, ssh]
 cis_id: "5.7"
 cis_benchmark: "CIS Docker Benchmark v1.7.0"

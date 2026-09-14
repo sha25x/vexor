@@ -3,7 +3,7 @@ name: "T1560_archive-collected-data"
 description: "An adversary may compress and/or encrypt data that is collected prior to exfiltration."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

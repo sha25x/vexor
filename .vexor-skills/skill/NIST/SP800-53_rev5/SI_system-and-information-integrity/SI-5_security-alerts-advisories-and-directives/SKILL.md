@@ -3,7 +3,7 @@ name: "SI-5_security-alerts-advisories-and-directives"
 description: "Receive system security alerts, advisories, and directives from [organization-defined] on an ongoing basis;"
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

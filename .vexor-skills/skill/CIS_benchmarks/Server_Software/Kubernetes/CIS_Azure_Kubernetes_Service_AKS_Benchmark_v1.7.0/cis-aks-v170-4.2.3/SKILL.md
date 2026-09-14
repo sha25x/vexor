@@ -3,7 +3,7 @@ name: cis-aks-v170-4.2.3
 description: "Minimize the admission of containers wishing to share the host IPC namespace (Automated)"
 category: cis-aks
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aks, kubernetes, azure, pod-security, host-ipc, namespace-sharing, admission-control]
 cis_id: "4.2.3"
 cis_benchmark: "CIS Azure Kubernetes Service (AKS) Benchmark v1.7.0"

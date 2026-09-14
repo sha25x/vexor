@@ -3,7 +3,7 @@ name: "T1218.009_regsvcsregasm"
 description: "Adversaries may abuse Regsvcs and Regasm to proxy execution of code through a trusted Windows utility."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 3.2.8 Ensure TCP SYN Cookies is enabled"
 description: "Verify that TCP SYN Cookies are enabled to protect against SYN flood attacks"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

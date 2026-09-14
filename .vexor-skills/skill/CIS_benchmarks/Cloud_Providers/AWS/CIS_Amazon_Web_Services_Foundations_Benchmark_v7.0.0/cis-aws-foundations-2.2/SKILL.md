@@ -3,7 +3,7 @@ name: cis-aws-foundations-2.2
 description: "Maintain current AWS account contact details"
 category: cis-iam
 version: "7.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, iam, account, contact-details, billing]
 cis_id: "2.2"
 cis_benchmark: "CIS AWS Foundations Benchmark v7.0.0"

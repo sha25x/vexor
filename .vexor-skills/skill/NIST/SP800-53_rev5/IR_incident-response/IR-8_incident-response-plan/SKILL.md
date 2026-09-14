@@ -3,7 +3,7 @@ name: "IR-8_incident-response-plan"
 description: "Develop an incident response plan that: Provides the organization with a roadmap for implementing its incident response capability; Describes the stru"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

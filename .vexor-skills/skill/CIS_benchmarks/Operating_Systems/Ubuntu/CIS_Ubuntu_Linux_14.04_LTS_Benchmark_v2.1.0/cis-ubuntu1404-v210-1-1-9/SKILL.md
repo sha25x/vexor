@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 1.1.9 Ensure noexec option set on /var/tmp partiti
 description: "Ensure noexec option is set on /var/tmp partition to prevent executable binaries"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

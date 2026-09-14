@@ -3,7 +3,7 @@ name: cis-eks-v160-4.1.7
 description: "Cluster Access Manager API to streamline and enhance the management of access controls within EKS clusters (Automated)"
 category: cis-eks
 version: "1.6.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, eks, kubernetes, aws, rbac, service-accounts, access-manager, iam, configmap]
 cis_id: "4.1.7"
 cis_benchmark: "CIS Amazon Elastic Kubernetes Service (EKS) Benchmark v1.6.0"

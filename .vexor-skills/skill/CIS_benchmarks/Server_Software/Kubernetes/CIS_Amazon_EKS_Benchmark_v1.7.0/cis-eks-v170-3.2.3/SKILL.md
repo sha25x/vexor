@@ -3,7 +3,7 @@ name: cis-eks-v170-3.2.3
 description: "Ensure that a Client CA File is Configured (Automated)"
 category: cis-eks
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, eks, kubernetes, aws, worker-node, kubelet, authentication, tls, certificates]
 cis_id: "3.2.3"
 cis_benchmark: "CIS Amazon Elastic Kubernetes Service (EKS) Benchmark v1.7.0"

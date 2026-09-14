@@ -3,7 +3,7 @@ name: "CM-5(5)_privilege-limitation-for-production-and-operation"
 description: "Limit privileges to change system components and system-related information within a production or operational environment;"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

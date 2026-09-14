@@ -3,7 +3,7 @@ name: cis-ocp-v190-1.2.19
 description: "Ensure that the audit logs are forwarded off the cluster for retention (Manual)"
 category: cis-openshift
 version: "1.9.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, openshift, kubernetes, redhat, control-plane, api-server, audit, log-forwarding, retention]
 cis_id: "1.2.19"
 cis_benchmark: "CIS Red Hat OpenShift Container Platform Benchmark v1.9.0"

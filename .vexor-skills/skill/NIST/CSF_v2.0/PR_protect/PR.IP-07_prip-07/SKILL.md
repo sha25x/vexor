@@ -3,7 +3,7 @@ name: "PR.IP-07_prip-07"
 description: "Protection processes are improved"
 category: "authorization"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

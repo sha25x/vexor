@@ -3,7 +3,7 @@ name: "AC-9_previous-logon-notification"
 description: "Notify the user, upon successful logon to the system, of the date and time of the last logon."
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: cis-apache24-11.2
 description: "Ensure Apache Processes Run in the httpd_t Confined Context (Manual)"
 category: cis-apache
 version: "2.3.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, apache, linux, selinux, mac, httpd_t, confined-context]
 cis_id: "11.2"
 cis_benchmark: "CIS Apache HTTP Server 2.4 Benchmark v2.3.0"

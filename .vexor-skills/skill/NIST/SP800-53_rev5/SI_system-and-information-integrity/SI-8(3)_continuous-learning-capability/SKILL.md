@@ -3,7 +3,7 @@ name: "SI-8(3)_continuous-learning-capability"
 description: "Implement spam protection mechanisms with a learning capability to more effectively identify legitimate communications traffic."
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: cis-gke-v180-3.1.3
 description: "Ensure that the kubelet configuration file has permissions set to 644 (Automated)"
 category: cis-gke
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gke, kubernetes, gcp, worker-nodes, configuration-files, permissions, kubelet, kubelet-config]
 cis_id: "3.1.3"
 cis_benchmark: "CIS Google Kubernetes Engine (GKE) Benchmark v1.8.0"

@@ -3,7 +3,7 @@ name: "AC-17(10)_authenticate-remote-commands"
 description: "Implement [organization-defined] to authenticate [organization-defined]."
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

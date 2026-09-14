@@ -3,7 +3,7 @@ name: "AC-2(8)_dynamic-account-management"
 description: "Create, activate, manage, and deactivate [organization-defined] dynamically."
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

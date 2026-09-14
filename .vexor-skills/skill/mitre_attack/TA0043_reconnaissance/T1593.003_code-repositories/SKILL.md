@@ -3,7 +3,7 @@ name: "T1593.003_code-repositories"
 description: "Adversaries may search public code repositories for information about victims that can be used during targeting."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

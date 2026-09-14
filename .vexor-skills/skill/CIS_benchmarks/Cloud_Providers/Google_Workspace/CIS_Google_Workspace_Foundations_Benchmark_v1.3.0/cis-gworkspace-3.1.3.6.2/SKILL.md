@@ -3,7 +3,7 @@ name: cis-gworkspace-3.1.3.6.2
 description: "Ensure spam filters are not bypassed for internal senders"
 category: cis-gworkspace
 version: "1.3.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gcp, google-workspace, gmail, spam]
 cis_id: "3.1.3.6.2"
 cis_benchmark: "CIS Google Workspace Foundations Benchmark v1.3.0"

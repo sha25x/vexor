@@ -3,7 +3,7 @@ name: cis-azure-compute-2.9
 description: "Ensure App Service Environment has TLS 1.0 and 1.1 disabled"
 category: cis-azure-compute
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, app-service-environment, ase]
 cis_id: "2.9"
 cis_benchmark: "CIS Microsoft Azure Compute Services Benchmark v2.0.0"

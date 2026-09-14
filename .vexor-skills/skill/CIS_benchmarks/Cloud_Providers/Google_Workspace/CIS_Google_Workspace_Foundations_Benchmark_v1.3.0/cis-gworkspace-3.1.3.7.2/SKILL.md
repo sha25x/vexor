@@ -3,7 +3,7 @@ name: cis-gworkspace-3.1.3.7.2
 description: "Ensure 'Send email over a secure TLS connection' Is Enabled"
 category: cis-gworkspace
 version: "1.3.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gcp, google-workspace, gmail, tls, compliance]
 cis_id: "3.1.3.7.2"
 cis_benchmark: "CIS Google Workspace Foundations Benchmark v1.3.0"

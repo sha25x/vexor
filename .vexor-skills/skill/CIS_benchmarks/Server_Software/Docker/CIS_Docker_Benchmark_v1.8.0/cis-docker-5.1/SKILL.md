@@ -3,7 +3,7 @@ name: cis-docker-5.1
 description: "Ensure swarm mode is not Enabled, if not needed"
 category: cis-docker
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, docker, linux, containers, runtime, swarm, networking]
 cis_id: "5.1"
 cis_benchmark: "CIS Docker Benchmark v1.8.0"

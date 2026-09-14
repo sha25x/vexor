@@ -3,7 +3,7 @@ name: cis-ocp-vm-v100-2-2
 description: "Disable overcommitting guest memory (Manual)"
 category: cis-openshift-virtualization
 version: "1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, openshift, kubernetes, openshift-virtualization, kubevirt, vm, virtual-machine-configuration]
 cis_id: "2.2"
 cis_benchmark: "CIS Redhat OpenShift Virtual Machine Extension Benchmark v1.0.0"

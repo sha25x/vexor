@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 1.6.1.4 Ensure no unconfined daemons exist"
 description: "Verify that no daemons are running unconfined outside of SELinux policy restrictions"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

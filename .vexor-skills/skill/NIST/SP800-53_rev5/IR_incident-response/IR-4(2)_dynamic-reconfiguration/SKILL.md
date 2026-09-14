@@ -3,7 +3,7 @@ name: "IR-4(2)_dynamic-reconfiguration"
 description: "Include the following types of dynamic reconfiguration for [organization-defined] as part of the incident response capability: [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

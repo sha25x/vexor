@@ -3,7 +3,7 @@ name: "T1547.001_registry-run-keys-startup-folder"
 description: "Adversaries may achieve persistence by adding a program to a startup folder or referencing it with a Registry run key."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

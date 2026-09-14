@@ -3,7 +3,7 @@ name: "RS.CO-05_rsco-05"
 description: "Voluntary information sharing occurs with external stakeholders to achieve broader cybersecurity situational awareness"
 category: "configuration"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

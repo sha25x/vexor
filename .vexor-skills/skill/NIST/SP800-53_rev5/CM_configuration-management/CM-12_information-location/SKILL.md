@@ -3,7 +3,7 @@ name: "CM-12_information-location"
 description: "Identify and document the location of [organization-defined] and the specific system components on which the information is processed and stored;"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

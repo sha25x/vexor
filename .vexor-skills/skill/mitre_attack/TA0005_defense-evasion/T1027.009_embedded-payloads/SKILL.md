@@ -3,7 +3,7 @@ name: "T1027.009_embedded-payloads"
 description: "Adversaries may embed payloads within other files to conceal malicious content from defenses."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

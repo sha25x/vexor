@@ -3,7 +3,7 @@ name: cis-gcp-cos-3.2.1
 description: "Ensure source routed packets are not accepted"
 category: cis-gcp-cos
 version: "1.2.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gcp, container-optimized-os, network, sysctl, routing, ipv6]
 cis_id: "3.2.1"
 cis_benchmark: "CIS Google Container-Optimized OS Benchmark v1.2.0"

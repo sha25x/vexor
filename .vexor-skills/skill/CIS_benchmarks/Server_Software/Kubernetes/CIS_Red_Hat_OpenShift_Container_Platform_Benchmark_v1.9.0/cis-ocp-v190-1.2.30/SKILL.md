@@ -3,7 +3,7 @@ name: cis-ocp-v190-1.2.30
 description: "Ensure that the API Server only makes use of Strong Cryptographic Ciphers (Manual)"
 category: cis-openshift
 version: "1.9.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, openshift, kubernetes, redhat, control-plane, api-server, tls, ciphers, cryptography]
 cis_id: "1.2.30"
 cis_benchmark: "CIS Red Hat OpenShift Container Platform Benchmark v1.9.0"

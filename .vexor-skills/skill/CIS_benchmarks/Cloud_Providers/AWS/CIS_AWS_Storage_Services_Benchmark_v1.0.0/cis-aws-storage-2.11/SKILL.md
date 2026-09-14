@@ -3,7 +3,7 @@ name: cis-aws-storage-2.11
 description: "Ensure Secure Password Policy Implementation"
 category: cis-storage-services
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, storage, iam, password-policy, mfa, authentication]
 cis_id: "2.11"
 cis_benchmark: "CIS AWS Storage Services Benchmark v1.0.0"

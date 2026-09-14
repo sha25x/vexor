@@ -3,7 +3,7 @@ name: "PL-4(1)_social-media-and-external-siteapplication-usage-restrictions"
 description: "Include in the rules of behavior, restrictions on: Use of social media, social networking sites, and external sites/applications; Posting organization"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

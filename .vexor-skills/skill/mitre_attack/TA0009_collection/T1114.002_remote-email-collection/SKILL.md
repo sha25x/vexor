@@ -3,7 +3,7 @@ name: "T1114.002_remote-email-collection"
 description: "Adversaries may target an Exchange server, Office 365, or Google Workspace to collect sensitive information."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

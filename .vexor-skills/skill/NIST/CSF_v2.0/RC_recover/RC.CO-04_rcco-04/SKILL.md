@@ -3,7 +3,7 @@ name: "RC.CO-04_rcco-04"
 description: "Public updates on incident recovery are shared using approved methods and messaging"
 category: "configuration"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

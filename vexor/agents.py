@@ -61,18 +61,18 @@ class AgentType(str, Enum):
 
 
 # ============================================================================
-# Agent Prompts - Loaded from ***REMOVED***
+# Agent Prompts - Loaded from vexor-prompts/
 # ============================================================================
 
-PROMPT_DIR = Path(__file__).parent.parent / "***REMOVED***"
+PROMPT_DIR = Path(__file__).parent.parent / "vexor-prompts"
 
 
 def _load_prompt(path: str) -> str:
-    """Load a prompt from the ***REMOVED*** directory."""
+    """Load a prompt from the vexor-prompts directory."""
     return (PROMPT_DIR / path).read_text()
 
 
-# ponytail: prompts live in ***REMOVED****.txt, single source of truth
+# ponytail: prompts live in vexor-prompts/*.txt, single source of truth
 COMMON_VULN_PROMPT = _load_prompt("vuln/common-prompt.txt")
 ORCHESTRATOR_PROMPT = _load_prompt("orchestrator/web-proxy-agent.txt")
 IDOR_TESTER_PROMPT = _load_prompt("vuln/idor.txt")

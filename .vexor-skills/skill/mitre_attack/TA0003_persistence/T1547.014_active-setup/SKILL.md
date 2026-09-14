@@ -3,7 +3,7 @@ name: "T1547.014_active-setup"
 description: "Adversaries may achieve persistence by adding a Registry key to the Active Setup of the local machine."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

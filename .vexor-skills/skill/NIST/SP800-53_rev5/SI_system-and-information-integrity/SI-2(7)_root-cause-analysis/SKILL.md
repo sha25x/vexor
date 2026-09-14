@@ -3,7 +3,7 @@ name: "SI-2(7)_root-cause-analysis"
 description: "Conduct root cause analysis to identify underlying causes of issues or failures."
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

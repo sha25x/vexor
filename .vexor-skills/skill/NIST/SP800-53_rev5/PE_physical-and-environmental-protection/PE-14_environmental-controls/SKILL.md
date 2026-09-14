@@ -3,7 +3,7 @@ name: "PE-14_environmental-controls"
 description: "Maintain [organization-defined] levels within the facility where the system resides at [organization-defined] ;"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

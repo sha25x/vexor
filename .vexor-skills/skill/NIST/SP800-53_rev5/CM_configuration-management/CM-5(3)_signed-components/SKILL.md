@@ -3,7 +3,7 @@ name: "CM-5(3)_signed-components"
 description: "Signed Components"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

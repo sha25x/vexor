@@ -3,7 +3,7 @@ name: "CP-9(7)_dual-authorization-for-deletion-or-destruction"
 description: "Enforce dual authorization for the deletion or destruction of [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

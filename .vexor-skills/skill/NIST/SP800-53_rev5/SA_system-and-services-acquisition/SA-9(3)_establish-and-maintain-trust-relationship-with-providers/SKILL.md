@@ -3,7 +3,7 @@ name: "SA-9(3)_establish-and-maintain-trust-relationship-with-providers"
 description: "Establish, document, and maintain trust relationships with external service providers based on the following requirements, properties, factors, or con"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

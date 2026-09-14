@@ -3,7 +3,7 @@ name: cis-k8s-v200-4.2.9
 description: "Ensure that the --tls-cert-file and --tls-private-key-file arguments are set as appropriate (Manual)"
 category: cis-k8s
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, worker-node, kubelet, tls, certificates]
 cis_id: "4.2.9"
 cis_benchmark: "CIS Kubernetes Benchmark v2.0.0"

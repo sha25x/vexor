@@ -3,7 +3,7 @@ name: cis-aws-compute-3.14
 description: "Ensure 'assignPublicIp' is set to 'DISABLED' for Amazon ECS task sets"
 category: cis-compute
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, compute, ecs, containers, task-sets, networking, public-ip]
 cis_id: "3.14"
 cis_benchmark: "CIS AWS Compute Services Benchmark v1.1.0"

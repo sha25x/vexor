@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 4.2.4 Ensure permissions on all logfiles are confi
 description: "Ensure restrictive permissions on all log files in /var/log to protect sensitive data"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

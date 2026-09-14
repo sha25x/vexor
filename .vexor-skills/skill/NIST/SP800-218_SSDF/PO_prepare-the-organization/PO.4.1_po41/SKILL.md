@@ -3,7 +3,7 @@ name: "PO.4.1_po41"
 description: "Define criteria for software security checks and track throughout the SDLC."
 category: "configuration"
 version: "1.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-218

@@ -3,7 +3,7 @@ name: "IR-4(13)_behavior-analysis"
 description: "Analyze anomalous or suspected adversarial behavior in or related to [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

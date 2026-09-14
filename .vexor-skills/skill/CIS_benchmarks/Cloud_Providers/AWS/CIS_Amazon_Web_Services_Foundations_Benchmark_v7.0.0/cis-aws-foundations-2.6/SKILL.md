@@ -3,7 +3,7 @@ name: cis-aws-foundations-2.6
 description: "Ensure hardware MFA is enabled for the 'root' user account"
 category: cis-iam
 version: "7.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, iam, root, mfa, hardware-mfa, authentication]
 cis_id: "2.6"
 cis_benchmark: "CIS AWS Foundations Benchmark v7.0.0"

@@ -4,7 +4,7 @@ description: "Testing for Code Injection"
 category: input-validation
 owasp_id: WSTG-INPV-11
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [injection, input-validation, xss, sqli, wstg, inpv]
 tech_stack: [python, ruby, php, java, jinja2, twig, freemarker]
 cwe_ids: [CWE-94, CWE-95]

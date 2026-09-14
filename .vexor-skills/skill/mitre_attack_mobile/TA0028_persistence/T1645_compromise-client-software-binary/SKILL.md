@@ -3,7 +3,7 @@ name: "T1645_compromise-client-software-binary"
 description: "Adversaries may modify system software binaries to establish persistent access to devices."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - mobile

@@ -3,7 +3,7 @@ name: cis-aws-storage-3.5
 description: "Ensure using Security Groups for VPC to control EFS traffic"
 category: cis-storage-services
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, storage, efs, security-groups, vpc, network-security, traffic-control]
 cis_id: "3.5"
 cis_benchmark: "CIS AWS Storage Services Benchmark v1.0.0"

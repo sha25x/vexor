@@ -3,7 +3,7 @@ name: "CP-9_system-backup"
 description: "Conduct backups of user-level information contained in [organization-defined] [organization-defined];"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

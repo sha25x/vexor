@@ -3,7 +3,7 @@ name: "T1140_deobfuscatedecode-files-or-information"
 description: "Adversaries may use Obfuscated Files or Information to hide artifacts of an intrusion from analysis."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

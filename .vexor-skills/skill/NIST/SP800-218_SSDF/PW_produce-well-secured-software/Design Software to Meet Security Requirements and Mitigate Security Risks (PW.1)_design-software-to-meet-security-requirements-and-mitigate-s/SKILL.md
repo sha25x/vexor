@@ -3,7 +3,7 @@ name: "Design Software to Meet Security Requirements and Mitigate Security Risks
 description: "Identify and evaluate the security requirements for the software;"
 category: "input-validation"
 version: "1.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-218

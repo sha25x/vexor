@@ -3,7 +3,7 @@ name: cis-azure-database-9.2
 description: "Ensure that 'Public Network Access' is set to 'Disable'"
 category: cis-azure-database
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, sql-database, sql-server]
 cis_id: "9.2"
 cis_benchmark: "CIS Microsoft Azure Database Services Benchmark v2.0.0"

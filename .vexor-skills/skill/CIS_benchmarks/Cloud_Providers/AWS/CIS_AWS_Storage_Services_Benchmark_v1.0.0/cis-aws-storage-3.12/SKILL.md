@@ -3,7 +3,7 @@ name: cis-aws-storage-3.12
 description: "Ensure configuring IAM for AWS Elastic Disaster Recovery"
 category: cis-storage-services
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, storage, efs, disaster-recovery, iam, drs, replication, failback]
 cis_id: "3.12"
 cis_benchmark: "CIS AWS Storage Services Benchmark v1.0.0"

@@ -3,7 +3,7 @@ name: "T1671_cloud-application-integration"
 description: "Adversaries may achieve persistence by leveraging OAuth application integrations in a software-as-a-service environment."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

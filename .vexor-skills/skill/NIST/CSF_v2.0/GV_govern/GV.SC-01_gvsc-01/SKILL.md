@@ -3,7 +3,7 @@ name: "GV.SC-01_gvsc-01"
 description: "A cybersecurity supply chain risk management program, strategy, objectives, policies, and processes are established and agreed to by organizational st"
 category: "configuration"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

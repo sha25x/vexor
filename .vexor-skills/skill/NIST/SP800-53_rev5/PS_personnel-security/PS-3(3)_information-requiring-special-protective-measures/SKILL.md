@@ -3,7 +3,7 @@ name: "PS-3(3)_information-requiring-special-protective-measures"
 description: "Verify that individuals accessing a system processing, storing, or transmitting information requiring special protection: Have valid access authorizat"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

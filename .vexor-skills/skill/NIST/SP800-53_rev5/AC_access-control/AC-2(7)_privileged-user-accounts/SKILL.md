@@ -3,7 +3,7 @@ name: "AC-2(7)_privileged-user-accounts"
 description: "Establish and administer privileged user accounts in accordance with [organization-defined];"
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

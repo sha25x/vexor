@@ -3,7 +3,7 @@ name: "AC-4(30)_filter-mechanisms-using-multiple-processes"
 description: "When transferring information between different security domains, implement content filtering mechanisms using multiple processes."
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

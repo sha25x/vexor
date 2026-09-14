@@ -3,7 +3,7 @@ name: "SI-7(12)_integrity-verification"
 description: "Require that the integrity of the following user-installed software be verified prior to execution: [organization-defined]."
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

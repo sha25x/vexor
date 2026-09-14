@@ -3,7 +3,7 @@ name: "Media Access (03.08.02)_media-access"
 description: "Media Access"
 category: "configuration"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

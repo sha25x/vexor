@@ -3,7 +3,7 @@ name: "Implement Supporting Toolchains (PO.3)_implement-supporting-toolchains"
 description: "Use automation to reduce human effort and improve the accuracy, reproducibility, usability, and comprehensiveness of security practices throughout ..."
 category: "configuration"
 version: "1.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-218

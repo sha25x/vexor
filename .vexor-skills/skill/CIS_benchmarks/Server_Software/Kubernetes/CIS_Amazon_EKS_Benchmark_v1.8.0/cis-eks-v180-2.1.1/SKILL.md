@@ -3,7 +3,7 @@ name: cis-eks-v180-2.1.1
 description: "Enable audit Logs (Automated)"
 category: cis-eks
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, eks, kubernetes, aws, logging, audit, control-plane]
 cis_id: "2.1.1"
 cis_benchmark: "CIS Amazon Elastic Kubernetes Service (EKS) Benchmark v1.8.0"

@@ -3,7 +3,7 @@ name: cis-azure-foundations-6.1.1.5
 description: "Ensure Network Security Group Flow logs are captured and sent to Log Analytics"
 category: cis-azure-foundations
 version: "5.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, logging, monitoring, nsg, flow-logs, network]
 cis_id: "6.1.1.5"
 cis_benchmark: "CIS Microsoft Azure Foundations Benchmark v5.0.0"

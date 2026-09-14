@@ -3,7 +3,7 @@ name: cis-k8s-v1120-1.2.18
 description: "Ensure that the --audit-log-maxbackup argument is set to 10 or as appropriate (Automated)"
 category: cis-k8s
 version: "1.12.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, control-plane, api-server, audit, logging, log-rotation]
 cis_id: "1.2.18"
 cis_benchmark: "CIS Kubernetes Benchmark v1.12.0"

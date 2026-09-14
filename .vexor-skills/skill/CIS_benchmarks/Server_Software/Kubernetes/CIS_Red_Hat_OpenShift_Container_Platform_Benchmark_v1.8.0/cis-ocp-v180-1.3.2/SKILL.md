@@ -3,7 +3,7 @@ name: cis-ocp-v180-1.3.2
 description: "Ensure --use-service-account-credentials set to true (Manual)"
 category: cis-openshift
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, openshift, kubernetes, redhat, control-plane, controller-manager]
 cis_id: "1.3.2"
 cis_benchmark: "CIS Red Hat OpenShift Container Platform Benchmark v1.8.0"

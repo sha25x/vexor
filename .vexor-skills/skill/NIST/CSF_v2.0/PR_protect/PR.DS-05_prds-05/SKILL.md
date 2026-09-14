@@ -3,7 +3,7 @@ name: "PR.DS-05_prds-05"
 description: "Protections against data leaks are implemented"
 category: "authorization"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

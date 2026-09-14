@@ -3,7 +3,7 @@ name: "DE.CM-08_decm-08"
 description: "Vulnerability scans are performed"
 category: "information-gathering"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

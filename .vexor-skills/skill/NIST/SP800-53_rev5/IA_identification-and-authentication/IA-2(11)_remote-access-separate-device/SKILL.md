@@ -3,7 +3,7 @@ name: "IA-2(11)_remote-access-separate-device"
 description: "Remote Access — Separate Device"
 category: "authentication"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

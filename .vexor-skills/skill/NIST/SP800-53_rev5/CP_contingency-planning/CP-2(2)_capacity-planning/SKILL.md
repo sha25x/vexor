@@ -3,7 +3,7 @@ name: "CP-2(2)_capacity-planning"
 description: "Conduct capacity planning so that necessary capacity for information processing, telecommunications, and environmental support exists during contingen"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

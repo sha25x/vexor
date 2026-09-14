@@ -3,7 +3,7 @@ name: cis-gworkspace-3.1.9.1.1
 description: "Ensure users access to Google Workspace Marketplace apps is restricted"
 category: cis-gworkspace
 version: "1.3.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gcp, google-workspace, marketplace, permissions, external-access]
 cis_id: "3.1.9.1.1"
 cis_benchmark: "CIS Google Workspace Foundations Benchmark v1.3.0"

@@ -3,7 +3,7 @@ name: cis-azure-foundations-8.1.12
 description: "Ensure the Microsoft Defender for Cloud 'Security alert emails' is configured"
 category: cis-azure-foundations
 version: "5.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, security, defender, email-notifications]
 cis_id: "8.1.12"
 cis_benchmark: "CIS Microsoft Azure Foundations Benchmark v5.0.0"

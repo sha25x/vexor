@@ -3,7 +3,7 @@ name: "SA-14(1)_critical-components-with-no-viable-alternative-sourcing"
 description: "Critical Components with No Viable Alternative Sourcing"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

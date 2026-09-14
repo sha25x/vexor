@@ -3,7 +3,7 @@ name: "SR-3(2)_limitation-of-harm"
 description: "Employ the following controls to limit harm from potential adversaries identifying and targeting the organizational supply chain: [organization-define"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

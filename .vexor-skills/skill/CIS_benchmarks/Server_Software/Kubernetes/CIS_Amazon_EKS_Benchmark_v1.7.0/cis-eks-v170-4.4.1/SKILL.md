@@ -3,7 +3,7 @@ name: cis-eks-v170-4.4.1
 description: "Prefer using secrets as files over secrets as environment variables (Automated)"
 category: cis-eks
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, eks, kubernetes, aws, secrets, environment-variables, volume-mounts, configuration]
 cis_id: "4.4.1"
 cis_benchmark: "CIS Amazon Elastic Kubernetes Service (EKS) Benchmark v1.7.0"

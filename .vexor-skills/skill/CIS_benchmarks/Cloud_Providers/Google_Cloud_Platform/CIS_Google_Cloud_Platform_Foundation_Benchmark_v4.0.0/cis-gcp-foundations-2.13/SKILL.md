@@ -3,7 +3,7 @@ name: cis-gcp-foundations-2.13
 description: "Ensure Cloud Asset Inventory Is Enabled"
 category: cis-gcp-foundations
 version: "4.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gcp, logging, monitoring, asset-inventory, compliance]
 cis_id: "2.13"
 cis_benchmark: "CIS Google Cloud Platform Foundation Benchmark v4.0.0"

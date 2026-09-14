@@ -3,7 +3,7 @@ name: cis-aws-database-7.7
 description: "Ensure Regular Updates and Patches"
 category: cis-database
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, database, documentdb, patching, updates, maintenance]
 cis_id: "7.7"
 cis_benchmark: "CIS AWS Database Services Benchmark v2.0.0"

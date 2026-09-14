@@ -3,7 +3,7 @@ name: "T1027.004_compile-after-delivery"
 description: "Adversaries may attempt to make payloads difficult to discover and analyze by delivering files to victims as uncompiled code."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

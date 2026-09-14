@@ -3,7 +3,7 @@ name: "PE-21_electromagnetic-pulse-protection"
 description: "Employ [organization-defined] against electromagnetic pulse damage for [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

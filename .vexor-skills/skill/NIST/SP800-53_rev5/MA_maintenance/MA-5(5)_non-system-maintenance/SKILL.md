@@ -3,7 +3,7 @@ name: "MA-5(5)_non-system-maintenance"
 description: "Ensure that non-escorted personnel performing maintenance activities not directly associated with the system but in the physical proximity of the syst"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

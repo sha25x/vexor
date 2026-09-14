@@ -3,7 +3,7 @@ name: "T0817_drive-by-compromise"
 description: "Adversaries may gain access to a system during a drive-by compromise, when a user visits a website as part of a regular browsing session."
 category: "input-validation"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - ics

@@ -3,7 +3,7 @@ name: "PR.AT-03_prat-03"
 description: "Third-party stakeholders (e.g., suppliers, customers, partners) understand their roles and responsibilities"
 category: "authorization"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

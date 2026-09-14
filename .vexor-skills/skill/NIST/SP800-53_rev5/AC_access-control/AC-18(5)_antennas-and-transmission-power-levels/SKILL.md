@@ -3,7 +3,7 @@ name: "AC-18(5)_antennas-and-transmission-power-levels"
 description: "Select radio antennas and calibrate transmission power levels to reduce the probability that signals from wireless access points can be received outsi"
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

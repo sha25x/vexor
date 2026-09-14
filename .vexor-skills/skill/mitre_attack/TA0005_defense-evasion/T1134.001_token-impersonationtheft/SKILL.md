@@ -3,7 +3,7 @@ name: "T1134.001_token-impersonationtheft"
 description: "Adversaries may duplicate then impersonate another user's existing token to escalate privileges and bypass access controls."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

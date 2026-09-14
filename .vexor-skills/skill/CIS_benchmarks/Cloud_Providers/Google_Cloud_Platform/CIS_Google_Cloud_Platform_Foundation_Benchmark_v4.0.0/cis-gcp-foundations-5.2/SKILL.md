@@ -3,7 +3,7 @@ name: cis-gcp-foundations-5.2
 description: "Ensure That Cloud Storage Buckets Have Uniform Bucket-Level Access Enabled"
 category: cis-gcp-foundations
 version: "4.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gcp, storage, cloud-storage]
 cis_id: "5.2"
 cis_benchmark: "CIS Google Cloud Platform Foundation Benchmark v4.0.0"

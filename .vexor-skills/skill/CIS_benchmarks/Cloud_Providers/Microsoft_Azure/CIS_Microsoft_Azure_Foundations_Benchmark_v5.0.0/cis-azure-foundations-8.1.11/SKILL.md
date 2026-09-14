@@ -3,7 +3,7 @@ name: cis-azure-foundations-8.1.11
 description: "Ensure That Microsoft Defender Recommendation for 'Apply system updates' status is 'Completed'"
 category: cis-azure-foundations
 version: "5.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, security, defender, system-updates]
 cis_id: "8.1.11"
 cis_benchmark: "CIS Microsoft Azure Foundations Benchmark v5.0.0"

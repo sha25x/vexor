@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 6.2.6 Ensure root PATH Integrity"
 description: "Verify root PATH does not contain writable or non-root-owned directories"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

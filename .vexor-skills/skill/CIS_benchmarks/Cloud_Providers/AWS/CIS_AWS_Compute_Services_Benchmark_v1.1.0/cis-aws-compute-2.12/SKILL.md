@@ -3,7 +3,7 @@ name: cis-aws-compute-2.12
 description: "Ensure EBS volumes attached to an EC2 instance are marked for deletion upon instance termination"
 category: cis-compute
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, compute, ec2, ebs, delete-on-termination, lifecycle]
 cis_id: "2.12"
 cis_benchmark: "CIS AWS Compute Services Benchmark v1.1.0"

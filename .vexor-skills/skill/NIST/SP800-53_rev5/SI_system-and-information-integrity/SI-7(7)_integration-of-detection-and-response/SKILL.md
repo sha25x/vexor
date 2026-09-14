@@ -3,7 +3,7 @@ name: "SI-7(7)_integration-of-detection-and-response"
 description: "Incorporate the detection of the following unauthorized changes into the organizational incident response capability: [organization-defined]."
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -4,7 +4,7 @@ description: "Test File Permission"
 category: configuration
 owasp_id: WSTG-CONF-09
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [misconfiguration, hardening, server, wstg, conf]
 tech_stack: [php, java, asp, nodejs]
 cwe_ids: [CWE-434]

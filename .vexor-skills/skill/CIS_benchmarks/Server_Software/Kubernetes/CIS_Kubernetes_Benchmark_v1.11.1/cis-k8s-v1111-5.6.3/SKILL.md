@@ -3,7 +3,7 @@ name: cis-k8s-v1111-5.6.3
 description: "Apply Security Context to Your Pods and Containers (Manual)"
 category: cis-k8s
 version: "1.11.1"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, policies, general-policies, security-context]
 cis_id: "5.6.3"
 cis_benchmark: "CIS Kubernetes Benchmark v1.11.1"

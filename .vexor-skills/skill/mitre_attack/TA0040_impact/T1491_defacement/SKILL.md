@@ -3,7 +3,7 @@ name: "T1491_defacement"
 description: "Adversaries may modify visual content available internally or externally to an enterprise network, thus affecting the integrity of the original content."
 category: "business-logic"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

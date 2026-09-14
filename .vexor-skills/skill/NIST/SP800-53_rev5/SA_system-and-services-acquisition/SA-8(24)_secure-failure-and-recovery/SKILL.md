@@ -3,7 +3,7 @@ name: "SA-8(24)_secure-failure-and-recovery"
 description: "Implement the security design principle of secure failure and recovery in [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

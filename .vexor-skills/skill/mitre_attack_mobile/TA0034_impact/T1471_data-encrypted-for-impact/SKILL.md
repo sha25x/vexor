@@ -3,7 +3,7 @@ name: "T1471_data-encrypted-for-impact"
 description: "An adversary may encrypt files stored on a mobile device to prevent the user from accessing them."
 category: "business-logic"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - mobile

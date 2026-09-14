@@ -3,7 +3,7 @@ name: "T1620_reflective-code-loading"
 description: "Adversaries may reflectively load code into a process in order to conceal the execution of malicious payloads."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

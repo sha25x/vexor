@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 3.4.4 Ensure permissions on /etc/hosts.allow are c
 description: "Verify that /etc/hosts.allow has correct ownership and permissions (root:root 644)"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

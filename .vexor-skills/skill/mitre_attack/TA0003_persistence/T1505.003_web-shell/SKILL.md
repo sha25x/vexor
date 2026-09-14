@@ -3,7 +3,7 @@ name: "T1505.003_web-shell"
 description: "Adversaries may backdoor web servers with web shells to establish persistent access to systems."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

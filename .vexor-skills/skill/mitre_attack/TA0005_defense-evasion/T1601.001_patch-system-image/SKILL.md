@@ -3,7 +3,7 @@ name: "T1601.001_patch-system-image"
 description: "Adversaries may modify the operating system of a network device to introduce new capabilities or weaken existing defenses."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

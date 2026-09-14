@@ -3,7 +3,7 @@ name: cis-aws-storage-5.2
 description: "Ensure direct data addition to S3"
 category: cis-storage-services
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, storage, s3, data-upload, access-point, level-2]
 cis_id: "5.2"
 cis_benchmark: "CIS AWS Storage Services Benchmark v1.0.0"

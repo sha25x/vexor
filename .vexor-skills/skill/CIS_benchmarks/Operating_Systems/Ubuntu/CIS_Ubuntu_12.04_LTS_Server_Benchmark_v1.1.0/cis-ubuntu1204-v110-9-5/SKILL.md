@@ -3,7 +3,7 @@ name: cis-ubuntu1204-v110-9-5
 description: "Restrict Access to the su Command"
 category: cis-os-hardening
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, ubuntu, 12.04, linux, authentication, su, privilege-escalation, pam]
 cis_id: "9.5"
 cis_benchmark: "CIS Ubuntu 12.04 LTS Server Benchmark v1.1.0"

@@ -3,7 +3,7 @@ name: "SC-30(5)_concealment-of-system-components"
 description: "Employ the following techniques to hide or conceal [organization-defined]: [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: "T1133_external-remote-services"
 description: "Adversaries may leverage external-facing remote services to initially access and/or persist within a network."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 3.6.1 Ensure iptables is installed"
 description: "Verify that iptables is installed for firewall management and configuration"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

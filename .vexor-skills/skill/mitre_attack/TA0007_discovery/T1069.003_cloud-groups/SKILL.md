@@ -3,7 +3,7 @@ name: "T1069.003_cloud-groups"
 description: "Adversaries may attempt to find cloud groups and permission settings."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

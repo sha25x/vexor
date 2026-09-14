@@ -3,7 +3,7 @@ name: "T1677_poisoned-pipeline-execution"
 description: "Adversaries may manipulate continuous integration / continuous development (CI/CD) processes by injecting malicious code into the build process."
 category: "input-validation"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

@@ -3,7 +3,7 @@ name: "T1648_serverless-execution"
 description: "Adversaries may abuse serverless computing, integration, and automation services to execute arbitrary code in cloud environments."
 category: "input-validation"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

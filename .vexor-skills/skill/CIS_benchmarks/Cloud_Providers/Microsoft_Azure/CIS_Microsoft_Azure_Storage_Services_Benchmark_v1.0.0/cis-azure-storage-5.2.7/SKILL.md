@@ -3,7 +3,7 @@ name: cis-azure-storage-5.2.7
 description: "Ensure 'Cross Subscription Restore' is set to 'Disabled' or 'Permanently Disabled' on Recovery Services vaults"
 category: cis-azure-storage
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, storage, recovery-services, backup, cross-subscription-restore, access-control, data-exfiltration]
 cis_id: "5.2.7"
 cis_benchmark: "CIS Microsoft Azure Storage Services Benchmark v1.0.0"

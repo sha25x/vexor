@@ -3,7 +3,7 @@ name: cis-ocp-v170-4.2.10
 description: "Ensure that the --rotate-certificates argument is not set to false (Manual)"
 category: cis-openshift
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, openshift, kubernetes, redhat, worker-node, kubelet]
 cis_id: "4.2.10"
 cis_benchmark: "CIS Red Hat OpenShift Container Platform Benchmark v1.7.0"

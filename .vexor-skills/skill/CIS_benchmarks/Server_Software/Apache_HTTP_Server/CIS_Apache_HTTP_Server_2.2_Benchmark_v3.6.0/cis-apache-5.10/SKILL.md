@@ -3,7 +3,7 @@ name: cis-apache-5.10
 description: "Ensure Access to .ht* Files Is Restricted"
 category: cis-apache
 version: "3.6.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, apache, linux, features, content]
 cis_id: "5.10"
 cis_benchmark: "CIS Apache HTTP Server 2.2 Benchmark v3.6.0"

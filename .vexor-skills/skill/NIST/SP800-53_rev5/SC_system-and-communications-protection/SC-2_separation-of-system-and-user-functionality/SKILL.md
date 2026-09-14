@@ -3,7 +3,7 @@ name: "SC-2_separation-of-system-and-user-functionality"
 description: "Separate user functionality, including user interface services, from system management functionality."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

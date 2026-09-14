@@ -3,7 +3,7 @@ name: "T1552.007_container-api"
 description: "Adversaries may gather credentials via APIs within a containers environment."
 category: "authentication"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

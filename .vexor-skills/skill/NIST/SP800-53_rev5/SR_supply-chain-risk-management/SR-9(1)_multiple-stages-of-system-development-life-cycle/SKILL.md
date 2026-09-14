@@ -3,7 +3,7 @@ name: "SR-9(1)_multiple-stages-of-system-development-life-cycle"
 description: "Employ anti-tamper technologies, tools, and techniques throughout the system development life cycle."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: "RA-3(2)_use-of-all-source-intelligence"
 description: "Use all-source intelligence to assist in the analysis of risk."
 category: "information-gathering"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

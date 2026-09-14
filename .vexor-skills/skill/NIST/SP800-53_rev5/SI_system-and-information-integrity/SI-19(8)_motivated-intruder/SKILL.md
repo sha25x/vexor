@@ -3,7 +3,7 @@ name: "SI-19(8)_motivated-intruder"
 description: "Perform a motivated intruder test on the de-identified dataset to determine if the identified data remains or if the de-identified data can be re-iden"
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

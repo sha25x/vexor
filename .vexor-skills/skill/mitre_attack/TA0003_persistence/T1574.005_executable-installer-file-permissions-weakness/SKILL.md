@@ -3,7 +3,7 @@ name: "T1574.005_executable-installer-file-permissions-weakness"
 description: "Adversaries may execute their own malicious payloads by hijacking the binaries used by an installer."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

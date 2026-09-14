@@ -3,7 +3,7 @@ name: "SI-3(1)_central-management"
 description: "Central Management"
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

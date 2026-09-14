@@ -3,7 +3,7 @@ name: "AU-16(3)_disassociability"
 description: "Implement [organization-defined] to disassociate individuals from audit information transmitted across organizational boundaries."
 category: "information-gathering"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

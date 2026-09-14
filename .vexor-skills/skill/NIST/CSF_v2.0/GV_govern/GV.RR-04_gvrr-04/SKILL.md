@@ -3,7 +3,7 @@ name: "GV.RR-04_gvrr-04"
 description: "Cybersecurity is included in human resources practices"
 category: "configuration"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

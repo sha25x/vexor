@@ -3,7 +3,7 @@ name: "T1124_system-time-discovery"
 description: "An adversary may gather the system time and/or time zone settings from a local or remote system."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

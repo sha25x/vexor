@@ -3,7 +3,7 @@ name: cis-k8s-v1110-4.1.8
 description: "Ensure that the client certificate authorities file ownership is set to root:root (Manual)"
 category: cis-k8s
 version: "1.11.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, worker-node, config-files, file-ownership, certificate-authorities]
 cis_id: "4.1.8"
 cis_benchmark: "CIS Kubernetes Benchmark v1.11.0"

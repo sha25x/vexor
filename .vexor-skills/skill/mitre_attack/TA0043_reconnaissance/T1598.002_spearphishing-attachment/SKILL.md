@@ -3,7 +3,7 @@ name: "T1598.002_spearphishing-attachment"
 description: "Adversaries may send spearphishing messages with a malicious attachment to elicit sensitive information that can be used during targeting."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

@@ -3,7 +3,7 @@ name: "CM-4(1)_separate-test-environments"
 description: "Analyze changes to the system in a separate test environment before implementation in an operational environment, looking for security and privacy imp"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

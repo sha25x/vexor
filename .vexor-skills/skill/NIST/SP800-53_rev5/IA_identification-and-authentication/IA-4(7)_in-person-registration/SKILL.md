@@ -3,7 +3,7 @@ name: "IA-4(7)_in-person-registration"
 description: "In-person Registration"
 category: "authentication"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

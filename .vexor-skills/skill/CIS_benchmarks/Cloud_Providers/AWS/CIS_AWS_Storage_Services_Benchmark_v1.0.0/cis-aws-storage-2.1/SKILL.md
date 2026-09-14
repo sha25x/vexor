@@ -3,7 +3,7 @@ name: cis-aws-storage-2.1
 description: "Ensure creating EC2 instance with EBS"
 category: cis-storage-services
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, storage, ebs, ec2, block-storage, encryption]
 cis_id: "2.1"
 cis_benchmark: "CIS AWS Storage Services Benchmark v1.0.0"

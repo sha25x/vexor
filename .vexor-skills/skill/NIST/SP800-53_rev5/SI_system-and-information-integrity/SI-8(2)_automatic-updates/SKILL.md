@@ -3,7 +3,7 @@ name: "SI-8(2)_automatic-updates"
 description: "Automatically update spam protection mechanisms [organization-defined]."
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

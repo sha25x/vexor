@@ -3,7 +3,7 @@ name: "SA-11(9)_interactive-application-security-testing"
 description: "Require the developer of the system, system component, or system service to employ interactive application security testing tools to identify flaws an"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

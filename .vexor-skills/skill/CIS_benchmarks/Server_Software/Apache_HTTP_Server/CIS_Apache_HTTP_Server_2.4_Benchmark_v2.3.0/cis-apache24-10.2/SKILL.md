@@ -3,7 +3,7 @@ name: cis-apache24-10.2
 description: "Ensure the LimitRequestFields Directive is Set to 100 or Less but not 0 (Automated)"
 category: cis-apache
 version: "2.3.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, apache, linux, request-limits, buffer-overflow, limit-request-fields]
 cis_id: "10.2"
 cis_benchmark: "CIS Apache HTTP Server 2.4 Benchmark v2.3.0"

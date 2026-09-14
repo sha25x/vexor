@@ -3,7 +3,7 @@ name: "Remote Access (03.01.12)_remote-access"
 description: "Establish usage restrictions, configuration requirements, and connection requirements for each type of allowable remote system access."
 category: "authorization"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

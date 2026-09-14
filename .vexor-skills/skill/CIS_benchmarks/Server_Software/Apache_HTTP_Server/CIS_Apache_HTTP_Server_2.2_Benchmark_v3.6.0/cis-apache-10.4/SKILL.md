@@ -3,7 +3,7 @@ name: cis-apache-10.4
 description: "Ensure the LimitRequestBody Directive is Set to 102400 or Less"
 category: cis-apache
 version: "3.6.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, apache, linux, request-limits, hardening]
 cis_id: "10.4"
 cis_benchmark: "CIS Apache HTTP Server 2.2 Benchmark v3.6.0"

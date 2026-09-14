@@ -3,7 +3,7 @@ name: "ID.BE-02_idbe-02"
 description: "The organization’s place in critical infrastructure and its industry sector is identified and communicated"
 category: "information-gathering"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

@@ -3,7 +3,7 @@ name: "SI-4(20)_privileged-users"
 description: "Implement the following additional monitoring of privileged users: [organization-defined]."
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

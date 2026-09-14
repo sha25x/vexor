@@ -3,7 +3,7 @@ name: "T1547.002_authentication-package"
 description: "Adversaries may abuse authentication packages to execute DLLs when the system boots."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

@@ -3,7 +3,7 @@ name: cis-oke-v180-5.1.1
 description: "Oracle Cloud Security Penetration and Vulnerability Testing (Manual)"
 category: cis-oke
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags:
   [
     cis,

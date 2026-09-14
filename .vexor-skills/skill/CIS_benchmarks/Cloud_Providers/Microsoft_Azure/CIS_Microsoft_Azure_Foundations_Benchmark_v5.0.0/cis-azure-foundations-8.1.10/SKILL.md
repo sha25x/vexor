@@ -3,7 +3,7 @@ name: cis-azure-foundations-8.1.10
 description: "Ensure That Microsoft Defender for Resource Manager Is Set To 'On'"
 category: cis-azure-foundations
 version: "5.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, security, defender, resource-manager]
 cis_id: "8.1.10"
 cis_benchmark: "CIS Microsoft Azure Foundations Benchmark v5.0.0"

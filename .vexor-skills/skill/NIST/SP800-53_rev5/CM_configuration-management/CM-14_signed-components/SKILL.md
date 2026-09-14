@@ -3,7 +3,7 @@ name: "CM-14_signed-components"
 description: "Prevent the installation of [organization-defined] without verification that the component has been digitally signed using a certificate that is recog"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

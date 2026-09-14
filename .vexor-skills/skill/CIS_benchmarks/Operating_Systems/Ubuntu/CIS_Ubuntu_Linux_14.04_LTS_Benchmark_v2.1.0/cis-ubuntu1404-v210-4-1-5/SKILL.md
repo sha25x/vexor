@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 4.1.5 Ensure events that modify user/group informa
 description: "Collect audit events for modifications to user and group identity files"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

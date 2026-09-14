@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 5.4.2 Ensure system accounts are non-login"
 description: "Verify system accounts have non-login shells and are locked to prevent interactive access"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

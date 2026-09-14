@@ -3,7 +3,7 @@ name: "T1555.005_password-managers"
 description: "Adversaries may acquire user credentials from third-party password managers."
 category: "authentication"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

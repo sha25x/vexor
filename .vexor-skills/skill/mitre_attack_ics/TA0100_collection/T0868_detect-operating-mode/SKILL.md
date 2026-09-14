@@ -3,7 +3,7 @@ name: "T0868_detect-operating-mode"
 description: "Adversaries may gather information about a PLCs or controllers current operating mode."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - ics

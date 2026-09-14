@@ -3,7 +3,7 @@ name: "T1625_hijack-execution-flow"
 description: "Adversaries may execute their own malicious payloads by hijacking the way operating systems run applications."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - mobile

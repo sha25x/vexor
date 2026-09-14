@@ -3,7 +3,7 @@ name: "PO.1.2_po12"
 description: "Identify and document all security requirements for organization-developed software to meet, and maintain the requirements over time."
 category: "configuration"
 version: "1.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-218

@@ -3,7 +3,7 @@ name: cis-apache-7.12
 description: "Ensure Only Cipher Suites That Provide Forward Secrecy Are Enabled"
 category: cis-apache
 version: "3.6.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, apache, linux, ssl, tls, forward-secrecy, ciphers, ecdhe, dhe, pfs]
 cis_id: "7.12"
 cis_benchmark: "CIS Apache HTTP Server 2.2 Benchmark v3.6.0"

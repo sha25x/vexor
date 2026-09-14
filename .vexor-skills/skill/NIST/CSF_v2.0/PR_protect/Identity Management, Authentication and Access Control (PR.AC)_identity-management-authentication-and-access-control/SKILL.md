@@ -3,7 +3,7 @@ name: "Identity Management, Authentication and Access Control (PR.AC)_identity-m
 description: "Identity Management, Authentication and Access Control"
 category: "authorization"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

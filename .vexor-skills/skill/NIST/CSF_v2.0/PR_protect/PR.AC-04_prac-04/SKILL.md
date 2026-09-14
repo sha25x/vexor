@@ -3,7 +3,7 @@ name: "PR.AC-04_prac-04"
 description: "Access permissions and authorizations are managed, incorporating the principles of least privilege and separation of duties"
 category: "authorization"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

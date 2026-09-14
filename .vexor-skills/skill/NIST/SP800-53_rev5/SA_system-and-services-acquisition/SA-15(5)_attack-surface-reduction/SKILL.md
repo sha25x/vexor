@@ -3,7 +3,7 @@ name: "SA-15(5)_attack-surface-reduction"
 description: "Require the developer of the system, system component, or system service to reduce attack surfaces to [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

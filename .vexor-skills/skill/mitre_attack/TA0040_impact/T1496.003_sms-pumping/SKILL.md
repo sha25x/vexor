@@ -3,7 +3,7 @@ name: "T1496.003_sms-pumping"
 description: "Adversaries may leverage messaging services for SMS pumping, which may impact system and/or hosted service availability."
 category: "business-logic"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

@@ -3,7 +3,7 @@ name: "ID.IM-04_idim-04"
 description: "Incident response plans and other cybersecurity plans that affect operations are established, communicated, maintained, and improved"
 category: "information-gathering"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 3.4.2 Ensure /etc/hosts.allow is configured"
 description: "Verify that /etc/hosts.allow is configured to permit authorized network access"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

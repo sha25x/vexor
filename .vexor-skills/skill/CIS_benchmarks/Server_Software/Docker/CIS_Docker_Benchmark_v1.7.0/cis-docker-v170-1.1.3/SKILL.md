@@ -3,7 +3,7 @@ name: cis-docker-v170-1.1.3
 description: "Ensure auditing is configured for the Docker daemon"
 category: cis-docker
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, docker, host-configuration, auditing, logging]
 cis_id: "1.1.3"
 cis_benchmark: "CIS Docker Benchmark v1.7.0"

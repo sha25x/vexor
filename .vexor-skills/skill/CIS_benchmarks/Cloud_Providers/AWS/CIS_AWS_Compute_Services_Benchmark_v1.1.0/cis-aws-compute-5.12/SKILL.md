@@ -3,7 +3,7 @@ name: cis-aws-compute-5.12
 description: "Change the auto-generated password for Windows based instances"
 category: cis-compute
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, compute, lightsail, windows, passwords, rdp, authentication, credentials]
 cis_id: "5.12"
 cis_benchmark: "CIS AWS Compute Services Benchmark v1.1.0"

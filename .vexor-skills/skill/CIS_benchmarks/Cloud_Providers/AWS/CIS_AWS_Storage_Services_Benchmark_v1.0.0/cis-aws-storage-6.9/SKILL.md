@@ -3,7 +3,7 @@ name: cis-aws-storage-6.9
 description: "Ensure Continuous Disaster Recovery Operations"
 category: cis-storage-services
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, storage, edr, disaster-recovery, continuous-operations, monitoring, backup, replication]
 cis_id: "6.9"
 cis_benchmark: "CIS AWS Storage Services Benchmark v1.0.0"

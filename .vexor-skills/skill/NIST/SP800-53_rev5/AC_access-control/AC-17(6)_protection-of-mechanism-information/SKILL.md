@@ -3,7 +3,7 @@ name: "AC-17(6)_protection-of-mechanism-information"
 description: "Protect information about remote access mechanisms from unauthorized use and disclosure."
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

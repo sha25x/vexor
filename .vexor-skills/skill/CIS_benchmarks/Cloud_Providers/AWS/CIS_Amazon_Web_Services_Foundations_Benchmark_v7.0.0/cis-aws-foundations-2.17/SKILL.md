@@ -3,7 +3,7 @@ name: cis-aws-foundations-2.17
 description: "Ensure that all expired SSL/TLS certificates stored in AWS IAM are removed"
 category: cis-iam
 version: "7.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, iam, ssl, tls, certificates, expired-certificates, acm]
 cis_id: "2.17"
 cis_benchmark: "CIS AWS Foundations Benchmark v7.0.0"

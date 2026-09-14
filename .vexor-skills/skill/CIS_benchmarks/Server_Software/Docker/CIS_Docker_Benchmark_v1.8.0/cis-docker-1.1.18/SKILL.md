@@ -3,7 +3,7 @@ name: cis-docker-1.1.18
 description: "Ensure auditing is configured for Docker files and directories - /usr/bin/runc"
 category: cis-docker
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, docker, linux, containers, host-configuration, auditing]
 cis_id: "1.1.18"
 cis_benchmark: "CIS Docker Benchmark v1.8.0"

@@ -3,7 +3,7 @@ name: cis-k8s-v1120-5.2.12
 description: "Minimize the admission of containers which use HostPorts (Manual)"
 category: cis-k8s
 version: "1.12.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, policies, pod-security]
 cis_id: "5.2.12"
 cis_benchmark: "CIS Kubernetes Benchmark v1.12.0"

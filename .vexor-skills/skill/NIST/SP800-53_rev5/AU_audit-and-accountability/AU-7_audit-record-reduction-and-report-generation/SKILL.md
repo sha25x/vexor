@@ -3,7 +3,7 @@ name: "AU-7_audit-record-reduction-and-report-generation"
 description: "Provide and implement an audit record reduction and report generation capability that: Supports on-demand audit record review, analysis, and reporting"
 category: "information-gathering"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

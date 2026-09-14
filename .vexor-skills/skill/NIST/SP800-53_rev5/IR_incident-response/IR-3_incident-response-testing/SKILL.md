@@ -3,7 +3,7 @@ name: "IR-3_incident-response-testing"
 description: "Test the effectiveness of the incident response capability for the system [organization-defined] using the following tests: [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

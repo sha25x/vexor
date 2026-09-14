@@ -3,7 +3,7 @@ name: "RA-5(6)_automated-trend-analyses"
 description: "Compare the results of multiple vulnerability scans using [organization-defined]."
 category: "information-gathering"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

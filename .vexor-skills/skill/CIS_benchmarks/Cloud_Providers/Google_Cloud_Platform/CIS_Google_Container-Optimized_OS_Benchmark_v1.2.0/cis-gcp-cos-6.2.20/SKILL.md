@@ -3,7 +3,7 @@ name: cis-gcp-cos-6.2.20
 description: "Ensure shadow group is empty"
 category: cis-gcp-cos
 version: "1.2.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gcp, container-optimized-os, group-settings, user-accounts]
 cis_id: "6.2.20"
 cis_benchmark: "CIS Google Container-Optimized OS Benchmark v1.2.0"

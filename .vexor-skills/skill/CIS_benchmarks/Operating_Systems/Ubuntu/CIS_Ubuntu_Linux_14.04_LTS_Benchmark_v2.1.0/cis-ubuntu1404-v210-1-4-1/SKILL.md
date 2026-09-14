@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 1.4.1 Ensure permissions on bootloader config are 
 description: "Verify that permissions on grub bootloader configuration are restricted to root only"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

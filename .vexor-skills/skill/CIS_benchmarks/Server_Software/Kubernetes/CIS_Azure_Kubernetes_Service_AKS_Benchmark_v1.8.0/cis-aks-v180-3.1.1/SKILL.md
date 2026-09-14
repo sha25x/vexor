@@ -3,7 +3,7 @@ name: cis-aks-v180-3.1.1
 description: "Ensure that the kubeconfig file permissions are set to 644 or more restrictive (Automated)"
 category: cis-aks
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aks, kubernetes, azure, worker-node, file-permissions, kubeconfig]
 cis_id: "3.1.1"
 cis_benchmark: "CIS Azure Kubernetes Service (AKS) Benchmark v1.8.0"

@@ -3,7 +3,7 @@ name: cis-k8s-v1120-1.1.8
 description: "Ensure that the etcd pod specification file ownership is set to root:root (Automated)"
 category: cis-k8s
 version: "1.12.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, control-plane, config-files, etcd, ownership, level1]
 cis_id: "1.1.8"
 cis_benchmark: "CIS Kubernetes Benchmark v1.12.0"

@@ -3,7 +3,7 @@ name: "T1027.005_indicator-removal-from-tools"
 description: "Adversaries may remove indicators from tools if they believe their malicious tool was detected, quarantined, or otherwise curtailed."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

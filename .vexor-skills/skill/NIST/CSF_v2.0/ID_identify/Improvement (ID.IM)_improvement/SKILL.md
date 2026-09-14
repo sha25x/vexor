@@ -3,7 +3,7 @@ name: "Improvement (ID.IM)_improvement"
 description: "Improvements to organizational cybersecurity risk management processes, procedures and activities are identified across all CSF Functions"
 category: "information-gathering"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

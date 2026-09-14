@@ -3,7 +3,7 @@ name: "AU-12(2)_standardized-formats"
 description: "Produce a system-wide (logical or physical) audit trail composed of audit records in a standardized format."
 category: "information-gathering"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

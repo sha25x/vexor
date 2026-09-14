@@ -3,7 +3,7 @@ name: "Policy (GV.PO)_policy"
 description: "Organizational cybersecurity policy is established, communicated, and enforced"
 category: "configuration"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

@@ -3,7 +3,7 @@ name: "CP-11_alternate-communications-protocols"
 description: "Provide the capability to employ [organization-defined] in support of maintaining continuity of operations."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: cis-gke-v180-5.5.5
 description: "Ensure Shielded GKE Nodes are Enabled (Automated)"
 category: cis-gke
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags:
   [
     cis,

@@ -3,7 +3,7 @@ name: cis-docker-v160-2.11
 description: "Ensure base device size is not changed until needed"
 category: cis-docker
 version: "1.6.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, docker, daemon, storage, base-device-size]
 cis_id: "2.11"
 cis_benchmark: "CIS Docker Benchmark v1.6.0"

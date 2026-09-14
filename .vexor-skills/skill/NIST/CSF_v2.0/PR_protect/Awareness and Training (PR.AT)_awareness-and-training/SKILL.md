@@ -3,7 +3,7 @@ name: "Awareness and Training (PR.AT)_awareness-and-training"
 description: "The organization's personnel are provided with cybersecurity awareness and training so that they can perform their cybersecurity-related tasks"
 category: "authorization"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

@@ -3,7 +3,7 @@ name: "ID.GV-04_idgv-04"
 description: "Governance and risk management processes address cybersecurity risks"
 category: "information-gathering"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

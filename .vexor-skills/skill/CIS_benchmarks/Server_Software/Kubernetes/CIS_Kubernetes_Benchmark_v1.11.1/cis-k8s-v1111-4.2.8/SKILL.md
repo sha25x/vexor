@@ -3,7 +3,7 @@ name: cis-k8s-v1111-4.2.8
 description: "Ensure that the eventRecordQPS argument is set to a level which ensures appropriate event capture (Manual)"
 category: cis-k8s
 version: "1.11.1"
-author: ***REMOVED***
+author: vexor-official
 tags:
   [
     cis,

@@ -3,7 +3,7 @@ name: "PM-29_risk-management-program-leadership-roles"
 description: "Appoint a Senior Accountable Official for Risk Management to align organizational information security and privacy management processes with strate..."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

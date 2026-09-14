@@ -3,7 +3,7 @@ name: cis-ubuntu2004-v300-6-2-1-2
 description: "Ensure journald log file access is configured"
 category: cis-logging
 version: "3.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, ubuntu, linux, ubuntu-20.04, journald]
 cis_id: "6.2.1.2"
 cis_benchmark: "CIS Ubuntu Linux 20.04 LTS Benchmark v3.0.0"

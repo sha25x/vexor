@@ -3,7 +3,7 @@ name: cis-k8s-v1120-1.1.20
 description: "Ensure that the Kubernetes PKI certificate file permissions are set to 644 or more restrictive (Manual)"
 category: cis-k8s
 version: "1.12.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, control-plane, config-files, pki, certificates, permissions, level1]
 cis_id: "1.1.20"
 cis_benchmark: "CIS Kubernetes Benchmark v1.12.0"

@@ -3,7 +3,7 @@ name: cis-aws-foundations-3.1.1
 description: "Ensure S3 Bucket Policy is set to deny HTTP requests"
 category: cis-storage
 version: "7.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, storage, s3, encryption, tls, https, bucket-policy]
 cis_id: "3.1.1"
 cis_benchmark: "CIS AWS Foundations Benchmark v7.0.0"

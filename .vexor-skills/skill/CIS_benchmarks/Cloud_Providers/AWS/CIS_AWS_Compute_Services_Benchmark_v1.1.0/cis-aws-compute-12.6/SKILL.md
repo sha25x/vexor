@@ -3,7 +3,7 @@ name: cis-aws-compute-12.6
 description: "Ensure Lambda functions are not exposed to everyone"
 category: cis-compute
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, compute, lambda, serverless, public-access, permissions, resource-policy]
 cis_id: "12.6"
 cis_benchmark: "CIS AWS Compute Services Benchmark v1.1.0"

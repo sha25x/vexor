@@ -3,7 +3,7 @@ name: "SA-4(9)_functions-ports-protocols-and-services-in-use"
 description: "Require the developer of the system, system component, or system service to identify the functions, ports, protocols, and services intended for organi"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: "AC-16(7)_consistent-attribute-interpretation"
 description: "Provide a consistent interpretation of security and privacy attributes transmitted between distributed system components."
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

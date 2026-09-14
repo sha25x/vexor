@@ -3,7 +3,7 @@ name: "RS.AN-05_rsan-05"
 description: "Processes are established to receive, analyze and respond to vulnerabilities disclosed to the organization from internal and external sources (e.g."
 category: "configuration"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

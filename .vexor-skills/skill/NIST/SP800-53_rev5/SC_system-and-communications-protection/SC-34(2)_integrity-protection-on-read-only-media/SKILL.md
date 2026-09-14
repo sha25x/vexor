@@ -3,7 +3,7 @@ name: "SC-34(2)_integrity-protection-on-read-only-media"
 description: "Protect the integrity of information prior to storage on read-only media and control the media after such information has been recorded onto the media"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

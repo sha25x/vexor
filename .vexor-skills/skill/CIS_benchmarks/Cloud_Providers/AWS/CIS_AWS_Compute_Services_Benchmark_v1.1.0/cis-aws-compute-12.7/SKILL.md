@@ -3,7 +3,7 @@ name: cis-aws-compute-12.7
 description: "Ensure Lambda functions are referencing active execution roles"
 category: cis-compute
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, compute, lambda, serverless, iam, execution-role, active-role]
 cis_id: "12.7"
 cis_benchmark: "CIS AWS Compute Services Benchmark v1.1.0"

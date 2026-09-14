@@ -3,7 +3,7 @@ name: cis-ubuntu1804-v220-4-5-2
 description: "Ensure system accounts are secured"
 category: cis-iam
 version: "2.2.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, ubuntu, linux, ubuntu-18.04, users, account-security]
 cis_id: "4.5.2"
 cis_benchmark: "CIS Ubuntu Linux 18.04 LTS Benchmark v2.2.0"

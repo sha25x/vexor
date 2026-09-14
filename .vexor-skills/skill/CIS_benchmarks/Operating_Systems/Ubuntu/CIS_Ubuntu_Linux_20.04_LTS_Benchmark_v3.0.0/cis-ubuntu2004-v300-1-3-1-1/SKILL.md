@@ -3,7 +3,7 @@ name: cis-ubuntu2004-v300-1-3-1-1
 description: "Ensure latest versions of the apparmor packages are installed"
 category: cis-iam
 version: "3.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, ubuntu, linux, ubuntu-20.04, apparmor, mandatory-access-control]
 cis_id: "1.3.1.1"
 cis_benchmark: "CIS Ubuntu Linux 20.04 LTS Benchmark v3.0.0"

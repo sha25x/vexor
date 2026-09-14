@@ -3,7 +3,7 @@ name: "CM-7_least-functionality"
 description: "Configure the system to provide only [organization-defined] ;"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

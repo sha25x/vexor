@@ -3,7 +3,7 @@ name: "SA-12(1)_acquisition-strategies-tools-methods"
 description: "Acquisition Strategies / Tools / Methods"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

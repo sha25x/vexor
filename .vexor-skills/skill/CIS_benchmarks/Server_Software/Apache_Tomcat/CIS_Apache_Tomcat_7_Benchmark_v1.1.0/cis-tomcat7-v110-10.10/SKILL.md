@@ -3,7 +3,7 @@ name: cis-tomcat7-v110-10.10
 description: "Configure connectionTimeout"
 category: cis-tomcat
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, tomcat, tomcat-7, dos, timeouts, resource-management]
 cis_id: "10.10"
 cis_benchmark: "CIS Apache Tomcat 7 Benchmark v1.1.0"

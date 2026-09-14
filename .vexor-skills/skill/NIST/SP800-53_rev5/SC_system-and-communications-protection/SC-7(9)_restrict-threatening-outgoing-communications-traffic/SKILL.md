@@ -3,7 +3,7 @@ name: "SC-7(9)_restrict-threatening-outgoing-communications-traffic"
 description: "Detect and deny outgoing communications traffic posing a threat to external systems;"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

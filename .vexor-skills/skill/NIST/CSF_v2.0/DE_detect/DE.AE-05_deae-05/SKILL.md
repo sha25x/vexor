@@ -3,7 +3,7 @@ name: "DE.AE-05_deae-05"
 description: "Incident alert thresholds are established"
 category: "information-gathering"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

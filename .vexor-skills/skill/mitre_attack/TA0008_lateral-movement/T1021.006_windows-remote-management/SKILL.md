@@ -3,7 +3,7 @@ name: "T1021.006_windows-remote-management"
 description: "Adversaries may use Valid Accounts to interact with remote systems using Windows Remote Management (WinRM)."
 category: "authorization"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

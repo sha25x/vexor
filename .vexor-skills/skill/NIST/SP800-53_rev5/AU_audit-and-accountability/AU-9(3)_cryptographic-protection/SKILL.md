@@ -3,7 +3,7 @@ name: "AU-9(3)_cryptographic-protection"
 description: "Implement cryptographic mechanisms to protect the integrity of audit information and audit tools."
 category: "information-gathering"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

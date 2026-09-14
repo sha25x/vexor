@@ -132,5 +132,5 @@ Example: `cis-ubuntu1404-v210-1-1-1-1/SKILL.md` for control 1.1.1.1, `cis-ubuntu
 
 ## Contact
 
-- ***REMOVED***: ***REMOVED***
+- Vexor: vexor.io
 - CIS Benchmarks: cisecurity.org

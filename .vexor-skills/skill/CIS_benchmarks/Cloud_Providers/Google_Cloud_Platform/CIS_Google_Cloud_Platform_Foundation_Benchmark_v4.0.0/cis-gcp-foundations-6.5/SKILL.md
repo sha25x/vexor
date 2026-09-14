@@ -3,7 +3,7 @@ name: cis-gcp-foundations-6.5
 description: "Ensure That Cloud SQL Database Instances Do Not Implicitly Whitelist All Public IP Addresses"
 category: cis-gcp-foundations
 version: "4.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gcp, cloud-sql, networking]
 cis_id: "6.5"
 cis_benchmark: "CIS Google Cloud Platform Foundation Benchmark v4.0.0"

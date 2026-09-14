@@ -3,7 +3,7 @@ name: cis-aws-foundations-2.16
 description: "Ensure IAM instance roles are used for AWS resource access from instances"
 category: cis-iam
 version: "7.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, iam, ec2, instance-roles, credentials, least-privilege]
 cis_id: "2.16"
 cis_benchmark: "CIS AWS Foundations Benchmark v7.0.0"

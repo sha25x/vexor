@@ -3,7 +3,7 @@ name: "SI-2(2)_automated-flaw-remediation-status"
 description: "Determine if system components have applicable security-relevant software and firmware updates installed using [organization-defined] [organization-de"
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: "PW.9.1_pw91"
 description: "Define a secure baseline by determining how to configure each setting that has an effect on security or a security-related setting so that the default"
 category: "input-validation"
 version: "1.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-218

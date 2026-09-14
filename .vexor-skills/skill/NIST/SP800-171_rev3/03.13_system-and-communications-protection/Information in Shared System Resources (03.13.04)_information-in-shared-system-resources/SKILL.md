@@ -3,7 +3,7 @@ name: "Information in Shared System Resources (03.13.04)_information-in-shared-s
 description: "Information in Shared System Resources"
 category: "configuration"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

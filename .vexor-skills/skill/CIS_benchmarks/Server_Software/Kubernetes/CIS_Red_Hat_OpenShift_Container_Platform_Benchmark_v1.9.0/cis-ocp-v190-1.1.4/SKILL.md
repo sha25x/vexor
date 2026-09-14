@@ -3,7 +3,7 @@ name: cis-ocp-v190-1.1.4
 description: "Ensure that the controller manager pod specification file ownership is set to root:root (Manual)"
 category: cis-openshift
 version: "1.9.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, openshift, kubernetes, redhat, control-plane, master-node-config-files, controller-manager, file-ownership]
 cis_id: "1.1.4"
 cis_benchmark: "CIS Red Hat OpenShift Container Platform Benchmark v1.9.0"

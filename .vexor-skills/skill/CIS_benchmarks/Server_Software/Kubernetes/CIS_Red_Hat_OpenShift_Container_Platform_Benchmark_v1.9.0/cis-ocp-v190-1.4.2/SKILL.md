@@ -3,7 +3,7 @@ name: cis-ocp-v190-1.4.2
 description: "Verify that the scheduler API service is protected by RBAC (Manual)"
 category: cis-openshift
 version: "1.9.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, openshift, kubernetes, redhat, scheduler, rbac, bind-address, api-service]
 cis_id: "1.4.2"
 cis_benchmark: "CIS Red Hat OpenShift Container Platform Benchmark v1.9.0"

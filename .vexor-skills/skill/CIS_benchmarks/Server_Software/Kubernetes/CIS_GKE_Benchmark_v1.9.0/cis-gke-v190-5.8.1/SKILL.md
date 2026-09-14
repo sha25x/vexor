@@ -3,7 +3,7 @@ name: cis-gke-v190-5.8.1
 description: "Ensure authentication using Client Certificates is Disabled (Automated)"
 category: cis-gke
 version: "1.9.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gke, kubernetes, gcp, authentication, client-certificates, x509, openid-connect]
 cis_id: "5.8.1"
 cis_benchmark: "CIS Google Kubernetes Engine (GKE) Benchmark v1.9.0"

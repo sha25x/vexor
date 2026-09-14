@@ -3,7 +3,7 @@ name: "Audit Record Review, Analysis, and Reporting (03.03.05)_audit-record-revi
 description: "Review and analyze system audit records [organization-defined] for indications and the potential impact of inappropriate or unusual activity."
 category: "information-gathering"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

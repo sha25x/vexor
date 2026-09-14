@@ -3,7 +3,7 @@ name: cis-aws-database-4.1
 description: "Ensure AWS Identity and Access Management (IAM) is in use"
 category: cis-database
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, database, dynamodb, iam, access-control]
 cis_id: "4.1"
 cis_benchmark: "CIS AWS Database Services Benchmark v2.0.0"

@@ -3,7 +3,7 @@ name: "Response Planning (RS.RP)_response-planning"
 description: "Response Planning"
 category: "configuration"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

@@ -3,7 +3,7 @@ name: "T1136_create-account"
 description: "Adversaries may create an account to maintain access to victim systems."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

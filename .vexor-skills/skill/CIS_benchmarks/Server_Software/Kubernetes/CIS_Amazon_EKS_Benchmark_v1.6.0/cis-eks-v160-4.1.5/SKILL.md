@@ -3,7 +3,7 @@ name: cis-eks-v160-4.1.5
 description: "Ensure that default service accounts are not actively used (Automated)"
 category: cis-eks
 version: "1.6.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, eks, kubernetes, aws, rbac, service-accounts, default-account, least-privilege]
 cis_id: "4.1.5"
 cis_benchmark: "CIS Amazon Elastic Kubernetes Service (EKS) Benchmark v1.6.0"

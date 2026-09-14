@@ -3,7 +3,7 @@ name: cis-ocp-v190-1.1.18
 description: "Ensure that the Controller Manager kubeconfig file ownership is set to root:root (Manual)"
 category: cis-openshift
 version: "1.9.0"
-author: ***REMOVED***
+author: vexor-official
 tags:
   [
     cis,

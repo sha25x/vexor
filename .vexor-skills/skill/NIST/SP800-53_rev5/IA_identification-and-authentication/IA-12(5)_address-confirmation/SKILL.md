@@ -3,7 +3,7 @@ name: "IA-12(5)_address-confirmation"
 description: "Require that a [organization-defined] be delivered through an out-of-band channel to verify the users address (physical or digital) of record."
 category: "authentication"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

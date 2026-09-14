@@ -3,7 +3,7 @@ name: cis-k8s-v1110-1.2.21
 description: "Ensure that the --service-account-lookup argument is set to true (Automated)"
 category: cis-k8s
 version: "1.11.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, control-plane, api-server, service-account-lookup, authentication, token-validation]
 cis_id: "1.2.21"
 cis_benchmark: "CIS Kubernetes Benchmark v1.11.0"

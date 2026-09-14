@@ -3,7 +3,7 @@ name: cis-k8s-v1110-4.1.10
 description: "If the kubelet config.yaml configuration file is being used validate file ownership is set to root:root (Automated)"
 category: cis-k8s
 version: "1.11.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, worker-node, config-files, file-ownership, kubelet-config-yaml]
 cis_id: "4.1.10"
 cis_benchmark: "CIS Kubernetes Benchmark v1.11.0"

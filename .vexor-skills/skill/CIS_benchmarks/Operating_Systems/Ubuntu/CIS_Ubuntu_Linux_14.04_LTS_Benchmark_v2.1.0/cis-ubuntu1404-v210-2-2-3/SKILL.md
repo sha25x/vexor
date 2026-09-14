@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 2.2.3 Ensure Avahi Server is not enabled"
 description: "Verify that Avahi mDNS/DNS-SD daemon is disabled to reduce attack surface"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

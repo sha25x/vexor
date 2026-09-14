@@ -3,7 +3,7 @@ name: "T1630_indicator-removal-on-host"
 description: "Adversaries may delete, alter, or hide generated artifacts on a device, including files, jailbreak status, or the malicious application itself."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - mobile

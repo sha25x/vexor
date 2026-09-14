@@ -3,7 +3,7 @@ name: cis-apache-3.1
 description: "Ensure the Apache Web Server Runs As a Non-Root User"
 category: cis-apache
 version: "3.6.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, apache, linux, privileges, permissions, ownership]
 cis_id: "3.1"
 cis_benchmark: "CIS Apache HTTP Server 2.2 Benchmark v3.6.0"

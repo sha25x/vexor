@@ -3,7 +3,7 @@ name: "PW.5.1_pw51"
 description: "Follow all secure coding practices that are appropriate to the development languages and environment to meet the organization’s requirements."
 category: "input-validation"
 version: "1.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-218

@@ -3,7 +3,7 @@ name: cis-gke-v180-4.6.1
 description: "Create administrative boundaries between resources using namespaces (Manual)"
 category: cis-gke
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gke, kubernetes, gcp, general-policies, namespaces, seccomp, security-context]
 cis_id: "4.6.1"
 cis_benchmark: "CIS Google Kubernetes Engine (GKE) Benchmark v1.8.0"

@@ -3,7 +3,7 @@ name: cis-docker-v170-7.2
 description: "Ensure that swarm services are bound to a specific host interface"
 category: cis-docker
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, docker, swarm, network, interface]
 cis_id: "7.2"
 cis_benchmark: "CIS Docker Benchmark v1.7.0"

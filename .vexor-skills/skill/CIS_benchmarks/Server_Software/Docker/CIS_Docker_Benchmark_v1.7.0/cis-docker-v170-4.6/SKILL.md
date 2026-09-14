@@ -3,7 +3,7 @@ name: cis-docker-v170-4.6
 description: "Ensure that HEALTHCHECK instructions have been added to container images"
 category: cis-docker
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, docker, images, configuration, availability]
 cis_id: "4.6"
 cis_benchmark: "CIS Docker Benchmark v1.7.0"

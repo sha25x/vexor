@@ -3,7 +3,7 @@ name: cis-gcp-foundations-2.4
 description: "Ensure Log Metric Filter and Alerts Exist for Project Ownership Assignments/Changes"
 category: cis-gcp-foundations
 version: "4.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gcp, logging, monitoring, log-metrics, alerts, iam, project-ownership]
 cis_id: "2.4"
 cis_benchmark: "CIS Google Cloud Platform Foundation Benchmark v4.0.0"

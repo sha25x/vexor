@@ -3,7 +3,7 @@ name: cis-apache24-3.5
 description: "Ensure the Group Is Set Correctly on Apache Directories and Files"
 category: cis-apache
 version: "2.3.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, apache, linux, privileges, permissions, ownership]
 cis_id: "3.5"
 cis_benchmark: "CIS Apache HTTP Server 2.4 Benchmark v2.3.0"

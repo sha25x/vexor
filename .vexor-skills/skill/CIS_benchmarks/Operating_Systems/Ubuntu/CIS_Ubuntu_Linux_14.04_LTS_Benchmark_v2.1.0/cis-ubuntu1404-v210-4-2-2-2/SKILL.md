@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 4.2.2.2 Ensure logging is configured"
 description: "Configure syslog-ng to capture appropriate logging for all facilities"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

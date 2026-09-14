@@ -3,7 +3,7 @@ name: cis-gcp-cos-3.3.2.2
 description: "Ensure loopback traffic is configured"
 category: cis-gcp-cos
 version: "1.2.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gcp, container-optimized-os, firewall, iptables, ipv4, network-security, loopback]
 cis_id: "3.3.2.2"
 cis_benchmark: "CIS Google Container-Optimized OS Benchmark v1.2.0"

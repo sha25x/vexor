@@ -3,7 +3,7 @@ name: "Media Use (03.08.07)_media-use"
 description: "Restrict or prohibit the use of [organization-defined]."
 category: "configuration"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

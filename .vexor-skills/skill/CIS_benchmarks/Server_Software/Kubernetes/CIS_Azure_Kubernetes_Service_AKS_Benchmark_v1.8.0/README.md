@@ -51,5 +51,5 @@ cis-aks-v180-{control_id}/
 
 ## Contact
 
-- ***REMOVED***: ***REMOVED***
+- Vexor: vexor.io
 - CIS Benchmarks: cisecurity.org

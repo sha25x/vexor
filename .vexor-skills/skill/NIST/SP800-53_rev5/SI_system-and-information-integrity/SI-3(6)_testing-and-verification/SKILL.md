@@ -3,7 +3,7 @@ name: "SI-3(6)_testing-and-verification"
 description: "Test malicious code protection mechanisms [organization-defined] by introducing known benign code into the system;"
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

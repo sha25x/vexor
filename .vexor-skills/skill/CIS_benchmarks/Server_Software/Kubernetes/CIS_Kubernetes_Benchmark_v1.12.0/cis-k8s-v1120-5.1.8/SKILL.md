@@ -3,7 +3,7 @@ name: cis-k8s-v1120-5.1.8
 description: "Limit use of the Bind, Impersonate and Escalate permissions in the Kubernetes cluster (Manual)"
 category: cis-k8s
 version: "1.12.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, policies, rbac, service-accounts]
 cis_id: "5.1.8"
 cis_benchmark: "CIS Kubernetes Benchmark v1.12.0"

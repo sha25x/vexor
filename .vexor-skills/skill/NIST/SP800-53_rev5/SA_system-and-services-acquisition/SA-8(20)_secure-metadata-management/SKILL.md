@@ -3,7 +3,7 @@ name: "SA-8(20)_secure-metadata-management"
 description: "Implement the security design principle of secure metadata management in [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: cis-tomcat7-v110-10.9
 description: "Do not allow custom header status messages"
 category: cis-tomcat
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, tomcat, tomcat-7, http-headers, xss, custom-messages]
 cis_id: "10.9"
 cis_benchmark: "CIS Apache Tomcat 7 Benchmark v1.1.0"

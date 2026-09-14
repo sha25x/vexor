@@ -3,7 +3,7 @@ name: cis-aws-database-9.2
 description: "Ensure Data at Rest is Encrypted"
 category: cis-database
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, database, neptune, graph-database, encryption, kms]
 cis_id: "9.2"
 cis_benchmark: "CIS AWS Database Services Benchmark v2.0.0"

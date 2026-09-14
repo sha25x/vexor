@@ -3,7 +3,7 @@ name: "AC-20(3)_non-organizationally-owned-systems-restricted-use"
 description: "Restrict the use of non-organizationally owned systems or system components to process, store, or transmit organizational information using [organizat"
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

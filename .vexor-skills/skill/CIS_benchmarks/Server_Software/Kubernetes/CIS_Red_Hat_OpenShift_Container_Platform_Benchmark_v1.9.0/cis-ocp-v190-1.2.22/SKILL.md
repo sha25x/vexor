@@ -3,7 +3,7 @@ name: cis-ocp-v190-1.2.22
 description: "Ensure that the --request-timeout argument is set (Manual)"
 category: cis-openshift
 version: "1.9.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, openshift, kubernetes, redhat, control-plane, api-server, request-timeout, availability]
 cis_id: "1.2.22"
 cis_benchmark: "CIS Red Hat OpenShift Container Platform Benchmark v1.9.0"

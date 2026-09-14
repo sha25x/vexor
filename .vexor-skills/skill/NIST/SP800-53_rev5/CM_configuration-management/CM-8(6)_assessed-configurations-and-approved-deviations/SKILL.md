@@ -3,7 +3,7 @@ name: "CM-8(6)_assessed-configurations-and-approved-deviations"
 description: "Include assessed component configurations and any approved deviations to current deployed configurations in the system component inventory."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

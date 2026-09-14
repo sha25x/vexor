@@ -3,7 +3,7 @@ name: cis-k8s-v1110-1.2.26
 description: "Ensure that the --etcd-cafile argument is set as appropriate (Automated)"
 category: cis-k8s
 version: "1.11.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, control-plane, api-server, etcd-cafile, tls, etcd-encryption, certificate-authority]
 cis_id: "1.2.26"
 cis_benchmark: "CIS Kubernetes Benchmark v1.11.0"

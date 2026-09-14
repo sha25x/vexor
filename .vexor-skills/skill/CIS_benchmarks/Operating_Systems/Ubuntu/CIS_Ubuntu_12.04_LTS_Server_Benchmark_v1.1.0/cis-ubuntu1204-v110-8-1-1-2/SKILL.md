@@ -3,7 +3,7 @@ name: cis-ubuntu1204-v110-8-1-1-2
 description: "Disable System on Audit Log Full"
 category: cis-os-hardening
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, ubuntu, 12.04, linux, logging, auditd, audit-log, availability]
 cis_id: "8.1.1.2"
 cis_benchmark: "CIS Ubuntu 12.04 LTS Server Benchmark v1.1.0"

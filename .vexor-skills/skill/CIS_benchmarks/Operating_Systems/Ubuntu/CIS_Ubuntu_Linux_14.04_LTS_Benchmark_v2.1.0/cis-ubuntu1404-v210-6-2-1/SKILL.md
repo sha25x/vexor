@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 6.2.1 Ensure password fields are not empty"
 description: "Verify all accounts in /etc/shadow have a password or are locked"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

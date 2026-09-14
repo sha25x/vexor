@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 6.2.13 Ensure users' .netrc Files are not group or
 description: "Verify .netrc files are not accessible by group or world"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

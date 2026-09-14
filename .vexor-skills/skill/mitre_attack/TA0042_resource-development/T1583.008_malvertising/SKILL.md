@@ -3,7 +3,7 @@ name: "T1583.008_malvertising"
 description: "Adversaries may purchase online advertisements that can be abused to distribute malware to victims."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

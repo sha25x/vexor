@@ -3,7 +3,7 @@ name: cis-aws-compute-11.1
 description: "Ensure customer-managed keys are used to encrypt AWS Fargate ephemeral storage data for Amazon ECS"
 category: cis-compute
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, compute, fargate, ecs, kms, encryption, ephemeral-storage]
 cis_id: "11.1"
 cis_benchmark: "CIS AWS Compute Services Benchmark v1.1.0"

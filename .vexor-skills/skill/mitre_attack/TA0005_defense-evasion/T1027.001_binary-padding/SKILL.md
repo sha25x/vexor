@@ -3,7 +3,7 @@ name: "T1027.001_binary-padding"
 description: "Adversaries may use binary padding to add junk data and change the on-disk representation of malware."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

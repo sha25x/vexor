@@ -3,7 +3,7 @@ name: cis-azure-foundations-9.3.1.2
 description: "Ensure Storage Account access keys are periodically regenerated"
 category: cis-azure-foundations
 version: "5.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, storage-accounts, access-keys, key-rotation, secrets]
 cis_id: "9.3.1.2"
 cis_benchmark: "CIS Microsoft Azure Foundations Benchmark v5.0.0"

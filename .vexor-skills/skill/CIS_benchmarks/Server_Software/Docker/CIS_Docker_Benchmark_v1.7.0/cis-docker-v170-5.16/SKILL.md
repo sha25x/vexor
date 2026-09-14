@@ -3,7 +3,7 @@ name: cis-docker-v170-5.16
 description: "Ensure that the host's process namespace is not shared"
 category: cis-docker
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, docker, runtime, namespace, isolation]
 cis_id: "5.16"
 cis_benchmark: "CIS Docker Benchmark v1.7.0"

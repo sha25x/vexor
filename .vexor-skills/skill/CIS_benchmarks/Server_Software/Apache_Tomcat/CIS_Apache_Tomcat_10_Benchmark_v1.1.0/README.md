@@ -45,5 +45,5 @@ This benchmark is ARCHIVED. CIS recommends migrating to Apache Tomcat 10.1.
 
 ## Contact
 
-- ***REMOVED***: ***REMOVED***
+- Vexor: vexor.io
 - CIS Benchmarks: cisecurity.org

@@ -3,7 +3,7 @@ name: "T1562.001_disable-or-modify-tools"
 description: "Adversaries may modify and/or disable security tools to avoid possible detection of their malware/tools and activities."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

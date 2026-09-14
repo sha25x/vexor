@@ -3,7 +3,7 @@ name: "RA-3(3)_dynamic-threat-awareness"
 description: "Determine the current cyber threat environment on an ongoing basis using [organization-defined]."
 category: "information-gathering"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

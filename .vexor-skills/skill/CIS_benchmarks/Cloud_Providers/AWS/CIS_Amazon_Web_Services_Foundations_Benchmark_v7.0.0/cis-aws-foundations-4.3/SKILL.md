@@ -3,7 +3,7 @@ name: cis-aws-foundations-4.3
 description: "Ensure AWS Config is enabled in all regions"
 category: cis-logging
 version: "7.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, logging, config, configuration-management, compliance]
 cis_id: "4.3"
 cis_benchmark: "CIS AWS Foundations Benchmark v7.0.0"

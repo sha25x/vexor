@@ -3,7 +3,7 @@ name: cis-ocp-v190-3.1.1
 description: "Client certificate authentication should not be used for users (Manual)"
 category: cis-openshift
 version: "1.9.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, openshift, kubernetes, redhat, authentication, authorization, client-certificate, identity-provider, oauth]
 cis_id: "3.1.1"
 cis_benchmark: "CIS Red Hat OpenShift Container Platform Benchmark v1.9.0"

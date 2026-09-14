@@ -3,7 +3,7 @@ name: "AU-6(10)_audit-level-adjustment"
 description: "Audit Level Adjustment"
 category: "information-gathering"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

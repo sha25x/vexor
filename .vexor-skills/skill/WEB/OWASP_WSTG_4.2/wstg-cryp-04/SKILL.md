@@ -4,7 +4,7 @@ description: "Testing for Weak Encryption"
 category: cryptography
 owasp_id: WSTG-CRYP-04
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cryptography, tls, ssl, encryption, wstg, cryp]
 tech_stack: []
 cwe_ids: [CWE-327]

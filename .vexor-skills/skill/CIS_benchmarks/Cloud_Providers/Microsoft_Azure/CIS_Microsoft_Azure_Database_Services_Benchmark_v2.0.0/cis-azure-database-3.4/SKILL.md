@@ -3,7 +3,7 @@ name: cis-azure-database-3.4
 description: "Ensure 'Public Network Access' is 'Disabled'"
 category: cis-azure-database
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, cosmos-db, nosql]
 cis_id: "3.4"
 cis_benchmark: "CIS Microsoft Azure Database Services Benchmark v2.0.0"

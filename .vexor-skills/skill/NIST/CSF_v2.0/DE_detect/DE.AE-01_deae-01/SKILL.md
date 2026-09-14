@@ -3,7 +3,7 @@ name: "DE.AE-01_deae-01"
 description: "A baseline of network operations and expected data flows for users and systems is established and managed"
 category: "information-gathering"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

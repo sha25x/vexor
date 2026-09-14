@@ -3,7 +3,7 @@ name: cis-aws-compute-5.10
 description: "Enable storage bucket access logging"
 category: cis-compute
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, compute, lightsail, buckets, logging, access-logs, monitoring]
 cis_id: "5.10"
 cis_benchmark: "CIS AWS Compute Services Benchmark v1.1.0"

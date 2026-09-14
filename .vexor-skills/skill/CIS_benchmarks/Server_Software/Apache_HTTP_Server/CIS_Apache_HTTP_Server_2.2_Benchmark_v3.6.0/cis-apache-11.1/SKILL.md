@@ -3,7 +3,7 @@ name: cis-apache-11.1
 description: "Ensure SELinux Is Enabled in Enforcing Mode"
 category: cis-apache
 version: "3.6.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, apache, linux, selinux, mandatory-access-control, mac]
 cis_id: "11.1"
 cis_benchmark: "CIS Apache HTTP Server 2.2 Benchmark v3.6.0"

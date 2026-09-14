@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 3.4.5 Ensure permissions on /etc/hosts.deny are co
 description: "Verify that /etc/hosts.deny has correct ownership and permissions (root:root 644)"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

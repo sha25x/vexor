@@ -3,7 +3,7 @@ name: "T1660_phishing"
 description: "Adversaries may send malicious content to users in order to gain access to their mobile devices."
 category: "input-validation"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - mobile

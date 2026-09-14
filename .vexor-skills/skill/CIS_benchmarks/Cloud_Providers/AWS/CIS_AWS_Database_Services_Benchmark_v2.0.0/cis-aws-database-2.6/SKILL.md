@@ -3,7 +3,7 @@ name: cis-aws-database-2.6
 description: "Ensure Passwords are Regularly Rotated"
 category: cis-database
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, database, aurora, passwords, rotation, credentials, access-management]
 cis_id: "2.6"
 cis_benchmark: "CIS AWS Database Services Benchmark v2.0.0"

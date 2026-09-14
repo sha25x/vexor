@@ -3,7 +3,7 @@ name: "T1629_impair-defenses"
 description: "Adversaries may maliciously modify components of a victim environment in order to hinder or disable defensive mechanisms."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - mobile

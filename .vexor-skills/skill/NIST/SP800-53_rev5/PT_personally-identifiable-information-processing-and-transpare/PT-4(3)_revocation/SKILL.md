@@ -3,7 +3,7 @@ name: "PT-4(3)_revocation"
 description: "Implement [organization-defined] for individuals to revoke consent to the processing of their personally identifiable information."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

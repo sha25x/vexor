@@ -3,7 +3,7 @@ name: "T0831_manipulation-of-control"
 description: "Adversaries may manipulate physical process control within the industrial environment."
 category: "business-logic"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - ics

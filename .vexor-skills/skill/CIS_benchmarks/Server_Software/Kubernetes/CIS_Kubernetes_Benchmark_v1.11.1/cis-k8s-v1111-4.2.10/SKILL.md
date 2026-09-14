@@ -3,7 +3,7 @@ name: cis-k8s-v1111-4.2.10
 description: "Ensure that the --rotate-certificates argument is not set to false (Automated)"
 category: cis-k8s
 version: "1.11.1"
-author: ***REMOVED***
+author: vexor-official
 tags:
   [
     cis,

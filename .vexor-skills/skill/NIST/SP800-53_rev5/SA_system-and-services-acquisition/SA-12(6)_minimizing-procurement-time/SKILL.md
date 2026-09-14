@@ -3,7 +3,7 @@ name: "SA-12(6)_minimizing-procurement-time"
 description: "Minimizing Procurement Time"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

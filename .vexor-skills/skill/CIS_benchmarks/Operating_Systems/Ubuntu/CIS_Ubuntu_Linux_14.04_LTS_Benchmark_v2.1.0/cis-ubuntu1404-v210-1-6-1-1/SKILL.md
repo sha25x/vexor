@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 1.6.1.1 Ensure SELinux is not disabled in bootload
 description: "Verify that SELinux is not disabled via GRUB bootloader parameters"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

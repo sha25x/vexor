@@ -3,7 +3,7 @@ name: "AC-4_information-flow-enforcement"
 description: "Enforce approved authorizations for controlling the flow of information within the system and between connected systems based on [organization-defined"
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

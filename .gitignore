@@ -6,4 +6,8 @@ __pycache__/
 dist/
 build/
 test-cases/
-*.pyc
+.pytest_cache/
+vexor_report_*
+findings_store_*
+pentest_report_*
+*.log

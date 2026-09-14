@@ -3,7 +3,7 @@ name: "MA-3(3)_prevent-unauthorized-removal"
 description: "Prevent the removal of maintenance equipment containing organizational information by: Verifying that there is no organizational information contained"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

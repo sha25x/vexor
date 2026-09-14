@@ -3,7 +3,7 @@ name: "IA-2(2)_multi-factor-authentication-to-non-privileged-accounts"
 description: "Implement multi-factor authentication for access to non-privileged accounts."
 category: "authentication"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

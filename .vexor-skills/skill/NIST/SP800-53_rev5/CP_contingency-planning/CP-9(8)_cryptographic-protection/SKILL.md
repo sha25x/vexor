@@ -3,7 +3,7 @@ name: "CP-9(8)_cryptographic-protection"
 description: "Implement cryptographic mechanisms to prevent unauthorized disclosure and modification of [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

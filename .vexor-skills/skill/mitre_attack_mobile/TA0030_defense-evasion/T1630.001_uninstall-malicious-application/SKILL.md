@@ -3,7 +3,7 @@ name: "T1630.001_uninstall-malicious-application"
 description: "Adversaries may include functionality in malware that uninstalls the malicious application from the device."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - mobile

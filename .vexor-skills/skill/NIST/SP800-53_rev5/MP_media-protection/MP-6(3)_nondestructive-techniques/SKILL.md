@@ -3,7 +3,7 @@ name: "MP-6(3)_nondestructive-techniques"
 description: "Apply nondestructive sanitization techniques to portable storage devices prior to connecting such devices to the system under the following circumstan"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

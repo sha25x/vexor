@@ -3,7 +3,7 @@ name: cis-tomcat9-v120-2.7
 description: "Ensure Sever Header is Modified To Prevent Information Disclosure (Automated)"
 category: cis-tomcat
 version: "1.2.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, tomcat, linux, java, information-leakage, server-info]
 cis_id: "2.7"
 cis_benchmark: "CIS Apache Tomcat 9 Benchmark v1.2.0"

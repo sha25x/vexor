@@ -3,7 +3,7 @@ name: cis-k8s-v1111-1.2.25
 description: "Ensure that the --client-ca-file argument is set as appropriate (Automated)"
 category: cis-k8s
 version: "1.11.1"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, control-plane, api-server, tls, authentication, client-ca]
 cis_id: "1.2.25"
 cis_benchmark: "CIS Kubernetes Benchmark v1.11.1"

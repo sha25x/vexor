@@ -3,7 +3,7 @@ name: cis-docker-v170-5.9
 description: "Ensure that only needed ports are open on the container"
 category: cis-docker
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, docker, runtime, configuration, ports]
 cis_id: "5.9"
 cis_benchmark: "CIS Docker Benchmark v1.7.0"

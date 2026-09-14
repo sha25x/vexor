@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 4.1.13 Ensure successful file system mounts are co
 description: "Collect audit events for mount system calls to detect media export activity"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

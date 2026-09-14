@@ -3,7 +3,7 @@ name: "T1543.001_launch-agent"
 description: "Adversaries may create or modify launch agents to repeatedly execute malicious payloads as part of persistence."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

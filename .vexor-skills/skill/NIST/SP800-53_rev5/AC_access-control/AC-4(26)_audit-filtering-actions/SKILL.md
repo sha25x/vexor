@@ -3,7 +3,7 @@ name: "AC-4(26)_audit-filtering-actions"
 description: "When transferring information between different security domains, record and audit content filtering actions and results for the information being fil"
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

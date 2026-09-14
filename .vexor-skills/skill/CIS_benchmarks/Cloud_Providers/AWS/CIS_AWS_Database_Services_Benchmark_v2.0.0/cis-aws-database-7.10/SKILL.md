@@ -3,7 +3,7 @@ name: cis-aws-database-7.10
 description: "Ensure to Configure Backup Window"
 category: cis-database
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, database, documentdb, backup, backup-window, restore]
 cis_id: "7.10"
 cis_benchmark: "CIS AWS Database Services Benchmark v2.0.0"

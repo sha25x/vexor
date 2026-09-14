@@ -3,7 +3,7 @@ name: cis-cassandra40-v130-2.2
 description: "Ensure that authorization is enabled for Cassandra databases"
 category: cis-cassandra
 version: "1.3.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, cassandra, authentication, authorization]
 cis_id: "2.2"
 cis_benchmark: "CIS Apache Cassandra 4.0 Benchmark v1.3.0"

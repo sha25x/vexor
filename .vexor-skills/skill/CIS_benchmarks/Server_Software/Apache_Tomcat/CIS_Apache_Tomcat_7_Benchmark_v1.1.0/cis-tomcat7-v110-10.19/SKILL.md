@@ -3,7 +3,7 @@ name: cis-tomcat7-v110-10.19
 description: "use the logEffectiveWebXml and metadata-complete settings for deploying applications in production"
 category: cis-tomcat
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, tomcat, tomcat-7, deployment, metadata, web-xml, fragments]
 cis_id: "10.19"
 cis_benchmark: "CIS Apache Tomcat 7 Benchmark v1.1.0"

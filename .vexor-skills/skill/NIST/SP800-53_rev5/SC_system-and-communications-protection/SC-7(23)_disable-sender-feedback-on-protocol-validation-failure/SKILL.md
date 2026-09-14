@@ -3,7 +3,7 @@ name: "SC-7(23)_disable-sender-feedback-on-protocol-validation-failure"
 description: "Disable feedback to senders on protocol format validation failure."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

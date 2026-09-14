@@ -3,7 +3,7 @@ name: cis-aws-compute-2.1.4
 description: "Ensure Images (AMI) are not older than 90 days"
 category: cis-compute
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, compute, ec2, ami, age, patching, lifecycle]
 cis_id: "2.1.4"
 cis_benchmark: "CIS AWS Compute Services Benchmark v1.1.0"

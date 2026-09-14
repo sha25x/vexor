@@ -4,7 +4,7 @@ description: "Testing for Weak Password Policy"
 category: authentication
 owasp_id: WSTG-ATHN-07
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [authentication, login, credentials, mfa, wstg, athn]
 tech_stack: []
 cwe_ids: [CWE-287]

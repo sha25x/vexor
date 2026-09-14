@@ -3,7 +3,7 @@ name: "SI-7(9)_verify-boot-process"
 description: "Verify the integrity of the boot process of the following system components: [organization-defined]."
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

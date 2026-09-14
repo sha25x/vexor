@@ -3,7 +3,7 @@ name: "T1630.003_disguise-rootjailbreak-indicators"
 description: "An adversary could use knowledge of the techniques used by security software to evade detection."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - mobile

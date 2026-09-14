@@ -3,7 +3,7 @@ name: cis-ubuntu2004-v300-7-1-13
 description: "Ensure SUID and SGID files are reviewed"
 category: cis-iam
 version: "3.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, ubuntu, linux, ubuntu-20.04, file-permissions]
 cis_id: "7.1.13"
 cis_benchmark: "CIS Ubuntu Linux 20.04 LTS Benchmark v3.0.0"

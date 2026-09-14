@@ -3,7 +3,7 @@ name: "PE-2(1)_access-by-position-or-role"
 description: "Authorize physical access to the facility where the system resides based on position or role."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

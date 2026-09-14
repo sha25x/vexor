@@ -3,7 +3,7 @@ name: "Transmission and Storage Confidentiality (03.13.08)_transmission-and-stor
 description: "Transmission and Storage Confidentiality"
 category: "configuration"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

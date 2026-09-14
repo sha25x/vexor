@@ -3,7 +3,7 @@ name: cis-aws-compute-2.4
 description: "Ensure an Organizational EC2 Tag Policy has been Created"
 category: cis-compute
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, compute, ec2, tag-policy, organizations, compliance]
 cis_id: "2.4"
 cis_benchmark: "CIS AWS Compute Services Benchmark v1.1.0"

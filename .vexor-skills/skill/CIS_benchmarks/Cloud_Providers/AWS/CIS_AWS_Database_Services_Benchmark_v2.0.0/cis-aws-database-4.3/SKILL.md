@@ -3,7 +3,7 @@ name: cis-aws-database-4.3
 description: "Ensure DynamoDB Encryption at Rest"
 category: cis-database
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, database, dynamodb, encryption, kms, encryption-at-rest]
 cis_id: "4.3"
 cis_benchmark: "CIS AWS Database Services Benchmark v2.0.0"

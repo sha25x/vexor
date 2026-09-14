@@ -3,7 +3,7 @@ name: "PO.2.1_po21"
 description: "Create new roles and alter responsibilities for existing roles as needed to encompass all parts of the SDLC."
 category: "configuration"
 version: "1.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-218

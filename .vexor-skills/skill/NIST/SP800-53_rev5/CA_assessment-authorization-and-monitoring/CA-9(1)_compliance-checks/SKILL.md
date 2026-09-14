@@ -3,7 +3,7 @@ name: "CA-9(1)_compliance-checks"
 description: "Perform security and privacy compliance checks on constituent system components prior to the establishment of the internal connection."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: cis-gke-v170-3.1.4
 description: "Ensure that the kubelet configuration file ownership is set to root:root (Automated)"
 category: cis-gke
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gke, kubernetes, gcp, worker-nodes, configuration-files, permissions, ownership, kubeconfig, kubelet]
 cis_id: "3.1.4"
 cis_benchmark: "CIS Google Kubernetes Engine (GKE) Benchmark v1.7.0"

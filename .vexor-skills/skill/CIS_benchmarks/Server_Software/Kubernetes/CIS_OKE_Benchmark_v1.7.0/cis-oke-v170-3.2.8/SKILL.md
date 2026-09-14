@@ -3,7 +3,7 @@ name: cis-oke-v170-3.2.8
 description: "Ensure that the --tls-cert-file and --tls-private-key-file arguments are set as appropriate (Automated)"
 category: cis-oke
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, oke, kubernetes, oci, worker-node, kubelet]
 cis_id: "3.2.8"
 cis_benchmark: "CIS Oracle Cloud Infrastructure Container Engine for Kubernetes (OKE) Benchmark v1.7.0"

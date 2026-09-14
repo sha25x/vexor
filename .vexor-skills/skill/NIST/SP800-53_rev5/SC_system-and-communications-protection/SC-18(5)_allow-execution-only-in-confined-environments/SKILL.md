@@ -3,7 +3,7 @@ name: "SC-18(5)_allow-execution-only-in-confined-environments"
 description: "Allow execution of permitted mobile code only in confined virtual machine environments."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

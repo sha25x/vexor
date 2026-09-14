@@ -3,7 +3,7 @@ name: "PE-5_access-control-for-output-devices"
 description: "Control physical access to output from [organization-defined] to prevent unauthorized individuals from obtaining the output."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

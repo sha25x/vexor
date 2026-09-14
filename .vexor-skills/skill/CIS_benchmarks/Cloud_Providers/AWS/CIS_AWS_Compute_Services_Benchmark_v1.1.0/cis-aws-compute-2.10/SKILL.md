@@ -3,7 +3,7 @@ name: cis-aws-compute-2.10
 description: "Ensure unused ENIs are removed"
 category: cis-compute
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, compute, ec2, eni, network-interfaces, unused, cleanup]
 cis_id: "2.10"
 cis_benchmark: "CIS AWS Compute Services Benchmark v1.1.0"

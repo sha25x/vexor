@@ -3,7 +3,7 @@ name: "SC-23(5)_allowed-certificate-authorities"
 description: "Only allow the use of [organization-defined] for verification of the establishment of protected sessions."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

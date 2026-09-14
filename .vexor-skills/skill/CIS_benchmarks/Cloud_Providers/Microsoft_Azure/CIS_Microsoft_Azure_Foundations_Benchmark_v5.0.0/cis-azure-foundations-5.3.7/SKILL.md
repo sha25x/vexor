@@ -3,7 +3,7 @@ name: cis-azure-foundations-5.3.7
 description: "Ensure all non-privileged role assignments are periodically reviewed"
 category: cis-azure-foundations
 version: "5.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, identity, identity-reviews]
 cis_id: "5.3.7"
 cis_benchmark: "CIS Microsoft Azure Foundations Benchmark v5.0.0"

@@ -3,7 +3,7 @@ name: "PM-11_mission-and-business-process-definition"
 description: "Define organizational mission and business processes with consideration for information security and privacy and the resulting risk to organization..."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

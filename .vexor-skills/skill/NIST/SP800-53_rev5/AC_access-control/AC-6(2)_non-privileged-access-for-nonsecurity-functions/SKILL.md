@@ -3,7 +3,7 @@ name: "AC-6(2)_non-privileged-access-for-nonsecurity-functions"
 description: "Require that users of system accounts (or roles) with access to [organization-defined] use non-privileged accounts or roles, when accessing nonsecurit"
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

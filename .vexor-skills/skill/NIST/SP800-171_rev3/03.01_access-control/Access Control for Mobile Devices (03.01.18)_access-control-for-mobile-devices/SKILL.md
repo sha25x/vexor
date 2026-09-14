@@ -3,7 +3,7 @@ name: "Access Control for Mobile Devices (03.01.18)_access-control-for-mobile-de
 description: "Establish usage restrictions, configuration requirements, and connection requirements for mobile devices."
 category: "authorization"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

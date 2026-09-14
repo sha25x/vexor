@@ -3,7 +3,7 @@ name: "PW.4.2_pw42"
 description: "Create and maintain well-secured software components in-house following SDLC processes to meet common internal software development needs that cannot "
 category: "input-validation"
 version: "1.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-218

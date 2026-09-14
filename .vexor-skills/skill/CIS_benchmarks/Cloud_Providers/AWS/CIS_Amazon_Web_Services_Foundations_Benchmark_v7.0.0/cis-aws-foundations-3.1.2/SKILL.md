@@ -3,7 +3,7 @@ name: cis-aws-foundations-3.1.2
 description: "Ensure MFA Delete is enabled on S3 buckets"
 category: cis-storage
 version: "7.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, storage, s3, mfa, delete-protection, versioning]
 cis_id: "3.1.2"
 cis_benchmark: "CIS AWS Foundations Benchmark v7.0.0"

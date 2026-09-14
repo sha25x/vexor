@@ -3,7 +3,7 @@ name: "AC-4(8)_security-and-privacy-policy-filters"
 description: "Enforce information flow control using [organization-defined] as a basis for flow control decisions for [organization-defined] ;"
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

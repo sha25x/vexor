@@ -3,7 +3,7 @@ name: cis-aws-storage-1.5
 description: "Ensure to create IAM roles for Backup"
 category: cis-storage-services
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, storage, backup, iam, iam-role, service-role, least-privilege]
 cis_id: "1.5"
 cis_benchmark: "CIS AWS Storage Services Benchmark v1.0.0"

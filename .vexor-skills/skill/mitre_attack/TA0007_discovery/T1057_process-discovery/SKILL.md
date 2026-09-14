@@ -3,7 +3,7 @@ name: "T1057_process-discovery"
 description: "Adversaries may attempt to get information about running processes on a system."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

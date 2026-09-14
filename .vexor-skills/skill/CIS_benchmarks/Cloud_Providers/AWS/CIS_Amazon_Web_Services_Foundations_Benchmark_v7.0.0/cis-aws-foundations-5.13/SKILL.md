@@ -3,7 +3,7 @@ name: cis-aws-foundations-5.13
 description: "Ensure route table changes are monitored"
 category: cis-monitoring
 version: "7.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, monitoring, cloudwatch, cloudtrail, metric-filters, alarms, route-table, vpc, networking]
 cis_id: "5.13"
 cis_benchmark: "CIS AWS Foundations Benchmark v7.0.0"

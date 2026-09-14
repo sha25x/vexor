@@ -3,7 +3,7 @@ name: "DE.AE-03_deae-03"
 description: "Information is correlated from multiple sources"
 category: "information-gathering"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

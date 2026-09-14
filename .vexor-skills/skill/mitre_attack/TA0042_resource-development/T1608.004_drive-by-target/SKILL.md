@@ -3,7 +3,7 @@ name: "T1608.004_drive-by-target"
 description: "Adversaries may prepare an operational environment to infect systems that visit a website over the normal course of browsing."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

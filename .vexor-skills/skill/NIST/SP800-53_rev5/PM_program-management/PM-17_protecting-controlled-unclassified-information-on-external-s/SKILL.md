@@ -3,7 +3,7 @@ name: "PM-17_protecting-controlled-unclassified-information-on-external-s"
 description: "Establish policy and procedures to ensure that requirements for the protection of controlled unclassified information that is processed, stored or ..."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

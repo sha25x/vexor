@@ -3,7 +3,7 @@ name: cis-ocp-v160-1.3.2
 description: "Ensure that the --use-service-account-credentials argument is set to true (Manual)"
 category: cis-openshift
 version: "1.6.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, openshift, kubernetes, redhat, controller-manager, service-account, credentials, rbac]
 cis_id: "1.3.2"
 cis_benchmark: "CIS Red Hat OpenShift Container Platform Benchmark v1.6.0"

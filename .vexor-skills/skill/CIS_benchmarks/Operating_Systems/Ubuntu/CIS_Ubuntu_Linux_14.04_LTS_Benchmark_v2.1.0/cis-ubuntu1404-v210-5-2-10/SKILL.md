@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 5.2.10 Ensure SSH PermitUserEnvironment is disable
 description: "Verify SSH PermitUserEnvironment is set to no to prevent users from setting environment options"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

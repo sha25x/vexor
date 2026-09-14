@@ -3,7 +3,7 @@ name: "SA-9(4)_consistent-interests-of-consumers-and-providers"
 description: "Take the following actions to verify that the interests of [organization-defined] are consistent with and reflect organizational interests: [organizat"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

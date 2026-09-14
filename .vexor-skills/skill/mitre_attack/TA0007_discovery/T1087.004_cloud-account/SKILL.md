@@ -3,7 +3,7 @@ name: "T1087.004_cloud-account"
 description: "Adversaries may attempt to get a listing of cloud accounts."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

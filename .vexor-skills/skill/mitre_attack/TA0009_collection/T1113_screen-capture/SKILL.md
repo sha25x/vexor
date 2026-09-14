@@ -3,7 +3,7 @@ name: "T1113_screen-capture"
 description: "Adversaries may attempt to take screen captures of the desktop to gather information over the course of an operation."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

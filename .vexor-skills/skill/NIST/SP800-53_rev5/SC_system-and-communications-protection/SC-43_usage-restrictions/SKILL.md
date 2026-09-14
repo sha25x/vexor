@@ -3,7 +3,7 @@ name: "SC-43_usage-restrictions"
 description: "Establish usage restrictions and implementation guidelines for the following system components: [organization-defined] ;"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

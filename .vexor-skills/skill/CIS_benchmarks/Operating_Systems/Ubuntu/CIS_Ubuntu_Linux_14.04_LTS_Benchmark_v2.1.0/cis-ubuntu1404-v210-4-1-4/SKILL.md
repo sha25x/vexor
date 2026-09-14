@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 4.1.4 Ensure events that modify date and time info
 description: "Collect audit events for system date and time modifications to detect tampering"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

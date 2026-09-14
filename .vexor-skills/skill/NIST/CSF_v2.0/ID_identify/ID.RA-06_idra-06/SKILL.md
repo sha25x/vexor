@@ -3,7 +3,7 @@ name: "ID.RA-06_idra-06"
 description: "Risk responses are chosen, prioritized, planned, tracked, and communicated"
 category: "information-gathering"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

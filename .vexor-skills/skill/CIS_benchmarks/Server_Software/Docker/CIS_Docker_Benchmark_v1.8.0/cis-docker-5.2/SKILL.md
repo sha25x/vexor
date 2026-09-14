@@ -3,7 +3,7 @@ name: cis-docker-5.2
 description: "Ensure that, if applicable, an AppArmor Profile is enabled"
 category: cis-docker
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, docker, linux, containers, runtime, apparmor, security, mac]
 cis_id: "5.2"
 cis_benchmark: "CIS Docker Benchmark v1.8.0"

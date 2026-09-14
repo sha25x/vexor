@@ -3,7 +3,7 @@ name: "T1132_data-encoding"
 description: "Adversaries may encode data to make the content of command and control traffic more difficult to detect."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

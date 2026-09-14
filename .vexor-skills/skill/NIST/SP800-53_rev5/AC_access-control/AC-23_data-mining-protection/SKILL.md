@@ -3,7 +3,7 @@ name: "AC-23_data-mining-protection"
 description: "Employ [organization-defined] for [organization-defined] to detect and protect against unauthorized data mining."
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

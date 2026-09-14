@@ -3,7 +3,7 @@ name: "SI-13_predictable-failure-prevention"
 description: "Determine mean time to failure (MTTF) for the following system components in specific environments of operation: [organization-defined] ;"
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

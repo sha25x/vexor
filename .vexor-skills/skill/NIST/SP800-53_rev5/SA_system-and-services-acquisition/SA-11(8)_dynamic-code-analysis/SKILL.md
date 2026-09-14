@@ -3,7 +3,7 @@ name: "SA-11(8)_dynamic-code-analysis"
 description: "Require the developer of the system, system component, or system service to employ dynamic code analysis tools to identify common flaws and document t"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

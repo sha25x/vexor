@@ -3,7 +3,7 @@ name: "T1547.008_lsass-driver"
 description: "Adversaries may modify or add LSASS drivers to obtain persistence on compromised systems."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

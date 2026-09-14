@@ -4,7 +4,7 @@ description: "Testing for Exposed Session Variables"
 category: session-management
 owasp_id: WSTG-SESS-04
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [session, cookies, csrf, token, wstg, sess]
 tech_stack: []
 cwe_ids: [CWE-614]

@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 4.2.2.5 Ensure remote syslog-ng messages are only 
 description: "Configure syslog-ng to accept remote messages only on designated log hosts"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

@@ -3,7 +3,7 @@ name: cis-k8s-v200-5.3.1
 description: "Ensure that the CNI in use supports Network Policies (Manual)"
 category: cis-k8s
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, policies, network-policies, cni, network-segmentation]
 cis_id: "5.3.1"
 cis_benchmark: "CIS Kubernetes Benchmark v2.0.0"

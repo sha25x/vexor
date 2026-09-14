@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 6.2.17 Ensure no duplicate GIDs exist"
 description: "Verify no duplicate Group IDs exist in /etc/group"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

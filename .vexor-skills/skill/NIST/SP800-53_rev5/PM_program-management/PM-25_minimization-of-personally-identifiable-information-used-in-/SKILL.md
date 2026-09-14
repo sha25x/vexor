@@ -3,7 +3,7 @@ name: "PM-25_minimization-of-personally-identifiable-information-used-in-"
 description: "Develop, document, and implement policies and procedures that address the use of personally identifiable information for internal testing, training..."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

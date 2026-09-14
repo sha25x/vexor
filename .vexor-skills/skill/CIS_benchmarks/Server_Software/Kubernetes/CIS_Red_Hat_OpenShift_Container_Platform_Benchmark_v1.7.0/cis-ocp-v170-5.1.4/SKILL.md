@@ -3,7 +3,7 @@ name: cis-ocp-v170-5.1.4
 description: "Minimize access to create pods (Manual)"
 category: cis-openshift
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, openshift, kubernetes, redhat, policies, rbac, service-accounts]
 cis_id: "5.1.4"
 cis_benchmark: "CIS Red Hat OpenShift Container Platform Benchmark v1.7.0"

@@ -3,7 +3,7 @@ name: "SC-12_cryptographic-key-establishment-and-management"
 description: "Establish and manage cryptographic keys when cryptography is employed within the system in accordance with the following key management requirements: "
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

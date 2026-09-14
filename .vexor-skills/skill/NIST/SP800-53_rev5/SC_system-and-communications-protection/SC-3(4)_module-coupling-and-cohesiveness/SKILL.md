@@ -3,7 +3,7 @@ name: "SC-3(4)_module-coupling-and-cohesiveness"
 description: "Implement security functions as largely independent modules that maximize internal cohesiveness within modules and minimize coupling between modules."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

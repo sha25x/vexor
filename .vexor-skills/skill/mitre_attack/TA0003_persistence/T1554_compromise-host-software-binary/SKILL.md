@@ -3,7 +3,7 @@ name: "T1554_compromise-host-software-binary"
 description: "Adversaries may modify host software binaries to establish persistent access to systems."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

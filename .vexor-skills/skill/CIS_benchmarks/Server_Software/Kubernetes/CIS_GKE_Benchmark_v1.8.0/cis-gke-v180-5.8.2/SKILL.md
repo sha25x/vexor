@@ -3,7 +3,7 @@ name: cis-gke-v180-5.8.2
 description: "Manage Kubernetes RBAC users with Google Groups for GKE (Manual)"
 category: cis-gke
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gke, kubernetes, gcp, authentication, authorization, client-certificates, rbac, abac, google-groups]
 cis_id: "5.8.2"
 cis_benchmark: "CIS Google Kubernetes Engine (GKE) Benchmark v1.8.0"

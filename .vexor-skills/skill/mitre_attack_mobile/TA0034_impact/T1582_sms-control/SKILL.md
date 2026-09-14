@@ -3,7 +3,7 @@ name: "T1582_sms-control"
 description: "Adversaries may delete, alter, or send SMS messages without user authorization."
 category: "business-logic"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - mobile

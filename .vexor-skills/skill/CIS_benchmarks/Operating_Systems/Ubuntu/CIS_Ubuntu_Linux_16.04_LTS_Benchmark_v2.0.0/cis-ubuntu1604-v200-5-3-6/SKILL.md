@@ -3,7 +3,7 @@ name: cis-ubuntu1604-v200-5-3-6
 description: "Ensure SSH LogLevel is appropriate"
 category: cis-networking
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, ubuntu, linux, ubuntu-16.04, ssh, remote-access]
 cis_id: "5.3.6"
 cis_benchmark: "CIS Ubuntu Linux 16.04 LTS Benchmark v2.0.0"

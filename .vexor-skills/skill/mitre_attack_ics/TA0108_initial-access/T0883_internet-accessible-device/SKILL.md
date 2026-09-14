@@ -3,7 +3,7 @@ name: "T0883_internet-accessible-device"
 description: "Adversaries may gain access into industrial environments through systems exposed directly to the internet for remote access rather than through External Remote Services."
 category: "input-validation"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - ics

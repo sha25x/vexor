@@ -3,7 +3,7 @@ name: cis-tomcat7-v110-7.5
 description: "Ensure pattern in context.xml is correct"
 category: cis-tomcat
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, tomcat, tomcat-7, logging, log-format, forensics]
 cis_id: "7.5"
 cis_benchmark: "CIS Apache Tomcat 7 Benchmark v1.1.0"

@@ -3,7 +3,7 @@ name: "AT-2(5)_advanced-persistent-threat"
 description: "Provide literacy training on the advanced persistent threat."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

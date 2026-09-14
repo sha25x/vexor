@@ -3,7 +3,7 @@ name: "SA-5_system-documentation"
 description: "Obtain or develop administrator documentation for the system, system component, or system service that describes: Secure configuration, installation, "
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

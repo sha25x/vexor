@@ -3,7 +3,7 @@ name: cis-ocp-v180-1.1.19
 description: "Ensure that the OpenShift PKI directory and file ownership is set to root:root (Manual)"
 category: cis-openshift
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, openshift, kubernetes, redhat, control-plane, master-node, config-files]
 cis_id: "1.1.19"
 cis_benchmark: "CIS Red Hat OpenShift Container Platform Benchmark v1.8.0"

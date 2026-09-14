@@ -3,7 +3,7 @@ name: "T1205.002_socket-filters"
 description: "Adversaries may attach filters to a network socket to monitor then activate backdoors used for persistence or command and control."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

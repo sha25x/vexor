@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 1.1.11 Ensure separate partition exists for /var/l
 description: "Ensure a separate partition exists for /var/log/audit to protect audit data"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

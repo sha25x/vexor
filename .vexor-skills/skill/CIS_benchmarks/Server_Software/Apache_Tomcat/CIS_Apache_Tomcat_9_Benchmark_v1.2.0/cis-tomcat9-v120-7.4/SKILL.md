@@ -3,7 +3,7 @@ name: cis-tomcat9-v120-7.4
 description: "Ensure directory in context.xml is a secure location (Manual)"
 category: cis-tomcat
 version: "1.2.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, tomcat, linux, java, logging, log-files]
 cis_id: "7.4"
 cis_benchmark: "CIS Apache Tomcat 9 Benchmark v1.2.0"

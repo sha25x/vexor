@@ -3,7 +3,7 @@ name: "DE.DP-04_dedp-04"
 description: "Event detection information is communicated"
 category: "information-gathering"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

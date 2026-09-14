@@ -3,7 +3,7 @@ name: "PE-10_emergency-shutoff"
 description: "Provide the capability of shutting off power to [organization-defined] in emergency situations;"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

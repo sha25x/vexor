@@ -3,7 +3,7 @@ name: cis-azure-compute-15.5
 description: "Ensure public network access is disabled for Batch accounts"
 category: cis-azure-compute
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, batch]
 cis_id: "15.5"
 cis_benchmark: "CIS Microsoft Azure Compute Services Benchmark v2.0.0"

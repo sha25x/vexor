@@ -3,7 +3,7 @@ name: "T1218.012_verclsid"
 description: "Adversaries may abuse verclsid.exe to proxy execution of malicious code."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

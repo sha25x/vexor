@@ -3,7 +3,7 @@ name: cis-azure-foundations-8.1.15
 description: "Ensure that Microsoft Defender External Attack Surface Monitoring (EASM) is enabled"
 category: cis-azure-foundations
 version: "5.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, security, defender, easm, attack-surface]
 cis_id: "8.1.15"
 cis_benchmark: "CIS Microsoft Azure Foundations Benchmark v5.0.0"

@@ -3,7 +3,7 @@ name: "T1053.006_systemd-timers"
 description: "Adversaries may abuse systemd timers to perform task scheduling for initial or recurring execution of malicious code."
 category: "input-validation"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

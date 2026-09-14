@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 3.2.7 Ensure Reverse Path Filtering is enabled"
 description: "Verify that reverse path filtering is enabled to prevent IP spoofing"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

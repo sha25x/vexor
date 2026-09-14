@@ -3,7 +3,7 @@ name: "T1098.002_additional-email-delegate-permissions"
 description: "Adversaries may grant additional permission levels to maintain persistent access to an adversary-controlled email account."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

@@ -3,7 +3,7 @@ name: cis-k8s-v1111-1.2.24
 description: "Ensure that the --tls-cert-file and --tls-private-key-file arguments are set as appropriate (Automated)"
 category: cis-k8s
 version: "1.11.1"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, control-plane, api-server, tls, encryption]
 cis_id: "1.2.24"
 cis_benchmark: "CIS Kubernetes Benchmark v1.11.1"

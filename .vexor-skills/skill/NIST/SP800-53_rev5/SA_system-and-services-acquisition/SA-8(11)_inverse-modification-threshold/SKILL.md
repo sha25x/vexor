@@ -3,7 +3,7 @@ name: "SA-8(11)_inverse-modification-threshold"
 description: "Implement the security design principle of inverse modification threshold in [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: cis-gcp-foundations-1.3
 description: "Ensure That Security Key Enforcement is Enabled for All Admin Accounts"
 category: cis-gcp-foundations
 version: "4.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gcp, iam, service-accounts, mfa, kms, api-keys]
 cis_id: "1.3"
 cis_benchmark: "CIS Google Cloud Platform Foundation Benchmark v4.0.0"

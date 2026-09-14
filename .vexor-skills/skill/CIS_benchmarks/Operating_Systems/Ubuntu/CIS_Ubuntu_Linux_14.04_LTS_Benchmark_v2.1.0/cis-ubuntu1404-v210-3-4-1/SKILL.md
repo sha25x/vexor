@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 3.4.1 Ensure TCP Wrappers is installed"
 description: "Verify that TCP Wrappers is installed for host-based access control"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

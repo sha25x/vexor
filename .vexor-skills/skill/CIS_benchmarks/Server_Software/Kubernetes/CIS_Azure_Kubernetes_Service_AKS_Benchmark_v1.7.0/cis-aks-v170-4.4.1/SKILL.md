@@ -3,7 +3,7 @@ name: cis-aks-v170-4.4.1
 description: "Ensure latest CNI version is used (Manual)"
 category: cis-aks
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aks, kubernetes, azure, cni, network-plugin, network-policy]
 cis_id: "4.4.1"
 cis_benchmark: "CIS Azure Kubernetes Service (AKS) Benchmark v1.7.0"

@@ -3,7 +3,7 @@ name: cis-ocp-v160-1.1.14
 description: "Ensure that the kubeconfig file ownership is set to root:root (Manual)"
 category: cis-openshift
 version: "1.6.0"
-author: ***REMOVED***
+author: vexor-official
 tags:
   [
     cis,

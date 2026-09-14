@@ -3,7 +3,7 @@ name: "T1134.005_sid-history-injection"
 description: "Adversaries may use SID-History Injection to escalate privileges and bypass access controls."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

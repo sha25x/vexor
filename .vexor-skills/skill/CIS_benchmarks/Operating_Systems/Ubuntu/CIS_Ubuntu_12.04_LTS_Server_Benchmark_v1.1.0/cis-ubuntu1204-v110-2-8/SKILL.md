@@ -3,7 +3,7 @@ name: cis-ubuntu1204-v110-2-8
 description: "Create Separate Partition for /var/log/audit"
 category: cis-os-hardening
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, ubuntu, 12.04, linux, filesystem, partitioning, var-log-audit, auditing]
 cis_id: "2.8"
 cis_benchmark: "CIS Ubuntu 12.04 LTS Server Benchmark v1.1.0"

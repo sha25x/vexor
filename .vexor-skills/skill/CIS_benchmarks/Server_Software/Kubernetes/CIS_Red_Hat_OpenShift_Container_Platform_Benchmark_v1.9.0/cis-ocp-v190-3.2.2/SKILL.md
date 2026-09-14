@@ -3,7 +3,7 @@ name: cis-ocp-v190-3.2.2
 description: "Ensure that the audit policy covers key security concerns (Manual)"
 category: cis-openshift
 version: "1.9.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, openshift, kubernetes, redhat, logging, audit-policy, security-concerns, audit-logging]
 cis_id: "3.2.2"
 cis_benchmark: "CIS Red Hat OpenShift Container Platform Benchmark v1.9.0"

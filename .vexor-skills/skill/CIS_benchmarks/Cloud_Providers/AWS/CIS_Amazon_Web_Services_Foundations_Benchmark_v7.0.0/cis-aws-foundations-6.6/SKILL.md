@@ -3,7 +3,7 @@ name: cis-aws-foundations-6.6
 description: "Ensure routing tables for VPC peering are least access"
 category: cis-networking
 version: "7.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, networking, vpc, vpc-peering, route-tables]
 cis_id: "6.6"
 cis_benchmark: "CIS AWS Foundations Benchmark v7.0.0"

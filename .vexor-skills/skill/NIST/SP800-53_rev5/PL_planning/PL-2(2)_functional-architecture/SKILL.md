@@ -3,7 +3,7 @@ name: "PL-2(2)_functional-architecture"
 description: "Functional Architecture"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

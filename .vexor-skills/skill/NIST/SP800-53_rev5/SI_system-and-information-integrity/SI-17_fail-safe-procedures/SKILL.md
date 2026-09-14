@@ -3,7 +3,7 @@ name: "SI-17_fail-safe-procedures"
 description: "Implement the indicated fail-safe procedures when the indicated failures occur: [organization-defined]."
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

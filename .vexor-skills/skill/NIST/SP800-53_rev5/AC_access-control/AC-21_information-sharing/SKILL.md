@@ -3,7 +3,7 @@ name: "AC-21_information-sharing"
 description: "Enable authorized users to determine whether access authorizations assigned to a sharing partner match the information’s access and use restriction..."
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

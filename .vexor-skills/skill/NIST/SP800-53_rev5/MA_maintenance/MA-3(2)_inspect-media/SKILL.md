@@ -3,7 +3,7 @@ name: "MA-3(2)_inspect-media"
 description: "Check media containing diagnostic and test programs for malicious code before the media are used in the system."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

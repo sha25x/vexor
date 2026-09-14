@@ -3,7 +3,7 @@ name: cis-gcp-foundations-1.7
 description: "Ensure User-Managed/External Keys for Service Accounts Are Rotated Every 90 Days or Fewer"
 category: cis-gcp-foundations
 version: "4.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gcp, iam, service-accounts, mfa, kms, api-keys]
 cis_id: "1.7"
 cis_benchmark: "CIS Google Cloud Platform Foundation Benchmark v4.0.0"

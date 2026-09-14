@@ -3,7 +3,7 @@ name: "SI-22_information-diversity"
 description: "Identify the following alternative sources of information for [organization-defined]: [organization-defined] ;"
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

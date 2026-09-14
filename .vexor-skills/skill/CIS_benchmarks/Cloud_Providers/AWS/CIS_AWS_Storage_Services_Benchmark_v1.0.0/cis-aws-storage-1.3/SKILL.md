@@ -3,7 +3,7 @@ name: cis-aws-storage-1.3
 description: "Ensure to create backup template and name"
 category: cis-storage-services
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, storage, backup, aws-backup, backup-plan, s3, elastic-beanstalk]
 cis_id: "1.3"
 cis_benchmark: "CIS AWS Storage Services Benchmark v1.0.0"

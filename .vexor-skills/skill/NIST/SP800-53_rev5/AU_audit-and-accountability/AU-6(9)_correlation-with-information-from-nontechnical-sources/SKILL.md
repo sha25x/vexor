@@ -3,7 +3,7 @@ name: "AU-6(9)_correlation-with-information-from-nontechnical-sources"
 description: "Correlate information from nontechnical sources with audit record information to enhance organization-wide situational awareness."
 category: "information-gathering"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

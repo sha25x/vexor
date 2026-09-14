@@ -3,7 +3,7 @@ name: cis-aws-database-2.7
 description: "Ensure Least Privilege Access"
 category: cis-database
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, database, aurora, least-privilege, iam, polp, access-control]
 cis_id: "2.7"
 cis_benchmark: "CIS AWS Database Services Benchmark v2.0.0"

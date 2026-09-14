@@ -3,7 +3,7 @@ name: "AC-3(5)_security-relevant-information"
 description: "Prevent access to [organization-defined] except during secure, non-operable system states."
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

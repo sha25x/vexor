@@ -3,7 +3,7 @@ name: cis-aws-foundations-6.5
 description: "Ensure the default security group of every VPC restricts all traffic"
 category: cis-networking
 version: "7.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, networking, security-groups, vpc, default-security-group]
 cis_id: "6.5"
 cis_benchmark: "CIS AWS Foundations Benchmark v7.0.0"

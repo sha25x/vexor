@@ -3,7 +3,7 @@ name: "T1578_modify-cloud-compute-infrastructure"
 description: "An adversary may attempt to modify a cloud account's compute service infrastructure to evade defenses."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

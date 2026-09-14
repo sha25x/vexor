@@ -4,7 +4,7 @@ description: "Testing for Stack Traces"
 category: error-handling
 owasp_id: WSTG-ERRH-02
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [error-handling, information-leak, stack-trace, wstg, errh]
 tech_stack: []
 cwe_ids: [CWE-209]

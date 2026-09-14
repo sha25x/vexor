@@ -3,7 +3,7 @@ name: "ID.SC-01_idsc-01"
 description: "Cyber supply chain risk management processes are identified, established, assessed, managed, and agreed to by organizational stakeholders"
 category: "information-gathering"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

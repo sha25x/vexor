@@ -3,7 +3,7 @@ name: cis-k8s-v200-1.1.10
 description: "Ensure that the Container Network Interface file ownership is set to root:root (Manual)"
 category: cis-k8s
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, control-plane, config-files, file-ownership, cni, networking]
 cis_id: "1.1.10"
 cis_benchmark: "CIS Kubernetes Benchmark v2.0.0"

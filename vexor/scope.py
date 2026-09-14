@@ -42,7 +42,8 @@ class ScopePolicy:
             return ScopeDecision(False, reason="URL must include a hostname")
         return self.validate_host(parsed.hostname)
 
-    def validate_redirect(self, source_url: str, destination_url: str) -> ScopeDecision:
+    def validate_redirect(self, _source_url: str, destination_url: str) -> ScopeDecision:
+        # ponytail: source_url reserved for cross-origin tracking
         return self.validate_url(destination_url)
 
     def validate_host(self, host: str) -> ScopeDecision:

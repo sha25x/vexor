@@ -3,7 +3,7 @@ name: "SC-39_process-isolation"
 description: "Maintain a separate execution domain for each executing system process."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

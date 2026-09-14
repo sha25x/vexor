@@ -3,7 +3,7 @@ name: cis-ocp-v190-1.3.3
 description: "Ensure that the --service-account-private-key-file argument is set as appropriate (Manual)"
 category: cis-openshift
 version: "1.9.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, openshift, kubernetes, redhat, controller-manager, service-account, private-key, certificates]
 cis_id: "1.3.3"
 cis_benchmark: "CIS Red Hat OpenShift Container Platform Benchmark v1.9.0"

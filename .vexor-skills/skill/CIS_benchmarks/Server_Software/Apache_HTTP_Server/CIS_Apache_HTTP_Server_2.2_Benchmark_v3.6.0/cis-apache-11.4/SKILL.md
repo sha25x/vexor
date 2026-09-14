@@ -3,7 +3,7 @@ name: cis-apache-11.4
 description: "Ensure Only the Necessary SELinux Booleans Are Enabled"
 category: cis-apache
 version: "3.6.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, apache, linux, selinux, mandatory-access-control, mac]
 cis_id: "11.4"
 cis_benchmark: "CIS Apache HTTP Server 2.2 Benchmark v3.6.0"

@@ -3,7 +3,7 @@ name: "T1481.002_bidirectional-communication"
 description: "Adversaries may use an existing, legitimate external Web service channel as a means for sending commands to and receiving output from a compromised system."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - mobile

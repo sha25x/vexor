@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 1.1.7 Ensure nodev option set on /var/tmp partitio
 description: "Ensure nodev option is set on /var/tmp partition to prevent special device access"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

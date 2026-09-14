@@ -3,7 +3,7 @@ name: cis-ocp-vm-v100-4-1
 description: "Use dedicated VLANs to segment network traffic (Automated)"
 category: cis-openshift-virtualization
 version: "1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, openshift, kubernetes, openshift-virtualization, kubevirt, vm, networking-components]
 cis_id: "4.1"
 cis_benchmark: "CIS Redhat OpenShift Virtual Machine Extension Benchmark v1.0.0"

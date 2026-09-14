@@ -3,7 +3,7 @@ name: cis-gcp-cos-1.3.1
 description: "Ensure authentication required for single user mode"
 category: cis-gcp-cos
 version: "1.2.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gcp, container-optimized-os, secure-boot, authentication, single-user-mode]
 cis_id: "1.3.1"
 cis_benchmark: "CIS Google Container-Optimized OS Benchmark v1.2.0"

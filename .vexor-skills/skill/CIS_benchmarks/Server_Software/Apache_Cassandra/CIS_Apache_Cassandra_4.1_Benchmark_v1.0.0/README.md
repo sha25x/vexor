@@ -44,7 +44,7 @@ This directory contains 19 security control skills from the CIS Apache Cassandra
 - **Automated:** 11 controls
 - **Manual:** 8 controls
 
-## Usage with ***REMOVED***
+## Usage with Vexor
 
 Each control is implemented as a standalone skill that can be executed independently or as part of a comprehensive Cassandra security assessment workflow.
 
@@ -52,13 +52,13 @@ Each control is implemented as a standalone skill that can be executed independe
 
 ```bash
 # Run a specific control
-***REMOVED*** run skill cis-cassandra41-1.1
+vexor run skill cis-cassandra41-1.1
 
 # Run all Cassandra CIS controls
-***REMOVED*** run skill cis-cassandra41-*
+vexor run skill cis-cassandra41-*
 
 # Run only automated controls
-***REMOVED*** run skill cis-cassandra41-1.2 cis-cassandra41-1.3 cis-cassandra41-1.4 cis-cassandra41-1.5 cis-cassandra41-2.1 cis-cassandra41-2.2 cis-cassandra41-3.1 cis-cassandra41-3.2 cis-cassandra41-3.4 cis-cassandra41-4.1 cis-cassandra41-5.1 cis-cassandra41-5.2
+vexor run skill cis-cassandra41-1.2 cis-cassandra41-1.3 cis-cassandra41-1.4 cis-cassandra41-1.5 cis-cassandra41-2.1 cis-cassandra41-2.2 cis-cassandra41-3.1 cis-cassandra41-3.2 cis-cassandra41-3.4 cis-cassandra41-4.1 cis-cassandra41-5.1 cis-cassandra41-5.2
 ```
 
 ## Benchmark Information
@@ -102,8 +102,8 @@ Each skill includes relevant tags for easy filtering:
 
 ## Author
 
-- *****REMOVED*****
+- **vexor-official**
 
 ## License
 
-AGPL-3.0-only + Commercial Licensing (contact@***REMOVED***)
+AGPL-3.0-only + Commercial Licensing (contact@vexor.io)

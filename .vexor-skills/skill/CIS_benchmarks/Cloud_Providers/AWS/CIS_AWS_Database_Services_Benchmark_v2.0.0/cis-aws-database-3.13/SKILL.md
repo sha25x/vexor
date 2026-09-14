@@ -3,7 +3,7 @@ name: cis-aws-database-3.13
 description: "Ensure Database has IAM Auth is Enabled"
 category: cis-database
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, database, rds, iam, authentication, token-based]
 cis_id: "3.13"
 cis_benchmark: "CIS AWS Database Services Benchmark v2.0.0"

@@ -3,7 +3,7 @@ name: cis-aws-storage-3.6
 description: "Ensure Secure Ports for AWS storage services (S3, EFS, EBS)"
 category: cis-storage-services
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, storage, efs, s3, ebs, ports, security-groups, nacl, network-security]
 cis_id: "3.6"
 cis_benchmark: "CIS AWS Storage Services Benchmark v1.0.0"

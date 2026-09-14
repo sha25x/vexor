@@ -3,7 +3,7 @@ name: "AC-4(4)_flow-control-of-encrypted-information"
 description: "Prevent encrypted information from bypassing [organization-defined] by [organization-defined]."
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

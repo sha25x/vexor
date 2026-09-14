@@ -3,7 +3,7 @@ name: "PE-2(2)_two-forms-of-identification"
 description: "Require two forms of identification from the following forms of identification for visitor access to the facility where the system resides: [organizat"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

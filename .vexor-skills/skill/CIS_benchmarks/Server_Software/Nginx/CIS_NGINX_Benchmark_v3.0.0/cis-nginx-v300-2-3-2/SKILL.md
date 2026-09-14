@@ -3,7 +3,7 @@ name: cis-nginx-v300-2-3-2
 description: "Ensure access to NGINX directories and files is restricted (Manual)"
 category: cis-nginx
 version: "3.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, nginx, web-server, reverse-proxy, permissions-ownership, basic-configuration]
 cis_id: "2.3.2"
 cis_benchmark: "CIS NGINX Benchmark v3.0.0"

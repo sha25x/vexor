@@ -3,7 +3,7 @@ name: "T1543.003_windows-service"
 description: "Adversaries may create or modify Windows services to repeatedly execute malicious payloads as part of persistence."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

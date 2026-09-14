@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 1.4.3 Ensure authentication required for single us
 description: "Verify that authentication is required when booting into single user mode"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

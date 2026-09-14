@@ -3,7 +3,7 @@ name: "CM-3(7)_review-system-changes"
 description: "Review changes to the system [organization-defined] or when [organization-defined] to determine whether unauthorized changes have occurred."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

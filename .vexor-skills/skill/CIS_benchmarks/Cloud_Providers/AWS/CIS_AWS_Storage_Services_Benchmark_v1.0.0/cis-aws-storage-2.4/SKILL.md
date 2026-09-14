@@ -3,7 +3,7 @@ name: cis-aws-storage-2.4
 description: "Ensure the creation of a new volume"
 category: cis-storage-services
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, storage, ebs, encryption, kms, data-protection, delete-on-termination]
 cis_id: "2.4"
 cis_benchmark: "CIS AWS Storage Services Benchmark v1.0.0"

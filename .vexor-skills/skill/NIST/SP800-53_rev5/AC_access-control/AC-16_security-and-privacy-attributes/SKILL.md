@@ -3,7 +3,7 @@ name: "AC-16_security-and-privacy-attributes"
 description: "Provide the means to associate [organization-defined] with [organization-defined] for information in storage, in process, and/or in transmission;"
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

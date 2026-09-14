@@ -3,7 +3,7 @@ name: "Boundary Protection (03.13.01)_boundary-protection"
 description: "Monitor and control communications at external managed interfaces to the system and key internal managed interfaces within the system."
 category: "configuration"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

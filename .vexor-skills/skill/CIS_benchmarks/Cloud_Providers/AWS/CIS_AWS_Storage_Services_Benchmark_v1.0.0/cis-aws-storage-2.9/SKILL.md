@@ -3,7 +3,7 @@ name: cis-aws-storage-2.9
 description: "Ensure Granular Policy Creation"
 category: cis-storage-services
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, storage, iam, iam-policy, least-privilege, granular-access]
 cis_id: "2.9"
 cis_benchmark: "CIS AWS Storage Services Benchmark v1.0.0"

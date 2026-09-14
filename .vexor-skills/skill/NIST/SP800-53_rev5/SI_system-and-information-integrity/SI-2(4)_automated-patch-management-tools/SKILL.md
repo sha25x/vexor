@@ -3,7 +3,7 @@ name: "SI-2(4)_automated-patch-management-tools"
 description: "Employ automated patch management tools to facilitate flaw remediation to the following system components: [organization-defined]."
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

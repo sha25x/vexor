@@ -3,7 +3,7 @@ name: "Session Authenticity (03.13.15)_session-authenticity"
 description: "Session Authenticity"
 category: "configuration"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

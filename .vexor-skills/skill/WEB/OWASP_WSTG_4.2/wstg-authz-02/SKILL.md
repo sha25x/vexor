@@ -4,7 +4,7 @@ description: "Testing for Bypassing Authorization Schema"
 category: authorization
 owasp_id: WSTG-AUTHZ-02
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [authorization, access-control, privilege, wstg, authz]
 tech_stack: []
 cwe_ids: [CWE-639]

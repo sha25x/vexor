@@ -3,7 +3,7 @@ name: "T1560.001_archive-via-utility"
 description: "Adversaries may use utilities to compress and/or encrypt collected data prior to exfiltration."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

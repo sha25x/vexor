@@ -4,7 +4,7 @@ description: "Conduct Search Engine Discovery Reconnaissance for Information Lea
 category: information-gathering
 owasp_id: WSTG-INFO-01
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [recon, fingerprint, enumeration, wstg, info]
 tech_stack: []
 cwe_ids: [CWE-200]

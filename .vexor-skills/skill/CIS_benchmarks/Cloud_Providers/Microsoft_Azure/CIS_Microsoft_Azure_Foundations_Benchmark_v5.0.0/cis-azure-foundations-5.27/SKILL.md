@@ -3,7 +3,7 @@ name: cis-azure-foundations-5.27
 description: "Ensure there are between 2 and 3 subscription owners"
 category: cis-azure-foundations
 version: "5.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, identity, subscription-owners, rbac, least-privilege]
 cis_id: "5.27"
 cis_benchmark: "CIS Microsoft Azure Foundations Benchmark v5.0.0"

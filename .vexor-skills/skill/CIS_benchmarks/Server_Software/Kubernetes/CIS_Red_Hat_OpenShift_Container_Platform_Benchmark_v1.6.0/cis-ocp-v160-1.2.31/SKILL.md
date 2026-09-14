@@ -3,7 +3,7 @@ name: cis-ocp-v160-1.2.31
 description: "Ensure that encryption providers are appropriately configured (Manual)"
 category: cis-openshift
 version: "1.6.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, openshift, kubernetes, redhat, control-plane, api-server, encryption-provider]
 cis_id: "1.2.31"
 cis_benchmark: "CIS Red Hat OpenShift Container Platform Benchmark v1.6.0"

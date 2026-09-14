@@ -3,7 +3,7 @@ name: cis-eks-v160-4.2.1
 description: "Minimize the admission of privileged containers (Automated)"
 category: cis-eks
 version: "1.6.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, eks, kubernetes, aws, pod-security, privileged-containers, pss, admission-control]
 cis_id: "4.2.1"
 cis_benchmark: "CIS Amazon Elastic Kubernetes Service (EKS) Benchmark v1.6.0"

@@ -3,7 +3,7 @@ name: cis-tomcat9-v120-10.18
 description: "Use the logEffectiveWebXml and metadata-complete settings for deploying applications in production (Automated)"
 category: cis-tomcat
 version: "1.2.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, tomcat, linux, java, configuration, hardening, security, deployment]
 cis_id: "10.18"
 cis_benchmark: "CIS Apache Tomcat 9 Benchmark v1.2.0"

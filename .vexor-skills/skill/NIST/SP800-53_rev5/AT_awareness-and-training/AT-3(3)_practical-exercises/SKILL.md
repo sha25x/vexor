@@ -3,7 +3,7 @@ name: "AT-3(3)_practical-exercises"
 description: "Provide practical exercises in security and privacy training that reinforce training objectives."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

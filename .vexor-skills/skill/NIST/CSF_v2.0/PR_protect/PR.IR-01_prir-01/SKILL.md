@@ -3,7 +3,7 @@ name: "PR.IR-01_prir-01"
 description: "Networks and environments are protected from unauthorized logical access and usage"
 category: "authorization"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

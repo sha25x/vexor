@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 5.2.3 Ensure SSH LogLevel is set to INFO"
 description: "Verify SSH LogLevel is configured to INFO for adequate logging of login activity"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

@@ -3,7 +3,7 @@ name: "T1546.013_powershell-profile"
 description: "Adversaries may gain persistence and elevate privileges by executing malicious content triggered by PowerShell profiles."
 category: "authorization"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

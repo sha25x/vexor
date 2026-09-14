@@ -3,7 +3,7 @@ name: cis-cassandra41-4.1
 description: "Ensure that logging is enabled"
 category: cis-cassandra
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, cassandra, auditing, logging, monitoring]
 cis_id: "4.1"
 cis_benchmark: "CIS Apache Cassandra 4.1 Benchmark v1.0.0"

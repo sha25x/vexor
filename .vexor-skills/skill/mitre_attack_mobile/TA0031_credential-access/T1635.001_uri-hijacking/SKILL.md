@@ -3,7 +3,7 @@ name: "T1635.001_uri-hijacking"
 description: "Adversaries may register Uniform Resource Identifiers (URIs) to intercept sensitive data."
 category: "authentication"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - mobile

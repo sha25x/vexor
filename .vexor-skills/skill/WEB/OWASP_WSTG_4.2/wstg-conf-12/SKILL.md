@@ -4,7 +4,7 @@ description: "Test for Content Security Policy"
 category: configuration
 owasp_id: WSTG-CONF-12
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [misconfiguration, hardening, server, wstg, conf]
 tech_stack: []
 cwe_ids: []

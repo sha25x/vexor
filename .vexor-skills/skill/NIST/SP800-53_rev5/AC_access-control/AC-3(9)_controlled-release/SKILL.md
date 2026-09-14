@@ -3,7 +3,7 @@ name: "AC-3(9)_controlled-release"
 description: "Release information outside of the system only if: The receiving [organization-defined] provides [organization-defined] ; and [organization-defined] a"
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

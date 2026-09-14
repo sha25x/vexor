@@ -3,7 +3,7 @@ name: cis-ocp-v160-4.1.3
 description: "If proxy kube proxy configuration file exists ensure permissions are set to 644 or more restrictive (Manual)"
 category: cis-openshift
 version: "1.6.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, openshift, kubernetes, redhat, worker-nodes, worker-node-config-files]
 cis_id: "4.1.3"
 cis_benchmark: "CIS Red Hat OpenShift Container Platform Benchmark v1.6.0"

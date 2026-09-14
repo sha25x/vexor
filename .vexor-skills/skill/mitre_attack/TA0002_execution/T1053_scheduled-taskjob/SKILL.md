@@ -3,7 +3,7 @@ name: "T1053_scheduled-taskjob"
 description: "Adversaries may abuse task scheduling functionality to facilitate initial or recurring execution of malicious code."
 category: "input-validation"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

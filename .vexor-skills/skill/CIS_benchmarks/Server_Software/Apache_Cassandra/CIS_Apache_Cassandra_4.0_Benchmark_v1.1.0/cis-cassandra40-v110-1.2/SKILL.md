@@ -3,7 +3,7 @@ name: cis-cassandra40-v110-1.2
 description: "Ensure the latest version of Java is installed"
 category: cis-cassandra
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, cassandra, installation, java, updates]
 cis_id: "1.2"
 cis_benchmark: "CIS Apache Cassandra 4.0 Benchmark v1.1.0"

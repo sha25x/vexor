@@ -3,7 +3,7 @@ name: cis-ocp-v180-4.2.9
 description: "Ensure that the --tls-cert-file and --tls-private-key-file arguments are set as appropriate (Manual)"
 category: cis-openshift
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, openshift, kubernetes, redhat, worker-node, kubelet]
 cis_id: "4.2.9"
 cis_benchmark: "CIS Red Hat OpenShift Container Platform Benchmark v1.8.0"

@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 3.7 Ensure wireless interfaces are disabled"
 description: "Verify that wireless interfaces are disabled to reduce the attack surface"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

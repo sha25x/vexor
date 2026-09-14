@@ -3,7 +3,7 @@ name: cis-docker-v170-4.2
 description: "Ensure that containers use only trusted base images"
 category: cis-docker
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, docker, images, configuration, supply-chain]
 cis_id: "4.2"
 cis_benchmark: "CIS Docker Benchmark v1.7.0"

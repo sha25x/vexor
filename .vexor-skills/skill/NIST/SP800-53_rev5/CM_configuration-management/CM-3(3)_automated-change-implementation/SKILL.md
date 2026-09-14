@@ -3,7 +3,7 @@ name: "CM-3(3)_automated-change-implementation"
 description: "Implement changes to the current system baseline and deploy the updated baseline across the installed base using [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

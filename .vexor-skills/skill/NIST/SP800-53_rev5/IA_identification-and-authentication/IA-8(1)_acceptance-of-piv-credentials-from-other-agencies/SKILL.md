@@ -3,7 +3,7 @@ name: "IA-8(1)_acceptance-of-piv-credentials-from-other-agencies"
 description: "Accept and electronically verify Personal Identity Verification-compliant credentials from other federal agencies."
 category: "authentication"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

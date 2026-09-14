@@ -3,7 +3,7 @@ name: "SC-21(1)_data-origin-and-integrity"
 description: "Data Origin and Integrity"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

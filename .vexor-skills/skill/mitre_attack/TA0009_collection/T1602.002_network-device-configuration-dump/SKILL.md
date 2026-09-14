@@ -3,7 +3,7 @@ name: "T1602.002_network-device-configuration-dump"
 description: "Adversaries may access network configuration files to collect sensitive data about the device and the network."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

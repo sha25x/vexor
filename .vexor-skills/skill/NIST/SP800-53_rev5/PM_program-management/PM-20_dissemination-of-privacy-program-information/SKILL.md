@@ -3,7 +3,7 @@ name: "PM-20_dissemination-of-privacy-program-information"
 description: "Maintain a central resource webpage on the organization’s principal public website that serves as a central source of information about the organizati"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

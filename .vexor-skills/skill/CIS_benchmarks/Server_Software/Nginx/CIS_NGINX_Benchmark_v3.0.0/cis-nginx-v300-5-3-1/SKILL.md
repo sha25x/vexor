@@ -3,7 +3,7 @@ name: cis-nginx-v300-5-3-1
 description: "Ensure X-Content-Type-Options header is configured and enabled (Manual)"
 category: cis-nginx
 version: "3.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, nginx, web-server, reverse-proxy, browser-security, request-filtering]
 cis_id: "5.3.1"
 cis_benchmark: "CIS NGINX Benchmark v3.0.0"

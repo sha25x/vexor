@@ -3,7 +3,7 @@ name: "RA-7_risk-response"
 description: "Respond to findings from security and privacy assessments, monitoring, and audits in accordance with organizational risk tolerance."
 category: "information-gathering"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: "AC-3_access-enforcement"
 description: "Enforce approved authorizations for logical access to information and system resources in accordance with applicable access control policies."
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

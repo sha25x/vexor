@@ -3,7 +3,7 @@ name: cis-apache-7.8
 description: "Ensure Medium Strength SSL/TLS Ciphers Are Disabled"
 category: cis-apache
 version: "3.6.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, apache, linux, ssl, tls, encryption, ciphers, 3des, idea]
 cis_id: "7.8"
 cis_benchmark: "CIS Apache HTTP Server 2.2 Benchmark v3.6.0"

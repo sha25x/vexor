@@ -3,7 +3,7 @@ name: "SA-11(6)_attack-surface-reviews"
 description: "Require the developer of the system, system component, or system service to perform attack surface reviews."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

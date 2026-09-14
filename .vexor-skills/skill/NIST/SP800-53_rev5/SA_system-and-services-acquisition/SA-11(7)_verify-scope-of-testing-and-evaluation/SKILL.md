@@ -3,7 +3,7 @@ name: "SA-11(7)_verify-scope-of-testing-and-evaluation"
 description: "Require the developer of the system, system component, or system service to verify that the scope of testing and evaluation provides complete coverage"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

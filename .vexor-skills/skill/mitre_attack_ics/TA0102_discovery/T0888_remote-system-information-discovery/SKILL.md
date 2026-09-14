@@ -3,7 +3,7 @@ name: "T0888_remote-system-information-discovery"
 description: "An adversary may attempt to get detailed information about remote systems and their peripherals, such as make/model, role, and configuration."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - ics

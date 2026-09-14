@@ -3,7 +3,7 @@ name: cis-gworkspace-3.1.3.4.3.3
 description: "Ensure protection against inbound emails spoofing your domain is enabled"
 category: cis-gworkspace
 version: "1.3.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gcp, google-workspace, gmail, spoofing, phishing, email-security]
 cis_id: "3.1.3.4.3.3"
 cis_benchmark: "CIS Google Workspace Foundations Benchmark v1.3.0"

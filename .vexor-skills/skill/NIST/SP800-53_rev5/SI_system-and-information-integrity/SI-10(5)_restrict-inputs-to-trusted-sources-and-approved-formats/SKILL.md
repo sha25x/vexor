@@ -3,7 +3,7 @@ name: "SI-10(5)_restrict-inputs-to-trusted-sources-and-approved-formats"
 description: "Restrict the use of information inputs to [organization-defined] and/or [organization-defined]."
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

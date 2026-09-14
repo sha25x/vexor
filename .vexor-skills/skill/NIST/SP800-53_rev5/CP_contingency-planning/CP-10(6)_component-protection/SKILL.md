@@ -3,7 +3,7 @@ name: "CP-10(6)_component-protection"
 description: "Protect system components used for recovery and reconstitution."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

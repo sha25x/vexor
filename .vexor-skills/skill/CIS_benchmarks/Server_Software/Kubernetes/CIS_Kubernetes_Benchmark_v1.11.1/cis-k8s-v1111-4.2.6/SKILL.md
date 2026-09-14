@@ -3,7 +3,7 @@ name: cis-k8s-v1111-4.2.6
 description: "Ensure that the --make-iptables-util-chains argument is set to true (Automated)"
 category: cis-k8s
 version: "1.11.1"
-author: ***REMOVED***
+author: vexor-official
 tags:
   [
     cis,

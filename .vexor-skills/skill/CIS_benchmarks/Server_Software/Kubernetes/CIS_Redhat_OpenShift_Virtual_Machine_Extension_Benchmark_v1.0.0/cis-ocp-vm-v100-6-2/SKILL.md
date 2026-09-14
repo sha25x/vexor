@@ -3,7 +3,7 @@ name: cis-ocp-vm-v100-6-2
 description: "Enable vCPU metrics (Manual)"
 category: cis-openshift-virtualization
 version: "1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, openshift, kubernetes, openshift-virtualization, kubevirt, vm, host-kernel]
 cis_id: "6.2"
 cis_benchmark: "CIS Redhat OpenShift Virtual Machine Extension Benchmark v1.0.0"

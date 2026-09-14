@@ -3,7 +3,7 @@ name: cis-azure-compute-2.2.9
 description: "Ensure end-to-end TLS encryption is enabled"
 category: cis-azure-compute
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, app-service, deployment-slots, tls, e2e-encryption, data-in-transit]
 cis_id: "2.2.9"
 cis_benchmark: "CIS Microsoft Azure Compute Services Benchmark v2.0.0"

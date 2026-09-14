@@ -3,7 +3,7 @@ name: cis-gke-v190-5.7.2
 description: "Enable Linux auditd logging (Manual)"
 category: cis-gke
 version: "1.9.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gke, kubernetes, gcp, logging, auditd, cos, daemonset, system-logging]
 cis_id: "5.7.2"
 cis_benchmark: "CIS Google Kubernetes Engine (GKE) Benchmark v1.9.0"

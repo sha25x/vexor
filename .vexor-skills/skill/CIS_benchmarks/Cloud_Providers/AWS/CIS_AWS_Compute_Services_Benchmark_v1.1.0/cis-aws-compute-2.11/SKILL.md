@@ -3,7 +3,7 @@ name: cis-aws-compute-2.11
 description: "Ensure instances stopped for over 90 days are removed"
 category: cis-compute
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, compute, ec2, stopped-instances, cleanup, lifecycle]
 cis_id: "2.11"
 cis_benchmark: "CIS AWS Compute Services Benchmark v1.1.0"

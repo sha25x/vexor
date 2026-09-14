@@ -3,7 +3,7 @@ name: cis-aws-storage-1.4
 description: "Ensure to create AWS IAM Policies"
 category: cis-storage-services
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, storage, backup, iam, iam-policy, access-control, least-privilege]
 cis_id: "1.4"
 cis_benchmark: "CIS AWS Storage Services Benchmark v1.0.0"

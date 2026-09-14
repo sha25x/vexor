@@ -3,7 +3,7 @@ name: "T1216.001_pubprn"
 description: "Adversaries may use PubPrn to proxy execution of malicious remote files."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

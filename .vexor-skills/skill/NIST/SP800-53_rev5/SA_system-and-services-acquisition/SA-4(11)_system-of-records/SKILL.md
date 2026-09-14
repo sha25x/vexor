@@ -3,7 +3,7 @@ name: "SA-4(11)_system-of-records"
 description: "Include [organization-defined] in the acquisition contract for the operation of a system of records on behalf of an organization to accomplish an orga"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

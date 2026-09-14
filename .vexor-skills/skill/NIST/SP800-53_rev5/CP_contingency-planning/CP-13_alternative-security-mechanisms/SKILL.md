@@ -3,7 +3,7 @@ name: "CP-13_alternative-security-mechanisms"
 description: "Employ [organization-defined] for satisfying [organization-defined] when the primary means of implementing the security function is unavailable or com"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

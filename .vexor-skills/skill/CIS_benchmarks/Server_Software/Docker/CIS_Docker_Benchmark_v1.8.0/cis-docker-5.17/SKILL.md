@@ -3,7 +3,7 @@ name: cis-docker-5.17
 description: "Ensure that the host's IPC namespace is not shared"
 category: cis-docker
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, docker, linux, containers, runtime, namespaces, ipc]
 cis_id: "5.17"
 cis_benchmark: "CIS Docker Benchmark v1.8.0"

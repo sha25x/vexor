@@ -3,7 +3,7 @@ name: cis-ocp-v160-1.1.13
 description: "Ensure that the kubeconfig file permissions are set to 600 or more restrictive (Manual)"
 category: cis-openshift
 version: "1.6.0"
-author: ***REMOVED***
+author: vexor-official
 tags:
   [
     cis,

@@ -3,7 +3,7 @@ name: "PE-18(1)_facility-site"
 description: "Facility Site"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

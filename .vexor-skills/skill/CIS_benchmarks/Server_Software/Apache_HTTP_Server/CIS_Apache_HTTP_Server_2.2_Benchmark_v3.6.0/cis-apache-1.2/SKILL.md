@@ -3,7 +3,7 @@ name: cis-apache-1.2
 description: "Ensure the Server Is Not a Multi-Use System"
 category: cis-apache
 version: "3.6.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, apache, linux, planning, installation]
 cis_id: "1.2"
 cis_benchmark: "CIS Apache HTTP Server 2.2 Benchmark v3.6.0"

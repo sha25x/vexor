@@ -3,7 +3,7 @@ name: cis-oke-v170-4.5.2
 description: "Apply Security Context to Your Pods and Containers (Manual)"
 category: cis-oke
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, oke, kubernetes, oci, policies, general-policies, security-context]
 cis_id: "4.5.2"
 cis_benchmark: "CIS Oracle Cloud Infrastructure Container Engine for Kubernetes (OKE) Benchmark v1.7.0"

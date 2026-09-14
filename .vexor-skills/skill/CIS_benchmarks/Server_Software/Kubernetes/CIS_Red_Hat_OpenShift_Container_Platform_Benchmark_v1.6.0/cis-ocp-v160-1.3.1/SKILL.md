@@ -3,7 +3,7 @@ name: cis-ocp-v160-1.3.1
 description: "Ensure that controller manager healthz endpoints are protected by RBAC (Manual)"
 category: cis-openshift
 version: "1.6.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, openshift, kubernetes, redhat, controller-manager, rbac, profiling, healthz]
 cis_id: "1.3.1"
 cis_benchmark: "CIS Red Hat OpenShift Container Platform Benchmark v1.6.0"

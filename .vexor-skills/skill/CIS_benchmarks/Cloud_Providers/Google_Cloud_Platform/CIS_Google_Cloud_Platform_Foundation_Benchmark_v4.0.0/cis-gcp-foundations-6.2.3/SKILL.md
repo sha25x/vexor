@@ -3,7 +3,7 @@ name: cis-gcp-foundations-6.2.3
 description: "Ensure 'Log_disconnections' Database Flag for Cloud SQL PostgreSQL Instance Is Set to 'On'"
 category: cis-gcp-foundations
 version: "4.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gcp, cloud-sql, postgresql]
 cis_id: "6.2.3"
 cis_benchmark: "CIS Google Cloud Platform Foundation Benchmark v4.0.0"

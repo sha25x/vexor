@@ -3,7 +3,7 @@ name: cis-tomcat101-5.2
 description: "Use LockOut Realms"
 category: cis-tomcat
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, tomcat, linux, java, realms, authentication, lockout]
 cis_id: "5.2"
 cis_benchmark: "CIS Apache Tomcat 10.1 Benchmark v1.0.0"

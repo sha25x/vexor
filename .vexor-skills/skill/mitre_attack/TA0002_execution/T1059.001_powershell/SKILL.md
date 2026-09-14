@@ -3,7 +3,7 @@ name: "T1059.001_powershell"
 description: "Adversaries may abuse PowerShell commands and scripts for execution."
 category: "input-validation"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

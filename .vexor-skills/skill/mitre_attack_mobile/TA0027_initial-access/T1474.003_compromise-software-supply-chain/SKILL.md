@@ -3,7 +3,7 @@ name: "T1474.003_compromise-software-supply-chain"
 description: "Adversaries may manipulate application software prior to receipt by a final consumer for the purpose of data or system compromise."
 category: "input-validation"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - mobile

@@ -3,7 +3,7 @@ name: "Security Assessment (03.12.01)_security-assessment"
 description: "Security Assessment"
 category: "configuration"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

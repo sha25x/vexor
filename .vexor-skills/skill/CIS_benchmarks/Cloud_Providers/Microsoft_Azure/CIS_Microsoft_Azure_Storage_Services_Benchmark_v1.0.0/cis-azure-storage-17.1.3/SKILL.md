@@ -3,7 +3,7 @@ name: cis-azure-storage-17.1.3
 description: "Ensure that Storage Account Access Keys are Periodically Regenerated"
 category: cis-azure-storage
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, storage, storage-accounts, keys, key-rotation]
 cis_id: "17.1.3"
 cis_benchmark: "CIS Microsoft Azure Storage Services Benchmark v1.0.0"

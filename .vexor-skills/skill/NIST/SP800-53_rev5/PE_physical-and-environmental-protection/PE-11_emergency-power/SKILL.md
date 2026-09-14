@@ -3,7 +3,7 @@ name: "PE-11_emergency-power"
 description: "Provide an uninterruptible power supply to facilitate [organization-defined] in the event of a primary power source loss."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

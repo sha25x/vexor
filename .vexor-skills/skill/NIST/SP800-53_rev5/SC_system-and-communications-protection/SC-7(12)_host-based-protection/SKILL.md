@@ -3,7 +3,7 @@ name: "SC-7(12)_host-based-protection"
 description: "Implement [organization-defined] at [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: cis-gcp-cos-5.1.15
 description: "Ensure only strong Key Exchange algorithms are used"
 category: cis-gcp-cos
 version: "1.2.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gcp, container-optimized-os, ssh, sshd, sshd-config, encryption, kex]
 cis_id: "5.1.15"
 cis_benchmark: "CIS Google Container-Optimized OS Benchmark v1.2.0"

@@ -3,7 +3,7 @@ name: "CM-5_access-restrictions-for-change"
 description: "Define, document, approve, and enforce physical and logical access restrictions associated with changes to the system."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

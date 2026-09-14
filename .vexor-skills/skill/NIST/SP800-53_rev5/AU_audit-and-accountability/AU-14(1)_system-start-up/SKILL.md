@@ -3,7 +3,7 @@ name: "AU-14(1)_system-start-up"
 description: "Initiate session audits automatically at system start-up."
 category: "information-gathering"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

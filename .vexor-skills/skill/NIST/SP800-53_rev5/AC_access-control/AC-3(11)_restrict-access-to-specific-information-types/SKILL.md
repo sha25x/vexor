@@ -3,7 +3,7 @@ name: "AC-3(11)_restrict-access-to-specific-information-types"
 description: "Restrict access to data repositories containing [organization-defined]."
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

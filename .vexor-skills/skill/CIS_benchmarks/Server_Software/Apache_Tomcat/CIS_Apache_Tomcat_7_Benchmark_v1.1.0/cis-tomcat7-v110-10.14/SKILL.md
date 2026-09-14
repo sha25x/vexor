@@ -3,7 +3,7 @@ name: cis-tomcat7-v110-10.14
 description: "Do not run applications as privileged"
 category: cis-tomcat
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, tomcat, tomcat-7, privilege-escalation, class-loader, security]
 cis_id: "10.14"
 cis_benchmark: "CIS Apache Tomcat 7 Benchmark v1.1.0"

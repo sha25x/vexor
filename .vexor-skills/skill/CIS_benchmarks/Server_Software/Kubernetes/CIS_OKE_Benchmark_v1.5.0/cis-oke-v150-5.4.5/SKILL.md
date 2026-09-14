@@ -3,7 +3,7 @@ name: cis-oke-v150-5.4.5
 description: "Encrypt traffic to HTTPS load balancers with TLS certificates (Manual)"
 category: cis-oke
 version: "1.5.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, oke, kubernetes, oci, managed-services, cluster-networking, network-policy]
 cis_id: "5.4.5"
 cis_benchmark: "CIS Oracle Cloud Infrastructure Container Engine for Kubernetes (OKE) Benchmark v1.5.0"

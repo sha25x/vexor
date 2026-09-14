@@ -3,7 +3,7 @@ name: "PE-11(1)_alternate-power-supply-minimal-operational-capability"
 description: "Provide an alternate power supply for the system that is activated [organization-defined] and that can maintain minimally required operational capabil"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: cis-aws-database-3.12
 description: "Ensure Database is not Publicly accessible"
 category: cis-database
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, database, rds, public-access, network-security, exposure]
 cis_id: "3.12"
 cis_benchmark: "CIS AWS Database Services Benchmark v2.0.0"

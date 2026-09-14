@@ -3,7 +3,7 @@ name: "SP_800_171_03.03.09_030309"
 description: "03.03.09"
 category: "information-gathering"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

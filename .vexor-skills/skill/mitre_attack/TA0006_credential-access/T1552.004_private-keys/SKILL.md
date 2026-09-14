@@ -3,7 +3,7 @@ name: "T1552.004_private-keys"
 description: "Adversaries may search for private key certificate files on compromised systems for insecurely stored credentials."
 category: "authentication"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

@@ -3,7 +3,7 @@ name: "CA-7(5)_consistency-analysis"
 description: "Employ the following actions to validate that policies are established and implemented controls are operating in a consistent manner: [organization-de"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

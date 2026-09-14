@@ -3,7 +3,7 @@ name: "MA-5_maintenance-personnel"
 description: "Establish a process for maintenance personnel authorization and maintain a list of authorized maintenance organizations or personnel;"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

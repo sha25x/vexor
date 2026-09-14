@@ -3,7 +3,7 @@ name: "SI-3(9)_authenticate-remote-commands"
 description: "Authenticate Remote Commands"
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

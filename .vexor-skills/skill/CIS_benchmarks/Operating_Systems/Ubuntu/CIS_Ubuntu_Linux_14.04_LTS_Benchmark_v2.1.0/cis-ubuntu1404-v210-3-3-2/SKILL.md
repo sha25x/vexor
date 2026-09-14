@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 3.3.2 Ensure IPv6 redirects are not accepted"
 description: "Verify that IPv6 ICMP redirects are not accepted to prevent routing to compromised machines"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

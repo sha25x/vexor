@@ -3,7 +3,7 @@ name: "SA-24_design-for-cyber-resiliency"
 description: "Design organizational systems, system components, or system services to achieve cyber resiliency by: Defining the following cyber resiliency goals: [o"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: "SC-15(3)_disabling-and-removal-in-secure-work-areas"
 description: "Disable or remove collaborative computing devices and applications from [organization-defined] in [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

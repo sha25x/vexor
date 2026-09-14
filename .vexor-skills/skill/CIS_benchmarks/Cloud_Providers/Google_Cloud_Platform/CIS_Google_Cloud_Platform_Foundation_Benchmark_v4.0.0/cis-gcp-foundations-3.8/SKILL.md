@@ -3,7 +3,7 @@ name: cis-gcp-foundations-3.8
 description: "Ensure That VPC Flow Logs Is Enabled for Every Subnet in a VPC Network"
 category: cis-gcp-foundations
 version: "4.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gcp, networking, vpc, flow-logs]
 cis_id: "3.8"
 cis_benchmark: "CIS Google Cloud Platform Foundation Benchmark v4.0.0"

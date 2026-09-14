@@ -3,7 +3,7 @@ name: "GV.SC-10_gvsc-10"
 description: "Cybersecurity supply chain risk management plans include provisions for activities that occur after the conclusion of a partnership or service agreeme"
 category: "configuration"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

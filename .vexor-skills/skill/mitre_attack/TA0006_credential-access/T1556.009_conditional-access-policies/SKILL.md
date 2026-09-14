@@ -3,7 +3,7 @@ name: "T1556.009_conditional-access-policies"
 description: "Adversaries may disable or modify conditional access policies to enable persistent access to compromised accounts."
 category: "authentication"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

@@ -3,7 +3,7 @@ name: "RA-5(5)_privileged-access"
 description: "Implement privileged access authorization to [organization-defined] for [organization-defined]."
 category: "information-gathering"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

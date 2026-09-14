@@ -3,7 +3,7 @@ name: "T1571_non-standard-port"
 description: "Adversaries may communicate using a protocol and port pairing that are typically not associated."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

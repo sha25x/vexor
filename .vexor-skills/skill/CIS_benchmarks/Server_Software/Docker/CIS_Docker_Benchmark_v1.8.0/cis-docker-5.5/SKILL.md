@@ -3,7 +3,7 @@ name: cis-docker-5.5
 description: "Ensure that privileged containers are not used"
 category: cis-docker
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, docker, linux, containers, runtime, privileged, security]
 cis_id: "5.5"
 cis_benchmark: "CIS Docker Benchmark v1.8.0"

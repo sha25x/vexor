@@ -3,7 +3,7 @@ name: "CP-2(8)_identify-critical-assets"
 description: "Identify critical system assets supporting [organization-defined] mission and business functions."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: "GV.OC-01_gvoc-01"
 description: "The organizational mission is understood and informs cybersecurity risk management"
 category: "configuration"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

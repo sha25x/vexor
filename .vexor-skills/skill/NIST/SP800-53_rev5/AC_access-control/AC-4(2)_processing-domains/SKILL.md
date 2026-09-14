@@ -3,7 +3,7 @@ name: "AC-4(2)_processing-domains"
 description: "Use protected processing domains to enforce [organization-defined] as a basis for flow control decisions."
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

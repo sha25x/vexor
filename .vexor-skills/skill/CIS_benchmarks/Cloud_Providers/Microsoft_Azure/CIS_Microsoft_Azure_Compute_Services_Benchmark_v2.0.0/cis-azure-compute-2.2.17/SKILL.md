@@ -3,7 +3,7 @@ name: cis-azure-compute-2.2.17
 description: "Ensure cross-origin resource sharing does not allow all origins"
 category: cis-azure-compute
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, app-service, deployment-slots, cors, cross-origin, web-security, csrf]
 cis_id: "2.2.17"
 cis_benchmark: "CIS Microsoft Azure Compute Services Benchmark v2.0.0"

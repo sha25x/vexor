@@ -4,7 +4,7 @@ description: "Testing OAuth Authorization Server Weaknesses"
 category: authorization
 owasp_id: WSTG-AUTHZ-05.1
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [authorization, access-control, privilege, wstg, authz]
 tech_stack: []
 cwe_ids: []

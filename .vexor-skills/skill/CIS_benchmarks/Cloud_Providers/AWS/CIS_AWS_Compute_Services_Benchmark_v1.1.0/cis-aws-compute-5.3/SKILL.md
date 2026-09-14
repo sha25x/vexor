@@ -3,7 +3,7 @@ name: cis-aws-compute-5.3
 description: "Disable SSH and RDP ports for Lightsail instances when not needed"
 category: cis-compute
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, compute, lightsail, ssh, rdp, ports, firewall, networking]
 cis_id: "5.3"
 cis_benchmark: "CIS AWS Compute Services Benchmark v1.1.0"

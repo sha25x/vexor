@@ -3,7 +3,7 @@ name: cis-gcp-foundations-3.1
 description: "Ensure That the Default Network Does Not Exist in a Project"
 category: cis-gcp-foundations
 version: "4.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gcp, networking, vpc, firewall]
 cis_id: "3.1"
 cis_benchmark: "CIS Google Cloud Platform Foundation Benchmark v4.0.0"

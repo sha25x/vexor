@@ -3,7 +3,7 @@ name: "GV.SC-09_gvsc-09"
 description: "Supply chain security practices are integrated into cybersecurity and enterprise risk management programs, and their performance is monitored througho"
 category: "configuration"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

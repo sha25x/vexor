@@ -3,7 +3,7 @@ name: "T1613_container-and-resource-discovery"
 description: "Adversaries may attempt to discover containers and other resources that are available within a containers environment."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

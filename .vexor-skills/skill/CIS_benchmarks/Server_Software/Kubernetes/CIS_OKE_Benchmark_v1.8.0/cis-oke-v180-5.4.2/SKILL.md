@@ -3,7 +3,7 @@ name: cis-oke-v180-5.4.2
 description: "Ensure clusters are created with Private Endpoint Enabled and Public Access Disabled (Automated)"
 category: cis-oke
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags:
   [cis, oke, kubernetes, oci, managed-services, cluster-networking, private-endpoint, public-access, vcn, zero-trust]
 cis_id: "5.4.2"

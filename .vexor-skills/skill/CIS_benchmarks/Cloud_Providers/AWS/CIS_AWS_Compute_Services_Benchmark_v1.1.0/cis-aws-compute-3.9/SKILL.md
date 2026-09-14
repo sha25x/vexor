@@ -3,7 +3,7 @@ name: cis-aws-compute-3.9
 description: "Ensure monitoring is enabled for Amazon ECS clusters"
 category: cis-compute
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, compute, ecs, containers, monitoring, cloudwatch, container-insights, clusters]
 cis_id: "3.9"
 cis_benchmark: "CIS AWS Compute Services Benchmark v1.1.0"

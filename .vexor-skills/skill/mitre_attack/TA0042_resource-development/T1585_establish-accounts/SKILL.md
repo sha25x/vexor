@@ -3,7 +3,7 @@ name: "T1585_establish-accounts"
 description: "Adversaries may create and cultivate accounts with services that can be used during targeting."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

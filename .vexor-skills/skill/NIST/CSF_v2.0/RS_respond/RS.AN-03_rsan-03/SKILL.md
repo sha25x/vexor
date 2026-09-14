@@ -3,7 +3,7 @@ name: "RS.AN-03_rsan-03"
 description: "Analysis is performed to establish what has taken place during an incident and the root cause of the incident"
 category: "configuration"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

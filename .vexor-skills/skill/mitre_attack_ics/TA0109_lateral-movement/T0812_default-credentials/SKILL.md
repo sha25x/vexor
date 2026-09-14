@@ -3,7 +3,7 @@ name: "T0812_default-credentials"
 description: "Adversaries may leverage manufacturer or supplier set default credentials on control system devices."
 category: "authorization"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - ics

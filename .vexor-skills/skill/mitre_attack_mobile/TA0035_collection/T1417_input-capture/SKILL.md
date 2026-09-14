@@ -3,7 +3,7 @@ name: "T1417_input-capture"
 description: "Adversaries may use methods of capturing user input to obtain credentials or collect information."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - mobile

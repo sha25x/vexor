@@ -3,7 +3,7 @@ name: "SC-8(3)_cryptographic-protection-for-message-externals"
 description: "Implement cryptographic mechanisms to protect message externals unless otherwise protected by [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

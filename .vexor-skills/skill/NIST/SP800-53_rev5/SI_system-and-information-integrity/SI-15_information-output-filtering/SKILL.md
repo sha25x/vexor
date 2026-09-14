@@ -3,7 +3,7 @@ name: "SI-15_information-output-filtering"
 description: "Validate information output from the following software programs and/or applications to ensure that the information is consistent with the expected co"
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

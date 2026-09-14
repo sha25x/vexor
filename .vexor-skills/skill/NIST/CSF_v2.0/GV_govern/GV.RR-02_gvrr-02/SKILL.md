@@ -3,7 +3,7 @@ name: "GV.RR-02_gvrr-02"
 description: "Roles, responsibilities, and authorities related to cybersecurity risk management are established, communicated, understood, and enforced"
 category: "configuration"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

@@ -4,7 +4,7 @@ description: "Testing for Bypassing Authentication Schema"
 category: authentication
 owasp_id: WSTG-ATHN-04
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [authentication, login, credentials, mfa, wstg, athn]
 tech_stack: []
 cwe_ids: [CWE-307]

@@ -3,7 +3,7 @@ name: "GV.RM-04_gvrm-04"
 description: "Strategic direction that describes appropriate risk response options is established and communicated"
 category: "configuration"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

@@ -3,7 +3,7 @@ name: cis-apache24-7.10
 description: "Ensure OCSP Stapling Is Enabled (Manual)"
 category: cis-apache
 version: "2.3.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, apache, linux, ssl, tls, ocsp, stapling, certificates]
 cis_id: "7.10"
 cis_benchmark: "CIS Apache HTTP Server 2.4 Benchmark v2.3.0"

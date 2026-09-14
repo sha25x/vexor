@@ -3,7 +3,7 @@ name: cis-azure-compute-20.5
 description: "Ensure 'Enable Data Access Authentication Mode' is 'Checked'"
 category: cis-azure-compute
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, virtual-machines, vm, disks, encryption]
 cis_id: "20.5"
 cis_benchmark: "CIS Microsoft Azure Compute Services Benchmark v2.0.0"

@@ -3,7 +3,7 @@ name: cis-gke-v180-5.6.5
 description: "Ensure clusters are created with Private Nodes (Automated)"
 category: cis-gke
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags:
   [
     cis,

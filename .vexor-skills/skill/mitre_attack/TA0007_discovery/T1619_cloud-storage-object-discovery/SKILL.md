@@ -3,7 +3,7 @@ name: "T1619_cloud-storage-object-discovery"
 description: "Adversaries may enumerate objects in cloud storage infrastructure."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

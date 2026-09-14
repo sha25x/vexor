@@ -3,7 +3,7 @@ name: "T1564.010_process-argument-spoofing"
 description: "Adversaries may attempt to hide process command-line arguments by overwriting process memory."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

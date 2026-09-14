@@ -3,7 +3,7 @@ name: cis-aws-storage-5.1
 description: "Amazon Simple Storage Service (S3)"
 category: cis-storage-services
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, storage, s3, object-storage, level-2]
 cis_id: "5.1"
 cis_benchmark: "CIS AWS Storage Services Benchmark v1.0.0"

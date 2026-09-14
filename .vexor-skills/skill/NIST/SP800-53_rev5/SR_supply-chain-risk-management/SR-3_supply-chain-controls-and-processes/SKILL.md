@@ -3,7 +3,7 @@ name: "SR-3_supply-chain-controls-and-processes"
 description: "Establish a process or processes to identify and address weaknesses or deficiencies in the supply chain elements and processes of [organization-def..."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

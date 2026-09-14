@@ -3,7 +3,7 @@ name: "T1001.001_junk-data"
 description: "Adversaries may add junk data to protocols used for command and control to make detection more difficult."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

@@ -3,7 +3,7 @@ name: "Nonlocal Maintenance (03.07.05)_nonlocal-maintenance"
 description: "Approve and monitor nonlocal maintenance and diagnostic activities."
 category: "configuration"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

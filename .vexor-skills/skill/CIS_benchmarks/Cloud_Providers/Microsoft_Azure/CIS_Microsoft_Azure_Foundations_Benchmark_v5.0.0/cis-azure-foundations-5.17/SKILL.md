@@ -3,7 +3,7 @@ name: cis-azure-foundations-5.17
 description: "Ensure 'Restrict access to Microsoft Entra admin center' is set to 'Yes'"
 category: cis-azure-foundations
 version: "5.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, identity, admin-center, access-restriction, least-privilege]
 cis_id: "5.17"
 cis_benchmark: "CIS Microsoft Azure Foundations Benchmark v5.0.0"

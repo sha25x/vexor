@@ -3,7 +3,7 @@ name: "CP-9(3)_separate-storage-for-critical-information"
 description: "Store backup copies of [organization-defined] in a separate facility or in a fire rated container that is not collocated with the operational system."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

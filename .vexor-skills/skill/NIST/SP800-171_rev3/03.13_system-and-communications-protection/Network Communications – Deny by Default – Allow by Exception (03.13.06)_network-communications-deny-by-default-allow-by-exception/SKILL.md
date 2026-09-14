@@ -3,7 +3,7 @@ name: "Network Communications – Deny by Default – Allow by Exception (03.13.
 description: "Network Communications – Deny by Default – Allow by Exception"
 category: "configuration"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

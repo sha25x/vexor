@@ -3,7 +3,7 @@ name: cis-tomcat7-v110-7.3
 description: "Ensure className is set correctly in context.xml"
 category: cis-tomcat
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, tomcat, tomcat-7, logging, access-logs, valve]
 cis_id: "7.3"
 cis_benchmark: "CIS Apache Tomcat 7 Benchmark v1.1.0"

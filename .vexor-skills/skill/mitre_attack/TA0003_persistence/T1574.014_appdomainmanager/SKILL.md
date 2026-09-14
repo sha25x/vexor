@@ -3,7 +3,7 @@ name: "T1574.014_appdomainmanager"
 description: "Adversaries may execute their own malicious payloads by hijacking how the .NET `AppDomainManager` loads assemblies."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

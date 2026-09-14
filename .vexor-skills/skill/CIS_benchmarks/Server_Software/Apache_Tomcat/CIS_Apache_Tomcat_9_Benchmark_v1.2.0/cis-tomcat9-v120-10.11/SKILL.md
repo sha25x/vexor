@@ -3,7 +3,7 @@ name: cis-tomcat9-v120-10.11
 description: "Force SSL for all applications (Automated)"
 category: cis-tomcat
 version: "1.2.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, tomcat, linux, java, configuration, ssl, hardening, security]
 cis_id: "10.11"
 cis_benchmark: "CIS Apache Tomcat 9 Benchmark v1.2.0"

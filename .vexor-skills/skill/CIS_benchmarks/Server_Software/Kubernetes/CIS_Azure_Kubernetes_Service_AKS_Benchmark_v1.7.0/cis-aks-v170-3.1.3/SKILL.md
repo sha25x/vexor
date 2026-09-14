@@ -3,7 +3,7 @@ name: cis-aks-v170-3.1.3
 description: "Ensure that the azure.json file has permissions set to 644 or more restrictive (Automated)"
 category: cis-aks
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aks, kubernetes, azure, worker-node, file-permissions, azure-json]
 cis_id: "3.1.3"
 cis_benchmark: "CIS Azure Kubernetes Service (AKS) Benchmark v1.7.0"

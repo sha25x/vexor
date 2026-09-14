@@ -3,7 +3,7 @@ name: "PE-3(4)_lockable-casings"
 description: "Use lockable physical casings to protect [organization-defined] from unauthorized physical access."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

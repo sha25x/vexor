@@ -3,7 +3,7 @@ name: cis-aws-compute-2.1.2
 description: "Ensure Amazon Machine Images (AMIs) are encrypted"
 category: cis-compute
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, compute, ec2, ami, encryption, ebs]
 cis_id: "2.1.2"
 cis_benchmark: "CIS AWS Compute Services Benchmark v1.1.0"

@@ -3,7 +3,7 @@ name: cis-k8s-v1120-5.6.2
 description: "Ensure that the seccomp profile is set to docker/default in your pod definitions (Manual)"
 category: cis-k8s
 version: "1.12.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, policies, general-policies]
 cis_id: "5.6.2"
 cis_benchmark: "CIS Kubernetes Benchmark v1.12.0"

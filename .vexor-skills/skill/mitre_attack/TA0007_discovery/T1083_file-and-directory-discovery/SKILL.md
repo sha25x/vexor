@@ -3,7 +3,7 @@ name: "T1083_file-and-directory-discovery"
 description: "Adversaries may enumerate files and directories or may search in specific locations of a host or network share for certain information within a file system."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

@@ -3,7 +3,7 @@ name: "T1555.004_windows-credential-manager"
 description: "Adversaries may acquire credentials from the Windows Credential Manager."
 category: "authentication"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

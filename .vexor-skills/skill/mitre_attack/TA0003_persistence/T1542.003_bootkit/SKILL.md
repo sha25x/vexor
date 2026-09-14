@@ -3,7 +3,7 @@ name: "T1542.003_bootkit"
 description: "Adversaries may use bootkits to persist on systems."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

@@ -3,7 +3,7 @@ name: "SA-12(15)_processes-to-address-weaknesses-or-deficiencies"
 description: "Processes to Address Weaknesses or Deficiencies"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

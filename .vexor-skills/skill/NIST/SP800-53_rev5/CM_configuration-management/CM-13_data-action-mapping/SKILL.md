@@ -3,7 +3,7 @@ name: "CM-13_data-action-mapping"
 description: "Develop and document a map of system data actions."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: cis-aws-storage-3.9
 description: "Ensure using VPC endpoints - EFS"
 category: cis-storage-services
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, storage, efs, vpc-endpoints, privatelink, network-security]
 cis_id: "3.9"
 cis_benchmark: "CIS AWS Storage Services Benchmark v1.0.0"

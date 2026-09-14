@@ -3,7 +3,7 @@ name: cis-apache-7.2
 description: "Ensure a Valid Trusted Certificate Is Installed"
 category: cis-apache
 version: "3.6.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, apache, linux, ssl, tls, certificates, encryption]
 cis_id: "7.2"
 cis_benchmark: "CIS Apache HTTP Server 2.2 Benchmark v3.6.0"

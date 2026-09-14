@@ -3,7 +3,7 @@ name: cis-apache24-11.4
 description: "Ensure Only the Necessary SELinux Booleans are Enabled (Manual)"
 category: cis-apache
 version: "2.3.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, apache, linux, selinux, mac, booleans]
 cis_id: "11.4"
 cis_benchmark: "CIS Apache HTTP Server 2.4 Benchmark v2.3.0"

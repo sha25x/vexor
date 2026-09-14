@@ -3,7 +3,7 @@ name: "AU-16_cross-organizational-audit-logging"
 description: "Employ [organization-defined] for coordinating [organization-defined] among external organizations when audit information is transmitted across organi"
 category: "information-gathering"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

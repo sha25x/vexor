@@ -3,7 +3,7 @@ name: "T1219.003_remote-access-hardware"
 description: "An adversary may use legitimate remote access hardware to establish an interactive command and control channel to target systems within networks."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

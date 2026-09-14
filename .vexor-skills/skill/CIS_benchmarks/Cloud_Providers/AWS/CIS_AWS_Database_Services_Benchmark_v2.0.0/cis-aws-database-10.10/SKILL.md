@@ -3,7 +3,7 @@ name: cis-aws-database-10.10
 description: "Ensure Database has automated Backups enabled"
 category: cis-database
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, database, timestream, time-series, backup, aws-backup, recovery]
 cis_id: "10.10"
 cis_benchmark: "CIS AWS Database Services Benchmark v2.0.0"

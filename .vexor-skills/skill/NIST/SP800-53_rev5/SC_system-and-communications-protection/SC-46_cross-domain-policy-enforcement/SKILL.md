@@ -3,7 +3,7 @@ name: "SC-46_cross-domain-policy-enforcement"
 description: "Implement a policy enforcement mechanism [organization-defined] between the physical and/or network interfaces for the connecting security domains."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

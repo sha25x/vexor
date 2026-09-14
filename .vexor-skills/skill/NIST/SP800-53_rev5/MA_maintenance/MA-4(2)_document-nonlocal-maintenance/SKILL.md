@@ -3,7 +3,7 @@ name: "MA-4(2)_document-nonlocal-maintenance"
 description: "Document Nonlocal Maintenance"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

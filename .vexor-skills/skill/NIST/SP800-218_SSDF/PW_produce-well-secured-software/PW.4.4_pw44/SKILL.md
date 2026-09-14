@@ -3,7 +3,7 @@ name: "PW.4.4_pw44"
 description: "Verify that acquired commercial, open-source, and all other third-party software components comply with the requirements, as defined by the organizati"
 category: "input-validation"
 version: "1.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-218

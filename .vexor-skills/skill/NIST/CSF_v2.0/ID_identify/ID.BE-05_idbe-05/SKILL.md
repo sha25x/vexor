@@ -3,7 +3,7 @@ name: "ID.BE-05_idbe-05"
 description: "Resilience requirements to support delivery of critical services are established for all operating states (e.g."
 category: "information-gathering"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

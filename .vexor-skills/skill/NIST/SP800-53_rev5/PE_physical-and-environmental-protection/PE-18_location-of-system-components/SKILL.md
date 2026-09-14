@@ -3,7 +3,7 @@ name: "PE-18_location-of-system-components"
 description: "Position system components within the facility to minimize potential damage from [organization-defined] and to minimize the opportunity for unauthoriz"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

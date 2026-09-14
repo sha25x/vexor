@@ -3,7 +3,7 @@ name: cis-cassandra40-v110-3.6
 description: "Ensure that Data Center Authorizations is activated"
 category: cis-cassandra
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, cassandra, access-control, authorization, datacenter]
 cis_id: "3.6"
 cis_benchmark: "CIS Apache Cassandra 4.0 Benchmark v1.1.0"

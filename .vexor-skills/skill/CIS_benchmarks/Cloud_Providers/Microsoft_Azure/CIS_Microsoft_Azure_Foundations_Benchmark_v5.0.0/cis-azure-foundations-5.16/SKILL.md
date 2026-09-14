@@ -3,7 +3,7 @@ name: cis-azure-foundations-5.16
 description: "Ensure 'Guest invite restrictions' is set to 'Only users assigned to specific admin roles can invite guest users' or 'No one in the organization can invite guest users'"
 category: cis-azure-foundations
 version: "5.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, identity, guest-invitations, external-identities, access-control]
 cis_id: "5.16"
 cis_benchmark: "CIS Microsoft Azure Foundations Benchmark v5.0.0"

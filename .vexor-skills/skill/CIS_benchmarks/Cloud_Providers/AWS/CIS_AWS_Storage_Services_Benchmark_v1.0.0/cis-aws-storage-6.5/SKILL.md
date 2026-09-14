@@ -3,7 +3,7 @@ name: cis-aws-storage-6.5
 description: "Ensure proper IAM configuration for AWS Elastic Disaster Recovery"
 category: cis-storage-services
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, storage, edr, iam, access-control, mfa, least-privilege, authentication]
 cis_id: "6.5"
 cis_benchmark: "CIS AWS Storage Services Benchmark v1.0.0"

@@ -3,7 +3,7 @@ name: cis-aws-foundations-2.7
 description: "Eliminate use of the 'root' user for administrative and daily tasks"
 category: cis-iam
 version: "7.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, iam, root, least-privilege, credential-management]
 cis_id: "2.7"
 cis_benchmark: "CIS AWS Foundations Benchmark v7.0.0"

@@ -3,7 +3,7 @@ name: cis-cassandra41-1.3
 description: "Ensure the latest version of Python is installed"
 category: cis-cassandra
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, cassandra, installation, python, updates]
 cis_id: "1.3"
 cis_benchmark: "CIS Apache Cassandra 4.1 Benchmark v1.0.0"

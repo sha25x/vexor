@@ -3,7 +3,7 @@ name: "T1564.009_resource-forking"
 description: "Adversaries may abuse resource forks to hide malicious code or executables to evade detection and bypass security applications."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

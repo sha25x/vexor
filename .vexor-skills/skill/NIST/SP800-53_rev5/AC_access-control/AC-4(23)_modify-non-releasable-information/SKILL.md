@@ -3,7 +3,7 @@ name: "AC-4(23)_modify-non-releasable-information"
 description: "When transferring information between different security domains, modify non-releasable information by implementing [organization-defined]."
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

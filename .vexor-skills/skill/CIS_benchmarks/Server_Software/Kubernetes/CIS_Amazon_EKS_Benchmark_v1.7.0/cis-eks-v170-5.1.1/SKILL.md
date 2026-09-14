@@ -3,7 +3,7 @@ name: cis-eks-v170-5.1.1
 description: "Ensure Image Vulnerability Scanning using Amazon ECR image scanning or a third party provider (Automated)"
 category: cis-eks
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, eks, kubernetes, aws, ecr, image-scanning, vulnerability-scanning, container-security]
 cis_id: "5.1.1"
 cis_benchmark: "CIS Amazon Elastic Kubernetes Service (EKS) Benchmark v1.7.0"

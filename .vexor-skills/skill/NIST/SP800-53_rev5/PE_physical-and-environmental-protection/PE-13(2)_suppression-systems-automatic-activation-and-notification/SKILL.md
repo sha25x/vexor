@@ -3,7 +3,7 @@ name: "PE-13(2)_suppression-systems-automatic-activation-and-notification"
 description: "Employ fire suppression systems that activate automatically and notify [organization-defined] and [organization-defined] ;"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

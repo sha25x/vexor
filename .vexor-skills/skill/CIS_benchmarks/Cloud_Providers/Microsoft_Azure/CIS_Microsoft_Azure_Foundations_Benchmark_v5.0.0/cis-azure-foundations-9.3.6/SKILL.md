@@ -3,7 +3,7 @@ name: cis-azure-foundations-9.3.6
 description: "Ensure the 'Minimum TLS version' for storage accounts is set to 'Version 1.2'"
 category: cis-azure-foundations
 version: "5.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, storage-accounts, tls, encryption, minimum-tls-version]
 cis_id: "9.3.6"
 cis_benchmark: "CIS Microsoft Azure Foundations Benchmark v5.0.0"

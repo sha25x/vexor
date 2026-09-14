@@ -3,7 +3,7 @@ name: cis-aws-storage-4.2
 description: "Amazon Elastic File Cache"
 category: cis-storage-services
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, storage, fsx, file-cache, regional-availability, level-2]
 cis_id: "4.2"
 cis_benchmark: "CIS AWS Storage Services Benchmark v1.0.0"

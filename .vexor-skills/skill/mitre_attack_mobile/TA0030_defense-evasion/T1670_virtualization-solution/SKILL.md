@@ -3,7 +3,7 @@ name: "T1670_virtualization-solution"
 description: "Adversaries may carry out malicious operations using virtualization solutions to escape from Android sandboxes and to avoid detection."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - mobile

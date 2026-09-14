@@ -3,7 +3,7 @@ name: "System Security Plan (03.15.02)_system-security-plan"
 description: "Develop a system security plan that: Defines the constituent system components; Identifies the information types processed, stored, and transmitted by"
 category: "configuration"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

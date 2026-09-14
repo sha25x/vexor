@@ -3,7 +3,7 @@ name: "RA-5(3)_breadth-and-depth-of-coverage"
 description: "Define the breadth and depth of vulnerability scanning coverage."
 category: "information-gathering"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

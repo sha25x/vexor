@@ -3,7 +3,7 @@ name: cis-bind-v100-4-1
 description: "Use TSIG Keys 256 Bits in Length (Automated)"
 category: cis-bind
 version: "1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, bind, dns, isc-bind, bind9, tsig]
 cis_id: "4.1"
 cis_benchmark: "CIS ISC BIND DNS Server 9.11 Benchmark v1.0.0"

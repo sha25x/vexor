@@ -3,7 +3,7 @@ name: cis-gke-v170-3.2.2
 description: "Ensure that the --authorization-mode argument is not set to AlwaysAllow (Automated)"
 category: cis-gke
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gke, kubernetes, gcp, kubelet, authentication, authorization, tls, event-capture, certificate-rotation]
 cis_id: "3.2.2"
 cis_benchmark: "CIS Google Kubernetes Engine (GKE) Benchmark v1.7.0"

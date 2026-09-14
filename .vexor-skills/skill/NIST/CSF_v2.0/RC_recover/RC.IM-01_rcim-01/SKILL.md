@@ -3,7 +3,7 @@ name: "RC.IM-01_rcim-01"
 description: "Recovery plans incorporate lessons learned"
 category: "configuration"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

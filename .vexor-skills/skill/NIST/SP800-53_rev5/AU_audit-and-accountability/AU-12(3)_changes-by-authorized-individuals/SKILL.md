@@ -3,7 +3,7 @@ name: "AU-12(3)_changes-by-authorized-individuals"
 description: "Provide and implement the capability for [organization-defined] to change the logging to be performed on [organization-defined] based on [organization"
 category: "information-gathering"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

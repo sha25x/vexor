@@ -3,7 +3,7 @@ name: cis-gworkspace-4.2.3.1
 description: "Ensure DLP policies for Google Drive are configured"
 category: cis-gworkspace
 version: "1.3.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gcp, google-workspace, security, dlp, data-protection, google-drive]
 cis_id: "4.2.3.1"
 cis_benchmark: "CIS Google Workspace Foundations Benchmark v1.3.0"

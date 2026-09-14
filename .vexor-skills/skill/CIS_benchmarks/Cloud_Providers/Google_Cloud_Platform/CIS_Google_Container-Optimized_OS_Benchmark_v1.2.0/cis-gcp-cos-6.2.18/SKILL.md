@@ -3,7 +3,7 @@ name: cis-gcp-cos-6.2.18
 description: "Ensure no duplicate user names exist"
 category: cis-gcp-cos
 version: "1.2.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gcp, container-optimized-os, user-accounts, duplicate-ids]
 cis_id: "6.2.18"
 cis_benchmark: "CIS Google Container-Optimized OS Benchmark v1.2.0"

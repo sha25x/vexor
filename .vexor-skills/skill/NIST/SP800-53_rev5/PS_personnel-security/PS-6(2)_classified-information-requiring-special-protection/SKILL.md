@@ -3,7 +3,7 @@ name: "PS-6(2)_classified-information-requiring-special-protection"
 description: "Verify that access to classified information requiring special protection is granted only to individuals who: Have a valid access authorization that i"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

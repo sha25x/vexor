@@ -3,7 +3,7 @@ name: "T1599.001_network-address-translation-traversal"
 description: "Adversaries may bridge network boundaries by modifying a network device’s Network Address Translation (NAT) configuration."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

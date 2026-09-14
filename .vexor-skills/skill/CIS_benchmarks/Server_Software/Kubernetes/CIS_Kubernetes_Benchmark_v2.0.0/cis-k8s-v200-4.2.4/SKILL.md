@@ -3,7 +3,7 @@ name: cis-k8s-v200-4.2.4
 description: "Verify that if defined, readOnlyPort is set to 0 (Manual)"
 category: cis-k8s
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, worker-node, kubelet, read-only-port, network]
 cis_id: "4.2.4"
 cis_benchmark: "CIS Kubernetes Benchmark v2.0.0"

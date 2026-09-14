@@ -3,7 +3,7 @@ name: "SI-13(3)_manual-transfer-between-components"
 description: "Manually initiate transfers between active and standby system components when the use of the active component reaches [organization-defined] of the me"
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

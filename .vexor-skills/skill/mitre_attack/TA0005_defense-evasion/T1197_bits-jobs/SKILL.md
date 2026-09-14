@@ -3,7 +3,7 @@ name: "T1197_bits-jobs"
 description: "Adversaries may abuse BITS jobs to persistently execute code and perform various background tasks."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

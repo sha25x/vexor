@@ -3,7 +3,7 @@ name: "SC-11_trusted-path"
 description: "Provide a [organization-defined] isolated trusted communications path for communications between the user and the trusted components of the system;"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

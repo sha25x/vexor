@@ -3,7 +3,7 @@ name: "Publicly Accessible Content (03.01.22)_publicly-accessible-content"
 description: "Train authorized individuals to ensure that publicly accessible information does not contain CUI."
 category: "authorization"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

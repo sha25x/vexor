@@ -3,7 +3,7 @@ name: cis-ocp-v170-4.2.12
 description: "Ensure that the Kubelet only makes use of Strong Cryptographic Ciphers (Manual)"
 category: cis-openshift
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, openshift, kubernetes, redhat, worker-node, kubelet]
 cis_id: "4.2.12"
 cis_benchmark: "CIS Red Hat OpenShift Container Platform Benchmark v1.7.0"

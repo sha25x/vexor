@@ -3,7 +3,7 @@ name: "Protection of Audit Information (03.03.08)_protection-of-audit-informatio
 description: "Protect audit information and audit logging tools from unauthorized access, modification, and deletion."
 category: "information-gathering"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

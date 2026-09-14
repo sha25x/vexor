@@ -3,7 +3,7 @@ name: "T1221_template-injection"
 description: "Adversaries may create or modify references in user document templates to conceal malicious code or force authentication attempts."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

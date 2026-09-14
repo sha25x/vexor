@@ -3,7 +3,7 @@ name: cis-azure-foundations-2.1.8
 description: "Ensure critical data in Azure Databricks is encrypted with customer-managed keys (CMK)"
 category: cis-azure-foundations
 version: "5.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, databricks, analytics]
 cis_id: "2.1.8"
 cis_benchmark: "CIS Microsoft Azure Foundations Benchmark v5.0.0"

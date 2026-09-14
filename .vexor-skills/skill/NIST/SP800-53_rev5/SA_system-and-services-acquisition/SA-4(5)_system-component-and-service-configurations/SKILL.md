@@ -3,7 +3,7 @@ name: "SA-4(5)_system-component-and-service-configurations"
 description: "Require the developer of the system, system component, or system service to: Deliver the system, component, or service with [organization-defined] imp"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

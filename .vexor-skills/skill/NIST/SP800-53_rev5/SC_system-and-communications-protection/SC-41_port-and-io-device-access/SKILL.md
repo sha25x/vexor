@@ -3,7 +3,7 @@ name: "SC-41_port-and-io-device-access"
 description: "[organization-defined] disable or remove [organization-defined] on the following systems or system components: [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

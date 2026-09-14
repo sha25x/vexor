@@ -3,7 +3,7 @@ name: "DE.AE-08_deae-08"
 description: "Incidents are declared when adverse events meet the defined incident criteria"
 category: "information-gathering"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

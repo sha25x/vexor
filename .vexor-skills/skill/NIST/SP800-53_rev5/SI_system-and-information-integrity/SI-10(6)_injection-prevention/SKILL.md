@@ -3,7 +3,7 @@ name: "SI-10(6)_injection-prevention"
 description: "Prevent untrusted data injections."
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

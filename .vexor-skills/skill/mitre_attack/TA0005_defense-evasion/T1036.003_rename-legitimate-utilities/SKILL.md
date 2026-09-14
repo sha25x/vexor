@@ -3,7 +3,7 @@ name: "T1036.003_rename-legitimate-utilities"
 description: "Adversaries may rename legitimate / system utilities to try to evade security mechanisms concerning the usage of those utilities."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

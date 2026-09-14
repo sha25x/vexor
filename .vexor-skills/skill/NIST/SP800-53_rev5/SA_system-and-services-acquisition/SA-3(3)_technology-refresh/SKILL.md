@@ -3,7 +3,7 @@ name: "SA-3(3)_technology-refresh"
 description: "Plan for and implement a technology refresh schedule for the system throughout the system development life cycle."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

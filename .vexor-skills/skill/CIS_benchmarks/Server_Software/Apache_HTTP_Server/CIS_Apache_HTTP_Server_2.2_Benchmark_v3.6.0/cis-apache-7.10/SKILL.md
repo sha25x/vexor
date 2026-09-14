@@ -3,7 +3,7 @@ name: cis-apache-7.10
 description: "Ensure the TLSv1.0 and TLSv1.1 Protocols are Disabled"
 category: cis-apache
 version: "3.6.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, apache, linux, ssl, tls, encryption, protocol-version, beast-attack]
 cis_id: "7.10"
 cis_benchmark: "CIS Apache HTTP Server 2.2 Benchmark v3.6.0"

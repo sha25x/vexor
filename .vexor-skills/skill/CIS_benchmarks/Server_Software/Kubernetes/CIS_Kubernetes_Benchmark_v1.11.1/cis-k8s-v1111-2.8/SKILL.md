@@ -3,7 +3,7 @@ name: cis-k8s-v1111-2.8
 description: "Ensure that a unique Certificate Authority is used for etcd (Manual)"
 category: cis-k8s
 version: "1.11.1"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, etcd, encryption, tls, certificates, peer-authentication]
 cis_id: "2.8"
 cis_benchmark: "CIS Kubernetes Benchmark v1.11.1"

@@ -3,7 +3,7 @@ name: cis-docker-3.10
 description: "Ensure that TLS CA certificate file permissions are set to 444 or more restrictively"
 category: cis-docker
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, docker, linux, containers, daemon-files, file-permissions, ownership]
 cis_id: "3.10"
 cis_benchmark: "CIS Docker Benchmark v1.8.0"

@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 6.2.8 Ensure users' home directories permissions a
 description: "Verify user home directories have permissions of 750 or more restrictive"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

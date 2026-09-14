@@ -3,7 +3,7 @@ name: cis-apache24-12.2
 description: "Ensure the Apache AppArmor Profile Is Configured Properly (Manual)"
 category: cis-apache
 version: "2.3.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, apache, linux, apparmor, mac, profile-configuration]
 cis_id: "12.2"
 cis_benchmark: "CIS Apache HTTP Server 2.4 Benchmark v2.3.0"

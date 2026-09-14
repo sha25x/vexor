@@ -3,7 +3,7 @@ name: cis-tomcat7-v100-10.19
 description: "Setting Security Lifecycle Listener"
 category: cis-tomcat
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, tomcat, tomcat-7, security-lifecycle]
 cis_id: "10.19"
 cis_benchmark: "CIS Apache Tomcat 7 Benchmark v1.0.0"

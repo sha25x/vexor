@@ -3,7 +3,7 @@ name: "T0874_hooking"
 description: "Adversaries may hook into application programming interface (API) functions used by processes to redirect calls for execution and privilege escalation means."
 category: "input-validation"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - ics

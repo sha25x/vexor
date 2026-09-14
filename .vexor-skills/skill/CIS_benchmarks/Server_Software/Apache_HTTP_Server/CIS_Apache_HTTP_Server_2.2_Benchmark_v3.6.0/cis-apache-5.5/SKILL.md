@@ -3,7 +3,7 @@ name: cis-apache-5.5
 description: "Ensure the Default CGI Content printenv Script Is Removed"
 category: cis-apache
 version: "3.6.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, apache, linux, features, content, options]
 cis_id: "5.5"
 cis_benchmark: "CIS Apache HTTP Server 2.2 Benchmark v3.6.0"

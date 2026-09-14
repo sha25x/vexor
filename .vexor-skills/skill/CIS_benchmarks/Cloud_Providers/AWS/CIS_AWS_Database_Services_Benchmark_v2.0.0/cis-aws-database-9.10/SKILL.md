@@ -3,7 +3,7 @@ name: cis-aws-database-9.10
 description: "Ensure Database has delete protection enabled"
 category: cis-database
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, database, neptune, graph-database, delete-protection, data-protection]
 cis_id: "9.10"
 cis_benchmark: "CIS AWS Database Services Benchmark v2.0.0"

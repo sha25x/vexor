@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 5.3.4 Ensure password hashing algorithm is SHA-512
 description: "Verify PAM is configured to use SHA-512 hashing algorithm for password storage"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

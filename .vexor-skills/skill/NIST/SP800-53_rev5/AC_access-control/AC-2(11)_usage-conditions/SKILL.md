@@ -3,7 +3,7 @@ name: "AC-2(11)_usage-conditions"
 description: "Enforce [organization-defined] for [organization-defined]."
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

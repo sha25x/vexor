@@ -3,7 +3,7 @@ name: cis-ocp-v190-1.1.16
 description: "Ensure that the Scheduler kubeconfig file ownership is set to root:root (Manual)"
 category: cis-openshift
 version: "1.9.0"
-author: ***REMOVED***
+author: vexor-official
 tags:
   [cis, openshift, kubernetes, redhat, control-plane, master-node-config-files, scheduler, kubeconfig, file-ownership]
 cis_id: "1.1.16"

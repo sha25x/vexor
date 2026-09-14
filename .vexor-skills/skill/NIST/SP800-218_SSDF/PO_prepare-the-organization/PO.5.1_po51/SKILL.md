@@ -3,7 +3,7 @@ name: "PO.5.1_po51"
 description: "Separate and protect each environment involved in software development."
 category: "configuration"
 version: "1.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-218

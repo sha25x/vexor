@@ -3,7 +3,7 @@ name: "T1585.001_social-media-accounts"
 description: "Adversaries may create and cultivate social media accounts that can be used during targeting."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

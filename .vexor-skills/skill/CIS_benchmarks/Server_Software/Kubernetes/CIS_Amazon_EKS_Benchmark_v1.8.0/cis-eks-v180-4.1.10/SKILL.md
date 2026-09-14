@@ -3,7 +3,7 @@ name: cis-eks-v180-4.1.10
 description: "Minimize access to the proxy sub-resource of nodes (Manual)"
 category: cis-eks
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, eks, kubernetes, aws, rbac, node-proxy, privilege-escalation]
 cis_id: "4.1.10"
 cis_benchmark: "CIS Amazon Elastic Kubernetes Service (EKS) Benchmark v1.8.0"

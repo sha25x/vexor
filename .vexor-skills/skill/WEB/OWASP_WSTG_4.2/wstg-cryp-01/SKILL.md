@@ -4,7 +4,7 @@ description: "Testing for Weak Transport Layer Security"
 category: cryptography
 owasp_id: WSTG-CRYP-01
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cryptography, tls, ssl, encryption, wstg, cryp]
 tech_stack: [tls, ssl, openssl]
 cwe_ids: [CWE-326]

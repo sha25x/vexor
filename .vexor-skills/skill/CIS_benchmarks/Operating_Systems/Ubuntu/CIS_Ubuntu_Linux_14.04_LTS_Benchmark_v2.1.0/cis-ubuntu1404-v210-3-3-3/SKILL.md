@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 3.3.3 Ensure IPv6 is disabled"
 description: "Verify that IPv6 is disabled if not required to reduce the attack surface"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

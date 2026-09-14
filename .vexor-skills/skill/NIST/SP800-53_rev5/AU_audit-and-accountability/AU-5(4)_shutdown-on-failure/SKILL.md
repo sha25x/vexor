@@ -3,7 +3,7 @@ name: "AU-5(4)_shutdown-on-failure"
 description: "Invoke a [organization-defined] in the event of [organization-defined] , unless an alternate audit logging capability exists."
 category: "information-gathering"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: "SR-6_supplier-assessments-and-reviews"
 description: "Assess and review the supply chain-related risks associated with suppliers or contractors and the system, system component, or system service they pro"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

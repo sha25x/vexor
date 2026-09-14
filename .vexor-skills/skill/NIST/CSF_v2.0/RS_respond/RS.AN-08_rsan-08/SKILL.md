@@ -3,7 +3,7 @@ name: "RS.AN-08_rsan-08"
 description: "An incident's magnitude is estimated and validated"
 category: "configuration"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

@@ -3,7 +3,7 @@ name: cis-ocp-vm-v100-1-2
 description: "Enable nonRoot feature gate in OCPvirt prior to 4.18 (Automated)"
 category: cis-openshift-virtualization
 version: "1.0"
-author: ***REMOVED***
+author: vexor-official
 tags:
   [
     cis,

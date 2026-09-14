@@ -105,5 +105,5 @@ python3 generate_skills.py /tmp/attack-stix-data/mobile-attack/mobile-attack.jso
 
 ## Contact
 
-- ***REMOVED***: ***REMOVED***
+- Vexor: vexor.io
 - MITRE ATT&CK: attack.mitre.org

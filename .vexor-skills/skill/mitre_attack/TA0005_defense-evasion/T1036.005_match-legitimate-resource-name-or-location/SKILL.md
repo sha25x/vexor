@@ -3,7 +3,7 @@ name: "T1036.005_match-legitimate-resource-name-or-location"
 description: "Adversaries may match or approximate the name or location of legitimate files, Registry keys, or other resources when naming/placing them."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

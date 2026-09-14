@@ -3,7 +3,7 @@ name: "MA-5(3)_citizenship-requirements-for-classified-systems"
 description: "Verify that personnel performing maintenance and diagnostic activities on a system processing, storing, or transmitting classified information are ..."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

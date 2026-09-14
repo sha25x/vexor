@@ -3,7 +3,7 @@ name: cis-tomcat7-v110-2.5
 description: "Disable client facing Stack Traces"
 category: cis-tomcat
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, tomcat, tomcat-7, information-disclosure, error-handling, debugging]
 cis_id: "2.5"
 cis_benchmark: "CIS Apache Tomcat 7 Benchmark v1.1.0"

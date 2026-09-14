@@ -3,7 +3,7 @@ name: "PS-3(1)_classified-information"
 description: "Verify that individuals accessing a system processing, storing, or transmitting classified information are cleared and indoctrinated to the highest cl"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: "T1559_inter-process-communication"
 description: "Adversaries may abuse inter-process communication (IPC) mechanisms for local code or command execution."
 category: "input-validation"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

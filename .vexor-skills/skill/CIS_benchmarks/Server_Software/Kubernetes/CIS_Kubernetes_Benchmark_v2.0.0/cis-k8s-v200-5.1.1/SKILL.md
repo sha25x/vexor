@@ -3,7 +3,7 @@ name: cis-k8s-v200-5.1.1
 description: "Ensure that the cluster-admin role is only used where required (Manual)"
 category: cis-k8s
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, policies, rbac, service-accounts, cluster-admin, least-privilege]
 cis_id: "5.1.1"
 cis_benchmark: "CIS Kubernetes Benchmark v2.0.0"

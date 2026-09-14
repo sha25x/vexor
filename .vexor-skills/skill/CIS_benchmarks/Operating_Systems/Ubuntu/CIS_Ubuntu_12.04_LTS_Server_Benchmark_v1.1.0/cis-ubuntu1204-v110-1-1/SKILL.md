@@ -3,7 +3,7 @@ name: cis-ubuntu1204-v110-1-1
 description: "Install Updates, Patches and Additional Security Software"
 category: cis-os-hardening
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, ubuntu, 12.04, linux, patching, updates, security-software]
 cis_id: "1.1"
 cis_benchmark: "CIS Ubuntu 12.04 LTS Server Benchmark v1.1.0"

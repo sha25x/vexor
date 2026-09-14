@@ -3,7 +3,7 @@ name: cis-aws-foundations-6.7
 description: "Ensure that the EC2 Metadata Service only allows IMDSv2"
 category: cis-networking
 version: "7.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, networking, ec2, imdsv2, metadata, ssrf]
 cis_id: "6.7"
 cis_benchmark: "CIS AWS Foundations Benchmark v7.0.0"

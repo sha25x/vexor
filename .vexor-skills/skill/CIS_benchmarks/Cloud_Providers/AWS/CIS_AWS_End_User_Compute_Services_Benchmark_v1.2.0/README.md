@@ -1,6 +1,6 @@
 # CIS AWS End User Compute Services Benchmark v1.2.0 - Skills
 
-This directory contains ***REMOVED*** skills for the CIS AWS End User Compute Services Benchmark v1.2.0.
+This directory contains Vexor skills for the CIS AWS End User Compute Services Benchmark v1.2.0.
 
 ## Coverage Summary
 
@@ -54,18 +54,18 @@ CIS_AWS_End_User_Compute_Services_Benchmark_v1.2.0/
 
 ## Usage
 
-Each skill can be invoked individually via ***REMOVED*** CLI:
+Each skill can be invoked individually via Vexor CLI:
 
 ```bash
-***REMOVED*** run cis-aws-euc-4.1  # WorkDocs IAM admin control
-***REMOVED*** run cis-aws-euc-5.1  # AppStream VPC control
+vexor run cis-aws-euc-4.1  # WorkDocs IAM admin control
+vexor run cis-aws-euc-5.1  # AppStream VPC control
 ```
 
 ## Metadata
 
 - **Benchmark:** CIS AWS End User Compute Services Benchmark
 - **Version:** 1.2.0
-- **Author:** ***REMOVED***
+- **Author:** vexor-official
 - **Category:** cis-end-user-compute
 - **Tech Stack:** aws
 - **Services Covered:** WorkSpaces, WorkDocs, AppStream 2.0, WorkSpaces Web

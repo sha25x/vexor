@@ -3,7 +3,7 @@ name: "T1114.001_local-email-collection"
 description: "Adversaries may target user email on local systems to collect sensitive information."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

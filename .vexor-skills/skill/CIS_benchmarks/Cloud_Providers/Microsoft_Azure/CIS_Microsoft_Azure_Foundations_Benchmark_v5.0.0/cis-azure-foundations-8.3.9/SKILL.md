@@ -3,7 +3,7 @@ name: cis-azure-foundations-8.3.9
 description: "Ensure Azure Key Vault Managed HSM is Used for Key Encryption"
 category: cis-azure-foundations
 version: "5.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, security, key-vault, managed-hsm, encryption]
 cis_id: "8.3.9"
 cis_benchmark: "CIS Microsoft Azure Foundations Benchmark v5.0.0"

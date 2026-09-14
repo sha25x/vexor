@@ -3,7 +3,7 @@ name: "AT-3_role-based-training"
 description: "Provide role-based security and privacy training to personnel with the following roles and responsibilities: [organization-defined]: Before authorizin"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: "SC-5(1)_restrict-ability-to-attack-other-systems"
 description: "Restrict the ability of individuals to launch the following denial-of-service attacks against other systems: [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

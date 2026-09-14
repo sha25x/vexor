@@ -3,7 +3,7 @@ name: "SR-4_provenance"
 description: "Document, monitor, and maintain valid provenance of the following systems, system components, and associated data: [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

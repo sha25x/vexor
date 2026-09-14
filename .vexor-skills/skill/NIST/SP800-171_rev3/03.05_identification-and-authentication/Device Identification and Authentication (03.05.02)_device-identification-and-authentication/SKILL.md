@@ -3,7 +3,7 @@ name: "Device Identification and Authentication (03.05.02)_device-identification
 description: "Device Identification and Authentication"
 category: "authentication"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

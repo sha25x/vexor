@@ -3,7 +3,7 @@ name: "IA-4(4)_identify-user-status"
 description: "Manage individual identifiers by uniquely identifying each individual as [organization-defined]."
 category: "authentication"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

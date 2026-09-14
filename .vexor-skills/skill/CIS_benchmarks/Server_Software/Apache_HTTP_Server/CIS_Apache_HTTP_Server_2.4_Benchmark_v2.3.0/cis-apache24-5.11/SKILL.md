@@ -3,7 +3,7 @@ name: cis-apache24-5.11
 description: "Ensure Access to .git Files Is Restricted"
 category: cis-apache
 version: "2.3.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, apache, linux, features, content, options]
 cis_id: "5.11"
 cis_benchmark: "CIS Apache HTTP Server 2.4 Benchmark v2.3.0"

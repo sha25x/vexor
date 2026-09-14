@@ -3,7 +3,7 @@ name: "T1592.004_client-configurations"
 description: "Adversaries may gather information about the victim's client configurations that can be used during targeting."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

@@ -3,7 +3,7 @@ name: cis-aws-storage-3.11
 description: "Ensure accessing Points and IAM Policies for EFS"
 category: cis-storage-services
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, storage, efs, iam, access-points, elasticfilesystem, access-control]
 cis_id: "3.11"
 cis_benchmark: "CIS AWS Storage Services Benchmark v1.0.0"

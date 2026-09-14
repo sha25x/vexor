@@ -3,7 +3,7 @@ name: cis-tomcat7-v100-10.4
 description: "Force SSL when accessing the manager application"
 category: cis-tomcat
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, tomcat, tomcat-7, ssl-tls]
 cis_id: "10.4"
 cis_benchmark: "CIS Apache Tomcat 7 Benchmark v1.0.0"

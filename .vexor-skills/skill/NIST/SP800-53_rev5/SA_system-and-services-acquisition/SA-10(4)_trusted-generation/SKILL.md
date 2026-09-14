@@ -3,7 +3,7 @@ name: "SA-10(4)_trusted-generation"
 description: "Require the developer of the system, system component, or system service to employ tools for comparing newly generated versions of security-relevant h"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

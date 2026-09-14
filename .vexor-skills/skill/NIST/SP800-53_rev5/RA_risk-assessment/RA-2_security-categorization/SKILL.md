@@ -3,7 +3,7 @@ name: "RA-2_security-categorization"
 description: "Categorize the system and information it processes, stores, and transmits;"
 category: "information-gathering"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

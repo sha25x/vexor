@@ -3,7 +3,7 @@ name: "RC.RP-03_rcrp-03"
 description: "The integrity of backups and other restoration assets is verified before using them for restoration"
 category: "configuration"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

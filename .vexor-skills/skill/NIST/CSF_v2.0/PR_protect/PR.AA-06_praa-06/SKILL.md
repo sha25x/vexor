@@ -3,7 +3,7 @@ name: "PR.AA-06_praa-06"
 description: "Physical access to assets is managed, monitored, and enforced commensurate with risk"
 category: "authorization"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

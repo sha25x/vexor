@@ -3,7 +3,7 @@ name: "T1406.002_software-packing"
 description: "Adversaries may perform software packing to conceal their code."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - mobile

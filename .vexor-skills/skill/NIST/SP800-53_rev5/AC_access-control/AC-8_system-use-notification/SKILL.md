@@ -3,7 +3,7 @@ name: "AC-8_system-use-notification"
 description: "Display [organization-defined] to users before granting access to the system that provides privacy and security notices consistent with applicable law"
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

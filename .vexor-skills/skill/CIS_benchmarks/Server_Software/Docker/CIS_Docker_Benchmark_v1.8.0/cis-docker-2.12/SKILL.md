@@ -3,7 +3,7 @@ name: cis-docker-2.12
 description: "Ensure base device size is not changed until needed"
 category: cis-docker
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, docker, linux, containers, daemon-configuration, storage, device-size]
 cis_id: "2.12"
 cis_benchmark: "CIS Docker Benchmark v1.8.0"

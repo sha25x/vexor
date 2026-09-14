@@ -3,7 +3,7 @@ name: "T1564.002_hidden-users"
 description: "Adversaries may use hidden users to hide the presence of user accounts they create or modify."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

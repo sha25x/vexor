@@ -3,7 +3,7 @@ name: cis-aws-storage-6.12
 description: "Ensure CloudWatch Metrics for AWS EDR"
 category: cis-storage-services
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, storage, edr, cloudwatch, monitoring, metrics, logging, alerting]
 cis_id: "6.12"
 cis_benchmark: "CIS AWS Storage Services Benchmark v1.0.0"

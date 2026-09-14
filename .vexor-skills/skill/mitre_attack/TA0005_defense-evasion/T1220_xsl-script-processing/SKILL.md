@@ -3,7 +3,7 @@ name: "T1220_xsl-script-processing"
 description: "Adversaries may bypass application control and obscure execution of code by embedding scripts inside XSL files."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

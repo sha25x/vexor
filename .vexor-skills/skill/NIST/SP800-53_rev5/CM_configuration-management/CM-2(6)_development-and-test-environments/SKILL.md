@@ -3,7 +3,7 @@ name: "CM-2(6)_development-and-test-environments"
 description: "Maintain a baseline configuration for system development and test environments that is managed separately from the operational baseline configuration."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: cis-ubuntu1604-v200-1-9
 description: "Ensure updates, patches, and additional security software are installed"
 category: cis-storage
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, ubuntu, linux, ubuntu-16.04, updates, patches, security-software, patch-management]
 cis_id: "1.9"
 cis_benchmark: "CIS Ubuntu Linux 16.04 LTS Benchmark v2.0.0"

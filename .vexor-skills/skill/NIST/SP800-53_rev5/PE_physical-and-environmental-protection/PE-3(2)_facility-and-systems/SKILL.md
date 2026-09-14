@@ -3,7 +3,7 @@ name: "PE-3(2)_facility-and-systems"
 description: "Perform security checks [organization-defined] at the physical perimeter of the facility or system for exfiltration of information or removal of syste"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

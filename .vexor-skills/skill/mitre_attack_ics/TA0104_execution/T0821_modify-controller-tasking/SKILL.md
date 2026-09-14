@@ -3,7 +3,7 @@ name: "T0821_modify-controller-tasking"
 description: "Adversaries may modify the tasking of a controller to allow for the execution of their own programs."
 category: "input-validation"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - ics

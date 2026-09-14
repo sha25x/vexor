@@ -3,7 +3,7 @@ name: "CP-10(2)_transaction-recovery"
 description: "Implement transaction recovery for systems that are transaction-based."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

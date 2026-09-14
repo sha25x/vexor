@@ -3,7 +3,7 @@ name: "AC-4(24)_internal-normalized-format"
 description: "When transferring information between different security domains, parse incoming data into an internal normalized format and regenerate the data to be"
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

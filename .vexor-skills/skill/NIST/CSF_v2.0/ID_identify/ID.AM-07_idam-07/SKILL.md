@@ -3,7 +3,7 @@ name: "ID.AM-07_idam-07"
 description: "Inventories of data and corresponding metadata for designated data types are maintained"
 category: "information-gathering"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

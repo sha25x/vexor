@@ -3,7 +3,7 @@ name: cis-nginx-v300-5-1-1
 description: "Ensure allow and deny filters limit access to specific IP addresses (Manual)"
 category: cis-nginx
 version: "3.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, nginx, web-server, reverse-proxy, access-control, request-filtering]
 cis_id: "5.1.1"
 cis_benchmark: "CIS NGINX Benchmark v3.0.0"

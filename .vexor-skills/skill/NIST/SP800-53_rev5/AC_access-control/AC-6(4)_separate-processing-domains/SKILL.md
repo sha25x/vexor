@@ -3,7 +3,7 @@ name: "AC-6(4)_separate-processing-domains"
 description: "Provide separate processing domains to enable finer-grained allocation of user privileges."
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

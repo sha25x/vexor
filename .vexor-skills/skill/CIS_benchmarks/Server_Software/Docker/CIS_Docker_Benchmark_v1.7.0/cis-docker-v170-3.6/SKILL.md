@@ -3,7 +3,7 @@ name: cis-docker-v170-3.6
 description: "Ensure that /etc/docker directory permissions are set to 755 or more restrictively"
 category: cis-docker
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, docker, daemon, files, permissions, directory]
 cis_id: "3.6"
 cis_benchmark: "CIS Docker Benchmark v1.7.0"

@@ -3,7 +3,7 @@ name: "SR-3(3)_sub-tier-flow-down"
 description: "Ensure that the controls included in the contracts of prime contractors are also included in the contracts of subcontractors."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

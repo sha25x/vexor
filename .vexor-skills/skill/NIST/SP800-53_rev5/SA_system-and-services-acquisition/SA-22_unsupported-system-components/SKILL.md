@@ -3,7 +3,7 @@ name: "SA-22_unsupported-system-components"
 description: "Replace system components when support for the components is no longer available from the developer, vendor, or manufacturer;"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

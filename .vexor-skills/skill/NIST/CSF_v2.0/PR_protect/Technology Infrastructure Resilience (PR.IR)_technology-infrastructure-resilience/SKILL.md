@@ -3,7 +3,7 @@ name: "Technology Infrastructure Resilience (PR.IR)_technology-infrastructure-re
 description: "Security architectures are managed with the organization's risk strategy to protect asset confidentiality, integrity, and availability, and organizati"
 category: "authorization"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

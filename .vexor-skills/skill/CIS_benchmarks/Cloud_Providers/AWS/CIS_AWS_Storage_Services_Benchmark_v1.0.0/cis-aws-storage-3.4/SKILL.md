@@ -3,7 +3,7 @@ name: cis-aws-storage-3.4
 description: "Ensure controlling Network access to EFS Services"
 category: cis-storage-services
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, storage, efs, network-security, security-groups, nacl, iam]
 cis_id: "3.4"
 cis_benchmark: "CIS AWS Storage Services Benchmark v1.0.0"

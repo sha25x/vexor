@@ -3,7 +3,7 @@ name: "T1176.002_ide-extensions"
 description: "Adversaries may abuse an integrated development environment (IDE) extension to establish persistent access to victim systems."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

@@ -3,7 +3,7 @@ name: "SC-31(2)_maximum-bandwidth"
 description: "Reduce the maximum bandwidth for identified covert [organization-defined] channels to [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

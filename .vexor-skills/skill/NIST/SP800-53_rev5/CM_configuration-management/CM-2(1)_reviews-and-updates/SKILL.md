@@ -3,7 +3,7 @@ name: "CM-2(1)_reviews-and-updates"
 description: "Reviews and Updates"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

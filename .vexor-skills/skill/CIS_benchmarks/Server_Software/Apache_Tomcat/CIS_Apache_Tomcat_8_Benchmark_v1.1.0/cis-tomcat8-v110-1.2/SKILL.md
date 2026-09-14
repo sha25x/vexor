@@ -3,7 +3,7 @@ name: cis-tomcat8-v110-1.2
 description: "Disable Unused Connectors (Not Scored)"
 category: cis-tomcat
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, tomcat, linux, java, connectors, unused-services]
 cis_id: "1.2"
 cis_benchmark: "CIS Apache Tomcat 8 Benchmark v1.1.0"

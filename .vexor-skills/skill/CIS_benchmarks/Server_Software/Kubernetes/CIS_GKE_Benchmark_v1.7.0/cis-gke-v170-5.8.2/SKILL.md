@@ -3,7 +3,7 @@ name: cis-gke-v170-5.8.2
 description: "Manage Kubernetes RBAC users with Google Groups for GKE (Manual)"
 category: cis-gke
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gke, kubernetes, gcp, authentication, rbac, google-groups, iam, access-control]
 cis_id: "5.8.2"
 cis_benchmark: "CIS Google Kubernetes Engine (GKE) Benchmark v1.7.0"

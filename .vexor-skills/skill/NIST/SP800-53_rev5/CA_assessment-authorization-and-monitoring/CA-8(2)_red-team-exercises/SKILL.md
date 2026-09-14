@@ -3,7 +3,7 @@ name: "CA-8(2)_red-team-exercises"
 description: "Employ the following red-team exercises to simulate attempts by adversaries to compromise organizational systems in accordance with applicable rules o"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

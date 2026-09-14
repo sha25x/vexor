@@ -3,7 +3,7 @@ name: "SA-8(17)_secure-distributed-composition"
 description: "Implement the security design principle of secure distributed composition in [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

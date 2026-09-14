@@ -3,7 +3,7 @@ name: cis-aws-storage-2.2
 description: "Ensure configuring Security Groups"
 category: cis-storage-services
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, storage, ebs, ec2, security-group, firewall, network-security]
 cis_id: "2.2"
 cis_benchmark: "CIS AWS Storage Services Benchmark v1.0.0"

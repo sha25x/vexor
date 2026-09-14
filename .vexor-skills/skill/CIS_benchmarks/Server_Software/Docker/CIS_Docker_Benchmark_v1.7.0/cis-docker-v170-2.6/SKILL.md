@@ -3,7 +3,7 @@ name: cis-docker-v170-2.6
 description: "Ensure aufs storage driver is not used"
 category: cis-docker
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, docker, daemon, configuration, storage, aufs, overlay2]
 cis_id: "2.6"
 cis_benchmark: "CIS Docker Benchmark v1.7.0"

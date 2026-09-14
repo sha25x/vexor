@@ -3,7 +3,7 @@ name: cis-ubuntu1204-v110-8-2-6
 description: "Accept Remote rsyslog Messages Only on Designated Log Hosts"
 category: cis-os-hardening
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, ubuntu, 12.04, linux, logging, rsyslog, remote-logging, log-host, tcp]
 cis_id: "8.2.6"
 cis_benchmark: "CIS Ubuntu 12.04 LTS Server Benchmark v1.1.0"

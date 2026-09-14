@@ -3,7 +3,7 @@ name: cis-aws-compute-12.2
 description: "Ensure Cloudwatch Lambda insights is enabled"
 category: cis-compute
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, compute, lambda, serverless, cloudwatch, monitoring, insights]
 cis_id: "12.2"
 cis_benchmark: "CIS AWS Compute Services Benchmark v1.1.0"

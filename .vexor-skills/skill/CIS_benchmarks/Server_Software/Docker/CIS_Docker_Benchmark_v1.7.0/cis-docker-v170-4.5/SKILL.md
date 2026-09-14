@@ -3,7 +3,7 @@ name: cis-docker-v170-4.5
 description: "Ensure Content trust for Docker is Enabled"
 category: cis-docker
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, docker, images, configuration, signing]
 cis_id: "4.5"
 cis_benchmark: "CIS Docker Benchmark v1.7.0"

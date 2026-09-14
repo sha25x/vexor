@@ -3,7 +3,7 @@ name: "T1566.003_spearphishing-via-service"
 description: "Adversaries may send spearphishing messages via third-party services in an attempt to gain access to victim systems."
 category: "input-validation"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

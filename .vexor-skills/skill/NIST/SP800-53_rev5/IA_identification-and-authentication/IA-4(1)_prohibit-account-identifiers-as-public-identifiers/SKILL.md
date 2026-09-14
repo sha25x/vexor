@@ -3,7 +3,7 @@ name: "IA-4(1)_prohibit-account-identifiers-as-public-identifiers"
 description: "Prohibit the use of system account identifiers that are the same as public identifiers for individual accounts."
 category: "authentication"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

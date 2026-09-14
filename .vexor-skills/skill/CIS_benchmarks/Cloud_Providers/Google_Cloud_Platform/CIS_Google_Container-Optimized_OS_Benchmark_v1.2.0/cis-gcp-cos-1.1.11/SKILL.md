@@ -3,7 +3,7 @@ name: cis-gcp-cos-1.1.11
 description: "Ensure nosuid option set on /dev/shm partition"
 category: cis-gcp-cos
 version: "1.2.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gcp, container-optimized-os, filesystem, partitions, mount-options, shm]
 cis_id: "1.1.11"
 cis_benchmark: "CIS Google Container-Optimized OS Benchmark v1.2.0"

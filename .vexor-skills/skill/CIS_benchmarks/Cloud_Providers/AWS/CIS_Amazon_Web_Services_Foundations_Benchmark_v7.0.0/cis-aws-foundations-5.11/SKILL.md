@@ -3,7 +3,7 @@ name: cis-aws-foundations-5.11
 description: "Ensure Network Access Control List (NACL) changes are monitored"
 category: cis-monitoring
 version: "7.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, monitoring, cloudwatch, cloudtrail, metric-filters, alarms, nacl, network-acl, vpc]
 cis_id: "5.11"
 cis_benchmark: "CIS AWS Foundations Benchmark v7.0.0"

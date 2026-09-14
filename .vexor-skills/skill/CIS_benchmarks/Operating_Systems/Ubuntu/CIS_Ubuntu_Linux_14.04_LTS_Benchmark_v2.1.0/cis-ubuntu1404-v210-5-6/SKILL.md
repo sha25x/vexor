@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 5.6 Ensure access to the su command is restricted"
 description: "Verify access to the su command is restricted to the wheel group via PAM configuration"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

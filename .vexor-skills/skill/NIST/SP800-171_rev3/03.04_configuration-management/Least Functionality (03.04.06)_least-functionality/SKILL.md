@@ -3,7 +3,7 @@ name: "Least Functionality (03.04.06)_least-functionality"
 description: "Configure the system to provide only mission-essential capabilities."
 category: "configuration"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

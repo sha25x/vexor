@@ -3,7 +3,7 @@ name: cis-gworkspace-3.1.3.7.1
 description: "Ensure comprehensive mail storage is enabled"
 category: cis-gworkspace
 version: "1.3.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gcp, google-workspace, gmail, compliance, mail-storage]
 cis_id: "3.1.3.7.1"
 cis_benchmark: "CIS Google Workspace Foundations Benchmark v1.3.0"

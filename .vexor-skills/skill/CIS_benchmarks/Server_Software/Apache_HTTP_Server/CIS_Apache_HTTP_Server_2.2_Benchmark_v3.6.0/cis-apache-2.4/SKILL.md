@@ -3,7 +3,7 @@ name: cis-apache-2.4
 description: "Ensure the Status Module Is Disabled"
 category: cis-apache
 version: "3.6.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, apache, linux, modules, status]
 cis_id: "2.4"
 cis_benchmark: "CIS Apache HTTP Server 2.2 Benchmark v3.6.0"

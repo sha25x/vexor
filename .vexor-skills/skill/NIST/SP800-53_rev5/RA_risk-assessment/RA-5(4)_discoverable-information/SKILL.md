@@ -3,7 +3,7 @@ name: "RA-5(4)_discoverable-information"
 description: "Determine information about the system that is discoverable and take [organization-defined]."
 category: "information-gathering"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

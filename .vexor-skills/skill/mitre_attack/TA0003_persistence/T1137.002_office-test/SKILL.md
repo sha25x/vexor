@@ -3,7 +3,7 @@ name: "T1137.002_office-test"
 description: 'Adversaries may abuse the Microsoft Office "Office Test" Registry key to obtain persistence on a compromised system.'
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

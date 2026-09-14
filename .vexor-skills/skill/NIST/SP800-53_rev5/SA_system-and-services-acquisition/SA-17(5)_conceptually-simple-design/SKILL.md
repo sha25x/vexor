@@ -3,7 +3,7 @@ name: "SA-17(5)_conceptually-simple-design"
 description: "Require the developer of the system, system component, or system service to: Design and structure the security-relevant hardware, software, and firmwa"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

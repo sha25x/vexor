@@ -3,7 +3,7 @@ name: "MP-7(2)_prohibit-use-of-sanitization-resistant-media"
 description: "Prohibit the use of sanitization-resistant media in organizational systems."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

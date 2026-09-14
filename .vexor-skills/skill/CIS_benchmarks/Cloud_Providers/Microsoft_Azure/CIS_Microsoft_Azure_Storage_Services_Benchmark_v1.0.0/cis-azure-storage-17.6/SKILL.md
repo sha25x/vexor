@@ -3,7 +3,7 @@ name: cis-azure-storage-17.6
 description: "Ensure 'Allow Azure services on the trusted services list to access this storage account' is Enabled for Storage Account Access"
 category: cis-azure-storage
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, storage, storage-accounts, networking]
 cis_id: "17.6"
 cis_benchmark: "CIS Microsoft Azure Storage Services Benchmark v1.0.0"

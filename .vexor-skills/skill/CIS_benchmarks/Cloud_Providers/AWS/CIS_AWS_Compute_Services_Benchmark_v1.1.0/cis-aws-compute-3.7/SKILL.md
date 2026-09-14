@@ -3,7 +3,7 @@ name: cis-aws-compute-3.7
 description: "Ensure logging is configured for Amazon ECS task definitions"
 category: cis-compute
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, compute, ecs, containers, task-definitions, logging, monitoring]
 cis_id: "3.7"
 cis_benchmark: "CIS AWS Compute Services Benchmark v1.1.0"

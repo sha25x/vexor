@@ -3,7 +3,7 @@ name: cis-gcp-foundations-1.6
 description: "Ensure That IAM Users Are Not Assigned the Service Account User or Service Account Token Creator Roles at Project Level"
 category: cis-gcp-foundations
 version: "4.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gcp, iam, service-accounts, mfa, kms, api-keys]
 cis_id: "1.6"
 cis_benchmark: "CIS Google Cloud Platform Foundation Benchmark v4.0.0"

@@ -3,7 +3,7 @@ name: "T1048.002_exfiltration-over-asymmetric-encrypted-non-c2-protocol"
 description: "Adversaries may steal data by exfiltrating it over an asymmetrically encrypted network protocol other than that of the existing command and control channel."
 category: "client-side"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

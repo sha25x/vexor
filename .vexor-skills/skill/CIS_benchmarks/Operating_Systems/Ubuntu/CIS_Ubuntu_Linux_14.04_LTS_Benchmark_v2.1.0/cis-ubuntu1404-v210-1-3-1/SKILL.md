@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 1.3.1 Ensure AIDE is installed"
 description: "Verify that AIDE file integrity checking tool is installed for filesystem monitoring"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

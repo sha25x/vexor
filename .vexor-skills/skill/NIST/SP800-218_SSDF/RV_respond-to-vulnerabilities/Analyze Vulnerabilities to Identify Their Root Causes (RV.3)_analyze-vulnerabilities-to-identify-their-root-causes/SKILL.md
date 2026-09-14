@@ -3,7 +3,7 @@ name: "Analyze Vulnerabilities to Identify Their Root Causes (RV.3)_analyze-vuln
 description: "Help reduce the frequency of vulnerabilities in the future."
 category: "configuration"
 version: "1.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-218

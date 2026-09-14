@@ -3,7 +3,7 @@ name: cis-ubuntu2004-v300-7-2-8
 description: "Ensure no duplicate group names exist"
 category: cis-iam
 version: "3.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, ubuntu, linux, ubuntu-20.04, groups]
 cis_id: "7.2.8"
 cis_benchmark: "CIS Ubuntu Linux 20.04 LTS Benchmark v3.0.0"

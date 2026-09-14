@@ -3,7 +3,7 @@ name: cis-ubuntu2004-v300-5-4-2-3
 description: "Ensure group root is the only GID 0 group"
 category: cis-iam
 version: "3.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, ubuntu, linux, ubuntu-20.04, users, authentication]
 cis_id: "5.4.2.3"
 cis_benchmark: "CIS Ubuntu Linux 20.04 LTS Benchmark v3.0.0"

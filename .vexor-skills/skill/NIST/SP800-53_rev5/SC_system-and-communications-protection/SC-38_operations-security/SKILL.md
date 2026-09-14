@@ -3,7 +3,7 @@ name: "SC-38_operations-security"
 description: "Employ the following operations security controls to protect key organizational information throughout the system development life cycle: [organizatio"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

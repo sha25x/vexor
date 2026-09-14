@@ -3,7 +3,7 @@ name: "T0803_block-command-message"
 description: "Adversaries may block a command message from reaching its intended target to prevent command execution."
 category: "business-logic"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - ics

@@ -3,7 +3,7 @@ name: "DE.DP-02_dedp-02"
 description: "Detection activities comply with all applicable requirements"
 category: "information-gathering"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

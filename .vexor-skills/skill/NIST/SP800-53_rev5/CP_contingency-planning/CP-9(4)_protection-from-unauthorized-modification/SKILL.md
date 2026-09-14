@@ -3,7 +3,7 @@ name: "CP-9(4)_protection-from-unauthorized-modification"
 description: "Protection from Unauthorized Modification"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

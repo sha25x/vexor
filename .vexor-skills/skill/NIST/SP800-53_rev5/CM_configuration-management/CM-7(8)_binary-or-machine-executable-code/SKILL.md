@@ -3,7 +3,7 @@ name: "CM-7(8)_binary-or-machine-executable-code"
 description: "Prohibit the use of binary or machine-executable code from sources with limited or no warranty or without the provision of source code;"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

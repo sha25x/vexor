@@ -3,7 +3,7 @@ name: cis-oke-v170-3.1.4
 description: "Ensure that the kubelet configuration file ownership is set to root:root (Automated)"
 category: cis-oke
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, oke, kubernetes, oci, worker-node, config-files]
 cis_id: "3.1.4"
 cis_benchmark: "CIS Oracle Cloud Infrastructure Container Engine for Kubernetes (OKE) Benchmark v1.7.0"

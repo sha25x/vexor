@@ -60,5 +60,5 @@ Example: `cis-ocp-vm-v100-1-1/SKILL.md` for control 1.1
 
 ## Contact
 
-- ***REMOVED***: ***REMOVED***
+- Vexor: vexor.io
 - CIS Benchmarks: cisecurity.org

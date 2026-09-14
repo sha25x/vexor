@@ -3,7 +3,7 @@ name: cis-azure-foundations-8.1.3.3
 description: "Ensure 'Endpoint protection' component status is set to 'On'"
 category: cis-azure-foundations
 version: "5.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, security, defender, servers, endpoint-protection]
 cis_id: "8.1.3.3"
 cis_benchmark: "CIS Microsoft Azure Foundations Benchmark v5.0.0"

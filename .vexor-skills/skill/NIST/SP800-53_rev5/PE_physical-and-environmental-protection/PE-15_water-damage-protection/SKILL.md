@@ -3,7 +3,7 @@ name: "PE-15_water-damage-protection"
 description: "Protect the system from damage resulting from water leakage by providing master shutoff or isolation valves that are accessible, working properly, and"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

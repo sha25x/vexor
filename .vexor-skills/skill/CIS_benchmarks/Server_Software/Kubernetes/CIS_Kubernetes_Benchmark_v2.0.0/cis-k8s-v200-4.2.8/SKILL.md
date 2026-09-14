@@ -3,7 +3,7 @@ name: cis-k8s-v200-4.2.8
 description: "Ensure that the eventRecordQPS argument is set to a level which ensures appropriate event capture (Manual)"
 category: cis-k8s
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, worker-node, kubelet, event-recording, logging]
 cis_id: "4.2.8"
 cis_benchmark: "CIS Kubernetes Benchmark v2.0.0"

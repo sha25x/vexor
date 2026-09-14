@@ -3,7 +3,7 @@ name: "CP-4(5)_self-challenge"
 description: "Employ [organization-defined] to [organization-defined] to disrupt and adversely affect the system or system component."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

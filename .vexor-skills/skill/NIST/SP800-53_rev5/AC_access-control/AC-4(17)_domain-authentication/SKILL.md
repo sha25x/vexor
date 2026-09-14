@@ -3,7 +3,7 @@ name: "AC-4(17)_domain-authentication"
 description: "Uniquely identify and authenticate source and destination points by [organization-defined] for information transfer."
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

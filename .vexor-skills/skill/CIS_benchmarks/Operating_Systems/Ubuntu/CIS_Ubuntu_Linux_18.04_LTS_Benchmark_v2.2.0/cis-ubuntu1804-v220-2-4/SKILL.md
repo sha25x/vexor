@@ -3,7 +3,7 @@ name: cis-ubuntu1804-v220-2-4
 description: "Ensure nonessential services are removed or masked"
 category: cis-networking
 version: "2.2.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, ubuntu, linux, ubuntu-18.04, services, nonessential-services]
 cis_id: "2.4"
 cis_benchmark: "CIS Ubuntu Linux 18.04 LTS Benchmark v2.2.0"

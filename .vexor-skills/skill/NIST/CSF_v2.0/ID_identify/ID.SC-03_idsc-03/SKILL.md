@@ -3,7 +3,7 @@ name: "ID.SC-03_idsc-03"
 description: "Contracts with suppliers and third-party partners are used to implement appropriate measures designed to meet the objectives of an organization’s cybe"
 category: "information-gathering"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

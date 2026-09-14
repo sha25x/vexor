@@ -3,7 +3,7 @@ name: "AC-4(32)_process-requirements-for-information-transfer"
 description: "When transferring information between different security domains, the process that transfers information between filter pipelines: Does not filter mes"
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

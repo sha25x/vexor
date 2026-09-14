@@ -3,7 +3,7 @@ name: cis-azure-storage-5.2.5
 description: "Ensure public network access on Recovery Services vaults is Disabled"
 category: cis-azure-storage
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, storage, recovery-services, backup, network-security, public-access, private-endpoint, rbac]
 cis_id: "5.2.5"
 cis_benchmark: "CIS Microsoft Azure Storage Services Benchmark v1.0.0"

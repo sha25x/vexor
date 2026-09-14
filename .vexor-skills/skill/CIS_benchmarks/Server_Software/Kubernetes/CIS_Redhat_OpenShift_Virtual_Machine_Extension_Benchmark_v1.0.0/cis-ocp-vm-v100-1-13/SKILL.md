@@ -3,7 +3,7 @@ name: cis-ocp-vm-v100-1-13
 description: "Restrict access to create and modify the Virtual Machine Cluster Instance and Preference Types (Manual)"
 category: cis-openshift-virtualization
 version: "1.0"
-author: ***REMOVED***
+author: vexor-official
 tags:
   [
     cis,

@@ -3,7 +3,7 @@ name: cis-gworkspace-4.2.1.3
 description: "Ensure internal apps can access Google Workspace APIs"
 category: cis-gworkspace
 version: "1.3.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gcp, google-workspace, security, api-controls, oauth, internal-apps]
 cis_id: "4.2.1.3"
 cis_benchmark: "CIS Google Workspace Foundations Benchmark v1.3.0"

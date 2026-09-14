@@ -3,7 +3,7 @@ name: "PE-19_information-leakage"
 description: "Protect the system from information leakage due to electromagnetic signals emanations."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

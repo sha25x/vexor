@@ -3,7 +3,7 @@ name: "CA-8(3)_facility-penetration-testing"
 description: "Employ a penetration testing process that includes [organization-defined] [organization-defined] attempts to bypass or circumvent controls associated "
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: cis-oke-v150-5.1.3
 description: "Minimize cluster access to read-only for Oracle Cloud Infrastructure Container Registry (OCIR) (Manual)"
 category: cis-oke
 version: "1.5.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, oke, kubernetes, oci, managed-services, image-registry, image-scanning, ocir]
 cis_id: "5.1.3"
 cis_benchmark: "CIS Oracle Cloud Infrastructure Container Engine for Kubernetes (OKE) Benchmark v1.5.0"

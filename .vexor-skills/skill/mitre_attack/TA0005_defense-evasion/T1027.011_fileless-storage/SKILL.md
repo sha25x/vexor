@@ -3,7 +3,7 @@ name: "T1027.011_fileless-storage"
 description: 'Adversaries may store data in "fileless" formats to conceal malicious activity from defenses.'
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

@@ -3,7 +3,7 @@ name: "SC-5(3)_detection-and-monitoring"
 description: "Employ the following monitoring tools to detect indicators of denial-of-service attacks against, or launched from, the system: [organization-define..."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: "T1136.002_domain-account"
 description: "Adversaries may create a domain account to maintain access to victim systems."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

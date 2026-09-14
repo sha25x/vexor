@@ -3,7 +3,7 @@ name: "T1562.008_disable-or-modify-cloud-logs"
 description: "An adversary may disable or modify cloud logging capabilities and integrations to limit what data is collected on their activities and avoid detection."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

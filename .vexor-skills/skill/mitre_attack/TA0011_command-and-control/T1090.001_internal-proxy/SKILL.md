@@ -3,7 +3,7 @@ name: "T1090.001_internal-proxy"
 description: "Adversaries may use an internal proxy to direct command and control traffic between two or more systems in a compromised environment."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

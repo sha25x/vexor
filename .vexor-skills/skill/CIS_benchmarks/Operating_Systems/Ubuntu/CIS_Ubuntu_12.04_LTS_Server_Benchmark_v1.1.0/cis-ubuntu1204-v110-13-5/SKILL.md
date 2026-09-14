@@ -3,7 +3,7 @@ name: cis-ubuntu1204-v110-13-5
 description: "Verify No UID 0 Accounts Exist Other Than root"
 category: cis-os-hardening
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, ubuntu, 12.04, linux, user-management, uid, root, privilege-escalation]
 cis_id: "13.5"
 cis_benchmark: "CIS Ubuntu 12.04 LTS Server Benchmark v1.1.0"

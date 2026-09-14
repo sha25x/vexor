@@ -3,7 +3,7 @@ name: "PE-1_policy-and-procedures"
 description: "Develop, document, and disseminate to [organization-defined]: [organization-defined] physical and environmental protection policy that: Procedures to "
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

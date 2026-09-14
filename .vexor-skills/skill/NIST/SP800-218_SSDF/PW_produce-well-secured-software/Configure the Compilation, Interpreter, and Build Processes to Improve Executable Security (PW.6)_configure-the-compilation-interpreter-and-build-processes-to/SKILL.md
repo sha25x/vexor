@@ -3,7 +3,7 @@ name: "Configure the Compilation, Interpreter, and Build Processes to Improve Ex
 description: "Decrease the number of security vulnerabilities in the software and reduce costs by eliminating vulnerabilities before testing occurs."
 category: "input-validation"
 version: "1.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-218

@@ -3,7 +3,7 @@ name: cis-aws-storage-4.5
 description: "Ensure installation and configuration of Lustre Client"
 category: cis-storage-services
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, storage, fsx, lustre, client-installation, ubuntu, level-2]
 cis_id: "4.5"
 cis_benchmark: "CIS AWS Storage Services Benchmark v1.0.0"

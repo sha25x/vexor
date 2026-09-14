@@ -3,7 +3,7 @@ name: "MA-3(1)_inspect-tools"
 description: "Inspect the maintenance tools used by maintenance personnel for improper or unauthorized modifications."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

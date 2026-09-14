@@ -3,7 +3,7 @@ name: "SC-31(3)_measure-bandwidth-in-operational-environments"
 description: "Measure the bandwidth of [organization-defined] in the operational environment of the system."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: cis-azure-foundations-5.20
 description: "Ensure 'Owners can manage group membership requests in My Groups' is set to 'No'"
 category: cis-azure-foundations
 version: "5.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, identity, group-management, self-service, least-privilege]
 cis_id: "5.20"
 cis_benchmark: "CIS Microsoft Azure Foundations Benchmark v5.0.0"

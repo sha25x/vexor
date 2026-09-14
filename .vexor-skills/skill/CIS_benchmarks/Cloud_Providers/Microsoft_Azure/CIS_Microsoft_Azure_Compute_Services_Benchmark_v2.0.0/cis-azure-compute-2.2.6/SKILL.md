@@ -3,7 +3,7 @@ name: cis-azure-compute-2.2.6
 description: "Ensure 'HTTP version' is set to '2.0' (if in use)"
 category: cis-azure-compute
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, app-service, deployment-slots, http, http2, protocol-version]
 cis_id: "2.2.6"
 cis_benchmark: "CIS Microsoft Azure Compute Services Benchmark v2.0.0"

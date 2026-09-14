@@ -3,7 +3,7 @@ name: "IA-4(5)_dynamic-management"
 description: "Manage individual identifiers dynamically in accordance with [organization-defined]."
 category: "authentication"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

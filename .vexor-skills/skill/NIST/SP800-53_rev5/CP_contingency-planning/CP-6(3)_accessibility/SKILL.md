@@ -3,7 +3,7 @@ name: "CP-6(3)_accessibility"
 description: "Identify potential accessibility problems to the alternate storage site in the event of an area-wide disruption or disaster and outline explicit mitig"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

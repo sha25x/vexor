@@ -3,7 +3,7 @@ name: "AC-4(16)_information-transfers-on-interconnected-systems"
 description: "Information Transfers on Interconnected Systems"
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

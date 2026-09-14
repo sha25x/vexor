@@ -3,7 +3,7 @@ name: "T1025_data-from-removable-media"
 description: "Adversaries may search connected removable media on computers they have compromised to find files of interest."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

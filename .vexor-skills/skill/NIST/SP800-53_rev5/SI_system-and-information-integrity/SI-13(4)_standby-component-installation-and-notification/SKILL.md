@@ -3,7 +3,7 @@ name: "SI-13(4)_standby-component-installation-and-notification"
 description: "If system component failures are detected: Ensure that the standby components are successfully and transparently installed within [organization-define"
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

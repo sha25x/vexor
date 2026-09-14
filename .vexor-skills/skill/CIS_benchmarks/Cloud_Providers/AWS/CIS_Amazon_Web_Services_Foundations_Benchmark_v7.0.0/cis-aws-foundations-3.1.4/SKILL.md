@@ -3,7 +3,7 @@ name: cis-aws-foundations-3.1.4
 description: "Ensure that S3 is configured with 'Block Public Access' enabled"
 category: cis-storage
 version: "7.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, storage, s3, public-access, block-public-access, access-control]
 cis_id: "3.1.4"
 cis_benchmark: "CIS AWS Foundations Benchmark v7.0.0"

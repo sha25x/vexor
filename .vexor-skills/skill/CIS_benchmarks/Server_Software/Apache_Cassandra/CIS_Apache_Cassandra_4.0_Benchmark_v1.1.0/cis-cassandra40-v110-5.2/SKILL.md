@@ -3,7 +3,7 @@ name: cis-cassandra40-v110-5.2
 description: "Client Encryption"
 category: cis-cassandra
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, cassandra, encryption, tls, ssl, client]
 cis_id: "5.2"
 cis_benchmark: "CIS Apache Cassandra 4.0 Benchmark v1.1.0"

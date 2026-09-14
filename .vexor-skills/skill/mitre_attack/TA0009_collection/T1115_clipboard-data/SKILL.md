@@ -3,7 +3,7 @@ name: "T1115_clipboard-data"
 description: "Adversaries may collect data stored in the clipboard from users copying information within or between applications."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

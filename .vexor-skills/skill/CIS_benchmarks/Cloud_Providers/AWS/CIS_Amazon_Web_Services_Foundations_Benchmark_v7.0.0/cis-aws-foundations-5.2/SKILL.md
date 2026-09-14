@@ -3,7 +3,7 @@ name: cis-aws-foundations-5.2
 description: "Ensure management console sign-in without MFA is monitored"
 category: cis-monitoring
 version: "7.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, monitoring, cloudwatch, cloudtrail, metric-filters, alarms, mfa, console-signin]
 cis_id: "5.2"
 cis_benchmark: "CIS AWS Foundations Benchmark v7.0.0"

@@ -3,7 +3,7 @@ name: cis-nginx-v300-2-4-4
 description: "Ensure send_timeout is set to 10 seconds or less, but not 0 (Manual)"
 category: cis-nginx
 version: "3.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, nginx, web-server, reverse-proxy, network-configuration, basic-configuration]
 cis_id: "2.4.4"
 cis_benchmark: "CIS NGINX Benchmark v3.0.0"

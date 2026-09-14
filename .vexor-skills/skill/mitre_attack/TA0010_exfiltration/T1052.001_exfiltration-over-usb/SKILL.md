@@ -3,7 +3,7 @@ name: "T1052.001_exfiltration-over-usb"
 description: "Adversaries may attempt to exfiltrate data over a USB connected physical device."
 category: "client-side"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

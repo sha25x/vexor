@@ -3,7 +3,7 @@ name: cis-gcp-foundations-3.9
 description: "Ensure No HTTPS or SSL Proxy Load Balancers Permit SSL Policies With Weak Cipher Suites"
 category: cis-gcp-foundations
 version: "4.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gcp, networking, ssl, load-balancer]
 cis_id: "3.9"
 cis_benchmark: "CIS Google Cloud Platform Foundation Benchmark v4.0.0"

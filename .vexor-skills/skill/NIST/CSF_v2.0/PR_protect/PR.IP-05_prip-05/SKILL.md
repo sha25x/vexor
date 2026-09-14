@@ -3,7 +3,7 @@ name: "PR.IP-05_prip-05"
 description: "Policy and regulations regarding the physical operating environment for organizational assets are met"
 category: "authorization"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

@@ -3,7 +3,7 @@ name: "T1021.001_remote-desktop-protocol"
 description: "Adversaries may use Valid Accounts to log into a computer using the Remote Desktop Protocol (RDP)."
 category: "authorization"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

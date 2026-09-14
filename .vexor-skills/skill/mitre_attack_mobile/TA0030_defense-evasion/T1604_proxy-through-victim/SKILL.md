@@ -3,7 +3,7 @@ name: "T1604_proxy-through-victim"
 description: "Adversaries may use a compromised device as a proxy server to the Internet."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - mobile

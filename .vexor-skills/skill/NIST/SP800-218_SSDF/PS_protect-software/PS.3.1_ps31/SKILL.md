@@ -3,7 +3,7 @@ name: "PS.3.1_ps31"
 description: "Securely archive the necessary files and supporting data (e.g., integrity verification information, provenance data) to be retained for each software "
 category: "authorization"
 version: "1.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-218

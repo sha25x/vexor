@@ -3,7 +3,7 @@ name: "PM-23_data-governance-body"
 description: "Establish a Data Governance Body consisting of [organization-defined] with [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

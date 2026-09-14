@@ -3,7 +3,7 @@ name: cis-gcp-cos-3.2.8
 description: "Ensure TCP SYN Cookies is enabled"
 category: cis-gcp-cos
 version: "1.2.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gcp, container-optimized-os, network, sysctl, tcp-syn-cookies]
 cis_id: "3.2.8"
 cis_benchmark: "CIS Google Container-Optimized OS Benchmark v1.2.0"

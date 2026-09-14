@@ -3,7 +3,7 @@ name: cis-gke-v180-4.1.10
 description: "Avoid non-default bindings to system:authenticated (Automated)"
 category: cis-gke
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gke, kubernetes, gcp, rbac, service-accounts, cluster-roles]
 cis_id: "4.1.10"
 cis_benchmark: "CIS Google Kubernetes Engine (GKE) Benchmark v1.8.0"

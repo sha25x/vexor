@@ -3,7 +3,7 @@ name: cis-tomcat7-v110-2.6
 description: "Turn off TRACE"
 category: cis-tomcat
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, tomcat, tomcat-7, http-methods, xst, cross-site-tracing]
 cis_id: "2.6"
 cis_benchmark: "CIS Apache Tomcat 7 Benchmark v1.1.0"

@@ -3,7 +3,7 @@ name: "Create Source Code by Adhering to Secure Coding Practices (PW.5)_create-s
 description: "Decrease the number of security vulnerabilities in the software, and reduce costs by minimizing vulnerabilities introduced during source code creation"
 category: "input-validation"
 version: "1.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-218

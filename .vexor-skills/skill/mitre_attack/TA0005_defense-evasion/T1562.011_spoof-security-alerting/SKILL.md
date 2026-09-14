@@ -3,7 +3,7 @@ name: "T1562.011_spoof-security-alerting"
 description: "Adversaries may spoof security alerting from tools, presenting false evidence to impair defenders’ awareness of malicious activity."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

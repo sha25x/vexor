@@ -3,7 +3,7 @@ name: "T0892_change-credential"
 description: "Adversaries may modify software and device credentials to prevent operator and responder access."
 category: "business-logic"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - ics

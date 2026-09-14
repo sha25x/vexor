@@ -3,7 +3,7 @@ name: cis-docker-v170-7.9
 description: "Ensure that management plane traffic is separated from data plane traffic"
 category: cis-docker
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, docker, swarm, network-segmentation, traffic-separation]
 cis_id: "7.9"
 cis_benchmark: "CIS Docker Benchmark v1.7.0"

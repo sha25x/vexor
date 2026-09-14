@@ -3,7 +3,7 @@ name: cis-k8s-v200-5.2.2
 description: "Minimize the admission of privileged containers (Manual)"
 category: cis-k8s
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, policies, pod-security, privileged-containers, container-breakout]
 cis_id: "5.2.2"
 cis_benchmark: "CIS Kubernetes Benchmark v2.0.0"

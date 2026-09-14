@@ -3,7 +3,7 @@ name: "SC-4(1)_security-levels"
 description: "Security Levels"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

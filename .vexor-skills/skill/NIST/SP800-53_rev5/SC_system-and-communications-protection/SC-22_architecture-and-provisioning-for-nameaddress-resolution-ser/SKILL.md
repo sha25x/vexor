@@ -3,7 +3,7 @@ name: "SC-22_architecture-and-provisioning-for-nameaddress-resolution-ser"
 description: "Ensure the systems that collectively provide name/address resolution service for an organization are fault-tolerant and implement internal and externa"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: "System Component Inventory (03.04.10)_system-component-inventory"
 description: "Develop and document an inventory of system components."
 category: "configuration"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

@@ -3,7 +3,7 @@ name: cis-azure-database-9.7
 description: "Ensure that 'Auditing' Retention is 'greater than 90 days'"
 category: cis-azure-database
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, sql-database, sql-server]
 cis_id: "9.7"
 cis_benchmark: "CIS Microsoft Azure Database Services Benchmark v2.0.0"

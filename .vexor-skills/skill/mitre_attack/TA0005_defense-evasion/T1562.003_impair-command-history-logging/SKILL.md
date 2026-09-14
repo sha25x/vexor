@@ -3,7 +3,7 @@ name: "T1562.003_impair-command-history-logging"
 description: "Adversaries may impair command history logging to hide commands they run on a compromised system."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

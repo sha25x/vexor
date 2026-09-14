@@ -3,7 +3,7 @@ name: "SI-7(4)_tamper-evident-packaging"
 description: "Tamper-evident Packaging"
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

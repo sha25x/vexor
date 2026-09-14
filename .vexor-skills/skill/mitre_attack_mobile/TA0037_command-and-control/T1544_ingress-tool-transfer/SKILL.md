@@ -3,7 +3,7 @@ name: "T1544_ingress-tool-transfer"
 description: "Adversaries may transfer tools or other files from an external system onto a compromised device to facilitate follow-on actions."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - mobile

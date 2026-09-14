@@ -3,7 +3,7 @@ name: "T1059.003_windows-command-shell"
 description: "Adversaries may abuse the Windows command shell for execution."
 category: "input-validation"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

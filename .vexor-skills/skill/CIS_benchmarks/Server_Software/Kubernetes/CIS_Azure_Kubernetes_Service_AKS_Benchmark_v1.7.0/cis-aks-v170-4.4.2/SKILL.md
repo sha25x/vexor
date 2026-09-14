@@ -3,7 +3,7 @@ name: cis-aks-v170-4.4.2
 description: "Ensure all Namespaces have Network Policies defined (Automated)"
 category: cis-aks
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aks, kubernetes, azure, cni, network-policy, namespace, network-segmentation]
 cis_id: "4.4.2"
 cis_benchmark: "CIS Azure Kubernetes Service (AKS) Benchmark v1.7.0"

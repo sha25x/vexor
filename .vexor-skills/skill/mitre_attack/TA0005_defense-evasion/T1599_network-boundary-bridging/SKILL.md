@@ -3,7 +3,7 @@ name: "T1599_network-boundary-bridging"
 description: "Adversaries may bridge network boundaries by compromising perimeter network devices or internal devices responsible for network segmentation."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

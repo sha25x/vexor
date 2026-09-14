@@ -3,7 +3,7 @@ name: cis-aws-compute-6.1
 description: "Ensure you are using VPC Endpoints for source code access"
 category: cis-compute
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, compute, app-runner, vpc-endpoint, encryption, privatelink]
 cis_id: "6.1"
 cis_benchmark: "CIS AWS Compute Services Benchmark v1.1.0"

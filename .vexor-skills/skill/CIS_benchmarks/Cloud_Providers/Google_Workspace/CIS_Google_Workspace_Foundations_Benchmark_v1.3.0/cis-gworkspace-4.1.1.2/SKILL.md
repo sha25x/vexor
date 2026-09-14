@@ -3,7 +3,7 @@ name: cis-gworkspace-4.1.1.2
 description: "Ensure hardware security keys are used for all users in administrative roles and other high-value accounts"
 category: cis-gworkspace
 version: "1.3.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gcp, google-workspace, security, mfa, 2fa, security-keys, authentication]
 cis_id: "4.1.1.2"
 cis_benchmark: "CIS Google Workspace Foundations Benchmark v1.3.0"

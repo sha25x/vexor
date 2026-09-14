@@ -3,7 +3,7 @@ name: "T0878_alarm-suppression"
 description: "Adversaries may target protection function alarms to prevent them from notifying operators of critical conditions."
 category: "business-logic"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - ics

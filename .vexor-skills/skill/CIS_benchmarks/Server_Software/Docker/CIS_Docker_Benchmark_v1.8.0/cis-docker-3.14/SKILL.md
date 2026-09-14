@@ -3,7 +3,7 @@ name: cis-docker-3.14
 description: "Ensure that the Docker server certificate key file permissions are set to 400"
 category: cis-docker
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, docker, linux, containers, daemon-files, file-permissions, ownership]
 cis_id: "3.14"
 cis_benchmark: "CIS Docker Benchmark v1.8.0"

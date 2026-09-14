@@ -3,7 +3,7 @@ name: "CM-6(2)_respond-to-unauthorized-changes"
 description: "Take the following actions in response to unauthorized changes to [organization-defined]: [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

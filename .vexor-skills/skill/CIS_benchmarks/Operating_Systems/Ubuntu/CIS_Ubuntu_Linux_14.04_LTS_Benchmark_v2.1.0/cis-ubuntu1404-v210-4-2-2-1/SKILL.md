@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 4.2.2.1 Ensure syslog-ng service is enabled"
 description: "Enable the syslog-ng service to ensure system logging is active"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

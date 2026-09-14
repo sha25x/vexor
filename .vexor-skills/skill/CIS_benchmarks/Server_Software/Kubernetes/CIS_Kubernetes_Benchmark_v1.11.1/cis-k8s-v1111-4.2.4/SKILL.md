@@ -3,7 +3,7 @@ name: cis-k8s-v1111-4.2.4
 description: "Verify that if defined, readOnlyPort is set to 0 (Manual)"
 category: cis-k8s
 version: "1.11.1"
-author: ***REMOVED***
+author: vexor-official
 tags:
   [
     cis,

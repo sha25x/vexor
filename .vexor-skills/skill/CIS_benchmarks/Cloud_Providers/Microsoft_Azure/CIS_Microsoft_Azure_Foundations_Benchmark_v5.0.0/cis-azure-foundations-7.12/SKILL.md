@@ -3,7 +3,7 @@ name: cis-azure-foundations-7.12
 description: "Ensure the SSL policy's 'Min protocol version' is set to 'TLSv1_2' or higher on Azure Application Gateway"
 category: cis-azure-foundations
 version: "5.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, networking, application-gateway]
 cis_id: "7.12"
 cis_benchmark: "CIS Microsoft Azure Foundations Benchmark v5.0.0"

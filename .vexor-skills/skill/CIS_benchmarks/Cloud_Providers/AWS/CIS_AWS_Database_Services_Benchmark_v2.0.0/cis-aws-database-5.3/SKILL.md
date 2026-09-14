@@ -3,7 +3,7 @@ name: cis-aws-database-5.3
 description: "Ensure Encryption at Rest and in Transit is configured"
 category: cis-database
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, database, elasticache, redis, encryption, tls, kms, encryption-at-rest, encryption-in-transit]
 cis_id: "5.3"
 cis_benchmark: "CIS AWS Database Services Benchmark v2.0.0"

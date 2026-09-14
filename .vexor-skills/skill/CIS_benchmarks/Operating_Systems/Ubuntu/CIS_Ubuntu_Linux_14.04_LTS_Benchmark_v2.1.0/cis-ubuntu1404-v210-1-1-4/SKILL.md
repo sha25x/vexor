@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 1.1.4 Ensure nosuid option set on /tmp partition"
 description: "Ensure nosuid option is set on /tmp partition to prevent setuid file creation"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

@@ -3,7 +3,7 @@ name: "T1204_user-execution"
 description: "An adversary may rely upon specific actions by a user in order to gain execution."
 category: "input-validation"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

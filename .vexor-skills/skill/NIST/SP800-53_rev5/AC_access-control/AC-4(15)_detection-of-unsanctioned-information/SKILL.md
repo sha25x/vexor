@@ -3,7 +3,7 @@ name: "AC-4(15)_detection-of-unsanctioned-information"
 description: "When transferring information between different security domains, examine the information for the presence of [organization-defined] and prohibit the "
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

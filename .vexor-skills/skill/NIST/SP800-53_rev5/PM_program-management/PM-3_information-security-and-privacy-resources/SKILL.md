@@ -3,7 +3,7 @@ name: "PM-3_information-security-and-privacy-resources"
 description: "Include the resources needed to implement the information security and privacy programs in capital planning and investment requests and document al..."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

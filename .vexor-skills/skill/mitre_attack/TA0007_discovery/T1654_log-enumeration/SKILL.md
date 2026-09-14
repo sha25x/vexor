@@ -3,7 +3,7 @@ name: "T1654_log-enumeration"
 description: "Adversaries may enumerate system and service logs to find useful data."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

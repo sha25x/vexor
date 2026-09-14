@@ -3,7 +3,7 @@ name: "CM-7(6)_confined-environments-with-limited-privileges"
 description: "Require that the following user-installed software execute in a confined physical or virtual machine environment with limited privileges: [organizatio"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

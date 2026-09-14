@@ -3,7 +3,7 @@ name: "T1552.008_chat-messages"
 description: "Adversaries may directly collect unsecured credentials stored or passed through user communication services."
 category: "authentication"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

@@ -3,7 +3,7 @@ name: cis-azure-storage-4.1
 description: "Ensure 'Key encryption key' is set to a customer-managed key for Azure Managed Lustre file systems"
 category: cis-azure-storage
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, storage, managed-lustre, encryption, cmk]
 cis_id: "4.1"
 cis_benchmark: "CIS Microsoft Azure Storage Services Benchmark v1.0.0"

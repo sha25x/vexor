@@ -3,7 +3,7 @@ name: "T0887_wireless-sniffing"
 description: "Adversaries may seek to capture radio frequency (RF) communication used for remote control and reporting in distributed environments."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - ics

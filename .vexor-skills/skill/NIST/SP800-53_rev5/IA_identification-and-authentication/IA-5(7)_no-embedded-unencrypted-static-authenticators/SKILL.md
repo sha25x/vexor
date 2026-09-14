@@ -3,7 +3,7 @@ name: "IA-5(7)_no-embedded-unencrypted-static-authenticators"
 description: "Ensure that unencrypted static authenticators are not embedded in applications or other forms of static storage."
 category: "authentication"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

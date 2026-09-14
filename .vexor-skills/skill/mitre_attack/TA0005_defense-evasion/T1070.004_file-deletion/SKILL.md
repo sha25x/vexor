@@ -3,7 +3,7 @@ name: "T1070.004_file-deletion"
 description: "Adversaries may delete files left behind by the actions of their intrusion activity."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

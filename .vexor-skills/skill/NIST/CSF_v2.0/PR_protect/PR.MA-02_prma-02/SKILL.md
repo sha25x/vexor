@@ -3,7 +3,7 @@ name: "PR.MA-02_prma-02"
 description: "Remote maintenance of organizational assets is approved, logged, and performed in a manner that prevents unauthorized access"
 category: "authorization"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

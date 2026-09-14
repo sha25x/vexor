@@ -3,7 +3,7 @@ name: "CM-2(4)_unauthorized-software"
 description: "Unauthorized Software"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

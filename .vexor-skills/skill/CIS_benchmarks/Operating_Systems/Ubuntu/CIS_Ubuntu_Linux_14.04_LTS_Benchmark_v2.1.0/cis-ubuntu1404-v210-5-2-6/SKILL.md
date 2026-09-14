@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 5.2.6 Ensure SSH IgnoreRhosts is enabled"
 description: "Verify SSH IgnoreRhosts is set to yes to prevent .rhosts-based authentication"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

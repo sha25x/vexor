@@ -3,7 +3,7 @@ name: "AC-4(13)_decomposition-into-policy-relevant-subcomponents"
 description: "When transferring information between different security domains, decompose information into [organization-defined] for submission to policy enforceme"
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

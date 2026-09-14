@@ -3,7 +3,7 @@ name: "SI-4(22)_unauthorized-network-services"
 description: "Detect network services that have not been authorized or approved by [organization-defined] ;"
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

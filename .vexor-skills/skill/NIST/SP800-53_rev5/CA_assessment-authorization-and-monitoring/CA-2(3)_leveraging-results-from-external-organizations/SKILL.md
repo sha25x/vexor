@@ -3,7 +3,7 @@ name: "CA-2(3)_leveraging-results-from-external-organizations"
 description: "Leverage the results of control assessments performed by [organization-defined] on [organization-defined] when the assessment meets [organization-defi"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

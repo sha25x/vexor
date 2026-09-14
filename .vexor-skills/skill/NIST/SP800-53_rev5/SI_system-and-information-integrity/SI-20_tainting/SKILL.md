@@ -3,7 +3,7 @@ name: "SI-20_tainting"
 description: "Embed data or capabilities in the following systems or system components to determine if organizational data has been exfiltrated or improperly remove"
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: cis-apache24-4.3
 description: "Ensure OverRide Is Disabled for the OS Root Directory"
 category: cis-apache
 version: "2.3.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, apache, linux, access-control]
 cis_id: "4.3"
 cis_benchmark: "CIS Apache HTTP Server 2.4 Benchmark v2.3.0"

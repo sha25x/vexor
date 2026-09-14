@@ -3,7 +3,7 @@ name: "ID.GV-01_idgv-01"
 description: "Organizational cybersecurity policy is established and communicated"
 category: "information-gathering"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

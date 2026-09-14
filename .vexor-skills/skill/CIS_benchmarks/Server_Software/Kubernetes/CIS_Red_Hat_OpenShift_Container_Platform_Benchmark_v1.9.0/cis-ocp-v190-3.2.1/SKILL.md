@@ -3,7 +3,7 @@ name: cis-ocp-v190-3.2.1
 description: "Ensure that a minimal audit policy is created (Manual)"
 category: cis-openshift
 version: "1.9.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, openshift, kubernetes, redhat, logging, audit-policy, api-server, audit-logging]
 cis_id: "3.2.1"
 cis_benchmark: "CIS Red Hat OpenShift Container Platform Benchmark v1.9.0"

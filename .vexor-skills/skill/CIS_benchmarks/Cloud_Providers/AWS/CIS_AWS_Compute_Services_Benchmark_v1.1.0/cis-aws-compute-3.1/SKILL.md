@@ -3,7 +3,7 @@ name: cis-aws-compute-3.1
 description: "Ensure Amazon ECS task definitions using 'host' network mode do not allow privileged or root user access to the host"
 category: cis-compute
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, compute, ecs, containers, task-definitions, networking, privilege-escalation, host-network]
 cis_id: "3.1"
 cis_benchmark: "CIS AWS Compute Services Benchmark v1.1.0"

@@ -3,7 +3,7 @@ name: "PM-16_threat-awareness-program"
 description: "Implement a threat awareness program that includes a cross-organization information-sharing capability for threat intelligence."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

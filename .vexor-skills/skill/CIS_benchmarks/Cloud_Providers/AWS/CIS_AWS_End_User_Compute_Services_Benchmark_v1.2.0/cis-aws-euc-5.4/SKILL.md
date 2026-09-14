@@ -3,7 +3,7 @@ name: cis-aws-euc-5.4
 description: "Ensure session disconnect timeout is set to 5 minutes or less"
 category: cis-end-user-compute
 version: "1.2.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, end-user-compute, appstream, session-management, timeout]
 cis_id: "5.4"
 cis_benchmark: "CIS AWS End User Compute Services Benchmark v1.2.0"

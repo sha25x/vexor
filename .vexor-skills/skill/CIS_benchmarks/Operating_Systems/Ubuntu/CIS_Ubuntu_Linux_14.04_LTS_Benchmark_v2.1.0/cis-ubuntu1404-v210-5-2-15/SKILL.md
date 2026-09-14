@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 5.2.15 Ensure SSH warning banner is configured"
 description: "Verify SSH Banner is configured to display a warning message before authentication"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

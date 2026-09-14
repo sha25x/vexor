@@ -3,7 +3,7 @@ name: cis-docker-v170-4.4
 description: "Ensure images are scanned and rebuilt to include security patches"
 category: cis-docker
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, docker, images, configuration, vulnerability-management]
 cis_id: "4.4"
 cis_benchmark: "CIS Docker Benchmark v1.7.0"

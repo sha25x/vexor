@@ -3,7 +3,7 @@ name: "SI-7(3)_centrally-managed-integrity-tools"
 description: "Employ centrally managed integrity verification tools."
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

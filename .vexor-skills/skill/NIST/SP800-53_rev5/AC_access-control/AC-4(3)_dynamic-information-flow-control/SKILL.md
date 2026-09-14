@@ -3,7 +3,7 @@ name: "AC-4(3)_dynamic-information-flow-control"
 description: "Enforce [organization-defined]."
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

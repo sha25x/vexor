@@ -3,7 +3,7 @@ name: "SC-2(1)_interfaces-for-non-privileged-users"
 description: "Prevent the presentation of system management functionality at interfaces to non-privileged users."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

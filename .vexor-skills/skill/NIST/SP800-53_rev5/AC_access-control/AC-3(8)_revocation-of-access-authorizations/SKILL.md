@@ -3,7 +3,7 @@ name: "AC-3(8)_revocation-of-access-authorizations"
 description: "Enforce the revocation of access authorizations resulting from changes to the security attributes of subjects and objects based on [organization-defin"
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

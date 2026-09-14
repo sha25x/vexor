@@ -3,7 +3,7 @@ name: "T1597.001_threat-intel-vendors"
 description: "Adversaries may search private data from threat intelligence vendors for information that can be used during targeting."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

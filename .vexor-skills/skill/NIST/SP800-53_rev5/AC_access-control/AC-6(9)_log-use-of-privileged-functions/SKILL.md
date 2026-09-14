@@ -3,7 +3,7 @@ name: "AC-6(9)_log-use-of-privileged-functions"
 description: "Log the execution of privileged functions."
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

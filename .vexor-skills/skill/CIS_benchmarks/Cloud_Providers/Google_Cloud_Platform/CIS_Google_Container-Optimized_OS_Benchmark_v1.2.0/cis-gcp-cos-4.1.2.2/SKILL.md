@@ -3,7 +3,7 @@ name: cis-gcp-cos-4.1.2.2
 description: "Ensure journald is configured to write logfiles to persistent disk"
 category: cis-gcp-cos
 version: "1.2.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gcp, container-optimized-os, logging, journald, log-files]
 cis_id: "4.1.2.2"
 cis_benchmark: "CIS Google Container-Optimized OS Benchmark v1.2.0"

@@ -3,7 +3,7 @@ name: "IA-6_authentication-feedback"
 description: "Obscure feedback of authentication information during the authentication process to protect the information from possible exploitation and use by unau"
 category: "authentication"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

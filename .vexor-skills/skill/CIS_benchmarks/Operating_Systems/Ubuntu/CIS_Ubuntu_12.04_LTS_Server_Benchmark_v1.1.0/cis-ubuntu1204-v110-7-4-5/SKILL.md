@@ -3,7 +3,7 @@ name: cis-ubuntu1204-v110-7-4-5
 description: "Verify Permissions on /etc/hosts.deny"
 category: cis-os-hardening
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, ubuntu, 12.04, linux, networking, tcp-wrappers, hosts-deny, permissions]
 cis_id: "7.4.5"
 cis_benchmark: "CIS Ubuntu 12.04 LTS Server Benchmark v1.1.0"

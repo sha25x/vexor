@@ -3,7 +3,7 @@ name: cis-eks-v170-5.1.4
 description: "Minimize Container Registries to only those approved (Manual)"
 category: cis-eks
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, eks, kubernetes, aws, ecr, container-registry, image-policy, supply-chain]
 cis_id: "5.1.4"
 cis_benchmark: "CIS Amazon Elastic Kubernetes Service (EKS) Benchmark v1.7.0"

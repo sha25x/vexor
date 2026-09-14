@@ -3,7 +3,7 @@ name: "T1675_esxi-administration-command"
 description: "Adversaries may abuse ESXi administration services to execute commands on guest machines hosted within an ESXi virtual environment."
 category: "input-validation"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

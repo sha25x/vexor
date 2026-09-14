@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 1.6.1.3 Ensure SELinux policy is configured"
 description: "Verify that SELinux policy is configured to meet or exceed the default targeted policy"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

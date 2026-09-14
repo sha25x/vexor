@@ -3,7 +3,7 @@ name: "SI-7_software-firmware-and-information-integrity"
 description: "Employ integrity verification tools to detect unauthorized changes to the following software, firmware, and information: [organization-defined] ;"
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

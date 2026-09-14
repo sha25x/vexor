@@ -3,7 +3,7 @@ name: "T1414_clipboard-data"
 description: "Adversaries may abuse clipboard manager APIs to obtain sensitive information copied to the device clipboard."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - mobile

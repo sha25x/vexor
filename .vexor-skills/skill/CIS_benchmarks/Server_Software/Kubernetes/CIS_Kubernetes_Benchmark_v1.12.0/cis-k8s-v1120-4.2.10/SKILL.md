@@ -3,7 +3,7 @@ name: cis-k8s-v1120-4.2.10
 description: "Ensure that the --rotate-certificates argument is not set to false (Automated)"
 category: cis-k8s
 version: "1.12.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, worker-nodes, kubelet]
 cis_id: "4.2.10"
 cis_benchmark: "CIS Kubernetes Benchmark v1.12.0"

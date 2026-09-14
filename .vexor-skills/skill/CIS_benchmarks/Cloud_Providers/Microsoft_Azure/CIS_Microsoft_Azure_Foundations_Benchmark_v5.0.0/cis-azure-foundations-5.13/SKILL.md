@@ -3,7 +3,7 @@ name: cis-azure-foundations-5.13
 description: "Ensure 'User consent for applications' is set to 'Allow user consent for apps from verified publishers, for selected permissions'"
 category: cis-azure-foundations
 version: "5.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, identity, application-consent, verified-publishers, permissions]
 cis_id: "5.13"
 cis_benchmark: "CIS Microsoft Azure Foundations Benchmark v5.0.0"

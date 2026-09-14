@@ -3,7 +3,7 @@ name: cis-ocp-v170-4.2.7
 description: "Ensure that the --make-iptables-util-chains argument is set to true (Manual)"
 category: cis-openshift
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, openshift, kubernetes, redhat, worker-node, kubelet]
 cis_id: "4.2.7"
 cis_benchmark: "CIS Red Hat OpenShift Container Platform Benchmark v1.7.0"

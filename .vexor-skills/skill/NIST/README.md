@@ -116,5 +116,5 @@ python3 generate_ssdf.py /tmp/oscal-content/nist.gov/SP800-218/ver1/json/NIST_SP
 
 ## Contact
 
-- ***REMOVED***: ***REMOVED***
+- Vexor: vexor.io
 - NIST CSRC: csrc.nist.gov

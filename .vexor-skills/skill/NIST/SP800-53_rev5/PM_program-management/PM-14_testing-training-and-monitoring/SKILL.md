@@ -3,7 +3,7 @@ name: "PM-14_testing-training-and-monitoring"
 description: "Implement a process for ensuring that organizational plans for conducting security and privacy testing, training, and monitoring activities associated"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

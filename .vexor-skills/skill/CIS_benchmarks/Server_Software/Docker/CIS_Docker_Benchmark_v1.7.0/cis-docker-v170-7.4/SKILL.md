@@ -3,7 +3,7 @@ name: cis-docker-v170-7.4
 description: "Ensure that Docker's secret management commands are used for managing secrets in a swarm cluster"
 category: cis-docker
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, docker, swarm, secrets, configuration]
 cis_id: "7.4"
 cis_benchmark: "CIS Docker Benchmark v1.7.0"

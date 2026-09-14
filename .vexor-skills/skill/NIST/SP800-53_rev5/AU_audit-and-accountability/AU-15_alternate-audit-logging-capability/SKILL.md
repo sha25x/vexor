@@ -3,7 +3,7 @@ name: "AU-15_alternate-audit-logging-capability"
 description: "Alternate Audit Logging Capability"
 category: "information-gathering"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

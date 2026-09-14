@@ -3,7 +3,7 @@ name: "RS.MA-05_rsma-05"
 description: "The criteria for initiating incident recovery are applied"
 category: "configuration"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

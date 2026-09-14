@@ -3,7 +3,7 @@ name: "SA-8(3)_modularity-and-layering"
 description: "Implement the security design principles of modularity and layering in [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

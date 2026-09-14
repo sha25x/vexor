@@ -3,7 +3,7 @@ name: cis-aws-euc-2.13
 description: "Ensure Workspaces images are not older than 90 days"
 category: cis-end-user-compute
 version: "1.2.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, end-user-compute, workspaces, image-management, patching]
 cis_id: "2.13"
 cis_benchmark: "CIS AWS End User Compute Services Benchmark v1.2.0"

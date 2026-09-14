@@ -3,7 +3,7 @@ name: cis-ubuntu2004-v300-5-1-12
 description: "Ensure sshd KexAlgorithms is configured"
 category: cis-networking
 version: "3.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, ubuntu, linux, ubuntu-20.04, ssh]
 cis_id: "5.1.12"
 cis_benchmark: "CIS Ubuntu Linux 20.04 LTS Benchmark v3.0.0"

@@ -3,7 +3,7 @@ name: cis-ocp-v190-4.1.1
 description: "Ensure that the kubelet service file permissions are set to 644 or more restrictive (Automated)"
 category: cis-openshift
 version: "1.9.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, openshift, kubernetes, redhat, worker-nodes, worker-node-config-files]
 cis_id: "4.1.1"
 cis_benchmark: "CIS Red Hat OpenShift Container Platform Benchmark v1.9.0"

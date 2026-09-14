@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 5.4.1.2 Ensure minimum days between password chang
 description: "Verify PASS_MIN_DAYS is set to 7 or more in /etc/login.defs to prevent rapid password cycling"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

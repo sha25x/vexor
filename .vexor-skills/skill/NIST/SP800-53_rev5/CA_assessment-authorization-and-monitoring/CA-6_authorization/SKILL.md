@@ -3,7 +3,7 @@ name: "CA-6_authorization"
 description: "Assign a senior official as the authorizing official for the system;"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: "SC-40_wireless-link-protection"
 description: "Protect external and internal [organization-defined] from the following signal parameter attacks: [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

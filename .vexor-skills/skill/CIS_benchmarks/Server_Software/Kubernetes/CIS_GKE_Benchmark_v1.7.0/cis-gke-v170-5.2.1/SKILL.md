@@ -3,7 +3,7 @@ name: cis-gke-v170-5.2.1
 description: "Ensure GKE clusters are not running using the Compute Engine default service account (Automated)"
 category: cis-gke
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gke, kubernetes, gcp, iam, service-account, workload-identity]
 cis_id: "5.2.1"
 cis_benchmark: "CIS Google Kubernetes Engine (GKE) Benchmark v1.7.0"

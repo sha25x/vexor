@@ -3,7 +3,7 @@ name: "DE.CM-06_decm-06"
 description: "External service provider activities and services are monitored to find potentially adverse events"
 category: "information-gathering"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

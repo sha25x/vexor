@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 5.4.5 Ensure default user shell timeout is 900 sec
 description: "Verify TMOUT is set to 900 seconds or less in shell configuration files for idle session timeout"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

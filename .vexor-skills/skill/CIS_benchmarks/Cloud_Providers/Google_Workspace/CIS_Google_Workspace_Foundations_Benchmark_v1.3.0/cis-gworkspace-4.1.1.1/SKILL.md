@@ -3,7 +3,7 @@ name: cis-gworkspace-4.1.1.1
 description: "Ensure 2-Step Verification (MFA) is enforced for all users in administrative roles"
 category: cis-gworkspace
 version: "1.3.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gcp, google-workspace, security, mfa, 2fa, authentication]
 cis_id: "4.1.1.1"
 cis_benchmark: "CIS Google Workspace Foundations Benchmark v1.3.0"

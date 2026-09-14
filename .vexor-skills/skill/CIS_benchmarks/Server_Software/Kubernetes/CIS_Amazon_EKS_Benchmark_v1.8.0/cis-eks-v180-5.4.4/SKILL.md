@@ -3,7 +3,7 @@ name: cis-eks-v180-5.4.4
 description: "Ensure AmazonEKSNetworkingPolicy is Enabled and set as appropriate (Automated)"
 category: cis-eks
 version: "1.8.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, eks, kubernetes, aws, networking, network-policy, calico, zero-trust]
 cis_id: "5.4.4"
 cis_benchmark: "CIS Amazon Elastic Kubernetes Service (EKS) Benchmark v1.8.0"

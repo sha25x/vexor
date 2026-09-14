@@ -3,7 +3,7 @@ name: "MA-6_timely-maintenance"
 description: "Obtain maintenance support and/or spare parts for [organization-defined] within [organization-defined] of failure."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: "RA-9_criticality-analysis"
 description: "Identify critical system components and functions by performing a criticality analysis for [organization-defined] at [organization-defined]."
 category: "information-gathering"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: "PE-14(2)_monitoring-with-alarms-and-notifications"
 description: "Employ environmental control monitoring that provides an alarm or notification of changes potentially harmful to personnel or equipment to [organizati"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: "IA-5(13)_expiration-of-cached-authenticators"
 description: "Prohibit the use of cached authenticators after [organization-defined]."
 category: "authentication"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: cis-aws-database-7.8
 description: "Ensure to Implement Monitoring and Alerting"
 category: cis-database
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, database, documentdb, monitoring, cloudwatch, alerting, metrics]
 cis_id: "7.8"
 cis_benchmark: "CIS AWS Database Services Benchmark v2.0.0"

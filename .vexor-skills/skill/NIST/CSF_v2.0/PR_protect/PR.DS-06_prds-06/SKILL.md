@@ -3,7 +3,7 @@ name: "PR.DS-06_prds-06"
 description: "Integrity checking mechanisms are used to verify software, firmware, and information integrity"
 category: "authorization"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

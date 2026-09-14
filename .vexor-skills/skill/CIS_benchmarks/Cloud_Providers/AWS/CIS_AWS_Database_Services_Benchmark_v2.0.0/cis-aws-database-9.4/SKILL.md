@@ -3,7 +3,7 @@ name: cis-aws-database-9.4
 description: "Ensure Authentication and Access Control is Enabled"
 category: cis-database
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, database, neptune, graph-database, iam, authentication, access-control]
 cis_id: "9.4"
 cis_benchmark: "CIS AWS Database Services Benchmark v2.0.0"

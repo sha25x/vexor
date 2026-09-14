@@ -3,7 +3,7 @@ name: cis-tomcat8-v110-3.2
 description: "Disable the Shutdown port (Not Scored)"
 category: cis-tomcat
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, tomcat, linux, java, shutdown-port, network-security]
 cis_id: "3.2"
 cis_benchmark: "CIS Apache Tomcat 8 Benchmark v1.1.0"

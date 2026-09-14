@@ -3,7 +3,7 @@ name: cis-azure-foundations-6.1.1.3
 description: "Ensure storage account containing activity logs is encrypted with CMK"
 category: cis-azure-foundations
 version: "5.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, logging, monitoring, encryption, cmk, storage]
 cis_id: "6.1.1.3"
 cis_benchmark: "CIS Microsoft Azure Foundations Benchmark v5.0.0"

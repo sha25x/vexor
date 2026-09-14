@@ -3,7 +3,7 @@ name: cis-k8s-v1110-1.4.1
 description: "Ensure that the --profiling argument is set to false (Automated)"
 category: cis-k8s
 version: "1.11.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, control-plane, scheduler, profiling]
 cis_id: "1.4.1"
 cis_benchmark: "CIS Kubernetes Benchmark v1.11.0"

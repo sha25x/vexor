@@ -3,7 +3,7 @@ name: cis-tomcat8-v100-7.7
 description: "Configure log file size limit (Scored)"
 category: cis-tomcat
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, tomcat, tomcat-8, hardening, logging, log-rotation]
 cis_id: "7.7"
 cis_benchmark: "CIS Apache Tomcat 8 Benchmark v1.0.0"

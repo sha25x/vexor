@@ -3,7 +3,7 @@ name: cis-k8s-v1111-1.2.14
 description: "Ensure that the admission control plugin NodeRestriction is set (Automated)"
 category: cis-k8s
 version: "1.11.1"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, control-plane, api-server, admission-control, node-restriction]
 cis_id: "1.2.14"
 cis_benchmark: "CIS Kubernetes Benchmark v1.11.1"

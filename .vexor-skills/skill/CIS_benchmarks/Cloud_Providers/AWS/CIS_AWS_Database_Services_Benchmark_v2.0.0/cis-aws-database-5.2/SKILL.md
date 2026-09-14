@@ -3,7 +3,7 @@ name: cis-aws-database-5.2
 description: "Ensure Network Security is Enabled"
 category: cis-database
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, database, elasticache, redis, vpc, security-groups, network-security]
 cis_id: "5.2"
 cis_benchmark: "CIS AWS Database Services Benchmark v2.0.0"

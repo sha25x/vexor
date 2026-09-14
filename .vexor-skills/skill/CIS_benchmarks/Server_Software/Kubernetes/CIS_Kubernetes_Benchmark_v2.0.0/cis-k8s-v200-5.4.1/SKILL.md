@@ -3,7 +3,7 @@ name: cis-k8s-v200-5.4.1
 description: "Prefer using secrets as files over secrets as environment variables (Manual)"
 category: cis-k8s
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, kubernetes, policies, secrets-management, environment-variables, volume-mounts]
 cis_id: "5.4.1"
 cis_benchmark: "CIS Kubernetes Benchmark v2.0.0"

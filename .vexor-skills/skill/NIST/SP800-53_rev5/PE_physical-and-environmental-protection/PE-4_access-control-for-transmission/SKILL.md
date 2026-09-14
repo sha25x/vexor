@@ -3,7 +3,7 @@ name: "PE-4_access-control-for-transmission"
 description: "Control physical access to [organization-defined] within organizational facilities using [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

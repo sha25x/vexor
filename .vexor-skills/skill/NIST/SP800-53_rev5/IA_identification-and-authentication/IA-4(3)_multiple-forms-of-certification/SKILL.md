@@ -3,7 +3,7 @@ name: "IA-4(3)_multiple-forms-of-certification"
 description: "Multiple Forms of Certification"
 category: "authentication"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

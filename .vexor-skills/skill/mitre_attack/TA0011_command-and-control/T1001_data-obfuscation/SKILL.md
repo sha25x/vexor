@@ -3,7 +3,7 @@ name: "T1001_data-obfuscation"
 description: "Adversaries may obfuscate command and control traffic to make it more difficult to detect."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

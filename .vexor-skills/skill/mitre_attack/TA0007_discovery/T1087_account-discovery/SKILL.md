@@ -3,7 +3,7 @@ name: "T1087_account-discovery"
 description: "Adversaries may attempt to get a listing of valid accounts, usernames, or email addresses on a system or within a compromised environment."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

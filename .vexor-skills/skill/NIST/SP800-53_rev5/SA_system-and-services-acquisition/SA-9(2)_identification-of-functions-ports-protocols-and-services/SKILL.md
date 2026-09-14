@@ -3,7 +3,7 @@ name: "SA-9(2)_identification-of-functions-ports-protocols-and-services"
 description: "Require providers of the following external system services to identify the functions, ports, protocols, and other services required for the use of su"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

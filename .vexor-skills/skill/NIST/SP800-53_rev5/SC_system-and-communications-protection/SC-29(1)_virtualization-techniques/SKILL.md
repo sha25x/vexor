@@ -3,7 +3,7 @@ name: "SC-29(1)_virtualization-techniques"
 description: "Employ virtualization techniques to support the deployment of a diversity of operating systems and applications that are changed [organization-defined"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

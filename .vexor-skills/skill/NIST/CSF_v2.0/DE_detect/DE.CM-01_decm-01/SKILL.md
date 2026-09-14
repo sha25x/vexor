@@ -3,7 +3,7 @@ name: "DE.CM-01_decm-01"
 description: "Networks and network services are monitored to find potentially adverse events"
 category: "information-gathering"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

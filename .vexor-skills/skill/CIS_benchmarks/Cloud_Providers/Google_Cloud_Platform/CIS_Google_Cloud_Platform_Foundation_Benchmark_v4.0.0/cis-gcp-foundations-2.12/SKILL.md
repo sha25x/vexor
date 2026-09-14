@@ -3,7 +3,7 @@ name: cis-gcp-foundations-2.12
 description: "Ensure That Cloud DNS Logging Is Enabled for All VPC Networks"
 category: cis-gcp-foundations
 version: "4.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gcp, logging, monitoring, dns, vpc, networking]
 cis_id: "2.12"
 cis_benchmark: "CIS Google Cloud Platform Foundation Benchmark v4.0.0"

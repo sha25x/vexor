@@ -3,7 +3,7 @@ name: "T1553.002_code-signing"
 description: "Adversaries may create, acquire, or steal code signing materials to sign their malware or tools."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

@@ -3,7 +3,7 @@ name: "SI-4(15)_wireless-to-wireline-communications"
 description: "Employ an intrusion detection system to monitor wireless communications traffic as the traffic passes from wireless to wireline networks."
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

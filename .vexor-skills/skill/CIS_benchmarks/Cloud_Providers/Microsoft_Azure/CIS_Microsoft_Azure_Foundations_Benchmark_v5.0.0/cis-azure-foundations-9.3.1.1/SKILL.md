@@ -3,7 +3,7 @@ name: cis-azure-foundations-9.3.1.1
 description: "Ensure 'Enable key rotation reminders' is enabled for each Storage Account"
 category: cis-azure-foundations
 version: "5.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, storage-accounts, key-rotation, access-keys, secrets]
 cis_id: "9.3.1.1"
 cis_benchmark: "CIS Microsoft Azure Foundations Benchmark v5.0.0"

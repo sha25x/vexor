@@ -3,7 +3,7 @@ name: cis-ubuntu1604-v200-2-1-15
 description: "Ensure mail transfer agent is configured for local-only mode"
 category: cis-networking
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, ubuntu, linux, ubuntu-16.04, services]
 cis_id: "2.1.15"
 cis_benchmark: "CIS Ubuntu Linux 16.04 LTS Benchmark v2.0.0"

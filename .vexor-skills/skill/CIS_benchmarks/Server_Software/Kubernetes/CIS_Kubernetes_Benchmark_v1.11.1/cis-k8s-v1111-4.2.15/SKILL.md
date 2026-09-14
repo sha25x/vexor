@@ -3,7 +3,7 @@ name: cis-k8s-v1111-4.2.15
 description: "Ensure that the --IPAddressDeny is set to any (Manual)"
 category: cis-k8s
 version: "1.11.1"
-author: ***REMOVED***
+author: vexor-official
 tags:
   [
     cis,

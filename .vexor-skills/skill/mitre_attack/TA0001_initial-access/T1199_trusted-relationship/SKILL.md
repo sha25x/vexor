@@ -3,7 +3,7 @@ name: "T1199_trusted-relationship"
 description: "Adversaries may breach or otherwise leverage organizations who have access to intended victims."
 category: "input-validation"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

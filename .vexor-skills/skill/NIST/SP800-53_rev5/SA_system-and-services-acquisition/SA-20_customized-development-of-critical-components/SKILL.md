@@ -3,7 +3,7 @@ name: "SA-20_customized-development-of-critical-components"
 description: "Reimplement or custom develop the following critical system components: [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

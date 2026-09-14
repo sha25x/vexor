@@ -3,7 +3,7 @@ name: cis-gcp-cos-5.2.3
 description: "Ensure password hashing algorithm is SHA-512"
 category: cis-gcp-cos
 version: "1.2.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gcp, container-optimized-os, pam, password-policy, hashing]
 cis_id: "5.2.3"
 cis_benchmark: "CIS Google Container-Optimized OS Benchmark v1.2.0"

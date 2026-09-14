@@ -3,7 +3,7 @@ name: cis-aws-compute-12.1
 description: "Ensure AWS Config is Enabled for Lambda and Serverless"
 category: cis-compute
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, compute, lambda, serverless, config, compliance, monitoring]
 cis_id: "12.1"
 cis_benchmark: "CIS AWS Compute Services Benchmark v1.1.0"

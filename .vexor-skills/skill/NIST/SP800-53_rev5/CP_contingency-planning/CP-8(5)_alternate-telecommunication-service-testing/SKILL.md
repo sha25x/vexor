@@ -3,7 +3,7 @@ name: "CP-8(5)_alternate-telecommunication-service-testing"
 description: "Test alternate telecommunication services [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

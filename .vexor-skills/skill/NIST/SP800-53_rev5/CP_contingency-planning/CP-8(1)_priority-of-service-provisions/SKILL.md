@@ -3,7 +3,7 @@ name: "CP-8(1)_priority-of-service-provisions"
 description: "Develop primary and alternate telecommunications service agreements that contain priority-of-service provisions in accordance with availability req..."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

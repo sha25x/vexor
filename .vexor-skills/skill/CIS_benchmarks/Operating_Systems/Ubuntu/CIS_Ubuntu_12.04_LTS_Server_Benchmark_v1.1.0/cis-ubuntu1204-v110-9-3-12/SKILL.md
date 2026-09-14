@@ -3,7 +3,7 @@ name: cis-ubuntu1204-v110-9-3-12
 description: "Set Idle Timeout Interval for User Login"
 category: cis-os-hardening
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, ubuntu, 12.04, linux, authentication, ssh, timeout, idle]
 cis_id: "9.3.12"
 cis_benchmark: "CIS Ubuntu 12.04 LTS Server Benchmark v1.1.0"

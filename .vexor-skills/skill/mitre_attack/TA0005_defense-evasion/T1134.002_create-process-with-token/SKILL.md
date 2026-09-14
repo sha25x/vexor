@@ -3,7 +3,7 @@ name: "T1134.002_create-process-with-token"
 description: "Adversaries may create a new process with an existing token to escalate privileges and bypass access controls."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

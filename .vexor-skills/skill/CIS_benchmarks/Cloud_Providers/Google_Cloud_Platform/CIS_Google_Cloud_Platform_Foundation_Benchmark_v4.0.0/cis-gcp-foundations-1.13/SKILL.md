@@ -3,7 +3,7 @@ name: cis-gcp-foundations-1.13
 description: "Ensure API Keys Are Restricted To Use by Only Specified Hosts and Apps"
 category: cis-gcp-foundations
 version: "4.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, gcp, iam, api-keys]
 cis_id: "1.13"
 cis_benchmark: "CIS Google Cloud Platform Foundation Benchmark v4.0.0"

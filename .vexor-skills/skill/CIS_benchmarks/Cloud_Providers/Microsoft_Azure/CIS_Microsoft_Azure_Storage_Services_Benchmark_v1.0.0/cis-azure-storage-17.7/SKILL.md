@@ -3,7 +3,7 @@ name: cis-azure-storage-17.7
 description: "Ensure Soft Delete is Enabled for Azure Containers and Blob Storage"
 category: cis-azure-storage
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, storage, storage-accounts, soft-delete]
 cis_id: "17.7"
 cis_benchmark: "CIS Microsoft Azure Storage Services Benchmark v1.0.0"

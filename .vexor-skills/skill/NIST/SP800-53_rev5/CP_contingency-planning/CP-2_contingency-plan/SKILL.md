@@ -3,7 +3,7 @@ name: "CP-2_contingency-plan"
 description: "Develop a contingency plan for the system that: Identifies essential mission and business functions and associated contingency requirements; Provides "
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

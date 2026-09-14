@@ -3,7 +3,7 @@ name: cis-aws-euc-2.7
 description: "Ensure access is limited to trusted devices"
 category: cis-end-user-compute
 version: "1.2.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, end-user-compute, workspaces, trusted-devices, certificate-authentication, device-trust]
 cis_id: "2.7"
 cis_benchmark: "CIS AWS End User Compute Services Benchmark v1.2.0"

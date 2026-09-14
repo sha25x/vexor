@@ -3,7 +3,7 @@ name: "T0835_manipulate-io-image"
 description: "Adversaries may manipulate the I/O image of PLCs through various means to prevent them from functioning as expected."
 category: "business-logic"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - ics

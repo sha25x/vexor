@@ -3,7 +3,7 @@ name: "PR.IP-08_prip-08"
 description: "Effectiveness of protection technologies is shared"
 category: "authorization"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

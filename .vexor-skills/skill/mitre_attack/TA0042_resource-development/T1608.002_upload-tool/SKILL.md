@@ -3,7 +3,7 @@ name: "T1608.002_upload-tool"
 description: "Adversaries may upload tools to third-party or adversary controlled infrastructure to make it accessible during targeting."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

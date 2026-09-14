@@ -3,7 +3,7 @@ name: cis-ubuntu1604-v200-3-3-7
 description: "Ensure Reverse Path Filtering is enabled"
 category: cis-networking
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, ubuntu, linux, ubuntu-16.04, networking]
 cis_id: "3.3.7"
 cis_benchmark: "CIS Ubuntu Linux 16.04 LTS Benchmark v2.0.0"

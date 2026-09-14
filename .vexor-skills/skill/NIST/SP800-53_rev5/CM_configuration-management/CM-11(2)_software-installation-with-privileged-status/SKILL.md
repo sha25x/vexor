@@ -3,7 +3,7 @@ name: "CM-11(2)_software-installation-with-privileged-status"
 description: "Allow user installation of software only with explicit privileged status."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

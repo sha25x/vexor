@@ -3,7 +3,7 @@ name: "IA-13(2)_verification-of-identity-assertions-and-access-tokens"
 description: "The source and integrity of identity assertions and access tokens are verified before granting access to system and information resources."
 category: "authentication"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: "IR-2(3)_breach"
 description: "Provide incident response training on how to identify and respond to a breach, including the organization’s process for reporting a breach."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

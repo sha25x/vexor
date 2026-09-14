@@ -3,7 +3,7 @@ name: cis-ocp-v170-1.2.6
 description: "Verify that the kubelet certificate authority is set as appropriate (Manual)"
 category: cis-openshift
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, openshift, kubernetes, redhat, control-plane, api-server]
 cis_id: "1.2.6"
 cis_benchmark: "CIS Red Hat OpenShift Container Platform Benchmark v1.7.0"

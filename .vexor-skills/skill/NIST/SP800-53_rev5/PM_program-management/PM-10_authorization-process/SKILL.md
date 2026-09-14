@@ -3,7 +3,7 @@ name: "PM-10_authorization-process"
 description: "Manage the security and privacy state of organizational systems and the environments in which those systems operate through authorization processes;"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

@@ -3,7 +3,7 @@ name: "T1526_cloud-service-discovery"
 description: "An adversary may attempt to enumerate the cloud services running on a system after gaining access."
 category: "information-gathering"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

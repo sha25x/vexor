@@ -3,7 +3,7 @@ name: "SI-7(15)_code-authentication"
 description: "Implement cryptographic mechanisms to authenticate the following software or firmware components prior to installation: [organization-defined]."
 category: "input-validation"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

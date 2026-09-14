@@ -3,7 +3,7 @@ name: "IA-5(3)_in-person-or-trusted-external-party-registration"
 description: "In-person or Trusted External Party Registration"
 category: "authentication"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

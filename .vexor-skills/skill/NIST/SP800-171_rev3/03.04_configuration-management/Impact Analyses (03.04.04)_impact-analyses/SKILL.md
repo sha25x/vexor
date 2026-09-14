@@ -3,7 +3,7 @@ name: "Impact Analyses (03.04.04)_impact-analyses"
 description: "Analyze changes to the system to determine potential security impacts prior to change implementation."
 category: "configuration"
 version: "3.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-171

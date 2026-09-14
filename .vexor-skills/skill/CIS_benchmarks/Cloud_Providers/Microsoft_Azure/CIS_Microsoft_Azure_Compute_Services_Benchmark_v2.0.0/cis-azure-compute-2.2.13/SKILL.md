@@ -3,7 +3,7 @@ name: cis-azure-compute-2.2.13
 description: "Ensure public network access is disabled"
 category: cis-azure-compute
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, app-service, deployment-slots, public-network-access, network-security, private-endpoints]
 cis_id: "2.2.13"
 cis_benchmark: "CIS Microsoft Azure Compute Services Benchmark v2.0.0"

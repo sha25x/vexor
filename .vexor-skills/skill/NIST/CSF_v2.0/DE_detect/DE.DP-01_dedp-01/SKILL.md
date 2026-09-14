@@ -3,7 +3,7 @@ name: "DE.DP-01_dedp-01"
 description: "Roles and responsibilities for detection are well defined to ensure accountability"
 category: "information-gathering"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

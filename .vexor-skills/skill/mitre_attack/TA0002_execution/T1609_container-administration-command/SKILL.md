@@ -3,7 +3,7 @@ name: "T1609_container-administration-command"
 description: "Adversaries may abuse a container administration service to execute commands within a container."
 category: "input-validation"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

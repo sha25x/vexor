@@ -3,7 +3,7 @@ name: "T1070.007_clear-network-connection-history-and-configurations"
 description: "Adversaries may clear or remove evidence of malicious network connections in order to clean up traces of their operations."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

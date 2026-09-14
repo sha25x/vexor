@@ -3,7 +3,7 @@ name: cis-tomcat9-v120-5.1
 description: "Use secure Realms"
 category: cis-tomcat
 version: "1.2.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, tomcat, linux, java, realms, authentication]
 cis_id: "5.1"
 cis_benchmark: "CIS Apache Tomcat 9 Benchmark v1.2.0"

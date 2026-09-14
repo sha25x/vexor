@@ -3,7 +3,7 @@ name: cis-azure-database-6.6
 description: "Ensure server parameter 'logfiles.retention_days' is greater than 3 days for PostgreSQL server"
 category: cis-azure-database
 version: "2.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, azure, postgresql, database]
 cis_id: "6.6"
 cis_benchmark: "CIS Microsoft Azure Database Services Benchmark v2.0.0"

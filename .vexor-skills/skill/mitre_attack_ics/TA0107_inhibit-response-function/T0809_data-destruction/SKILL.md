@@ -3,7 +3,7 @@ name: "T0809_data-destruction"
 description: "Adversaries may perform data destruction over the course of an operation."
 category: "business-logic"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - ics

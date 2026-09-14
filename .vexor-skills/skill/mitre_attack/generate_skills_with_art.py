@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-MITRE ATT&CK Enterprise SKILL.md Generator for ***REMOVED*** with Atomic Red Team Integration
+MITRE ATT&CK Enterprise SKILL.md Generator for Vexor with Atomic Red Team Integration
 Reads STIX 2.1 JSON and Atomic Red Team YAML to generate actionable skill files.
 
 NEW: Integrates Atomic Red Team tests into "How to Test" section for actionable pentesting guidance.
@@ -332,7 +332,7 @@ name: "{skill_name}"
 description: "{oneliner(desc)}"
 category: "{category}"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
 {tags_yaml}
 technique_id: "{ext_id}"

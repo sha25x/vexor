@@ -3,7 +3,7 @@ name: "CA-8_penetration-testing"
 description: "Conduct penetration testing [organization-defined] on [organization-defined]."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

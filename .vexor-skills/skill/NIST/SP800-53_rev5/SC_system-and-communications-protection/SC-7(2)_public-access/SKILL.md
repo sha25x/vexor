@@ -3,7 +3,7 @@ name: "SC-7(2)_public-access"
 description: "Public Access"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

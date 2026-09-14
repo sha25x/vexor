@@ -3,7 +3,7 @@ name: "RV.2.1_rv21"
 description: "Analyze each vulnerability to gather sufficient information about risk to plan its remediation or other risk response."
 category: "configuration"
 version: "1.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-218

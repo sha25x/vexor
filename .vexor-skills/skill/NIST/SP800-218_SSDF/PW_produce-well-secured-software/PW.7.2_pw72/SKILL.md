@@ -3,7 +3,7 @@ name: "PW.7.2_pw72"
 description: "Perform the code review and/or code analysis based on the organization’s secure coding standards, and record and triage all discovered issues and reco"
 category: "input-validation"
 version: "1.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-218

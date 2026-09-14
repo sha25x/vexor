@@ -3,7 +3,7 @@ name: "AC-3(15)_discretionary-and-mandatory-access-control"
 description: "Enforce [organization-defined] over the set of covered subjects and objects specified in the policy;"
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

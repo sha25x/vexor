@@ -3,7 +3,7 @@ name: "SC-24_fail-in-known-state"
 description: "Fail to a [organization-defined] for the following failures on the indicated components while preserving [organization-defined] in failure: [organizat"
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

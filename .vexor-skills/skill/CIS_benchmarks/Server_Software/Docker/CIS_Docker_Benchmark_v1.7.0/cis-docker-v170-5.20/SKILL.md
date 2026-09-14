@@ -3,7 +3,7 @@ name: cis-docker-v170-5.20
 description: "Ensure mount propagation mode is not set to shared"
 category: cis-docker
 version: "1.7.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, docker, runtime, mount, volumes]
 cis_id: "5.20"
 cis_benchmark: "CIS Docker Benchmark v1.7.0"

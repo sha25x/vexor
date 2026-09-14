@@ -3,7 +3,7 @@ name: "T1622_debugger-evasion"
 description: "Adversaries may employ various means to detect and avoid debuggers."
 category: "configuration"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

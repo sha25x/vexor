@@ -4,7 +4,7 @@ description: "Enumerate Infrastructure and Application Admin Interfaces"
 category: configuration
 owasp_id: WSTG-CONF-05
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [misconfiguration, hardening, server, wstg, conf]
 tech_stack: [apache, nginx, iis]
 cwe_ids: [CWE-548]

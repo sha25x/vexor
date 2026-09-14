@@ -3,7 +3,7 @@ name: "SC-30(2)_randomness"
 description: "Employ [organization-defined] to introduce randomness into organizational operations and assets."
 category: "configuration"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

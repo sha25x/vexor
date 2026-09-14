@@ -3,7 +3,7 @@ name: cis-aws-compute-12.10
 description: "Ensure Lambda functions do not allow unknown cross account access via permission policies"
 category: cis-compute
 version: "1.1.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, compute, lambda, serverless, cross-account, access-control, resource-policy]
 cis_id: "12.10"
 cis_benchmark: "CIS AWS Compute Services Benchmark v1.1.0"

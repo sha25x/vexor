@@ -3,7 +3,7 @@ name: "CIS Ubuntu 14.04 LTS - 1.2.1 Ensure package manager repositories are conf
 description: "Verify that package manager repositories are properly configured to receive latest patches and updates"
 category: "cis-os-hardening"
 version: "2.1.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - cis
   - ubuntu

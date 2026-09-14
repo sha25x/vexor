@@ -3,7 +3,7 @@ name: "T1569.002_service-execution"
 description: "Adversaries may abuse the Windows service control manager to execute malicious commands or payloads."
 category: "input-validation"
 version: "18.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - mitre-attack
   - enterprise

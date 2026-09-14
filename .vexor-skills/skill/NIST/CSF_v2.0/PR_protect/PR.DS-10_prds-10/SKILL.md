@@ -3,7 +3,7 @@ name: "PR.DS-10_prds-10"
 description: "The confidentiality, integrity, and availability of data-in-use are protected"
 category: "authorization"
 version: "2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - csf

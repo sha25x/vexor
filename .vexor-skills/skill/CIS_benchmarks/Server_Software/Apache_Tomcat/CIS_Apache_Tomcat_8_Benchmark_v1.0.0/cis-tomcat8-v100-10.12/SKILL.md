@@ -3,7 +3,7 @@ name: cis-tomcat8-v100-10.12
 description: "Do not allow symbolic linking (Automated)"
 category: cis-tomcat
 version: "1.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, tomcat, linux, java, configuration, hardening, security]
 cis_id: "10.12"
 cis_benchmark: "CIS Apache Tomcat 8 Benchmark v1.0.0"

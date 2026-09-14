@@ -3,7 +3,7 @@ name: cis-aws-foundations-4.4
 description: "Ensure that server access logging is enabled on the CloudTrail S3 bucket"
 category: cis-logging
 version: "7.0.0"
-author: ***REMOVED***
+author: vexor-official
 tags: [cis, aws, logging, cloudtrail, s3, server-access-logging]
 cis_id: "4.4"
 cis_benchmark: "CIS AWS Foundations Benchmark v7.0.0"

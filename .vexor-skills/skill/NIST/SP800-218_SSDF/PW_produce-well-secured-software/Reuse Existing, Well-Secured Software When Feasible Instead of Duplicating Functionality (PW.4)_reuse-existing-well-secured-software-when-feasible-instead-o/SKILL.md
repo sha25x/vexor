@@ -3,7 +3,7 @@ name: "Reuse Existing, Well-Secured Software When Feasible Instead of Duplicatin
 description: "Lower the costs of software development, expedite software development, and decrease the likelihood of introducing additional security vulnerabilit..."
 category: "input-validation"
 version: "1.1"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-218

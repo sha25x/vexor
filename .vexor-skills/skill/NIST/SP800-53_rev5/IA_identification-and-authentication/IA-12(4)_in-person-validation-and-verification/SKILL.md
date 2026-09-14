@@ -3,7 +3,7 @@ name: "IA-12(4)_in-person-validation-and-verification"
 description: "Require that the validation and verification of identity evidence be conducted in person before a designated registration authority."
 category: "authentication"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

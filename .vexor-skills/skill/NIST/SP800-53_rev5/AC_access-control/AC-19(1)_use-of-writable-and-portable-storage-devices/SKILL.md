@@ -3,7 +3,7 @@ name: "AC-19(1)_use-of-writable-and-portable-storage-devices"
 description: "Use of Writable and Portable Storage Devices"
 category: "authorization"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53

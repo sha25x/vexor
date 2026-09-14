@@ -3,7 +3,7 @@ name: "AU-10(2)_validate-binding-of-information-producer-identity"
 description: "Validate the binding of the information producer identity to the information at [organization-defined] ;"
 category: "information-gathering"
 version: "5.2.0"
-author: "***REMOVED***"
+author: "vexor-official"
 tags:
   - nist
   - sp800-53
