@@ -1,26 +1,58 @@
 # Vexor
 
-Supervised AI assistant for authorized web and API security assessments.
+**AI-powered autonomous penetration testing agent.**
 
-The operator defines scope and budget via an engagement config. Vexor runs
-bounded, scope-checked testing using a dynamic skill corpus (WSTG, MITRE,
-CIS, NIST) and files evidence-backed findings automatically. The operator
-reviews results and `/dismiss`es false positives.
+Vexor is an LLM-driven security assessment tool that performs bounded, evidence-backed vulnerability testing. Define your scope and budget, point it at a target, and let it find real vulnerabilities with reproducible proof.
+
+## Features
+
+- **Autonomous testing** — Discovers endpoints, identifies attack vectors, tests vulnerabilities
+- **Evidence-backed findings** — Every finding includes baseline vs exploit receipts with observable differential
+- **Scope enforcement** — All requests validated against allowlist; off-scope blocked and logged
+- **Budget controls** — Caps on turns, HTTP requests, time, and parallelism
+- **Parallel sub-agents** — Spawns specialized testers (IDOR, SQLi, AuthZ, SSRF, etc.) in parallel
+- **7600+ security skills** — Dynamic injection from OWASP WSTG, MITRE ATT&CK, CIS, NIST
+- **Burp Suite integration** — Routes traffic through Burp proxy for visibility
+- **Auto-verification** — Replays findings to confirm; refutes weak evidence automatically
+- **CLI + TUI** — Terminal interface or rich Textual dashboard
 
 ## Quick Start
 
 ```bash
+# Install dependencies
 pip install -r vexor/requirements.txt
 
-# CLI
+# Set your LLM credentials
+export AWS_BEARER_TOKEN_BEDROCK="your-token"
+# or configure AWS credentials for Bedrock access
+
+# Run CLI
 python -m vexor.app_async
 
-# TUI (Textual dashboard)
+# Or run TUI (rich dashboard)
 python -m vexor.vexor_tui
 ```
 
-On launch Vexor auto-loads `engagement.json` or `engagement.yaml` from the
-working directory if present. Otherwise use `/engage <path>`.
+## Usage
+
+```bash
+# Start Vexor
+$ python -m vexor.app_async
+
+# Set target and go
+vexor> /target https://app.example.com
+Target set: https://app.example.com
+Starting pentest...
+
+# Or load full engagement config
+vexor> /engage examples/engagement.json
+
+# Check findings
+vexor> /vulns
+
+# Generate report
+vexor> /report
+```
 
 ## Engagement Config
 
@@ -29,124 +61,107 @@ working directory if present. Otherwise use `/engage <path>`.
   "engagement": {
     "id": "my-assessment",
     "allowed_hosts": ["app.example.com"],
-    "allow_subdomains": false,
-    "excluded_hosts": []
+    "allow_subdomains": false
   },
   "budget": {
     "max_agent_turns": 50,
     "max_http_requests": 500,
     "max_duration_seconds": 3600,
-    "max_subagent_turns": 20,
     "max_parallel_tasks": 3
   },
   "credentials": [
     {
-      "id": "admin",
+      "id": "user1",
       "type": "bearer_env",
-      "env_var": "MY_ADMIN_TOKEN",
+      "env_var": "USER1_TOKEN",
+      "role": "user"
+    },
+    {
+      "id": "admin",
+      "type": "bearer_env", 
+      "env_var": "ADMIN_TOKEN",
       "role": "admin"
     }
   ]
 }
 ```
 
-See `examples/` for working configs.
-
-## Commands
-
-### Engagement
-
-| Command | Description |
-|---|---|
-| `/engage <file>` | Load engagement config (scope, budget, creds) |
-| `/target <domain>` | Set target and start pentest |
-| `/phase [phase]` | Show/set phase (`recon` / `exploit` / `report`) |
-
-### Findings
-
-| Command | Description |
-|---|---|
-| `/vulns` | List all filed and dismissed findings |
-| `/finding <id>` | Show finding detail (evidence, receipts) |
-| `/dismiss <id> <reason>` | Dismiss a finding as false positive |
-| `/verify <id>` | Replay-verify a finding (neg control + 2 replays) |
-
-### Assessment
-
-| Command | Description |
-|---|---|
-| `/tests` | Show test case summary |
-| `/pending` | Show potential findings awaiting assessment |
-| `/assess` | Run assessor to review pending findings |
-
-### Session
-
-| Command | Description |
-|---|---|
-| `/new [title]` | Create new session |
-| `/sessions` | List sessions for current project |
-| `/load <id>` | Load a session by ID |
-| `/project [name]` | Show/switch project |
-| `/model [name]` | Show/switch model (opus, sonnet) |
-| `/status` | Show engagement status, budget, findings count |
-
-### Control
-
-| Command | Description |
-|---|---|
-| `/stop` | Stop running agent |
-| `/clear` | Clear screen |
-| `/quit` | Exit |
-
-### Aliases
-
-`/h`, `/?` = help, `/q`, `/exit` = quit, `/n` = new, `/v`, `/findings` = vulns, `/proj` = project, `/engagement` = engage.
-
 ## Architecture
 
 ```
-vexor/
-  app_async.py     CLI entry point, command handler, agent loop
-  vexor_tui.py     Textual TUI (3-pane: engagement, activity, findings)
-  tools.py         Tool registry (http_request, bash, burp, skill, etc.)
-  findings.py      FindingStore — evidence-backed finding state machine
-  evidence.py      ReceiptStore — HTTP receipt capture and replay verification
-  scope.py         ScopePolicy — host/URL allowlist enforcement
-  budget.py        ExecutionBudget — turn, request, time, parallelism limits
-  context.py       StructuredContext — accumulated recon intelligence
-  assessor.py      Assessor agent — reviews potential findings
-  reporter.py      Report generation (markdown, JSON, HTML)
-  skill_loader.py  Dynamic skill search and injection from corpus
-  subagent.py      Sub-agent orchestration for parallel testing
+                    ┌─────────────────┐
+                    │    Operator     │
+                    │  (You + Burp)   │
+                    └────────┬────────┘
+                             │
+                    ┌────────▼────────┐
+                    │   Vexor Agent   │
+                    │                 │
+                    │ • Scope Policy  │
+                    │ • Budget Limits │
+                    │ • Skill Loader  │
+                    └────────┬────────┘
+                             │
+         ┌───────────────────┼───────────────────┐
+         │                   │                   │
+   ┌─────▼─────┐      ┌─────▼─────┐      ┌─────▼─────┐
+   │   IDOR    │      │   SQLi    │      │   AuthZ   │
+   │  Tester   │      │  Tester   │      │  Tester   │
+   └─────┬─────┘      └─────┬─────┘      └─────┬─────┘
+         │                   │                   │
+         └───────────────────┼───────────────────┘
+                             │
+                    ┌────────▼────────┐
+                    │  Finding Store  │
+                    │                 │
+                    │ • Evidence IDs  │
+                    │ • Auto-verify   │
+                    │ • Replay proof  │
+                    └─────────────────┘
 ```
 
-## Skill Corpus
+## Key Components
 
-`.vexor-skills/` contains WSTG, MITRE ATT&CK, CIS Benchmarks, and NIST
-guidelines. Skills are searched dynamically per attack category and injected
-into sub-agent prompts — no static prompt files.
+| Component | Description |
+|-----------|-------------|
+| `app_async.py` | Main agent loop, CLI commands |
+| `vexor_tui.py` | Rich terminal UI with live panels |
+| `tools.py` | Tool registry (http_request, bash, findings, etc.) |
+| `subagent.py` | Parallel sub-agent orchestration |
+| `findings.py` | Evidence-backed finding state machine |
+| `evidence.py` | HTTP receipt capture and replay |
+| `scope.py` | Host/URL allowlist enforcement |
+| `budget.py` | Turn, request, time limits |
+| `context_manager.py` | Shared state across agents |
+| `skill_loader.py` | Dynamic skill search and injection |
+
+## Commands
+
+| Command | Description |
+|---------|-------------|
+| `/target <url>` | Set target and start |
+| `/engage <file>` | Load engagement config |
+| `/vulns` | List findings |
+| `/dismiss <id>` | Dismiss false positive |
+| `/verify <id>` | Replay-verify finding |
+| `/report` | Generate report |
+| `/stop` | Stop agent |
+| `/status` | Show budget/findings |
 
 ## Trust Boundaries
 
-- **Scope**: every HTTP request and finding endpoint is validated against the
-  engagement allowlist. Off-scope requests are blocked and audit-logged.
-- **Budget**: agent turns, HTTP requests, wall-clock time, and parallelism are
-  capped. The agent stops when any limit is hit.
-- **Evidence**: findings require baseline + test receipt IDs with an observable
-  differential. Auto-verification replays and refutes weak evidence.
-- **Redaction**: secrets in receipts and reports are scrubbed automatically.
-- **Burp integration**: when Burp Suite is running, HTTP traffic routes through
-  Burp MCP for proxy history, scanner findings, and Collaborator payloads.
+1. **Scope** — Every HTTP request validated against allowlist
+2. **Budget** — Hard caps on turns, requests, time
+3. **Evidence** — Findings require differential proof (baseline vs exploit)
+4. **Redaction** — Secrets auto-scrubbed from receipts and reports
+5. **Verification** — Auto-replay confirms findings, refutes hallucinations
 
 ## Tests
 
 ```bash
-python -m pytest tests/ -q --ignore=tests/test_pilot_juiceshop.py
+python -m pytest tests/ -q
 ```
-
-The pilot test (`test_pilot_juiceshop.py`) requires a running Juice Shop
-instance and is excluded from CI.
 
 ## License
 
-Internal tooling - not for external distribution.
+MIT License - See LICENSE file.

@@ -1,0 +1,46 @@
+%%{init: {'theme': 'dark', 'themeVariables': { 'primaryColor': '#6366f1', 'primaryTextColor': '#fff', 'primaryBorderColor': '#818cf8', 'lineColor': '#94a3b8', 'secondaryColor': '#1e293b', 'tertiaryColor': '#0f172a'}}}%%
+
+flowchart TB
+    subgraph Operator["👤 OPERATOR"]
+        scope["Scope & Budget"]
+        creds["Credentials"]
+        review["Review Findings"]
+    end
+
+    subgraph Vexor["🤖 VEXOR AGENT"]
+        direction TB
+        sp["🔒 Scope Policy"]
+        bl["⏱️ Budget Limits"]
+        sk["📚 7600+ Skills"]
+        tools["🔧 40+ Tools"]
+    end
+
+    subgraph SubAgents["⚡ PARALLEL SUB-AGENTS"]
+        direction LR
+        idor["IDOR\nTester"]
+        sqli["SQLi\nTester"]
+        authz["AuthZ\nTester"]
+        ssrf["SSRF\nTester"]
+    end
+
+    subgraph Evidence["✅ EVIDENCE-BACKED FINDINGS"]
+        direction TB
+        baseline["Baseline\nReceipt"]
+        exploit["Exploit\nReceipt"]
+        verify["Auto\nVerify"]
+        diff["Observable\nDifference"]
+    end
+
+    burp["🔗 Burp Suite\n(Optional)"]
+    report["📄 Report\nMD / JSON / HTML"]
+
+    Operator --> Vexor
+    burp -.-> Vexor
+    Vexor --> SubAgents
+    SubAgents --> Evidence
+    Evidence --> report
+    report --> review
+
+    baseline --> diff
+    exploit --> diff
+    diff --> verify
