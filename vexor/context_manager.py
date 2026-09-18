@@ -75,7 +75,9 @@ class ContextManager:
     MAX_ENDPOINTS = 100
     MAX_FAILED_ATTEMPTS = 50
     MAX_TECHNOLOGIES = 30
-    TOKEN_THRESHOLD = 80_000
+    # ponytail: compact earlier to keep context lean. 50K leaves headroom for
+    # tools (~15K) + system (~3K) + response. Was 80K, too late.
+    TOKEN_THRESHOLD = 50_000
     BACKUP_COUNT = 3
     
     def __init__(self, session, target: str = ""):
@@ -317,14 +319,32 @@ Technologies: {', '.join(self.state.technologies[:10]) or 'unknown'}
 DON'T re-discover what's known. Build on existing findings."""
     
     def estimate_tokens(self, system: str, messages: list, tools: list) -> int:
-        """Estimate tokens BEFORE LLM call."""
-        text = system + json.dumps(messages, default=str) + json.dumps(tools, default=str)
-        return len(text) // 3
+        """Estimate tokens BEFORE LLM call.
+        
+        ponytail: cap per-message content at 2000 chars so transient STITCH
+        skill injections (~35K) don't falsely trigger compaction every 3 iters.
+        Compaction should track real conversation growth, not ephemeral context.
+        """
+        tools_text = json.dumps(tools, default=str)
+        msgs_text = ""
+        for m in messages:
+            content = m.get("content", "")
+            if isinstance(content, list):
+                # Tool result blocks — cap each block's text
+                for block in content:
+                    if isinstance(block, dict):
+                        t = block.get("text") or block.get("content") or ""
+                        msgs_text += str(t)[:2000]
+            else:
+                msgs_text += str(content)[:2000]
+        return (len(system) + len(msgs_text) + len(tools_text)) // 3
     
     # ─── COMPACTION ───
     
     def should_compact(self, current_tokens: int) -> bool:
         if self.has_active_subagents():
+            return False
+        if getattr(self, '_compaction_disabled', False):
             return False
         return current_tokens > self.TOKEN_THRESHOLD
     
@@ -352,10 +372,12 @@ DO NOT list endpoints/vulns — they're in state."""
         try:
             response = await self._call_llm_for_summary(llm, prompt)
             self.summary = response
+            self._compaction_disabled = False  # reset on success
             self.save()
             return self.summary
         except Exception as e:
             log.error(f"Compaction failed: {e}")
+            self._compaction_disabled = True  # don't retry — avoid infinite loop
             self.summary = "Session continued. Check state for findings."
             return self.summary
     
@@ -382,13 +404,13 @@ DO NOT list endpoints/vulns — they're in state."""
     
     async def _call_llm_for_summary(self, llm, prompt: str) -> str:
         import asyncio
-        body = {
-            "anthropic_version": "bedrock-2023-05-31",
-            "messages": [{"role": "user", "content": prompt}],
-            "max_tokens": 1024,
-            "system": "Output only the summary, no preamble."
-        }
-        response = await asyncio.to_thread(llm._invoke, body)
+        # ponytail: use llm._invoke with proper signature, not raw body dict
+        response = await asyncio.to_thread(
+            llm._invoke,
+            messages=[{"role": "user", "content": prompt}],
+            system="Output only the summary, no preamble.",
+            max_tokens=1024
+        )
         content = response.get("content", [])
         for block in content:
             if isinstance(block, dict) and block.get("type") == "text":

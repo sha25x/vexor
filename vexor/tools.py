@@ -905,9 +905,9 @@ class ToolRegistry:
         tools["browser_screenshot"] = self._build_browser_screenshot_tool()
         tools["browser_wait"] = self._build_browser_wait_tool()
         
-        # Phase enforcement: remove tools that don't belong in current phase.
-        # ponytail: phase gating removed — sub-agents are fluid, findings
-        # come in whenever discovered, blocking them just loses data.
+        # Phase annotation tool - lets agent update display status
+        tools["set_phase"] = self._build_set_phase_tool()
+        
         return tools
     
     # ========================================================================
@@ -2329,31 +2329,19 @@ The finding is filed immediately. The operator can /dismiss false positives.
     def _build_think_tool(self) -> Tool:
         """Build the strategic thinking tool - drives deep investigation, not checklists."""
         
-        THINK_DESCRIPTION = """Strategic analysis brain that understands the application and drives deep investigation.
+        THINK_DESCRIPTION = """Senior pentester brain. Call this when you find something interesting, get stuck, or need to know what to attack next.
 
-NOT a checklist generator. This tool:
-1. Builds an APPLICATION MODEL from all gathered intel
-2. Forms HYPOTHESES about what might be vulnerable based on the specific app
-3. Identifies INVESTIGATION DEPTH - what's been probed superficially vs deeply
-4. Recommends SKILLS to load for the specific tech/vulnerability type
-5. Suggests the SINGLE MOST PROMISING next investigation (not a laundry list)
+Returns: a threat model of what you're looking at, a specific attack hypothesis, and the single next move.
 
 WHEN TO USE:
-- After discovering something interesting - "I found X, what does this mean?"
-- When stuck - "I've tried Y, what am I missing?"
-- To go deeper - "I found a token, what can I do with it?"
-- Before giving up - "Is there another angle?"
+- "I found X — what does this mean and what should I do with it?"
+- "I've been testing Y — what am I missing?"
+- "This endpoint looks interesting — how would an attacker actually exploit it?"
+- "I found a token/ID/param — what's the attack surface?"
 
-PARAMETERS:
-- observation: What you just discovered or tried (REQUIRED)
-- question: Specific question to answer (optional)
-
-The tool returns:
-- app_model: Understanding of the application (tech stack, architecture, data flows)
-- hypothesis: Theory about what might be vulnerable and WHY
-- depth_assessment: What's been tested superficially vs thoroughly
-- next_investigation: ONE specific deep-dive action (not a checklist)
-- skill_recommendation: Specific skill to load for this investigation
+Parameters:
+- observation: What you found or tried (required)
+- question: Specific question (optional)
 """
         
         def handler(params: Dict[str, Any]) -> Dict[str, Any]:
@@ -2361,50 +2349,132 @@ The tool returns:
             question = params.get("question", "")
             
             if not observation and not question:
-                return {"error": "Provide an observation or question. What did you find? What are you stuck on?"}
+                return {"error": "Provide an observation. What did you find?"}
             
-            # ponytail: simplified from 385-line hardcoded rule engine.
-            # The LLM already has skills, memory, and session context.
-            # This tool just surfaces relevant memory to help the LLM reason.
-            
-            # Gather relevant session memory for the LLM to reason over
-            memory = {}
+            # Build context snapshot for the reasoning engine
+            memory_snapshot = {}
             current_target = None
             if self.session:
                 current_target = self.session.memory_read("target")
-                for key in self.session.memory_list():
-                    val = self.session.memory_read(key)
+                for key in (self.session.memory_list() or []):
+                    try:
+                        val = self.session.memory_read(key)
+                    except Exception:
+                        val = None
                     if val:
-                        memory[key] = val
-            
-            # Find relevant skills
-            skill_suggestions = []
-            if self.skill_loader:
-                results = self.skill_loader.search(observation[:60], limit=3)
-                skill_suggestions = [{"name": s.name, "description": s.description} for s in results]
-            
-            # Store this thinking session
-            if self.session:
-                self.session.memory_write(f"think_{datetime.now().strftime('%H%M%S')}", {
-                    "observation": observation[:200],
-                    "question": question[:200] if question else "",
-                })
-            
-            response = {
-                "observation": observation,
-                "current_target": current_target,
-                "memory_keys": list(memory.keys()),
-                "memory_snapshot": {k: (v if len(json.dumps(v, default=str)) < 300 else f"({len(json.dumps(v, default=str))} chars)")
-                                    for k, v in list(memory.items())[:20]},
-            }
-            if question:
-                response["question"] = question
-            if skill_suggestions:
-                response["relevant_skills"] = skill_suggestions
-            # Inject curated context so think sees accumulated intelligence
+                        memory_snapshot[key] = val
+
+            findings_so_far = []
             if self.structured_context and self.structured_context.facts:
-                response["context_digest"] = self.structured_context.render(max_chars=2000)
-            return response
+                findings_so_far = [
+                    f"{f.category}: {f.key} = {f.value[:100]}"
+                    for f in list(self.structured_context.facts.values())[:15]
+                ]
+
+            skill_hits = []
+            if self.skill_loader:
+                results = self.skill_loader.search(observation[:80], limit=4)
+                skill_hits = [{"name": s.name, "description": s.description} for s in results]
+
+            # The real work: invoke the LLM as a senior pentester reasoning engine
+            try:
+                reasoning_prompt = _build_think_prompt(
+                    observation=observation,
+                    question=question,
+                    target=current_target or "unknown",
+                    findings=findings_so_far,
+                    memory=memory_snapshot,
+                    skill_hits=skill_hits,
+                )
+                import asyncio as _asyncio
+                if self.session and hasattr(self.session, '_llm'):
+                    llm = self.session._llm
+                else:
+                    try:
+                        from .llm import create_llm
+                    except ImportError:
+                        from llm import create_llm
+                    llm = create_llm()
+
+                body = {
+                    "anthropic_version": "bedrock-2023-05-31",
+                    "messages": [{"role": "user", "content": reasoning_prompt}],
+                    "max_tokens": 1024,
+                    "system": (
+                        "You are a senior offensive security engineer and threat modeller with 15 years "
+                        "experience in bug bounty, red teaming, and application security. "
+                        "You think like an attacker who has read the source code. "
+                        "You are direct, specific, and never give generic advice. "
+                        "You output JSON only — no prose outside the JSON."
+                    ),
+                }
+                result = llm._http_invoke(body)
+                content = result.get("content", [])
+                text = ""
+                for block in content:
+                    if isinstance(block, dict) and block.get("type") == "text":
+                        text = block.get("text", "")
+                        break
+
+                # Parse JSON response
+                import re as _re
+                json_match = _re.search(r'\{.*\}', text, _re.DOTALL)
+                if json_match:
+                    parsed = json.loads(json_match.group(0))
+                    # Attach skill recommendations from corpus search
+                    if skill_hits and "skill_to_load" not in parsed:
+                        parsed["skill_to_load"] = skill_hits[0]["name"] if skill_hits else None
+                    return parsed
+
+            except Exception as e:
+                log.debug(f"Think LLM call failed: {e}")
+
+            # Fallback: structured surface without LLM reasoning
+            return {
+                "observation": observation,
+                "target": current_target,
+                "relevant_skills": skill_hits,
+                "findings_context": findings_so_far,
+                "note": "LLM reasoning unavailable — use skill_to_load and manual analysis",
+            }
+
+        def _build_think_prompt(observation, question, target, findings, memory, skill_hits) -> str:
+            findings_block = "\n".join(f"  - {f}" for f in findings) if findings else "  none yet"
+            skills_block = "\n".join(f"  - {s['name']}: {s['description']}" for s in skill_hits) if skill_hits else "  none"
+            memory_block = "\n".join(
+                f"  - {k}: {str(v)[:120]}" for k, v in list(memory.items())[:10]
+            ) if memory else "  none"
+            question_block = f"\nSpecific question: {question}" if question else ""
+
+            return f"""You are doing a live pentest on: {target}
+
+## What the agent just observed
+{observation}{question_block}
+
+## Findings so far
+{findings_block}
+
+## Session memory (abbreviated)
+{memory_block}
+
+## Relevant skills found in corpus
+{skills_block}
+
+---
+
+Think like a senior pentester who has seen this exact pattern before. Respond with JSON only:
+
+{{
+  "threat_model": "1-2 sentences: what attack surface does this observation expose and why does it matter",
+  "attacker_hypothesis": "Specific theory: what is likely broken here and why (cite the observation, not generics)",
+  "what_developers_assumed": "What assumption did the developer make that might be wrong",
+  "concrete_next_move": "ONE specific action: exact endpoint, payload, or technique to try next — not a category, a real action",
+  "why_this_move": "Why this specific move over alternatives",
+  "if_this_fails": "What to try if the next move produces nothing (one alternative)",
+  "skill_to_load": "skill name from corpus to load for methodology, or null",
+  "severity_if_confirmed": "critical|high|medium|low — if the hypothesis is right",
+  "chain_potential": "What other vulns this could chain into, or null"
+}}"""
         
         return Tool(
             name="think",
@@ -2445,8 +2515,9 @@ URL params → ssrf, etc.). Pass testers[] to override with any attack type name
 prompt and skills are assembled dynamically from the skill corpus.
 """
         
-        # ponytail: narrow tool surface for vuln testers — only what they need
-        _VULN_TOOLS = ["http_request", "log_candidate_finding", "skill", "think"]
+        # ponytail: narrow tool surface for vuln testers — only what they need.
+        # memory_read lets testers pull auth tokens the primary agent stored at login.
+        _VULN_TOOLS = ["http_request", "log_candidate_finding", "skill", "think", "memory_read"]
 
         def _build_agent_prompt(attack_type: str, reason: str) -> str:
             """Build a sub-agent prompt from specialist prompts + embedded skills.
@@ -2527,6 +2598,39 @@ prompt and skills are assembled dynamically from the skill corpus.
 
             # Assemble: common protocol + specialist methodology + supplementary skills
             parts = []
+            
+            # IDOR/authz testers need two credentials — different preamble
+            _ACCESS_CONTROL_TYPES = {"idor", "idors", "authz", "authorization", "broken access control"}
+            is_access_control = attack_type.lower().replace("-", " ").replace("_", " ") in _ACCESS_CONTROL_TYPES
+            
+            if is_access_control:
+                parts.append("""## AUTH — TWO CREDENTIALS REQUIRED
+IDOR and broken access control tests require two distinct user accounts.
+
+Step 1: Read available credentials:
+  memory_read key="auth_headers"       → primary user (e.g. {"Authorization": "Bearer eyJ..."})
+  memory_read key="auth_headers_user2" → secondary user
+  memory_read key="credentials"        → full list if stored as JSON array
+
+Step 2: If only ONE credential exists, STOP and output:
+  "BLOCKED: IDOR test requires two credentials. Store a second user token under
+   memory key 'auth_headers_user2' then re-run."
+  Do NOT attempt IDOR testing with a single credential — sequential ID guessing
+  without confirmation from a second account produces false positives.
+
+Step 3: With two credentials confirmed:
+  - user_a_headers = auth_headers  (the account that owns the resource)
+  - user_b_headers = auth_headers_user2  (the attacker account)
+  Test: user_b makes requests to resources owned by user_a.
+  Baseline: user_a can access their own resource (200).
+  Exploit: user_b accesses user_a's resource (should be 403, vuln if 200).
+""")
+            else:
+                parts.append("""## AUTH — READ BEFORE FIRST REQUEST
+Call memory_read key="auth_headers" to get the session auth headers dict.
+Add them to every http_request. If missing, try memory_read key="auth_token".
+Without auth, most endpoints return 401 and tests are useless.
+""")
             
             if specialist:
                 # Vexor pattern: full specialist prompt with detailed methodology
@@ -4830,6 +4934,37 @@ EXAMPLE:
                         "description": "Optional: custom path for screenshot"
                     }
                 }
+            },
+            handler=handler
+        )
+    
+    def _build_set_phase_tool(self) -> Tool:
+        """Build tool for agent to update phase annotation."""
+        
+        def handler(params: Dict[str, Any]) -> Dict[str, Any]:
+            phase = params.get("phase", "").lower().strip()
+            if phase not in ("recon", "exploit", "report"):
+                return {"error": f"Invalid phase '{phase}'. Use: recon, exploit, report"}
+            
+            if self.structured_context:
+                old = self.structured_context.current_phase
+                self.structured_context.current_phase = phase
+                return {"status": "updated", "old_phase": old, "new_phase": phase}
+            return {"error": "No structured context"}
+        
+        return Tool(
+            name="set_phase",
+            description="Update the assessment phase annotation (recon -> exploit -> report). Call this when your work naturally shifts focus.",
+            input_schema={
+                "type": "object",
+                "properties": {
+                    "phase": {
+                        "type": "string",
+                        "enum": ["recon", "exploit", "report"],
+                        "description": "Current phase: recon (discovery), exploit (testing vulns), report (documenting)"
+                    }
+                },
+                "required": ["phase"]
             },
             handler=handler
         )

@@ -1,0 +1,27 @@
+%%{init: {'theme': 'dark', 'themeVariables': { 'primaryColor': '#1f2937', 'primaryTextColor': '#fff', 'primaryBorderColor': '#3b82f6', 'lineColor': '#6b7280', 'secondaryColor': '#374151', 'tertiaryColor': '#4b5563'}}}%%
+flowchart TD
+    Start([User Input]) --> Build["Build Context\n• System prompt\n• Message history\n• Tools schema"]
+    
+    Build --> Send["Send to LLM\n(AWS Bedrock)"]
+    
+    Send --> Response{"Response Type?"}
+    
+    Response -->|text| Display["Display to User"]
+    Response -->|tool_use| Execute["Execute Tool\n• Scope check\n• Budget check\n• Handler call"]
+    
+    Execute --> Capture["Capture Receipt\n(if HTTP)"]
+    Capture --> Update["Update History\n• Assistant message\n• Tool result"]
+    
+    Display --> Update
+    
+    Update --> Check{"Check\nConditions"}
+    
+    Check -->|"stop_reason=end_turn"| Complete([Agent Complete])
+    Check -->|"budget exhausted"| Exhausted([Budget Limit])
+    Check -->|"user interrupt"| Interrupt([User Stopped])
+    Check -->|"continue"| Send
+    
+    style Start fill:#22c55e,stroke:#16a34a
+    style Complete fill:#3b82f6,stroke:#2563eb
+    style Exhausted fill:#f59e0b,stroke:#d97706
+    style Interrupt fill:#ef4444,stroke:#dc2626

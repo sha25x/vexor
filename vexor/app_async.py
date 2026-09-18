@@ -844,32 +844,6 @@ GO NOW."""
                 cprint(("green", f"Report saved: {md_path}"))
                 cprint(("dim", f"  Confirmed: {summary.get('confirmed_findings',0)}  Dismissed: {summary.get('dismissed_findings',0)}  Risk: {summary.get('risk_level','?')}"))
 
-        elif command == 'phase':
-            if not self._structured_context:
-                cprint(("dim", "No structured context active."))
-                return
-            if not args or args.strip() not in ("recon", "exploit", "report"):
-                cprint(("yellow", f"Current phase: {self._structured_context.current_phase}"))
-                cprint(("dim", "Usage: /phase <recon|exploit|report>"))
-                return
-            new_phase = args.strip()
-            old_phase = self._structured_context.current_phase
-            self._structured_context.current_phase = new_phase
-            self._structured_context.mark_task_done(f"Phase complete: {old_phase}")
-            if self._session:
-                self._structured_context.save_to_session(self._session)
-            # Rebuild tool registry so phase deny-list takes effect
-            self._tool_registry = None
-            self._update_tool_registry()
-            cprint(("green", f"Phase: {old_phase} -> {new_phase}"))
-            # Show what changed
-            if self._tool_registry:
-                denied = self._tool_registry._PHASE_DENY.get(new_phase, set())
-                if denied:
-                    cprint(("dim", f"  Disabled tools: {', '.join(sorted(denied))}"))
-                else:
-                    cprint(("dim", "  All tools enabled."))
-        
         else:
             cprint(("yellow", f"Unknown command: /{command}"))
     
@@ -883,7 +857,6 @@ GO NOW."""
         cprint(("bold", "Engagement:"))
         cprint("  /engage <file>    Load engagement config (scope, budget, creds)")
         cprint("  /target <domain>  Set target and start pentest")
-        cprint("  /phase [phase]    Show/set phase (recon -> exploit -> report)")
         cprint("")
         cprint(("bold", "Findings:"))
         cprint("  /vulns            List all filed and dismissed findings")
@@ -1809,6 +1782,14 @@ Authorization: CONFIRMED
             "- `memory_list` - See what you've already discovered (ALWAYS check first when resuming)",
             "- `memory_read key=\"xxx\"` - Retrieve specific findings",
             "",
+            "## AUTH TOKEN CONVENTION",
+            "When you obtain auth tokens (JWT, session cookie, API key), ALWAYS store them with these keys:",
+            "- `memory_write key=\"auth_headers\" value='{\"Authorization\": \"Bearer eyJ...\"}'` — first user (primary)",
+            "- `memory_write key=\"auth_headers_user2\" value='{\"Authorization\": \"Bearer eyJ...\"}'` — second user",
+            "- `memory_write key=\"auth_token\" value=\"Bearer eyJ...\"` — raw token fallback",
+            "If the engagement has credentials for multiple accounts, register ALL of them using the pattern above.",
+            "IDOR/BOLA/authz sub-agents will block and ask you for a second credential if only one is stored.",
+            "",
             "## WEB SEARCH - FILL KNOWLEDGE GAPS",
             "Use `web_search` actively when you:",
             "- Find unfamiliar technology → search for its known vulnerabilities",
@@ -1867,7 +1848,9 @@ Authorization: CONFIRMED
             "2. TEST: Modified/exploit request → note the receipt_id (e.g., r-0013)",
             "3. DIFF: Clear measurable difference (status code, body, headers) proving the finding",
             "",
-            "When you have all 3 gates, use `log_candidate_finding` with both receipt IDs.",
+            "When you have all 3 gates, use `log_candidate_finding` IMMEDIATELY with both receipt IDs.",
+            "⚠️ FILE FINDINGS AS YOU FIND THEM — do NOT batch findings or wait until later.",
+            "Each confirmed vulnerability gets logged the moment you have evidence. Move on, find the next one.",
             "DO NOT re-test a finding that is already filed.",
             "",
             "## PARALLEL EXECUTION (when doing recon)",

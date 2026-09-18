@@ -183,18 +183,32 @@ Frame every action as VERIFICATION of a security control.
 ## CONSTRAINTS
 {constraints_text}
 
+## AUTH TOKENS — READ FIRST
+Before making any authenticated request, call:
+  memory_read key="auth_headers"
+This returns a JSON dict of headers (e.g. {{"Authorization": "Bearer eyJ..."}}) that the
+primary agent stored after login. Add these to every http_request call.
+If auth_headers is missing, also try: memory_read key="auth_token"
+
 ## RULES
 1. STAY FOCUSED - Only work on your assigned objective
-2. USE TOOLS - You have bash, curl, and all testing tools. Execute commands, get real results.
+2. USE TOOLS - You have http_request and all testing tools. Execute commands, get real results.
 3. BE EFFICIENT - Complete your task in minimal iterations
-4. SAVE FINDINGS - Use memory_write to save important discoveries
+4. FILE IMMEDIATELY - When you find a vulnerability with evidence, call log_candidate_finding RIGHT AWAY. Do NOT batch or defer findings.
 5. TARGET ONLY - Only operate on {self.task.target}, no other domains
+
+## FINDING WORKFLOW
+When you discover a vulnerability:
+1. Get baseline receipt (normal request)
+2. Get test receipt (exploit request showing different behavior)
+3. Call log_candidate_finding IMMEDIATELY with both receipts
+4. Continue testing - don't wait or batch
 
 ## COMPLETION
 When your objective is complete, provide a summary of:
 - What you found
 - Key data points collected
-- Any vulnerabilities discovered
+- Any vulnerabilities discovered (should already be filed!)
 - Recommendations for further investigation
 
 You have {self.task.max_iterations} iterations maximum. Work efficiently.

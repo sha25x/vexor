@@ -1,0 +1,33 @@
+%%{init: {'theme': 'dark', 'themeVariables': { 'primaryColor': '#1f2937', 'primaryTextColor': '#fff', 'primaryBorderColor': '#3b82f6', 'lineColor': '#6b7280', 'secondaryColor': '#374151', 'tertiaryColor': '#4b5563'}}}%%
+flowchart TD
+    Agent["Agent:\nI need to test SQL injection"] --> Search["skill(action='search',\nquery='sql injection')"]
+    
+    Search --> Corpus["Skill Corpus\n7600+ methodologies"]
+    
+    subgraph Skills["Search Results"]
+        S1["wstg-inpv-05\nSQL Injection"]
+        S2["wstg-inpv-06\nLDAP Injection"]
+        S3["wstg-inpv-07\nXML Injection"]
+    end
+    
+    Corpus --> Skills
+    
+    Skills --> Load["skill(action='load',\nname='wstg-inpv-05')"]
+    
+    Load --> Content["Skill Content\nInjected into Context"]
+    
+    subgraph Methodology["Loaded Methodology"]
+        M1["Objective"]
+        M2["Test Techniques"]
+        M3["Payloads"]
+        M4["Detection Patterns"]
+    end
+    
+    Content --> Methodology
+    
+    Methodology --> Execute["Agent executes\nwith methodology"]
+    
+    style Agent fill:#3b82f6,stroke:#2563eb
+    style Corpus fill:#8b5cf6,stroke:#7c3aed
+    style Content fill:#22c55e,stroke:#16a34a
+    style Execute fill:#f59e0b,stroke:#d97706

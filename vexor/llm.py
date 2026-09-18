@@ -504,28 +504,34 @@ class BedrockLLM:
         temperature: Optional[float] = None,
         stop_sequences: Optional[List[str]] = None,
     ) -> Dict[str, Any]:
-        """Build Bedrock Messages API request body."""
+        """Build Bedrock Messages API request body with prompt caching."""
         body = {
             "anthropic_version": "bedrock-2023-05-31",
             "messages": messages,
             "max_tokens": max_tokens or self.config.max_tokens,
         }
         
-        # Only add temperature for models that support it (not Opus 4.8+)
-        if not self.config.model_id.startswith("us.anthropic.claude-opus-4"):
-            if temperature is not None:
-                body["temperature"] = temperature
-            elif self.config.temperature is not None:
-                body["temperature"] = self.config.temperature
-            
-            body["top_p"] = self.config.top_p
-            body["top_k"] = self.config.top_k
+        # ponytail: newer Bedrock models reject temperature+top_p together.
+        # top_p and top_k add little value over temperature alone — drop them.
+        if temperature is not None:
+            body["temperature"] = temperature
+        elif self.config.temperature is not None:
+            body["temperature"] = self.config.temperature
         
+        # ponytail: prompt caching - system prompt and tools are stable across
+        # turns, mark them cacheable to avoid re-processing ~15K tokens each call.
+        # Bedrock caches for 5 min, saves ~90% input cost on subsequent turns.
         if system:
-            body["system"] = system
+            body["system"] = [
+                {"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}
+            ]
         
         if tools:
-            body["tools"] = tools
+            # Mark last tool with cache_control (covers all tools)
+            tools_with_cache = tools.copy()
+            if tools_with_cache:
+                tools_with_cache[-1] = {**tools_with_cache[-1], "cache_control": {"type": "ephemeral"}}
+            body["tools"] = tools_with_cache
         
         if stop_sequences:
             body["stop_sequences"] = stop_sequences

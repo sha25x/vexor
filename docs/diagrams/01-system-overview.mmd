@@ -1,0 +1,66 @@
+%%{init: {'theme': 'dark', 'themeVariables': { 'primaryColor': '#1f2937', 'primaryTextColor': '#fff', 'primaryBorderColor': '#3b82f6', 'lineColor': '#6b7280', 'secondaryColor': '#374151', 'tertiaryColor': '#4b5563'}}}%%
+flowchart TB
+    subgraph Operator["OPERATOR LAYER"]
+        TUI["Textual TUI"]
+        CLI["CLI Interface"]
+        Config["Engagement Config"]
+        Reports["Report Viewer"]
+    end
+
+    subgraph Orchestration["ORCHESTRATION LAYER"]
+        subgraph AsyncVexor["AsyncVexor (app_async.py)"]
+            AgentLoop["Agent Loop"]
+            MessageHist["Message History"]
+            ToolDispatch["Tool Dispatch"]
+            SessionState["Session State"]
+        end
+        
+        SubAgentOrch["SubAgentOrchestrator"]
+        ContextMgr["ContextManager"]
+    end
+
+    subgraph Execution["EXECUTION LAYER"]
+        subgraph ToolRegistry["ToolRegistry (40+ tools)"]
+            HTTPTools["HTTP Tools"]
+            ReconTools["Recon Tools"]
+            FindingTools["Finding Tools"]
+            BrowserTools["Browser Tools"]
+            UtilTools["Utility Tools"]
+        end
+        
+        ScopePolicy["Scope Policy"]
+        Budget["Budget Enforcer"]
+        FindingStore["Finding Store"]
+        ReceiptStore["Receipt Store"]
+        SkillLoader["Skill Loader"]
+    end
+
+    subgraph External["EXTERNAL LAYER"]
+        Bedrock["AWS Bedrock\n(Claude)"]
+        Burp["Burp Suite\n(Proxy)"]
+        Target["Target\n(HTTP)"]
+        Browser["Chromium\n(Playwright)"]
+    end
+
+    TUI --> AsyncVexor
+    CLI --> AsyncVexor
+    Config --> AsyncVexor
+    
+    AsyncVexor <--> SubAgentOrch
+    AsyncVexor <--> ContextMgr
+    SubAgentOrch <--> ContextMgr
+    
+    AsyncVexor --> ToolRegistry
+    SubAgentOrch --> ToolRegistry
+    
+    ToolRegistry --> ScopePolicy
+    ToolRegistry --> Budget
+    ToolRegistry --> FindingStore
+    ToolRegistry --> ReceiptStore
+    ToolRegistry --> SkillLoader
+    
+    AgentLoop <--> Bedrock
+    HTTPTools --> Burp
+    HTTPTools --> Target
+    BrowserTools --> Browser
+    Burp --> Target
