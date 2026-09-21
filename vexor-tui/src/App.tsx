@@ -42,6 +42,7 @@ export function App({ appState, onCommand, onQuit }: Props) {
 
   const [activeTab,       setActiveTab]       = useState<ActiveTab>('overview');
   const [selectedFinding, setSelectedFinding] = useState<Finding | null>(null);
+  const [inputKey,        setInputKey]        = useState(0); // bump to remount TextInput and clear it
 
   const { state, logs, connected } = appState;
   const actionLine = useMemo(() => getActionLine(logs), [logs]);
@@ -79,6 +80,7 @@ export function App({ appState, onCommand, onQuit }: Props) {
   const handleSubmit = useCallback((value: string) => {
     const cmd = value.trim();
     if (cmd) onCommand(cmd);
+    setInputKey(k => k + 1); // remount TextInput → clears the field
   }, [onCommand]);
 
   const logWidth    = Math.floor(termWidth * 0.55);
@@ -145,6 +147,7 @@ export function App({ appState, onCommand, onQuit }: Props) {
       >
         <Text color={state?.running ? 'yellow' : 'cyan'}>{'› '}</Text>
         <TextInput
+          key={inputKey}
           placeholder={
             state?.running
               ? 'Agent running — type to steer…'
