@@ -2843,15 +2843,11 @@ skills below as your methodology reference. Follow the confirmation protocol str
 
             import asyncio as _asyncio
             try:
-                loop = _asyncio.get_event_loop()
-                if loop.is_running():
-                    import concurrent.futures
-                    with concurrent.futures.ThreadPoolExecutor() as pool:
-                        results = pool.submit(
-                            lambda: _asyncio.run(orchestrator.run_parallel_tasks(host, tasks, max_concurrent=4))
-                        ).result(timeout=300)
-                else:
-                    results = loop.run_until_complete(orchestrator.run_parallel_tasks(host, tasks, max_concurrent=4))
+                # dispatch_testers runs inside asyncio.to_thread() — we're in a
+                # worker thread with no event loop. asyncio.run() creates one.
+                results = _asyncio.run(
+                    orchestrator.run_parallel_tasks(host, tasks, max_concurrent=4)
+                )
             except Exception as e:
                 return {"error": f"Dispatch execution failed: {e}", "analysis": analysis}
 
