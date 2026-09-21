@@ -11,3 +11,5 @@ vexor_report_*
 findings_store_*
 pentest_report_*
 *.log
+.gguf
+Qwen*
