@@ -2491,15 +2491,190 @@ def main():
     
     parser = argparse.ArgumentParser(description="Vexor Async - AI Security Platform")
     parser.add_argument("--project", "-p", default="default", help="Project name")
+    parser.add_argument("--tui", action="store_true", help="JSON-line mode for Ink TUI")
     
     args = parser.parse_args()
     
     app = AsyncVexor(project=args.project)
-    
+
+    if args.tui:
+        asyncio.run(_run_tui_mode(app))
+    else:
+        try:
+            asyncio.run(app.run())
+        except KeyboardInterrupt:
+            print("\nGoodbye!")
+
+
+async def _run_tui_mode(app: "AsyncVexor"):
+    """JSON-line bridge for the Ink TUI.
+
+    Protocol (newline-delimited JSON on stdout):
+      {"type":"log","segments":[{"style":"green","text":"..."}]}
+      {"type":"state","running":bool,"target":"...","phase":"...","findings":[...],"tests":[...],"budget":{...},"cost":{...},"agents":[...],"constitutions":[...]}
+      {"type":"error","message":"..."}
+
+    stdin: one JSON line per command
+      {"type":"input","text":"/target https://..."}
+    """
+    import sys
+    import select
+
+    def _emit(obj: dict):
+        print(json.dumps(obj), flush=True)
+
+    def _parts_to_segments(parts: tuple) -> list:
+        segs = []
+        for p in parts:
+            if isinstance(p, tuple) and len(p) == 2:
+                segs.append({"style": p[0], "text": str(p[1])})
+            else:
+                segs.append({"style": None, "text": str(p)})
+        return segs
+
+    # Wire cprint → JSON stdout
+    def listener(parts: tuple):
+        _emit({"type": "log", "segments": _parts_to_segments(parts), "ts": datetime.now().isoformat()})
+
+    set_output_listener(listener)
+
+    # Init session
     try:
-        asyncio.run(app.run())
-    except KeyboardInterrupt:
-        print("\nGoodbye!")
+        if app.session_manager:
+            sessions = list(app.session_manager.list_sessions(limit=1))
+            if sessions:
+                app._session = app.session_manager.get_session(sessions[0].id)
+            if not app._session:
+                app._session = app.session_manager.create_session(title="TUI Session")
+            app._update_tool_registry()
+            saved = app._session.memory_read("target")
+            if saved:
+                app._target = saved
+    except Exception as e:
+        log.warning(f"Session init: {e}")
+
+    _emit({"type": "log", "segments": [{"style": "green", "text": "Vexor ready."}], "ts": datetime.now().isoformat()})
+
+    # State push every second
+    async def push_state():
+        while True:
+            try:
+                state = _build_state(app)
+                _emit(state)
+            except Exception as e:
+                log.debug(f"State push error: {e}")
+            await asyncio.sleep(1)
+
+    state_task = asyncio.create_task(push_state())
+
+    # stdin reader
+    async def read_stdin():
+        loop = asyncio.get_event_loop()
+        reader = asyncio.StreamReader()
+        protocol = asyncio.StreamReaderProtocol(reader)
+        await loop.connect_read_pipe(lambda: protocol, sys.stdin)
+        while True:
+            try:
+                line = await reader.readline()
+                if not line:
+                    break
+                text = line.decode().strip()
+                if not text:
+                    continue
+                try:
+                    msg = json.loads(text)
+                except json.JSONDecodeError:
+                    msg = {"type": "input", "text": text}
+                if msg.get("type") == "input":
+                    cmd = msg.get("text", "").strip()
+                    if cmd:
+                        await app.handle_input(cmd)
+                elif msg.get("type") == "ping":
+                    _emit({"type": "pong"})
+            except Exception as e:
+                log.debug(f"stdin read error: {e}")
+                break
+
+    try:
+        await asyncio.gather(read_stdin(), push_state())
+    except (KeyboardInterrupt, SystemExit):
+        pass
+    finally:
+        state_task.cancel()
+        set_output_listener(None)
+
+
+def _build_state(app: "AsyncVexor") -> dict:
+    """Snapshot of all TUI-relevant state."""
+    findings = []
+    if app._finding_store:
+        for f in app._finding_store.list_by_status():
+            findings.append({
+                "id": f.id,
+                "title": f.title,
+                "severity": f.severity_estimate,
+                "endpoint": f.endpoint,
+                "vector": f.attack_vector,
+                "status": f.status.value,
+                "created_at": f.created_at,
+                "observable_difference": f.observable_difference,
+                "operator_reviewed": bool(f.assessor_recommendation and f.assessor_recommendation.startswith("APPROVED:")),
+            })
+
+    tests = []
+    if app._session:
+        try:
+            tests = app._session.memory_read("test_cases") or []
+        except Exception:
+            pass
+
+    budget = app._budget.summary if app._budget else {}
+    cost = app.llm.get_usage_stats() if app.llm else {}
+
+    agents = [{"name": "main", "status": "running" if app._agent_running else "idle", "findings": 0}]
+    reg = app._tool_registry
+    orch = getattr(reg, "subagent_orchestrator", None) if reg else None
+    if orch:
+        for w in orch.get_status().values():
+            agents.append({"name": w["name"], "status": w["status"], "findings": w["findings"]})
+
+    constitutions = []
+    if app._session and app._target:
+        try:
+            from .tools import _constitution_key
+            constitutions = app._session.memory_read(_constitution_key(app._target)) or []
+        except Exception:
+            pass
+
+    ctx = {}
+    if app._structured_context:
+        sc = app._structured_context
+        ctx = {
+            "target": sc.target,
+            "phase": sc.current_phase,
+            "facts_count": len(sc.facts),
+            "techniques_tested": len(sc.tested_techniques),
+            "failed_approaches": len(sc.failed_approaches),
+            "completed_tasks": sc.completed_tasks[-10:],
+        }
+
+    return {
+        "type": "state",
+        "running": app._agent_running,
+        "target": app._target or "",
+        "phase": (app._structured_context.current_phase if app._structured_context else "recon"),
+        "scope": list(app._scope_policy.allowed_hosts) if app._scope_policy else [],
+        "engagement_configured": bool(app._scope_policy),
+        "agents": agents,
+        "budget": budget,
+        "cost": cost,
+        "findings": findings,
+        "tests": tests,
+        "context": ctx,
+        "constitutions": constitutions,
+        "session_title": app._session.info.title if app._session else "",
+        "ts": datetime.now().isoformat(),
+    }
 
 
 if __name__ == "__main__":
