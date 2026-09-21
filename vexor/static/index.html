@@ -1026,9 +1026,12 @@ document.addEventListener('DOMContentLoaded', () => {
       document.getElementById('ctx-modal').classList.add('hidden');
       document.getElementById('engagement-modal').classList.add('hidden');
     }
-    if (!e.ctrlKey&&!e.metaKey&&!e.altKey&&e.key.length===1) {
-      const inp = document.getElementById('cmd-input');
-      if (document.activeElement!==inp) inp.focus();
+    if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.length === 1) {
+      const active = document.activeElement;
+      const isInput = active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.tagName === 'SELECT');
+      if (!isInput) {
+        document.getElementById('cmd-input').focus();
+      }
     }
   });
   setInterval(() => { if(ws&&ws.readyState===WebSocket.OPEN) ws.send(JSON.stringify({type:'ping'})); }, 20000);
