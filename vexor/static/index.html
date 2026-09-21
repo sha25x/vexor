@@ -93,6 +93,9 @@ tailwind.config = {
       IDLE
     </span>
     <span id="cost-badge" class="text-xs text-dim">$0.0000</span>
+    <button id="engage-btn" class="text-xs border border-border px-2 py-1 rounded text-dim hover:text-text hover:border-accent transition-colors">
+      ENGAGE ⚙
+    </button>
     <!-- Session picker -->
     <div class="relative">
       <button id="session-btn" class="text-xs border border-border px-2 py-1 rounded text-dim hover:text-text hover:border-accent transition-colors">
@@ -279,6 +282,113 @@ tailwind.config = {
   </div>
 </div>
 
+<!-- ── Engagement modal ────────────────────────────────────────────────────── -->
+<div id="engagement-modal" class="hidden fixed inset-0 bg-bg/95 z-50 flex items-center justify-center p-4">
+  <div class="bg-surface border border-border rounded w-full max-w-2xl max-h-[90vh] flex flex-col">
+
+    <!-- Header -->
+    <div class="flex items-center justify-between px-4 py-3 border-b border-border shrink-0">
+      <div>
+        <span class="text-accent text-sm font-semibold tracking-widest">ENGAGEMENT SETUP</span>
+        <span class="text-dim text-xs ml-3">Configure scope, budget, and credentials</span>
+      </div>
+      <button id="eng-modal-close" class="text-muted hover:text-text text-sm">✕</button>
+    </div>
+
+    <!-- Body -->
+    <div class="flex-1 overflow-y-auto p-4 space-y-5">
+
+      <!-- Bedrock token -->
+      <div class="border border-border rounded p-3 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-dim text-xs tracking-wider">AWS BEDROCK TOKEN</span>
+          <span id="bedrock-status" class="text-xs"></span>
+        </div>
+        <div class="flex gap-2">
+          <input id="eng-bedrock-token" type="password" placeholder="Paste AWS_BEARER_TOKEN_BEDROCK…"
+            class="flex-1 bg-bg border border-border text-text text-xs px-2 py-1.5 rounded focus:outline-none focus:border-accent placeholder-muted font-mono"
+            autocomplete="off" spellcheck="false">
+          <button id="eng-bedrock-btn" class="text-xs text-accent border border-accent px-3 py-1.5 rounded hover:bg-accent hover:text-bg transition-colors shrink-0">SET</button>
+        </div>
+        <div class="text-muted text-xs">Token is set in server memory only — never stored to disk or logged.</div>
+      </div>
+
+      <!-- Engagement ID + target -->
+      <div class="border border-border rounded p-3 space-y-3">
+        <div class="text-dim text-xs tracking-wider">ENGAGEMENT</div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-dim text-xs mb-1 block">Engagement ID</label>
+            <input id="eng-id" type="text" placeholder="my-assessment" value="engagement"
+              class="w-full bg-bg border border-border text-text text-xs px-2 py-1.5 rounded focus:outline-none focus:border-accent">
+          </div>
+          <div>
+            <label class="text-dim text-xs mb-1 block">Primary Target</label>
+            <input id="eng-primary-host" type="text" placeholder="app.example.com"
+              class="w-full bg-bg border border-border text-text text-xs px-2 py-1.5 rounded focus:outline-none focus:border-accent">
+          </div>
+        </div>
+      </div>
+
+      <!-- Scope -->
+      <div class="border border-border rounded p-3 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-dim text-xs tracking-wider">SCOPE</span>
+          <button id="eng-add-host-btn" class="text-xs text-accent hover:underline">+ add host</button>
+        </div>
+        <div id="eng-hosts-list" class="space-y-1.5"></div>
+        <label class="flex items-center gap-2 mt-2 cursor-pointer">
+          <input id="eng-subdomains" type="checkbox" class="accent-accent">
+          <span class="text-xs text-dim">Allow subdomains</span>
+        </label>
+      </div>
+
+      <!-- Budget -->
+      <div class="border border-border rounded p-3 space-y-2">
+        <div class="text-dim text-xs tracking-wider">BUDGET</div>
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="text-dim text-xs mb-1 block">Max turns</label>
+            <input id="eng-turns" type="number" value="200" min="1" max="2000"
+              class="w-full bg-bg border border-border text-text text-xs px-2 py-1.5 rounded focus:outline-none focus:border-accent">
+          </div>
+          <div>
+            <label class="text-dim text-xs mb-1 block">Max requests</label>
+            <input id="eng-requests" type="number" value="2000" min="1" max="50000"
+              class="w-full bg-bg border border-border text-text text-xs px-2 py-1.5 rounded focus:outline-none focus:border-accent">
+          </div>
+          <div>
+            <label class="text-dim text-xs mb-1 block">Duration (sec)</label>
+            <input id="eng-duration" type="number" value="7200" min="60" max="86400"
+              class="w-full bg-bg border border-border text-text text-xs px-2 py-1.5 rounded focus:outline-none focus:border-accent">
+          </div>
+        </div>
+      </div>
+
+      <!-- Credentials -->
+      <div class="border border-border rounded p-3 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-dim text-xs tracking-wider">CREDENTIALS</span>
+          <button id="eng-add-cred-btn" class="text-xs text-accent hover:underline">+ add credential</button>
+        </div>
+        <div class="text-muted text-xs mb-2">Add one row per user role. Token values must be set as env vars on the server.</div>
+        <div id="eng-creds-list" class="space-y-2"></div>
+      </div>
+
+    </div>
+
+    <!-- Footer -->
+    <div class="flex items-center justify-between px-4 py-3 border-t border-border shrink-0">
+      <div id="eng-error" class="text-danger text-xs flex-1 mr-4"></div>
+      <div class="flex gap-2 shrink-0">
+        <button id="eng-skip-btn" class="text-xs text-muted border border-border px-4 py-1.5 rounded hover:text-text transition-colors">SKIP</button>
+        <button id="eng-save-btn" class="text-xs text-bg bg-accent border border-accent px-4 py-1.5 rounded hover:bg-accent/80 font-semibold transition-colors">SAVE &amp; START</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
 <script>
 // ── State ────────────────────────────────────────────────────────────────────
 const CLIENT_ID = 'c' + Math.random().toString(36).slice(2, 10);
@@ -293,7 +403,13 @@ function connect() {
   const proto = location.protocol === 'https:' ? 'wss' : 'ws';
   ws = new WebSocket(`${proto}://${location.host}/ws/${CLIENT_ID}`);
 
-  ws.onopen = () => appendLog([{style:'green', text:'Connected to Vexor server.'}]);
+  ws.onopen = () => {
+    appendLog([{style:'green', text:'Connected to Vexor server.'}]);
+    // Auto-open engagement modal on fresh connect if no target set
+    setTimeout(() => {
+      if (!state.target && !state.engagement_configured) openEngagementModal();
+    }, 800);
+  };
 
   ws.onmessage = (e) => {
     const msg = JSON.parse(e.data);
@@ -391,6 +507,18 @@ function applyState(s) {
   // Cost badge
   if (s.cost && s.cost.total_cost_usd !== undefined)
     document.getElementById('cost-badge').textContent = '$' + s.cost.total_cost_usd.toFixed(4);
+
+  // Engage button — show warning if no bedrock token
+  const engBtn = document.getElementById('engage-btn');
+  if (!s.bedrock_token_set) {
+    engBtn.className = engBtn.className.replace('text-dim', 'text-warn');
+    engBtn.title = 'Bedrock token not set — click to configure';
+  } else if (!s.engagement_configured) {
+    engBtn.className = engBtn.className.replace('text-dim', 'text-accent');
+    engBtn.title = 'Engagement not configured';
+  } else {
+    engBtn.title = 'Edit engagement';
+  }
 
   // Findings count badge
   const confirmed = (s.findings || []).filter(f => f.status !== 'dismissed');
@@ -823,7 +951,256 @@ document.addEventListener('DOMContentLoaded', () => {
   setInterval(() => {
     if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({type:'ping'}));
   }, 20000);
+
+  // Engagement modal
+  document.getElementById('engage-btn').addEventListener('click', openEngagementModal);
+  document.getElementById('eng-modal-close').addEventListener('click', closeEngagementModal);
+  document.getElementById('eng-skip-btn').addEventListener('click', closeEngagementModal);
+  document.getElementById('eng-save-btn').addEventListener('click', saveEngagement);
+  document.getElementById('eng-add-host-btn').addEventListener('click', () => addHostRow(''));
+  document.getElementById('eng-add-cred-btn').addEventListener('click', () => addCredRow());
+  document.getElementById('eng-bedrock-btn').addEventListener('click', setBedrockToken);
+  document.getElementById('eng-bedrock-token').addEventListener('keydown', e => {
+    if (e.key === 'Enter') setBedrockToken();
+  });
+  // Engagement modal backdrop close
+  document.getElementById('engagement-modal').addEventListener('click', e => {
+    if (e.target === document.getElementById('engagement-modal')) closeEngagementModal();
+  });
 });
+
+// ── Engagement modal ──────────────────────────────────────────────────────────
+
+let engHostCount = 0;
+let engCredCount = 0;
+
+function openEngagementModal() {
+  document.getElementById('engagement-modal').classList.remove('hidden');
+  document.getElementById('eng-error').textContent = '';
+  // Load existing engagement if configured
+  fetch(`/api/engagement?client_id=${CLIENT_ID}`)
+    .then(r => r.json())
+    .then(data => {
+      if (data.configured) populateEngagementForm(data);
+    })
+    .catch(() => {});
+  // Check bedrock token status
+  updateBedrockStatus();
+  // Ensure at least one host row and one cred row
+  if (!document.getElementById('eng-hosts-list').children.length) addHostRow('');
+  if (!document.getElementById('eng-creds-list').children.length) addCredRow();
+}
+
+function closeEngagementModal() {
+  document.getElementById('engagement-modal').classList.add('hidden');
+}
+
+function updateBedrockStatus() {
+  const el = document.getElementById('bedrock-status');
+  const set = state.bedrock_token_set;
+  el.textContent = set ? '● TOKEN SET' : '○ NOT SET';
+  el.className = set ? 'text-xs text-ok' : 'text-xs text-danger';
+}
+
+function addHostRow(value = '') {
+  const list = document.getElementById('eng-hosts-list');
+  const id = 'host-' + (engHostCount++);
+  const row = document.createElement('div');
+  row.className = 'flex gap-2 items-center';
+  row.id = id;
+  row.innerHTML = `
+    <input type="text" value="${escHtml(value)}" placeholder="api.example.com"
+      class="flex-1 bg-bg border border-border text-text text-xs px-2 py-1.5 rounded focus:outline-none focus:border-accent host-input">
+    <button class="text-muted hover:text-danger text-xs shrink-0" onclick="document.getElementById('${id}').remove()">✕</button>`;
+  list.appendChild(row);
+}
+
+function addCredRow(data = {}) {
+  const list = document.getElementById('eng-creds-list');
+  const idx = engCredCount++;
+  const row = document.createElement('div');
+  row.className = 'bg-bg border border-border rounded p-3 space-y-2 cred-row';
+  row.id = 'cred-' + idx;
+  row.innerHTML = `
+    <div class="flex items-center justify-between">
+      <span class="text-dim text-xs">CREDENTIAL ${idx + 1}</span>
+      <button class="text-muted hover:text-danger text-xs" onclick="document.getElementById('cred-${idx}').remove()">✕ remove</button>
+    </div>
+    <div class="grid grid-cols-2 gap-2">
+      <div>
+        <label class="text-dim text-xs mb-1 block">ID / Label</label>
+        <input type="text" placeholder="user-a" value="${escHtml(data.id||'')}"
+          class="w-full bg-surface border border-border text-text text-xs px-2 py-1.5 rounded focus:outline-none focus:border-accent cred-id">
+      </div>
+      <div>
+        <label class="text-dim text-xs mb-1 block">Role</label>
+        <input type="text" placeholder="standard_user" value="${escHtml(data.role||'')}"
+          class="w-full bg-surface border border-border text-text text-xs px-2 py-1.5 rounded focus:outline-none focus:border-accent cred-role">
+      </div>
+    </div>
+    <div class="grid grid-cols-2 gap-2">
+      <div>
+        <label class="text-dim text-xs mb-1 block">Token type</label>
+        <select class="w-full bg-surface border border-border text-text text-xs px-2 py-1.5 rounded focus:outline-none focus:border-accent cred-type"
+          onchange="toggleHeaderName(this)">
+          <option value="bearer_env" ${(data.credential_type||data.type)==='bearer_env'?'selected':''}>Bearer token</option>
+          <option value="cookie_env" ${(data.credential_type||data.type)==='cookie_env'?'selected':''}>Cookie</option>
+          <option value="header_env" ${(data.credential_type||data.type)==='header_env'?'selected':''}>Custom header</option>
+        </select>
+      </div>
+      <div class="cred-header-name-wrap ${(data.credential_type||data.type)==='header_env'?'':'hidden'}">
+        <label class="text-dim text-xs mb-1 block">Header name</label>
+        <input type="text" placeholder="X-Api-Key" value="${escHtml(data.header_name||'')}"
+          class="w-full bg-surface border border-border text-text text-xs px-2 py-1.5 rounded focus:outline-none focus:border-accent cred-header-name">
+      </div>
+    </div>
+    <div>
+      <label class="text-dim text-xs mb-1 block">Server env var name</label>
+      <div class="flex gap-2 items-center">
+        <input type="text" placeholder="VEXOR_USER_A_TOKEN" value="${escHtml(data.env_var||'')}"
+          class="flex-1 bg-surface border border-border text-text text-xs px-2 py-1.5 rounded focus:outline-none focus:border-accent cred-env font-mono">
+        <span class="cred-env-status text-xs shrink-0 text-muted">–</span>
+      </div>
+      <div class="text-muted text-xs mt-1">Set this env var on the server: <code class="text-dim">export VEXOR_... = &lt;token&gt;</code></div>
+    </div>`;
+  list.appendChild(row);
+
+  // Live env var validation on blur
+  const envInput = row.querySelector('.cred-env');
+  const statusEl = row.querySelector('.cred-env-status');
+  envInput.addEventListener('blur', () => checkEnvVar(envInput.value.trim(), statusEl));
+  if (data.env_var) checkEnvVar(data.env_var, statusEl);
+}
+
+function toggleHeaderName(select) {
+  const wrap = select.closest('.cred-row').querySelector('.cred-header-name-wrap');
+  wrap.classList.toggle('hidden', select.value !== 'header_env');
+}
+
+async function checkEnvVar(envVar, statusEl) {
+  if (!envVar) { statusEl.textContent = '–'; statusEl.className = 'cred-env-status text-xs shrink-0 text-muted'; return; }
+  // We can't check arbitrary env vars without a credential store, so we just
+  // show a hint — actual validation happens on save via POST /api/engagement
+  statusEl.textContent = '?'; statusEl.className = 'cred-env-status text-xs shrink-0 text-dim';
+}
+
+function populateEngagementForm(data) {
+  document.getElementById('eng-id').value = data.engagement_id || '';
+  // Hosts
+  const hostList = document.getElementById('eng-hosts-list');
+  hostList.innerHTML = '';
+  engHostCount = 0;
+  const hosts = data.allowed_hosts || [];
+  if (hosts.length) {
+    hosts.forEach(h => addHostRow(h));
+  } else {
+    addHostRow('');
+  }
+  document.getElementById('eng-subdomains').checked = data.allow_subdomains || false;
+  // Primary host
+  if (hosts.length) document.getElementById('eng-primary-host').value = hosts[0];
+  // Budget
+  const b = data.budget || {};
+  if (b.max_agent_turns) document.getElementById('eng-turns').value = b.max_agent_turns;
+  if (b.max_http_requests) document.getElementById('eng-requests').value = b.max_http_requests;
+  if (b.max_duration_seconds) document.getElementById('eng-duration').value = b.max_duration_seconds;
+  // Credentials
+  const credList = document.getElementById('eng-creds-list');
+  credList.innerHTML = '';
+  engCredCount = 0;
+  const creds = data.credentials || [];
+  if (creds.length) {
+    creds.forEach(c => addCredRow(c));
+  } else {
+    addCredRow();
+  }
+}
+
+async function saveEngagement() {
+  const errEl = document.getElementById('eng-error');
+  errEl.textContent = '';
+
+  // Collect hosts
+  const primaryHost = document.getElementById('eng-primary-host').value.trim();
+  const extraHosts = Array.from(document.querySelectorAll('.host-input'))
+    .map(i => i.value.trim()).filter(Boolean);
+  const allHosts = [...new Set([primaryHost, ...extraHosts].filter(Boolean))];
+  if (!allHosts.length) { errEl.textContent = 'At least one target host is required.'; return; }
+
+  // Collect credentials
+  const creds = [];
+  let credError = null;
+  document.querySelectorAll('.cred-row').forEach(row => {
+    const id = row.querySelector('.cred-id').value.trim();
+    const role = row.querySelector('.cred-role').value.trim();
+    const type = row.querySelector('.cred-type').value;
+    const envVar = row.querySelector('.cred-env').value.trim();
+    const headerName = row.querySelector('.cred-header-name')?.value.trim() || '';
+    if (!id) { credError = 'Each credential must have an ID.'; return; }
+    if (!envVar) { credError = `Credential "${id}": env var name is required.`; return; }
+    if (type === 'header_env' && !headerName) { credError = `Credential "${id}": header name is required for custom header type.`; return; }
+    creds.push({ id, role, credential_type: type, env_var: envVar, header_name: headerName });
+  });
+  if (credError) { errEl.textContent = credError; return; }
+
+  const body = {
+    engagement_id: document.getElementById('eng-id').value.trim() || 'engagement',
+    allowed_hosts: allHosts,
+    allow_subdomains: document.getElementById('eng-subdomains').checked,
+    excluded_hosts: [],
+    max_agent_turns: parseInt(document.getElementById('eng-turns').value) || 200,
+    max_http_requests: parseInt(document.getElementById('eng-requests').value) || 2000,
+    max_duration_seconds: parseInt(document.getElementById('eng-duration').value) || 7200,
+    max_subagent_turns: 50,
+    max_parallel_tasks: 3,
+    credentials: creds,
+  };
+
+  const saveBtn = document.getElementById('eng-save-btn');
+  saveBtn.textContent = 'SAVING…';
+  saveBtn.disabled = true;
+
+  try {
+    const res = await fetch(`/api/engagement?client_id=${CLIENT_ID}`, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(body),
+    });
+    const data = await res.json();
+    if (!res.ok) { errEl.textContent = data.detail || 'Save failed.'; return; }
+
+    // Show credential status
+    const notSet = (data.credentials || []).filter(c => !c.present);
+    if (notSet.length) {
+      const names = notSet.map(c => c.env_var).join(', ');
+      appendLog([{style:'yellow', text:`⚠ Engagement saved. Env vars not set on server: ${names}`}]);
+    } else {
+      appendLog([{style:'green', text:`Engagement saved. ${creds.length} credential(s) verified.`}]);
+    }
+    closeEngagementModal();
+  } catch (e) {
+    errEl.textContent = 'Network error: ' + e.message;
+  } finally {
+    saveBtn.textContent = 'SAVE & START';
+    saveBtn.disabled = false;
+  }
+}
+
+async function setBedrockToken() {
+  const token = document.getElementById('eng-bedrock-token').value.trim();
+  if (!token) return;
+  const res = await fetch(`/api/bedrock-token?client_id=${CLIENT_ID}`, {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({token}),
+  });
+  if (res.ok) {
+    document.getElementById('eng-bedrock-token').value = '';
+    document.getElementById('bedrock-status').textContent = '● TOKEN SET';
+    document.getElementById('bedrock-status').className = 'text-xs text-ok';
+    appendLog([{style:'green', text:'Bedrock token updated.'}]);
+  }
+}
 </script>
 </body>
 </html>

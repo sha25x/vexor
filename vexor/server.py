@@ -161,6 +161,8 @@ def _vexor_state(v: AsyncVexor) -> dict:
         "tests": tests,
         "context": ctx,
         "constitutions": constitutions,
+        "bedrock_token_set": bool(os.environ.get("AWS_BEARER_TOKEN_BEDROCK") or os.environ.get("BEDROCK_API")),
+        "engagement_configured": bool(v._scope_policy),
         "ts": datetime.utcnow().isoformat(),
     }
 
@@ -308,6 +310,37 @@ async def activate_session(session_id: str, client_id: str):
         loaded = StructuredContext.load_from_session(s)
         if loaded:
             v._structured_context = loaded
+    except Exception:
+        pass
+    # Restore engagement config if it was saved
+    try:
+        raw = s.memory_read("_engagement")
+        if raw:
+            meta = json.loads(raw) if isinstance(raw, str) else raw
+            from .scope import ScopePolicy
+            from .budget import ExecutionBudget
+            from .credentials import CredentialStore, CredentialRef
+            hosts = meta.get("allowed_hosts", [])
+            if hosts:
+                v._scope_policy = ScopePolicy(
+                    allowed_hosts=hosts,
+                    allow_subdomains=meta.get("allow_subdomains", False),
+                )
+                b = meta.get("budget", {})
+                v._budget = ExecutionBudget(
+                    max_agent_turns=b.get("max_agent_turns", 200),
+                    max_http_requests=b.get("max_http_requests", 2000),
+                    max_duration_seconds=b.get("max_duration_seconds", 7200),
+                )
+                v._credential_store = CredentialStore()
+                for c in meta.get("credentials", []):
+                    try:
+                        v._credential_store.add(CredentialRef(
+                            id=c["id"], credential_type=c.get("type", "bearer_env"),
+                            env_var=c.get("env_var", ""), role=c.get("role", ""),
+                        ))
+                    except Exception:
+                        pass
     except Exception:
         pass
     return {"ok": True, "id": session_id}
@@ -526,6 +559,237 @@ async def clear_findings(client_id: str):
         if v._session:
             v._finding_store.save_to_session(v._session)
     return {"ok": True}
+
+
+# ── REST: engagement ──────────────────────────────────────────────────────────
+
+class CredentialInput(BaseModel):
+    id: str
+    role: str = ""
+    credential_type: str = "bearer_env"   # bearer_env | cookie_env | header_env
+    env_var: str                           # name of the env var — NOT the value
+    header_name: str = ""                  # only for header_env type
+
+
+class EngagementInput(BaseModel):
+    engagement_id: str = "engagement"
+    allowed_hosts: list[str]
+    allow_subdomains: bool = False
+    excluded_hosts: list[str] = []
+    max_agent_turns: int = 200
+    max_http_requests: int = 2000
+    max_duration_seconds: int = 7200
+    max_subagent_turns: int = 50
+    max_parallel_tasks: int = 3
+    credentials: list[CredentialInput] = []
+
+
+@app.post("/api/engagement")
+async def apply_engagement(body: EngagementInput, client_id: str):
+    """Apply engagement config from UI form. Mirrors _load_engagement() logic."""
+    v = _get_vexor(client_id)
+
+    if v._agent_running:
+        raise HTTPException(409, "Agent is running. Stop it before reconfiguring the engagement.")
+
+    # Validate
+    hosts = [h.strip() for h in body.allowed_hosts if h.strip()]
+    if not hosts:
+        raise HTTPException(400, "allowed_hosts is required — add at least one target host.")
+
+    # Validate credential types
+    valid_types = {"bearer_env", "cookie_env", "header_env"}
+    for c in body.credentials:
+        if c.credential_type not in valid_types:
+            raise HTTPException(400, f"Credential '{c.id}': invalid type '{c.credential_type}'. Use: {valid_types}")
+        if not c.env_var.strip():
+            raise HTTPException(400, f"Credential '{c.id}': env_var is required.")
+        if c.credential_type == "header_env" and not c.header_name.strip():
+            raise HTTPException(400, f"Credential '{c.id}': header_name is required for header_env type.")
+
+    # Scope
+    try:
+        from .scope import ScopePolicy
+    except ImportError:
+        from scope import ScopePolicy
+    v._scope_policy = ScopePolicy(
+        allowed_hosts=hosts,
+        allow_subdomains=body.allow_subdomains,
+        excluded_hosts=[h.strip() for h in body.excluded_hosts if h.strip()],
+    )
+
+    # Budget
+    try:
+        from .budget import ExecutionBudget
+    except ImportError:
+        from budget import ExecutionBudget
+    v._budget = ExecutionBudget(
+        max_agent_turns=body.max_agent_turns,
+        max_http_requests=body.max_http_requests,
+        max_duration_seconds=body.max_duration_seconds,
+        max_subagent_turns=body.max_subagent_turns,
+        max_parallel_tasks=body.max_parallel_tasks,
+    )
+
+    # Credentials
+    try:
+        from .credentials import CredentialStore, CredentialRef
+    except ImportError:
+        from credentials import CredentialStore, CredentialRef
+
+    v._credential_store = CredentialStore()
+    cred_status = []
+    for c in body.credentials:
+        ref = CredentialRef(
+            id=c.id.strip(),
+            credential_type=c.credential_type,
+            env_var=c.env_var.strip(),
+            role=c.role.strip(),
+            header_name=c.header_name.strip(),
+        )
+        v._credential_store.add(ref)
+        present = bool(os.environ.get(c.env_var.strip()))
+        cred_status.append({"id": c.id, "env_var": c.env_var, "present": present})
+
+    # Finding store (reset for new engagement)
+    try:
+        from .findings import FindingStore
+    except ImportError:
+        from findings import FindingStore
+    v._finding_store = FindingStore(
+        scope_policy=v._scope_policy,
+        receipt_store=v._receipt_store,
+    )
+
+    # Structured context
+    if v._structured_context:
+        v._structured_context.target = hosts[0]
+        v._structured_context.goal = f"Security assessment of {body.engagement_id}"
+        v._structured_context.current_phase = "recon"
+    v._target = hosts[0]
+
+    # Wire session memory for auth tokens (agents read from here)
+    if v._session:
+        # Store auth_headers for each credential so sub-agents can read them
+        for c in body.credentials:
+            val = os.environ.get(c.env_var.strip())
+            if val:
+                if c.credential_type == "bearer_env":
+                    headers = {"Authorization": f"Bearer {val}"}
+                elif c.credential_type == "cookie_env":
+                    headers = {"Cookie": val}
+                else:
+                    headers = {c.header_name or "X-Custom-Header": val}
+                key = "auth_headers" if c.id in ("user-a", "primary", "user1", body.credentials[0].id) else f"auth_headers_{c.id}"
+                v._session.memory_write(key, json.dumps(headers))
+        # Persist engagement config (no token values)
+        engagement_meta = {
+            "engagement_id": body.engagement_id,
+            "allowed_hosts": hosts,
+            "allow_subdomains": body.allow_subdomains,
+            "budget": {
+                "max_agent_turns": body.max_agent_turns,
+                "max_http_requests": body.max_http_requests,
+                "max_duration_seconds": body.max_duration_seconds,
+            },
+            "credentials": [{"id": c.id, "role": c.role, "env_var": c.env_var, "type": c.credential_type} for c in body.credentials],
+        }
+        v._session.memory_write("_engagement", json.dumps(engagement_meta))
+        v._session.memory_write("target", hosts[0])
+        if v._structured_context:
+            v._structured_context.save_to_session(v._session)
+
+    v._update_tool_registry()
+
+    return {
+        "ok": True,
+        "scope": hosts,
+        "credentials": cred_status,
+        "budget": {
+            "max_agent_turns": body.max_agent_turns,
+            "max_http_requests": body.max_http_requests,
+            "max_duration_seconds": body.max_duration_seconds,
+        },
+    }
+
+
+@app.get("/api/engagement")
+async def get_engagement(client_id: str):
+    """Return current engagement config + credential validation status."""
+    v = _get_vexor(client_id)
+
+    # Load from session memory if available
+    meta = {}
+    if v._session:
+        try:
+            raw = v._session.memory_read("_engagement")
+            if raw:
+                meta = json.loads(raw) if isinstance(raw, str) else raw
+        except Exception:
+            pass
+
+    # Build credential status from live credential store
+    cred_status = []
+    if v._credential_store:
+        for cid in v._credential_store.list_ids():
+            ref = v._credential_store.get(cid)
+            present = bool(os.environ.get(ref.env_var))
+            cred_status.append({
+                "id": ref.id,
+                "role": ref.role,
+                "credential_type": ref.credential_type,
+                "env_var": ref.env_var,
+                "header_name": ref.header_name,
+                "present": present,
+            })
+
+    return {
+        "configured": bool(v._scope_policy),
+        "engagement_id": meta.get("engagement_id", ""),
+        "allowed_hosts": list(v._scope_policy.allowed_hosts) if v._scope_policy else meta.get("allowed_hosts", []),
+        "allow_subdomains": v._scope_policy.allow_subdomains if v._scope_policy else meta.get("allow_subdomains", False),
+        "excluded_hosts": list(v._scope_policy.excluded_hosts) if v._scope_policy else [],
+        "budget": v._budget.summary if v._budget else meta.get("budget", {}),
+        "credentials": cred_status or meta.get("credentials", []),
+    }
+
+
+@app.get("/api/engagement/validate")
+async def validate_credentials(client_id: str):
+    """Re-check which env vars are currently set on the server."""
+    v = _get_vexor(client_id)
+    if not v._credential_store:
+        return {"credentials": []}
+    result = []
+    for cid in v._credential_store.list_ids():
+        ref = v._credential_store.get(cid)
+        result.append({
+            "id": ref.id,
+            "env_var": ref.env_var,
+            "present": bool(os.environ.get(ref.env_var)),
+        })
+    return {"credentials": result}
+
+
+class BedrockTokenInput(BaseModel):
+    token: str
+
+
+@app.post("/api/bedrock-token")
+async def set_bedrock_token(body: BedrockTokenInput, client_id: str):
+    """Set AWS_BEARER_TOKEN_BEDROCK in the server process environment.
+
+    The token is written to os.environ so the LLM client picks it up on
+    the next call. It is never persisted to disk or logged.
+    """
+    token = body.token.strip()
+    if not token:
+        raise HTTPException(400, "Token cannot be empty.")
+    os.environ["AWS_BEARER_TOKEN_BEDROCK"] = token
+    # Reset the LLM client so it re-reads the new token
+    v = _get_vexor(client_id)
+    v._llm = None
+    return {"ok": True, "hint": "Token set. LLM client will use it on the next call."}
 
 
 @app.get("/api/tests")
