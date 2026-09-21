@@ -536,6 +536,21 @@ class AsyncVexor:
         
         elif command in ('quit', 'q', 'exit'):
             raise SystemExit(0)
+
+        elif command == 'token':
+            # Set Bedrock token at runtime — useful in TUI mode
+            if not args:
+                current = os.environ.get("AWS_BEARER_TOKEN_BEDROCK", "")
+                status = "SET" if current else "NOT SET"
+                cprint(("cyan", f"Bedrock token: {status}"))
+                cprint(("dim", "Usage: /token <your-token>"))
+            else:
+                token = args.strip()
+                if token.lower().startswith("bearer "):
+                    token = token[7:].strip()
+                os.environ["AWS_BEARER_TOKEN_BEDROCK"] = token
+                self._llm = None  # force re-init with new token
+                cprint(("green", "Bedrock token updated. LLM will use it on the next call."))
         
         elif command in ('new', 'n'):
             title = args or f"Session {datetime.now().strftime('%Y-%m-%d %H:%M')}"
@@ -898,6 +913,7 @@ GO NOW."""
         cprint("")
         cprint(("bold", "Control:"))
         cprint("  /stop             Stop running agent")
+        cprint("  /token <tok>      Set Bedrock API token at runtime")
         cprint("  /clear            Clear screen")
         cprint("  /quit             Exit")
         cprint("")
