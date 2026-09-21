@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vexor</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        bg:      '#0a0e14',
+        surface: '#111820',
+        border:  '#1e2d3d',
+        accent:  '#00d4ff',
+        warn:    '#f0a500',
+        danger:  '#e84040',
+        ok:      '#39d353',
+        muted:   '#4a5568',
+        text:    '#c9d1d9',
+        dim:     '#586374',
+      },
+      fontFamily: { mono: ['JetBrains Mono', 'Fira Code', 'Cascadia Code', 'ui-monospace', 'monospace'] },
+    }
+  }
+}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: #0a0e14; color: #c9d1d9; font-family: 'JetBrains Mono', monospace; font-size: 12px; overflow: hidden; }
+
+  /* Scrollbars */
+  ::-webkit-scrollbar { width: 4px; height: 4px; }
+  ::-webkit-scrollbar-track { background: #0a0e14; }
+  ::-webkit-scrollbar-thumb { background: #1e2d3d; border-radius: 2px; }
+  ::-webkit-scrollbar-thumb:hover { background: #00d4ff44; }
+
+  /* Severity badges */
+  .sev-critical { color: #ff4444; }
+  .sev-high     { color: #e84040; }
+  .sev-medium   { color: #f0a500; }
+  .sev-low      { color: #39d353; }
+  .sev-info     { color: #4a5568; }
+
+  /* Log line styles */
+  .log-red     { color: #e84040; }
+  .log-green   { color: #39d353; }
+  .log-yellow  { color: #f0a500; }
+  .log-cyan    { color: #00d4ff; }
+  .log-magenta { color: #c678dd; }
+  .log-dim     { color: #586374; }
+  .log-bold    { font-weight: 600; color: #c9d1d9; }
+  .log-blue    { color: #4fc3f7; }
+
+  /* Tab active */
+  .tab-active { border-bottom: 2px solid #00d4ff; color: #00d4ff; }
+  .tab-inactive { border-bottom: 2px solid transparent; color: #586374; }
+  .tab-inactive:hover { color: #c9d1d9; }
+
+  /* Table row hover */
+  .finding-row:hover { background: #111820; cursor: pointer; }
+  .finding-row.selected { background: #0d1a26; border-left: 2px solid #00d4ff; }
+
+  /* Pulse dot */
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+  .pulse { animation: pulse 1.5s ease-in-out infinite; }
+
+  /* Input focus */
+  #cmd-input:focus { outline: none; border-color: #00d4ff44; }
+
+  /* Panel border glow on running */
+  .panel-running { border-color: #f0a50066 !important; }
+
+  /* Context key row */
+  .mem-row:hover { background: #111820; }
+</style>
+</head>
+<body class="flex flex-col h-screen">
+
+<!-- ── Top bar ──────────────────────────────────────────────────────────── -->
+<header class="flex items-center justify-between px-4 py-2 border-b border-border bg-surface shrink-0">
+  <div class="flex items-center gap-4">
+    <span class="text-accent font-semibold tracking-widest text-sm">VEXOR</span>
+    <span id="target-badge" class="text-dim text-xs">NO TARGET</span>
+    <span id="phase-badge" class="text-xs px-2 py-0.5 rounded border border-border text-dim">RECON</span>
+  </div>
+  <div class="flex items-center gap-4">
+    <span id="agent-status" class="flex items-center gap-1.5 text-xs text-dim">
+      <span class="w-2 h-2 rounded-full bg-muted" id="status-dot"></span>
+      IDLE
+    </span>
+    <span id="cost-badge" class="text-xs text-dim">$0.0000</span>
+    <!-- Session picker -->
+    <div class="relative">
+      <button id="session-btn" class="text-xs border border-border px-2 py-1 rounded text-dim hover:text-text hover:border-accent transition-colors">
+        SESSION ▾
+      </button>
+      <div id="session-menu" class="hidden absolute right-0 top-full mt-1 w-72 bg-surface border border-border rounded z-50 shadow-lg">
+        <div class="p-2 border-b border-border flex gap-2">
+          <input id="new-session-title" type="text" placeholder="New session title…"
+            class="flex-1 bg-bg border border-border text-text text-xs px-2 py-1 rounded focus:outline-none focus:border-accent">
+          <button id="new-session-btn" class="text-xs text-accent border border-accent px-2 py-1 rounded hover:bg-accent hover:text-bg transition-colors">NEW</button>
+        </div>
+        <div id="session-list" class="max-h-64 overflow-y-auto"></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ── Main layout ───────────────────────────────────────────────────────── -->
+<main class="flex flex-1 min-h-0 gap-0">
+
+  <!-- Left: Live log (60%) -->
+  <section class="flex flex-col w-[60%] min-h-0 border-r border-border" id="log-panel">
+    <div class="flex items-center justify-between px-3 py-1.5 border-b border-border bg-surface shrink-0">
+      <span class="text-xs text-dim tracking-wider">EXECUTION LOG</span>
+      <button id="clear-log-btn" class="text-xs text-muted hover:text-dim">CLEAR</button>
+    </div>
+    <div id="log" class="flex-1 overflow-y-auto px-3 py-2 space-y-0.5 font-mono text-xs leading-relaxed"></div>
+    <div id="action-bar" class="px-3 py-1 border-t border-border text-dim text-xs truncate min-h-[24px]"></div>
+    <!-- Input -->
+    <div class="flex items-center gap-2 px-3 py-2 border-t border-border bg-surface shrink-0">
+      <span class="text-dim text-xs shrink-0">›</span>
+      <input id="cmd-input" type="text" autocomplete="off" spellcheck="false"
+        placeholder="Target, command, or message — /help for reference…"
+        class="flex-1 bg-transparent border-b border-border text-text text-xs py-1 focus:border-accent transition-colors placeholder-muted">
+      <button id="send-btn" class="text-xs text-accent border border-accent px-3 py-1 rounded hover:bg-accent hover:text-bg transition-colors shrink-0">SEND</button>
+    </div>
+  </section>
+
+  <!-- Right: Tabbed panels (40%) -->
+  <section class="flex flex-col w-[40%] min-h-0">
+
+    <!-- Tab bar -->
+    <div class="flex border-b border-border bg-surface shrink-0 px-2">
+      <button class="tab-btn tab-active text-xs px-3 py-2 tracking-wider transition-colors" data-tab="overview">OVERVIEW</button>
+      <button class="tab-btn tab-inactive text-xs px-3 py-2 tracking-wider transition-colors" data-tab="findings">FINDINGS <span id="findings-count" class="ml-1 text-accent"></span></button>
+      <button class="tab-btn tab-inactive text-xs px-3 py-2 tracking-wider transition-colors" data-tab="tests">TESTS <span id="tests-count" class="ml-1 text-dim"></span></button>
+      <button class="tab-btn tab-inactive text-xs px-3 py-2 tracking-wider transition-colors" data-tab="context">CONTEXT</button>
+      <button class="tab-btn tab-inactive text-xs px-3 py-2 tracking-wider transition-colors" data-tab="memory">MEMORY</button>
+    </div>
+
+    <!-- Tab: OVERVIEW -->
+    <div id="tab-overview" class="tab-content flex flex-col flex-1 min-h-0 overflow-y-auto p-3 space-y-3">
+
+      <!-- Target / Scope -->
+      <div class="border border-border rounded p-3 space-y-2">
+        <div class="text-dim text-xs tracking-wider mb-2">TARGET</div>
+        <div class="flex gap-2">
+          <input id="target-input" type="text" placeholder="https://target.example.com"
+            class="flex-1 bg-bg border border-border text-text text-xs px-2 py-1.5 rounded focus:outline-none focus:border-accent placeholder-muted">
+          <button id="set-target-btn" class="text-xs text-accent border border-accent px-3 py-1.5 rounded hover:bg-accent hover:text-bg transition-colors">SET</button>
+        </div>
+      </div>
+
+      <!-- Agents -->
+      <div class="border border-border rounded p-3">
+        <div class="text-dim text-xs tracking-wider mb-2">AGENTS</div>
+        <div id="agents-list" class="space-y-1"></div>
+      </div>
+
+      <!-- Budget -->
+      <div class="border border-border rounded p-3">
+        <div class="text-dim text-xs tracking-wider mb-2">BUDGET</div>
+        <div id="budget-grid" class="grid grid-cols-2 gap-x-4 gap-y-1"></div>
+      </div>
+
+      <!-- Cost -->
+      <div class="border border-border rounded p-3">
+        <div class="text-dim text-xs tracking-wider mb-2">COST</div>
+        <div id="cost-grid" class="grid grid-cols-2 gap-x-4 gap-y-1"></div>
+      </div>
+
+      <!-- Constitutions -->
+      <div class="border border-border rounded p-3">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-dim text-xs tracking-wider">ATTACK CONSTITUTIONS</span>
+          <span id="const-count" class="text-xs text-dim"></span>
+        </div>
+        <div id="constitutions-list" class="space-y-1 text-xs text-dim"></div>
+        <div id="const-empty" class="text-xs text-muted italic hidden">No constitutions yet. They build as findings are confirmed.</div>
+      </div>
+
+    </div>
+
+    <!-- Tab: FINDINGS -->
+    <div id="tab-findings" class="tab-content hidden flex flex-col flex-1 min-h-0">
+      <!-- Findings table -->
+      <div class="flex-1 min-h-0 overflow-y-auto">
+        <table class="w-full text-xs">
+          <thead class="bg-surface border-b border-border sticky top-0">
+            <tr>
+              <th class="text-left px-3 py-2 text-dim font-normal tracking-wider w-16">SEV</th>
+              <th class="text-left px-3 py-2 text-dim font-normal tracking-wider">TITLE</th>
+              <th class="text-left px-3 py-2 text-dim font-normal tracking-wider w-20 hidden lg:table-cell">STATUS</th>
+            </tr>
+          </thead>
+          <tbody id="findings-table"></tbody>
+        </table>
+      </div>
+      <!-- Finding detail panel -->
+      <div id="finding-detail" class="hidden border-t border-border bg-surface" style="height:45%;overflow-y:auto">
+        <div class="flex items-center justify-between px-3 py-2 border-b border-border">
+          <span id="detail-title" class="text-xs font-medium text-text"></span>
+          <div class="flex gap-2">
+            <button id="detail-dismiss-btn" class="text-xs text-warn border border-warn px-2 py-0.5 rounded hover:bg-warn hover:text-bg transition-colors">DISMISS</button>
+            <button id="detail-close-btn" class="text-xs text-muted hover:text-text">✕</button>
+          </div>
+        </div>
+        <div id="detail-body" class="p-3 space-y-3 text-xs"></div>
+      </div>
+    </div>
+
+    <!-- Tab: TESTS -->
+    <div id="tab-tests" class="tab-content hidden flex flex-col flex-1 min-h-0">
+      <div id="tests-summary-bar" class="px-3 py-2 border-b border-border bg-surface text-xs text-dim shrink-0"></div>
+      <div class="flex-1 min-h-0 overflow-y-auto">
+        <table class="w-full text-xs">
+          <thead class="bg-surface border-b border-border sticky top-0">
+            <tr>
+              <th class="text-left px-3 py-2 text-dim font-normal w-8">ST</th>
+              <th class="text-left px-3 py-2 text-dim font-normal">TEST</th>
+              <th class="text-left px-3 py-2 text-dim font-normal w-16 hidden lg:table-cell">CODE</th>
+            </tr>
+          </thead>
+          <tbody id="tests-table"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Tab: CONTEXT -->
+    <div id="tab-context" class="tab-content hidden flex flex-col flex-1 min-h-0 overflow-y-auto p-3 space-y-3">
+      <div class="flex gap-2 shrink-0">
+        <button id="ctx-render-btn" class="text-xs text-accent border border-accent px-3 py-1.5 rounded hover:bg-accent hover:text-bg transition-colors">VIEW RENDERED</button>
+        <span id="ctx-meta" class="text-xs text-dim self-center"></span>
+      </div>
+      <!-- Facts -->
+      <div class="border border-border rounded p-3">
+        <div class="text-dim text-xs tracking-wider mb-2">FACTS</div>
+        <div id="facts-list" class="space-y-1 max-h-48 overflow-y-auto text-xs"></div>
+      </div>
+      <!-- Tested techniques -->
+      <div class="border border-border rounded p-3">
+        <div class="text-dim text-xs tracking-wider mb-2">TESTED TECHNIQUES</div>
+        <div id="techniques-list" class="space-y-0.5 max-h-36 overflow-y-auto text-xs text-muted"></div>
+      </div>
+      <!-- Completed tasks -->
+      <div class="border border-border rounded p-3">
+        <div class="text-dim text-xs tracking-wider mb-2">COMPLETED TASKS</div>
+        <div id="tasks-list" class="space-y-0.5 max-h-36 overflow-y-auto text-xs text-muted"></div>
+      </div>
+    </div>
+
+    <!-- Tab: MEMORY -->
+    <div id="tab-memory" class="tab-content hidden flex flex-col flex-1 min-h-0">
+      <div class="px-3 py-2 border-b border-border bg-surface text-xs text-dim shrink-0">
+        Session key-value store — agent memory
+      </div>
+      <div class="flex-1 min-h-0 overflow-y-auto" id="memory-list"></div>
+    </div>
+
+  </section>
+</main>
+
+<!-- ── Context rendered modal ─────────────────────────────────────────────── -->
+<div id="ctx-modal" class="hidden fixed inset-0 bg-bg/90 z-50 flex items-center justify-center p-4">
+  <div class="bg-surface border border-border rounded w-full max-w-3xl max-h-[80vh] flex flex-col">
+    <div class="flex items-center justify-between px-4 py-2 border-b border-border">
+      <span class="text-xs tracking-wider text-dim">CONTEXT DIGEST</span>
+      <button id="ctx-modal-close" class="text-muted hover:text-text text-sm">✕</button>
+    </div>
+    <pre id="ctx-modal-body" class="flex-1 overflow-y-auto p-4 text-xs text-text whitespace-pre-wrap font-mono leading-relaxed"></pre>
+  </div>
+</div>
+
+<script>
+// ── State ────────────────────────────────────────────────────────────────────
+const CLIENT_ID = 'c' + Math.random().toString(36).slice(2, 10);
+let ws = null;
+let state = {};
+let selectedFindingId = null;
+let logLines = 0;
+const MAX_LOG_LINES = 2000;
+
+// ── WebSocket ────────────────────────────────────────────────────────────────
+function connect() {
+  const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+  ws = new WebSocket(`${proto}://${location.host}/ws/${CLIENT_ID}`);
+
+  ws.onopen = () => appendLog([{style:'green', text:'Connected to Vexor server.'}]);
+
+  ws.onmessage = (e) => {
+    const msg = JSON.parse(e.data);
+    if (msg.type === 'log')   appendLog(msg.segments);
+    else if (msg.type === 'state') applyState(msg);
+    else if (msg.type === 'pong') {}
+  };
+
+  ws.onclose = () => {
+    appendLog([{style:'dim', text:'Connection closed. Reconnecting in 3s…'}]);
+    setTimeout(connect, 3000);
+  };
+
+  ws.onerror = () => ws.close();
+}
+
+function send(text) {
+  if (ws && ws.readyState === WebSocket.OPEN)
+    ws.send(JSON.stringify({type:'input', text}));
+}
+
+// ── Log rendering ─────────────────────────────────────────────────────────
+const STYLE_MAP = {
+  red:'log-red', green:'log-green', yellow:'log-yellow', cyan:'log-cyan',
+  magenta:'log-magenta', dim:'log-dim', bold:'log-bold', blue:'log-blue',
+  gray:'log-dim', white:''
+};
+
+function appendLog(segments) {
+  const log = document.getElementById('log');
+  const line = document.createElement('div');
+  line.className = 'leading-relaxed';
+
+  // Action bar update — pick up tool/iteration lines
+  const plain = segments.map(s => s.text).join('');
+  if (plain.includes('[tool]') || plain.includes('Iteration') || plain.includes('Vuln added')) {
+    const bar = document.getElementById('action-bar');
+    bar.textContent = plain.trim().slice(0, 120);
+    bar.className = 'px-3 py-1 border-t border-border text-dim text-xs truncate min-h-[24px]';
+    if (plain.includes('Vuln added') || plain.includes('Vuln')) bar.className += ' text-ok';
+  }
+
+  for (const seg of segments) {
+    if (!seg.text) continue;
+    const span = document.createElement('span');
+    const cls = STYLE_MAP[seg.style] || '';
+    if (cls) span.className = cls;
+    span.textContent = seg.text;
+    line.appendChild(span);
+  }
+
+  log.appendChild(line);
+  logLines++;
+
+  // Trim old lines
+  while (logLines > MAX_LOG_LINES) {
+    log.removeChild(log.firstChild);
+    logLines--;
+  }
+
+  // Auto-scroll unless user scrolled up
+  const atBottom = log.scrollHeight - log.scrollTop - log.clientHeight < 80;
+  if (atBottom) log.scrollTop = log.scrollHeight;
+}
+
+// ── State application ─────────────────────────────────────────────────────
+function applyState(s) {
+  state = s;
+
+  // Header
+  const tb = document.getElementById('target-badge');
+  tb.textContent = s.target || 'NO TARGET';
+  tb.className = s.target ? 'text-accent text-xs font-medium' : 'text-dim text-xs';
+
+  const pb = document.getElementById('phase-badge');
+  const phaseColors = {recon:'text-cyan-400 border-cyan-800', exploit:'text-warn border-yellow-800', report:'text-ok border-green-800'};
+  pb.textContent = (s.phase || 'recon').toUpperCase();
+  pb.className = 'text-xs px-2 py-0.5 rounded border ' + (phaseColors[s.phase] || 'text-dim border-border');
+
+  // Agent status
+  const dot = document.getElementById('status-dot');
+  const statusLabel = document.getElementById('agent-status');
+  if (s.running) {
+    dot.className = 'w-2 h-2 rounded-full bg-warn pulse';
+    statusLabel.innerHTML = `<span class="w-2 h-2 rounded-full bg-warn pulse"></span> RUNNING`;
+    statusLabel.className = 'flex items-center gap-1.5 text-xs text-warn';
+    document.getElementById('log-panel').classList.add('panel-running');
+  } else {
+    dot.className = 'w-2 h-2 rounded-full bg-ok';
+    statusLabel.innerHTML = `<span class="w-2 h-2 rounded-full bg-ok"></span> IDLE`;
+    statusLabel.className = 'flex items-center gap-1.5 text-xs text-dim';
+    document.getElementById('log-panel').classList.remove('panel-running');
+  }
+
+  // Cost badge
+  if (s.cost && s.cost.total_cost_usd !== undefined)
+    document.getElementById('cost-badge').textContent = '$' + s.cost.total_cost_usd.toFixed(4);
+
+  // Findings count badge
+  const confirmed = (s.findings || []).filter(f => f.status !== 'dismissed');
+  document.getElementById('findings-count').textContent = confirmed.length || '';
+
+  // Tests count
+  const tests = s.tests || [];
+  const passed = tests.filter(t => t.status === 'pass').length;
+  const failed = tests.filter(t => t.status === 'fail').length;
+  document.getElementById('tests-count').textContent = tests.length ? `${passed}✓ ${failed}✗` : '';
+
+  renderOverview(s);
+  renderFindingsTable(s.findings || []);
+  renderTestsTable(s.tests || []);
+  renderContext(s.context || {});
+}
+
+// ── Overview tab ─────────────────────────────────────────────────────────
+function renderOverview(s) {
+  // Agents
+  const al = document.getElementById('agents-list');
+  al.innerHTML = (s.agents || []).map(a => {
+    const dot = a.status === 'running'
+      ? '<span class="w-1.5 h-1.5 rounded-full bg-warn pulse inline-block mr-2"></span>'
+      : a.status === 'completed'
+        ? '<span class="w-1.5 h-1.5 rounded-full bg-ok inline-block mr-2"></span>'
+        : '<span class="w-1.5 h-1.5 rounded-full bg-muted inline-block mr-2"></span>';
+    const findings = a.findings > 0 ? `<span class="text-ok ml-auto">${a.findings}f</span>` : '';
+    return `<div class="flex items-center text-xs py-0.5">${dot}<span class="text-text">${a.name}</span><span class="text-muted ml-2">${a.status}</span>${findings}</div>`;
+  }).join('');
+
+  // Budget
+  const bg = document.getElementById('budget-grid');
+  const b = s.budget || {};
+  bg.innerHTML = [
+    ['turns',    `${b.agent_turns||0} / ${b.max_agent_turns||'∞'}`],
+    ['requests', `${b.http_requests||0} / ${b.max_http_requests||'∞'}`],
+    ['subagents',`${b.active_subagents||0} / ${b.max_parallel_tasks||3}`],
+    ['elapsed',  `${b.elapsed_seconds||0}s`],
+  ].map(([k,v]) => `<span class="text-dim">${k}</span><span class="text-text tabular-nums">${v}</span>`).join('');
+
+  // Cost
+  const cg = document.getElementById('cost-grid');
+  const c = s.cost || {};
+  cg.innerHTML = [
+    ['run cost',  `$${(c.total_cost_usd||0).toFixed(4)}`],
+    ['calls',     c.call_count||0],
+    ['in tokens', (c.total_input_tokens||0).toLocaleString()],
+    ['out tokens',(c.total_output_tokens||0).toLocaleString()],
+    ['cache read',(c.cache_read_tokens||0).toLocaleString()],
+    ['model',     (c.model_id||'').split('.').pop()?.slice(0,20)||''],
+  ].map(([k,v]) => `<span class="text-dim">${k}</span><span class="text-text tabular-nums">${v}</span>`).join('');
+
+  // Constitutions
+  const consts = s.constitutions || [];
+  const cl = document.getElementById('constitutions-list');
+  const ce = document.getElementById('const-empty');
+  document.getElementById('const-count').textContent = consts.length ? `${consts.length} rules` : '';
+  if (consts.length) {
+    cl.innerHTML = consts.map(r => `<div class="text-xs text-muted py-0.5 border-l-2 border-accent pl-2">— ${escHtml(r)}</div>`).join('');
+    ce.classList.add('hidden');
+  } else {
+    cl.innerHTML = '';
+    ce.classList.remove('hidden');
+  }
+}
+
+// ── Findings table ────────────────────────────────────────────────────────
+const SEV_ORDER = {critical:0, high:1, medium:2, low:3, info:4};
+const SEV_ICONS = {critical:'● CRIT', high:'● HIGH', medium:'● MED', low:'● LOW', info:'○ INFO'};
+
+function renderFindingsTable(findings) {
+  const tbody = document.getElementById('findings-table');
+  const sorted = [...findings].sort((a,b) => (SEV_ORDER[a.severity]||5) - (SEV_ORDER[b.severity]||5));
+  tbody.innerHTML = sorted.map(f => {
+    const sevClass = `sev-${f.severity}`;
+    const dismissed = f.status === 'dismissed';
+    const sel = f.id === selectedFindingId ? ' selected' : '';
+    return `<tr class="finding-row border-b border-border${dismissed?' opacity-40':''}${sel}" data-id="${f.id}" onclick="openFinding('${f.id}')">
+      <td class="px-3 py-2 ${sevClass} font-medium">${SEV_ICONS[f.severity]||'●'}</td>
+      <td class="px-3 py-2 text-text max-w-0"><div class="truncate">${escHtml(f.title)}</div><div class="text-muted truncate mt-0.5">${escHtml(f.endpoint)}</div></td>
+      <td class="px-3 py-2 hidden lg:table-cell"><span class="${dismissed?'text-muted':'text-ok'}">${f.status}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+async function openFinding(id) {
+  selectedFindingId = id;
+  // Highlight row
+  document.querySelectorAll('.finding-row').forEach(r => r.classList.remove('selected'));
+  document.querySelector(`.finding-row[data-id="${id}"]`)?.classList.add('selected');
+
+  const res = await fetch(`/api/findings/${id}?client_id=${CLIENT_ID}`);
+  if (!res.ok) return;
+  const f = await res.json();
+
+  document.getElementById('detail-title').innerHTML =
+    `<span class="sev-${f.severity}">${SEV_ICONS[f.severity]||'●'}</span> ${escHtml(f.title)}`;
+
+  document.getElementById('detail-body').innerHTML = `
+    <div class="grid grid-cols-2 gap-x-4 gap-y-1">
+      <span class="text-dim">Endpoint</span><span class="text-text truncate">${escHtml(f.endpoint)}</span>
+      <span class="text-dim">Vector</span><span class="text-text">${escHtml(f.vector)}</span>
+      <span class="text-dim">Status</span><span class="text-text">${f.status}</span>
+      <span class="text-dim">Filed</span><span class="text-muted">${new Date(f.created_at).toLocaleString()}</span>
+    </div>
+    <div class="mt-3">
+      <div class="text-dim mb-1 tracking-wider">OBSERVABLE DIFFERENCE</div>
+      <div class="text-text bg-bg border border-border rounded p-2 whitespace-pre-wrap leading-relaxed">${escHtml(f.observable_difference)}</div>
+    </div>
+    ${f.assessor_recommendation ? `<div class="mt-2"><span class="text-dim">Assessor: </span><span class="text-muted">${escHtml(f.assessor_recommendation)}</span></div>` : ''}
+    <div class="mt-3 grid grid-cols-2 gap-2">
+      <div>
+        <div class="text-dim mb-1 tracking-wider">BASELINE (${escHtml(f.baseline_receipt_id||'')})</div>
+        <pre class="bg-bg border border-border rounded p-2 text-muted overflow-x-auto max-h-32 text-xs">${escHtml((f.baseline_response||f.baseline_excerpt||'').slice(0,800))}</pre>
+      </div>
+      <div>
+        <div class="text-dim mb-1 tracking-wider">TEST (${escHtml(f.test_receipt_id||'')})</div>
+        <pre class="bg-bg border border-border rounded p-2 text-accent overflow-x-auto max-h-32 text-xs">${escHtml((f.test_response||f.test_excerpt||'').slice(0,800))}</pre>
+      </div>
+    </div>
+    ${f.replay_request ? `<div class="mt-3"><div class="text-dim mb-1 tracking-wider">REPLAY REQUEST</div><pre class="bg-bg border border-border rounded p-2 text-muted overflow-x-auto max-h-28 text-xs">${escHtml(JSON.stringify(f.replay_request, null, 2))}</pre></div>` : ''}
+  `;
+  document.getElementById('finding-detail').classList.remove('hidden');
+  document.getElementById('detail-dismiss-btn').onclick = () => dismissFinding(id);
+}
+
+async function dismissFinding(id) {
+  const reason = prompt('Dismiss reason:') || 'false positive';
+  await fetch(`/api/findings/${id}/dismiss?client_id=${CLIENT_ID}`, {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({reason})
+  });
+  document.getElementById('finding-detail').classList.add('hidden');
+  selectedFindingId = null;
+}
+
+// ── Tests table ───────────────────────────────────────────────────────────
+function renderTestsTable(tests) {
+  const passed  = tests.filter(t => t.status === 'pass').length;
+  const failed  = tests.filter(t => t.status === 'fail').length;
+  const running = tests.filter(t => t.status === 'running').length;
+  const pending = tests.length - passed - failed - running;
+  document.getElementById('tests-summary-bar').innerHTML =
+    `<span class="text-ok">✓ ${passed}</span>&nbsp;&nbsp;` +
+    `<span class="text-danger">✗ ${failed}</span>&nbsp;&nbsp;` +
+    `<span class="text-warn">● ${running}</span>&nbsp;&nbsp;` +
+    `<span class="text-muted">○ ${pending}</span>&nbsp;&nbsp;` +
+    `<span class="text-muted">(${tests.length} total)</span>`;
+
+  const ICONS = {pass:'<span class="text-ok">✓</span>', fail:'<span class="text-danger">✗</span>',
+    running:'<span class="text-warn pulse inline-block">●</span>', pending:'<span class="text-muted">○</span>',
+    skipped:'<span class="text-muted">–</span>'};
+  const tbody = document.getElementById('tests-table');
+  tbody.innerHTML = [...tests].reverse().map(t => `
+    <tr class="border-b border-border hover:bg-surface">
+      <td class="px-3 py-1.5 w-8">${ICONS[t.status]||'?'}</td>
+      <td class="px-3 py-1.5 text-text max-w-0"><div class="truncate">${escHtml(t.name||'')}</div></td>
+      <td class="px-3 py-1.5 text-muted hidden lg:table-cell">${escHtml(String(t.actual_status||t.result||''))}</td>
+    </tr>`).join('');
+}
+
+// ── Context tab ───────────────────────────────────────────────────────────
+function renderContext(ctx) {
+  if (!ctx) return;
+  document.getElementById('ctx-meta').textContent =
+    ctx.target ? `${ctx.facts_count||0} facts · ${ctx.techniques_tested||0} techniques · ${ctx.failed_approaches_count||0} failed` : '';
+
+  // Facts
+  document.getElementById('facts-list').innerHTML = (ctx.facts||[]).map(f => `
+    <div class="flex gap-2 py-0.5 border-b border-border">
+      <span class="text-muted shrink-0 w-24 truncate">${escHtml(f.category)}</span>
+      <span class="text-dim shrink-0 w-32 truncate">${escHtml(f.key)}</span>
+      <span class="text-text flex-1 truncate">${escHtml(f.value)}</span>
+      <span class="text-muted shrink-0 w-8 text-right">${(f.confidence*100).toFixed(0)}%</span>
+    </div>`).join('');
+
+  // Techniques
+  document.getElementById('techniques-list').innerHTML =
+    (ctx.tested_techniques||[]).map(t => `<div class="py-0.5 truncate">— ${escHtml(t)}</div>`).join('');
+
+  // Tasks
+  document.getElementById('tasks-list').innerHTML =
+    (ctx.completed_tasks||[]).map(t => `<div class="py-0.5 truncate">✓ ${escHtml(t)}</div>`).join('');
+}
+
+// ── Memory tab ────────────────────────────────────────────────────────────
+async function loadMemory() {
+  const res = await fetch(`/api/memory?client_id=${CLIENT_ID}`);
+  if (!res.ok) return;
+  const {items} = await res.json();
+  document.getElementById('memory-list').innerHTML = items.length
+    ? items.map(item => `
+      <div class="mem-row flex items-start gap-2 px-3 py-2 border-b border-border">
+        <div class="flex-1 min-w-0">
+          <div class="text-accent text-xs font-medium">${escHtml(item.key)}</div>
+          <div class="text-muted text-xs mt-0.5 truncate">${escHtml(item.preview)}</div>
+        </div>
+        <button class="text-xs text-muted hover:text-danger shrink-0" onclick="deleteMemKey('${escHtml(item.key)}')">DEL</button>
+      </div>`).join('')
+    : '<div class="p-4 text-muted text-xs">No memory entries.</div>';
+}
+
+async function deleteMemKey(key) {
+  if (!confirm(`Delete memory key: ${key}?`)) return;
+  await fetch(`/api/memory/${encodeURIComponent(key)}?client_id=${CLIENT_ID}`, {method:'DELETE'});
+  loadMemory();
+}
+
+// ── Sessions ──────────────────────────────────────────────────────────────
+async function loadSessions() {
+  const res = await fetch(`/api/sessions?client_id=${CLIENT_ID}`);
+  if (!res.ok) return;
+  const {sessions} = await res.json();
+  document.getElementById('session-list').innerHTML = sessions.map(s => `
+    <div class="flex items-center gap-2 px-3 py-2 border-b border-border hover:bg-bg cursor-pointer ${s.active?'text-accent':'text-text'}"
+         onclick="activateSession('${s.id}')">
+      <span class="flex-1 truncate text-xs">${escHtml(s.title)}</span>
+      <span class="text-muted text-xs shrink-0">${new Date(s.updated).toLocaleDateString()}</span>
+    </div>`).join('') || '<div class="p-3 text-muted text-xs">No sessions.</div>';
+}
+
+async function activateSession(id) {
+  await fetch(`/api/sessions/${id}/activate?client_id=${CLIENT_ID}`, {method:'POST'});
+  document.getElementById('session-menu').classList.add('hidden');
+  appendLog([{style:'green', text:`Switched to session ${id}`}]);
+}
+
+async function createSession() {
+  const title = document.getElementById('new-session-title').value.trim() || 'New Session';
+  await fetch(`/api/sessions?client_id=${CLIENT_ID}`, {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({title})
+  });
+  document.getElementById('new-session-title').value = '';
+  loadSessions();
+}
+
+// ── Context rendered modal ────────────────────────────────────────────────
+async function showContextModal() {
+  const res = await fetch(`/api/context/render?client_id=${CLIENT_ID}`);
+  if (!res.ok) return;
+  const {text} = await res.json();
+  document.getElementById('ctx-modal-body').textContent = text;
+  document.getElementById('ctx-modal').classList.remove('hidden');
+}
+
+// ── Tab switching ─────────────────────────────────────────────────────────
+function switchTab(name) {
+  document.querySelectorAll('.tab-btn').forEach(b => {
+    const active = b.dataset.tab === name;
+    b.className = b.className.replace(/tab-active|tab-inactive/g, '').trim() + (active ? ' tab-active' : ' tab-inactive');
+  });
+  document.querySelectorAll('.tab-content').forEach(t => {
+    t.classList.toggle('hidden', !t.id.endsWith(name));
+    t.classList.toggle('flex', !t.id.endsWith(name) ? false : true);
+  });
+  if (name === 'memory') loadMemory();
+}
+
+// ── Input handling ────────────────────────────────────────────────────────
+function submitInput() {
+  const inp = document.getElementById('cmd-input');
+  const text = inp.value.trim();
+  if (!text) return;
+  inp.value = '';
+  appendLog([{style:'bold', text:'› ' + text}]);
+  // Set target shortcut
+  if (document.getElementById('target-input') && !text.startsWith('/')) {
+    const ti = document.getElementById('target-input');
+    // If input looks like a URL and no target set
+    if ((text.startsWith('http://') || text.startsWith('https://')) && !state.target) {
+      ti.value = text;
+    }
+  }
+  send(text);
+}
+
+// ── Helpers ───────────────────────────────────────────────────────────────
+function escHtml(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ── Event wiring ──────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  connect();
+
+  // Input
+  document.getElementById('cmd-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter') submitInput();
+  });
+  document.getElementById('send-btn').addEventListener('click', submitInput);
+
+  // Set target button
+  document.getElementById('set-target-btn').addEventListener('click', () => {
+    const url = document.getElementById('target-input').value.trim();
+    if (url) send(`/target ${url}`);
+  });
+  document.getElementById('target-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter') document.getElementById('set-target-btn').click();
+  });
+
+  // Tab buttons
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+  });
+
+  // Clear log
+  document.getElementById('clear-log-btn').addEventListener('click', () => {
+    document.getElementById('log').innerHTML = '';
+    logLines = 0;
+    document.getElementById('action-bar').textContent = '';
+  });
+
+  // Finding detail close
+  document.getElementById('detail-close-btn').addEventListener('click', () => {
+    document.getElementById('finding-detail').classList.add('hidden');
+    selectedFindingId = null;
+    document.querySelectorAll('.finding-row').forEach(r => r.classList.remove('selected'));
+  });
+
+  // Session menu
+  document.getElementById('session-btn').addEventListener('click', (e) => {
+    e.stopPropagation();
+    const menu = document.getElementById('session-menu');
+    menu.classList.toggle('hidden');
+    if (!menu.classList.contains('hidden')) loadSessions();
+  });
+  document.addEventListener('click', () => {
+    document.getElementById('session-menu').classList.add('hidden');
+  });
+  document.getElementById('session-menu').addEventListener('click', e => e.stopPropagation());
+  document.getElementById('new-session-btn').addEventListener('click', createSession);
+
+  // Context render modal
+  document.getElementById('ctx-render-btn').addEventListener('click', showContextModal);
+  document.getElementById('ctx-modal-close').addEventListener('click', () => {
+    document.getElementById('ctx-modal').classList.add('hidden');
+  });
+  document.getElementById('ctx-modal').addEventListener('click', e => {
+    if (e.target === document.getElementById('ctx-modal'))
+      document.getElementById('ctx-modal').classList.add('hidden');
+  });
+
+  // Keyboard: Escape closes modal
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      document.getElementById('ctx-modal').classList.add('hidden');
+      document.getElementById('session-menu').classList.add('hidden');
+    }
+    // Focus input on any character key (not modifiers)
+    if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.length === 1) {
+      const inp = document.getElementById('cmd-input');
+      if (document.activeElement !== inp) inp.focus();
+    }
+  });
+
+  // Ping keepalive every 20s
+  setInterval(() => {
+    if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({type:'ping'}));
+  }, 20000);
+});
+</script>
+</body>
+</html>
