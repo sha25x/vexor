@@ -1614,6 +1614,21 @@ GO NOW."""
                 for f in findings[:10]:
                     parts.append(f"- [{f.severity_estimate}] {f.title} @ {f.endpoint}")
                 parts.append("DO NOT re-test these.")
+
+        # 2b. Attack constitutions — target-specific heuristics from prior findings
+        try:
+            from .tools import _constitution_key
+        except ImportError:
+            from tools import _constitution_key
+        target = self._target or (self._structured_context.target if self._structured_context else None)
+        if target:
+            rules = self._session.memory_read(_constitution_key(target)) or []
+            if rules:
+                parts.append(f"\n## Attack Constitutions — learned patterns for {target}")
+                parts.append("Apply these immediately, don't re-derive them:")
+                for r in rules:
+                    parts.append(f"- {r}")
+
         
         # 3. Test case results from prior runs
         try:

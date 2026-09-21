@@ -85,6 +85,96 @@ class Tool:
 
 
 # ============================================================================
+# Constitution helpers — build and persist per-target attack heuristics
+# from confirmed findings so the agent carries forward what it learned.
+# ============================================================================
+
+def _constitution_key(target: str) -> str:
+    import hashlib
+    return f"constitutions_{hashlib.sha256(target.encode()).hexdigest()[:8]}"
+
+
+def _update_constitutions(session, finding_store, structured_context, llm) -> None:
+    """Rebuild attack constitutions from all confirmed findings and save.
+
+    Called immediately after every confirmed finding so the current session
+    benefits, not just the next one. Runs in a best-effort fire-and-forget
+    thread so it doesn't block the tool response.
+    ponytail: O(n) over confirmed findings each call — acceptable at <100
+    findings per session; upgrade path is incremental diff if it shows up slow.
+    """
+    import threading
+    threading.Thread(
+        target=_build_and_save_constitutions,
+        args=(session, finding_store, structured_context, llm),
+        daemon=True,
+    ).start()
+
+
+def _build_and_save_constitutions(session, finding_store, structured_context, llm) -> None:
+    """Blocking worker — runs in background thread."""
+    try:
+        from .findings import FindingStatus
+    except ImportError:
+        from findings import FindingStatus
+
+    confirmed = finding_store.list_by_status(FindingStatus.CONFIRMED) if finding_store else []
+    if not confirmed:
+        return
+
+    target = (structured_context.target if structured_context else None) or \
+             session.memory_read("target") or "unknown"
+
+    # Build a compact findings summary for the LLM
+    lines = []
+    for f in confirmed[:30]:  # cap to avoid giant prompts
+        lines.append(f"- [{f.severity_estimate}] {f.title} | endpoint: {f.endpoint} "
+                     f"| vector: {f.attack_vector} | diff: {f.observable_difference[:100]}")
+    findings_text = "\n".join(lines)
+
+    prompt = f"""You are a senior pentester. Below are confirmed vulnerabilities found on {target}.
+
+{findings_text}
+
+Derive 5-10 short, actionable attack heuristics for future testing of this same target.
+Each rule should say WHAT to test and WHY it is likely to work here, based on the patterns above.
+Be specific to this app — not generic OWASP advice.
+
+Examples of good rules:
+- "All /app-api/{{system_id}}/* endpoints lack ownership checks — IDOR-test every new numeric ID path first"
+- "Admin endpoints at /api/admin/* return 403 but /api/admin/app-settings is misconfigured — always probe siblings"
+
+Return a JSON array of strings, nothing else. Max 10 rules, max 120 chars each."""
+
+    try:
+        response = llm._invoke(
+            messages=[{"role": "user", "content": prompt}],
+            system="Output only a JSON array of strings. No prose.",
+            max_tokens=512,
+        )
+        content = response.get("content", [])
+        text = next((b.get("text", "") for b in content
+                     if isinstance(b, dict) and b.get("type") == "text"), "")
+        import re, json as _json
+        m = re.search(r'\[.*\]', text, re.DOTALL)
+        if not m:
+            return
+        rules = _json.loads(m.group(0))
+        if not isinstance(rules, list):
+            return
+        rules = [r for r in rules if isinstance(r, str)][:10]
+    except Exception:
+        return  # best-effort, never crash the agent
+
+    key = _constitution_key(target)
+    existing = session.memory_read(key) or []
+    # Merge: keep old rules that aren't superseded, add new ones
+    merged = list({r: None for r in existing + rules}.keys())[:15]
+    session.memory_write(key, merged)
+    log.info(f"[constitution] {len(merged)} rules saved for {target}")
+
+
+# ============================================================================
 # Tool Descriptions (from Vexor .txt files)
 # ============================================================================
 
@@ -1359,6 +1449,12 @@ The finding is filed immediately. The operator can /dismiss false positives.
                     result["message"] = (f"Candidate logged: [{finding.severity_estimate}] {finding.title}. "
                                          f"Evidence: {verdict_info.get('evidence_verdict', 'unknown')}. "
                                          f"Awaiting operator review.")
+                    # Update attack constitutions immediately so current session benefits
+                    if self.session and finding.status.value != "dismissed":
+                        _update_constitutions(
+                            self.session, self.finding_store,
+                            self.structured_context, self.llm
+                        )
                 return result
             except ValueError as e:
                 return {"error": f"Candidate rejected: {e}"}
@@ -2364,6 +2460,13 @@ Parameters:
                     if val:
                         memory_snapshot[key] = val
 
+            # Load constitutions for this target
+            constitutions = []
+            if self.session and current_target:
+                constitutions = self.session.memory_read(
+                    _constitution_key(current_target)
+                ) or []
+
             findings_so_far = []
             if self.structured_context and self.structured_context.facts:
                 findings_so_far = [
@@ -2385,6 +2488,7 @@ Parameters:
                     findings=findings_so_far,
                     memory=memory_snapshot,
                     skill_hits=skill_hits,
+                    constitutions=constitutions,
                 )
                 import asyncio as _asyncio
                 if self.session and hasattr(self.session, '_llm'):
@@ -2438,13 +2542,17 @@ Parameters:
                 "note": "LLM reasoning unavailable — use skill_to_load and manual analysis",
             }
 
-        def _build_think_prompt(observation, question, target, findings, memory, skill_hits) -> str:
+        def _build_think_prompt(observation, question, target, findings, memory, skill_hits, constitutions=None) -> str:
             findings_block = "\n".join(f"  - {f}" for f in findings) if findings else "  none yet"
             skills_block = "\n".join(f"  - {s['name']}: {s['description']}" for s in skill_hits) if skill_hits else "  none"
             memory_block = "\n".join(
                 f"  - {k}: {str(v)[:120]}" for k, v in list(memory.items())[:10]
             ) if memory else "  none"
             question_block = f"\nSpecific question: {question}" if question else ""
+            constitution_block = ""
+            if constitutions:
+                constitution_block = "\n## Known attack patterns for this target (apply these first)\n" + \
+                    "\n".join(f"- {r}" for r in constitutions)
 
             return f"""You are doing a live pentest on: {target}
 
@@ -2453,7 +2561,7 @@ Parameters:
 
 ## Findings so far
 {findings_block}
-
+{constitution_block}
 ## Session memory (abbreviated)
 {memory_block}
 
