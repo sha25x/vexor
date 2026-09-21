@@ -42,12 +42,51 @@ export function App({ appState, onCommand, onQuit }: Props) {
 
   const [activeTab,       setActiveTab]       = useState<ActiveTab>('overview');
   const [selectedFinding, setSelectedFinding] = useState<Finding | null>(null);
-  const [inputKey,        setInputKey]        = useState(0); // bump to remount TextInput and clear it
+  const [inputKey,        setInputKey]        = useState(0);
+  const [logScroll,       setLogScroll]       = useState(0); // lines scrolled up from tail
 
   const { state, logs, connected } = appState;
   const actionLine = useMemo(() => getActionLine(logs), [logs]);
 
+  // Auto-follow tail when new logs arrive and user hasn't scrolled up
+  const prevLogLen = React.useRef(logs.length);
+  React.useEffect(() => {
+    if (logs.length !== prevLogLen.current) {
+      prevLogLen.current = logs.length;
+      // If already at tail (offset=0) stay there — nothing to do.
+      // Don't auto-reset if user has scrolled up (let them read).
+    }
+  }, [logs.length]);
+
   useInput((input, key) => {
+    const pageSize = Math.max(bodyHeight - 4, 4);
+    const maxScroll = Math.max(logs.length - pageSize, 0);
+
+    // Log scrolling — arrow keys when NOT in findings tab navigation
+    if (activeTab !== 'findings') {
+      if (key.upArrow) {
+        setLogScroll(s => Math.min(s + 1, maxScroll));
+        return;
+      }
+      if (key.downArrow) {
+        setLogScroll(s => Math.max(s - 1, 0));
+        return;
+      }
+    }
+    if (key.pageUp) {
+      setLogScroll(s => Math.min(s + Math.floor(pageSize / 2), maxScroll));
+      return;
+    }
+    if (key.pageDown) {
+      setLogScroll(s => Math.max(s - Math.floor(pageSize / 2), 0));
+      return;
+    }
+    // End key = jump to tail
+    if (key.return === false && input === 'G') {
+      setLogScroll(0);
+      return;
+    }
+
     if (key.tab) {
       const idx = TABS.indexOf(activeTab);
       setActiveTab(TABS[(idx + 1) % TABS.length]!);
@@ -66,6 +105,7 @@ export function App({ appState, onCommand, onQuit }: Props) {
       onCommand(`/approve ${selectedFinding.id}`);
     }
 
+    // ↑↓ navigate findings list (only in findings tab)
     if (activeTab === 'findings' && state?.findings) {
       const sorted = [...state.findings].sort((a, b) =>
         (['critical','high','medium','low','info'].indexOf(a.severity)) -
@@ -80,7 +120,8 @@ export function App({ appState, onCommand, onQuit }: Props) {
   const handleSubmit = useCallback((value: string) => {
     const cmd = value.trim();
     if (cmd) onCommand(cmd);
-    setInputKey(k => k + 1); // remount TextInput → clears the field
+    setInputKey(k => k + 1);
+    setLogScroll(0); // jump to tail when user sends a command
   }, [onCommand]);
 
   const logWidth    = Math.floor(termWidth * 0.55);
@@ -101,6 +142,7 @@ export function App({ appState, onCommand, onQuit }: Props) {
             height={panelHeight}
             actionLine={actionLine}
             running={state?.running ?? false}
+            scrollOffset={logScroll}
           />
         </Box>
 
