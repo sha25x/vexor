@@ -468,11 +468,18 @@ function renderFindingsTable(findings) {
   tbody.innerHTML = sorted.map(f => {
     const sevClass = `sev-${f.severity}`;
     const dismissed = f.status === 'dismissed';
+    const approved = f.operator_reviewed;
     const sel = f.id === selectedFindingId ? ' selected' : '';
+    const reviewedDot = approved
+      ? '<span class="inline-block w-1.5 h-1.5 rounded-full bg-ok ml-1" title="Operator approved"></span>'
+      : '';
     return `<tr class="finding-row border-b border-border${dismissed?' opacity-40':''}${sel}" data-id="${f.id}" onclick="openFinding('${f.id}')">
       <td class="px-3 py-2 ${sevClass} font-medium">${SEV_ICONS[f.severity]||'●'}</td>
-      <td class="px-3 py-2 text-text max-w-0"><div class="truncate">${escHtml(f.title)}</div><div class="text-muted truncate mt-0.5">${escHtml(f.endpoint)}</div></td>
-      <td class="px-3 py-2 hidden lg:table-cell"><span class="${dismissed?'text-muted':'text-ok'}">${f.status}</span></td>
+      <td class="px-3 py-2 text-text max-w-0">
+        <div class="truncate flex items-center gap-1">${escHtml(f.title)}${reviewedDot}</div>
+        <div class="text-muted truncate mt-0.5">${escHtml(f.endpoint)}</div>
+      </td>
+      <td class="px-3 py-2 hidden lg:table-cell"><span class="${dismissed?'text-muted':approved?'text-ok':'text-dim'}">${dismissed?'dismissed':approved?'approved':'confirmed'}</span></td>
     </tr>`;
   }).join('');
 }
@@ -594,16 +601,23 @@ async function loadMemory() {
   const res = await fetch(`/api/memory?client_id=${CLIENT_ID}`);
   if (!res.ok) return;
   const {items} = await res.json();
-  document.getElementById('memory-list').innerHTML = items.length
-    ? items.map(item => `
-      <div class="mem-row flex items-start gap-2 px-3 py-2 border-b border-border">
-        <div class="flex-1 min-w-0">
-          <div class="text-accent text-xs font-medium">${escHtml(item.key)}</div>
-          <div class="text-muted text-xs mt-0.5 truncate">${escHtml(item.preview)}</div>
-        </div>
-        <button class="text-xs text-muted hover:text-danger shrink-0" onclick="deleteMemKey('${escHtml(item.key)}')">DEL</button>
-      </div>`).join('')
-    : '<div class="p-4 text-muted text-xs">No memory entries.</div>';
+  const list = document.getElementById('memory-list');
+  if (!items.length) {
+    list.innerHTML = '<div class="p-4 text-muted text-xs">No memory entries.</div>';
+    return;
+  }
+  list.innerHTML = items.map(item => `
+    <div class="mem-row flex items-start gap-2 px-3 py-2 border-b border-border">
+      <div class="flex-1 min-w-0">
+        <div class="text-accent text-xs font-medium">${escHtml(item.key)}</div>
+        <div class="text-muted text-xs mt-0.5 truncate">${escHtml(item.preview)}</div>
+      </div>
+      <button class="mem-del-btn text-xs text-muted hover:text-danger shrink-0" data-key="${escHtml(item.key)}">DEL</button>
+    </div>`).join('');
+  // Bind delete buttons via data attribute — avoids XSS from key names with quotes
+  list.querySelectorAll('.mem-del-btn').forEach(btn => {
+    btn.addEventListener('click', () => deleteMemKey(btn.dataset.key));
+  });
 }
 
 async function deleteMemKey(key) {
@@ -663,14 +677,23 @@ async function showContextModal() {
 }
 
 // ── Tab switching ─────────────────────────────────────────────────────────
+// ponytail: don't toggle 'flex' alone — restores as flex without flex-col.
+// Store each tab's original display class and toggle hidden instead.
+const TAB_DISPLAY = {};
 function switchTab(name) {
   document.querySelectorAll('.tab-btn').forEach(b => {
     const active = b.dataset.tab === name;
-    b.className = b.className.replace(/tab-active|tab-inactive/g, '').trim() + (active ? ' tab-active' : ' tab-inactive');
+    b.className = b.className.replace(/tab-active|tab-inactive/g, '').trim() +
+      (active ? ' tab-active' : ' tab-inactive');
   });
   document.querySelectorAll('.tab-content').forEach(t => {
-    t.classList.toggle('hidden', !t.id.endsWith(name));
-    t.classList.toggle('flex', !t.id.endsWith(name) ? false : true);
+    const tabName = t.id.replace('tab-', '');
+    const isActive = tabName === name;
+    if (isActive) {
+      t.classList.remove('hidden');
+    } else {
+      t.classList.add('hidden');
+    }
   });
   if (name === 'memory') loadMemory();
 }

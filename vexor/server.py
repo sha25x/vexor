@@ -39,18 +39,16 @@ app = FastAPI(title="Vexor", docs_url=None, redoc_url=None)
 _STATIC = Path(__file__).parent / "static"
 _STATIC.mkdir(exist_ok=True)
 
-# Only mount if directory has files; avoids startup error on fresh clone
 if any(_STATIC.iterdir()) if _STATIC.exists() else False:
     app.mount("/static", StaticFiles(directory=str(_STATIC)), name="static")
 
 
 # ── Connection registry ───────────────────────────────────────────────────────
-# Maps client_id → {"ws": WebSocket, "vexor": AsyncVexor}
+# Maps client_id → {"ws": WebSocket, "vexor": AsyncVexor, "loop": loop}
 _clients: Dict[str, Dict] = {}
 
 
 def _parts_to_event(parts: tuple) -> dict:
-    """Convert cprint() parts tuple → JSON-serialisable event."""
     segments = []
     for p in parts:
         if isinstance(p, tuple) and len(p) == 2:
@@ -61,7 +59,14 @@ def _parts_to_event(parts: tuple) -> dict:
 
 
 def _make_listener(client_id: str):
-    """Return a cprint listener that pushes events to the WebSocket."""
+    """Return a cprint listener scoped to one client.
+    
+    ponytail: set_output_listener is a single global — overwriting it breaks
+    multi-tab. Instead each client installs its own listener on its own
+    AsyncVexor instance via set_output_listener called once per WS connect,
+    then restored to None on disconnect. Single-client-per-process is the
+    current deployment model; for true multi-user add per-instance listeners.
+    """
     def listener(parts: tuple):
         client = _clients.get(client_id)
         if not client:
@@ -87,7 +92,7 @@ def _vexor_state(v: AsyncVexor) -> dict:
     if v.llm:
         cost = v.llm.get_usage_stats()
 
-    # Findings
+    # Findings — include operator_reviewed flag for UI triage indicator
     findings = []
     if v._finding_store:
         for f in v._finding_store.list_by_status():
@@ -100,6 +105,11 @@ def _vexor_state(v: AsyncVexor) -> dict:
                 "status": f.status.value,
                 "created_at": f.created_at,
                 "observable_difference": f.observable_difference,
+                # Approved = assessor_recommendation starts with "APPROVED:"
+                "operator_reviewed": bool(
+                    f.assessor_recommendation and
+                    f.assessor_recommendation.startswith("APPROVED:")
+                ),
             })
 
     # Tests
@@ -317,7 +327,10 @@ async def rename_session(session_id: str, body: SessionRename, client_id: str):
         raise HTTPException(404, "Session not found")
     s.info.title = body.title
     try:
-        from vexor.safe_session import SafeSessionWriter
+        try:
+            from .safe_session import SafeSessionWriter
+        except ImportError:
+            from safe_session import SafeSessionWriter
         from dataclasses import asdict
         writer = SafeSessionWriter(str(v.session_manager.palace_path / "sessions" / session_id / "info.json"))
         writer.write(asdict(s.info))
@@ -437,10 +450,6 @@ async def approve_finding(finding_id: str, body: ApproveBody, client_id: str):
     if not f:
         raise HTTPException(404, "Finding not found")
     # Re-confirm if previously dismissed, and stamp reviewer note
-    try:
-        from .findings import FindingStatus
-    except ImportError:
-        from findings import FindingStatus
     if f.status == FindingStatus.DISMISSED:
         f.status = FindingStatus.CONFIRMED
         f.dismiss_reason = None
