@@ -277,7 +277,11 @@ class AsyncVexor:
         if self._session and StructuredContext:
             loaded = StructuredContext.load_from_session(self._session)
             if loaded:
-                self._structured_context = loaded
+                # Only replace current context if the loaded one has more data,
+                # or if we have no context yet. Prevents wiping accumulated
+                # tested_techniques when _update_tool_registry is called mid-run.
+                if not self._structured_context or len(loaded.facts) >= len(self._structured_context.facts):
+                    self._structured_context = loaded
             elif not self._structured_context:
                 self._structured_context = StructuredContext()
         # Load FindingStore from session (survives across runs)
@@ -1116,6 +1120,11 @@ GO NOW."""
                     if self._context_manager.should_compact(estimated):
                         cprint(("yellow", f"Compacting context ({estimated} tokens)..."))
                         await self._context_manager.compact(self.llm, messages)
+                        # Persist StructuredContext NOW so tested_techniques/failed_approaches
+                        # survive the message reset — this is what stops the agent re-testing
+                        # the same endpoints after every compaction
+                        if self._structured_context and self._session:
+                            self._structured_context.save_to_session(self._session)
                         # Reset to minimal history after compaction
                         state_ctx = self._context_manager.build_context_for_llm()
                         messages = [{"role": "user", "content": f"{state_ctx}\n\n{user_message}"}]
@@ -1336,6 +1345,10 @@ GO NOW."""
                 # Periodic save of context manager state
                 if self._context_manager and iteration % 3 == 0:
                     self._context_manager.save()
+                    # Also persist StructuredContext so tested_techniques/failed_approaches
+                    # are never more than 3 iterations stale — prevents re-testing loops
+                    if self._structured_context and self._session:
+                        self._structured_context.save_to_session(self._session)
         
         except asyncio.CancelledError:
             completion_state = "cancelled"
@@ -2209,18 +2222,24 @@ The operator will review findings and /dismiss any false positives.
         if not ep_gaps:
             return "\n\nGood coverage so far. Use `skill action=\"suggest\"` to find missed attack chains."
 
-        lines = [f"\n\n### {len(ep_gaps)}/{len(endpoints)} ENDPOINTS NEED TESTING — you are NOT done:"]
-        # Collect all needed skill names across all gaps
+        lines = [f"\n\n### ACTION REQUIRED — {len(ep_gaps)}/{len(endpoints)} ENDPOINTS UNTESTED"]
+        lines.append("Call dispatch_testers for EACH endpoint below. Do NOT use http_request manually.")
+        lines.append("")
         needed_skills = set()
-        for ep, missing_cats in list(ep_gaps.items())[:20]:
+        target = self._target or "target"
+        for ep, missing_cats in list(ep_gaps.items())[:10]:
+            # Parse method and path from "GET /path" style keys
+            parts = ep.split(" ", 1)
+            method = parts[0] if len(parts) == 2 else "GET"
+            path   = parts[1] if len(parts) == 2 else ep
             cat_str = ", ".join(missing_cats)
-            lines.append(f"- {ep}: needs [{cat_str}]")
+            lines.append(f"  dispatch_testers raw_request=\"{method} {path} HTTP/1.1\\nHost: {target}\"  # needs: {cat_str}")
             for cat in missing_cats:
                 needed_skills.update(self._skills_for_category(cat))
-        if len(ep_gaps) > 20:
-            lines.append(f"  ...and {len(ep_gaps) - 20} more untested endpoints")
-        lines.append(f"\nDO NOT say 'exploitation complete' until this list is empty. "
-                     "Pick the next untested endpoint and run the attack categories listed.")
+        if len(ep_gaps) > 10:
+            lines.append(f"  ...and {len(ep_gaps) - 10} more — keep going after these")
+        lines.append("")
+        lines.append("DO NOT say 'exploitation complete' until this list is empty.")
 
         # Embed skills for needed categories (skip already-injected, cap at 3)
         fresh_skills = [s for s in needed_skills if s not in self._injected_skills]
