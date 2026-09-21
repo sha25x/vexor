@@ -9,7 +9,7 @@ import { FindingsPanel } from './components/FindingsPanel.js';
 import { TestsPanel }    from './components/TestsPanel.js';
 import { ContextPanel }  from './components/ContextPanel.js';
 
-import type { AppState, ActiveTab, Finding, LogEvent, StateEvent } from './types.js';
+import type { AppState, ActiveTab, Finding, LogEvent } from './types.js';
 
 interface Props {
   appState: AppState;
@@ -43,26 +43,38 @@ export function App({ appState, onCommand, onQuit }: Props) {
   const [activeTab,       setActiveTab]       = useState<ActiveTab>('overview');
   const [selectedFinding, setSelectedFinding] = useState<Finding | null>(null);
   const [inputKey,        setInputKey]        = useState(0);
-  const [logScroll,       setLogScroll]       = useState(0); // lines scrolled up from tail
+  const [logScroll,       setLogScroll]       = useState(0);
+  // inputMode: 'input' = TextInput focused, 'nav' = navigating/scrolling
+  const [inputMode,       setInputMode]       = useState<'input' | 'nav'>('input');
 
   const { state, logs, connected } = appState;
   const actionLine = useMemo(() => getActionLine(logs), [logs]);
 
-  // Auto-follow tail when new logs arrive and user hasn't scrolled up
-  const prevLogLen = React.useRef(logs.length);
-  React.useEffect(() => {
-    if (logs.length !== prevLogLen.current) {
-      prevLogLen.current = logs.length;
-      // If already at tail (offset=0) stay there — nothing to do.
-      // Don't auto-reset if user has scrolled up (let them read).
-    }
-  }, [logs.length]);
+  const logWidth    = Math.floor(termWidth * 0.55);
+  const detailWidth = termWidth - logWidth;
+  const bodyHeight  = termHeight - 4;
+  const panelHeight = bodyHeight;
+  const pageSize    = Math.max(panelHeight - 4, 4);
 
+  // ── Always-on handler: Escape switches to nav mode ────────────────────────
+  // This fires even when TextInput is focused so Esc is always available
+  useInput((_input, key) => {
+    if (key.escape && inputMode === 'input') {
+      setInputMode('nav');
+    }
+  }, { isActive: inputMode === 'input' });
+
+  // ── Global keyhandler — only active when NOT in input mode ─────────────────
   useInput((input, key) => {
-    const pageSize = Math.max(bodyHeight - 4, 4);
     const maxScroll = Math.max(logs.length - pageSize, 0);
 
-    // Log scrolling — arrow keys when NOT in findings tab navigation
+    // Esc in nav mode → back to input
+    if (key.escape) {
+      setInputMode('input');
+      return;
+    }
+
+    // Log scrolling
     if (activeTab !== 'findings') {
       if (key.upArrow) {
         setLogScroll(s => Math.min(s + 1, maxScroll));
@@ -81,53 +93,54 @@ export function App({ appState, onCommand, onQuit }: Props) {
       setLogScroll(s => Math.max(s - Math.floor(pageSize / 2), 0));
       return;
     }
-    // End key = jump to tail
-    if (key.return === false && input === 'G') {
-      setLogScroll(0);
-      return;
-    }
 
+    // Tab switching
     if (key.tab) {
       const idx = TABS.indexOf(activeTab);
       setActiveTab(TABS[(idx + 1) % TABS.length]!);
+      return;
     }
-    if (input === '1') setActiveTab('overview');
-    if (input === '2') setActiveTab('findings');
-    if (input === '3') setActiveTab('tests');
-    if (input === '4') setActiveTab('context');
-    if (input === 'q' || input === 'Q') onQuit();
+    if (input === '1') { setActiveTab('overview'); return; }
+    if (input === '2') { setActiveTab('findings'); return; }
+    if (input === '3') { setActiveTab('tests');    return; }
+    if (input === '4') { setActiveTab('context');  return; }
+    if (input === 'q' || input === 'Q') { onQuit(); return; }
+
+    // Finding navigation
+    if (activeTab === 'findings' && state?.findings) {
+      const sorted = [...state.findings].sort((a, b) =>
+        ['critical','high','medium','low','info'].indexOf(a.severity) -
+        ['critical','high','medium','low','info'].indexOf(b.severity)
+      );
+      const idx = sorted.findIndex(f => f.id === selectedFinding?.id);
+      if (key.upArrow   && idx > 0)                 { setSelectedFinding(sorted[idx - 1]!); return; }
+      if (key.downArrow && idx < sorted.length - 1) { setSelectedFinding(sorted[idx + 1]!); return; }
+    }
 
     if (input === 'd' && selectedFinding) {
       onCommand(`/dismiss ${selectedFinding.id} false-positive`);
       setSelectedFinding(null);
+      return;
     }
     if (input === 'a' && selectedFinding) {
       onCommand(`/approve ${selectedFinding.id}`);
+      return;
     }
 
-    // ↑↓ navigate findings list (only in findings tab)
-    if (activeTab === 'findings' && state?.findings) {
-      const sorted = [...state.findings].sort((a, b) =>
-        (['critical','high','medium','low','info'].indexOf(a.severity)) -
-        (['critical','high','medium','low','info'].indexOf(b.severity))
-      );
-      const idx = sorted.findIndex(f => f.id === selectedFinding?.id);
-      if (key.upArrow   && idx > 0)                 setSelectedFinding(sorted[idx - 1]!);
-      if (key.downArrow && idx < sorted.length - 1) setSelectedFinding(sorted[idx + 1]!);
+    // Any printable char while in nav mode → switch to input mode
+    if (input && input.length === 1 && !key.ctrl && !key.meta) {
+      setInputMode('input');
     }
-  });
+  }, { isActive: inputMode === 'nav' });
 
+  // ── Submit ─────────────────────────────────────────────────────────────────
   const handleSubmit = useCallback((value: string) => {
     const cmd = value.trim();
     if (cmd) onCommand(cmd);
     setInputKey(k => k + 1);
-    setLogScroll(0); // jump to tail when user sends a command
+    setLogScroll(0);
+    setInputMode('input');
   }, [onCommand]);
-
-  const logWidth    = Math.floor(termWidth * 0.55);
-  const detailWidth = termWidth - logWidth;
-  const bodyHeight  = termHeight - 4;
-  const panelHeight = bodyHeight;
 
   return (
     <Box flexDirection="column" width={termWidth} height={termHeight}>
@@ -136,6 +149,7 @@ export function App({ appState, onCommand, onQuit }: Props) {
 
       <Box flexDirection="row" flexGrow={1} height={bodyHeight}>
 
+        {/* Left: log */}
         <Box width={logWidth}>
           <LogPanel
             logs={logs}
@@ -146,6 +160,7 @@ export function App({ appState, onCommand, onQuit }: Props) {
           />
         </Box>
 
+        {/* Right: tabs */}
         <Box flexDirection="column" width={detailWidth} borderStyle="single" borderColor="gray">
           <Box paddingX={1} gap={1}>
             {TABS.map((t, i) => {
@@ -162,18 +177,10 @@ export function App({ appState, onCommand, onQuit }: Props) {
           </Box>
 
           <Box flexGrow={1} overflow="hidden">
-            {!state && (
-              <Box paddingX={2} paddingY={1}>
-                <Text dimColor>Waiting for Vexor…</Text>
-              </Box>
-            )}
+            {!state && <Box paddingX={2} paddingY={1}><Text dimColor>Waiting for Vexor…</Text></Box>}
             {state && activeTab === 'overview'  && <OverviewPanel state={state} />}
             {state && activeTab === 'findings'  && (
-              <FindingsPanel
-                findings={state.findings}
-                selected={selectedFinding}
-                height={panelHeight - 2}
-              />
+              <FindingsPanel findings={state.findings} selected={selectedFinding} height={panelHeight - 2} />
             )}
             {state && activeTab === 'tests'     && <TestsPanel tests={state.tests} height={panelHeight - 2} />}
             {state && activeTab === 'context'   && <ContextPanel state={state} height={panelHeight - 2} />}
@@ -181,22 +188,30 @@ export function App({ appState, onCommand, onQuit }: Props) {
         </Box>
       </Box>
 
+      {/* Input bar */}
       <Box
         borderStyle="single"
-        borderColor={state?.running ? 'yellow' : 'cyan'}
+        borderColor={inputMode === 'nav' ? 'gray' : (state?.running ? 'yellow' : 'cyan')}
         paddingX={1}
         height={3}
       >
-        <Text color={state?.running ? 'yellow' : 'cyan'}>{'› '}</Text>
+        <Text color={inputMode === 'nav' ? 'gray' : (state?.running ? 'yellow' : 'cyan')}>
+          {inputMode === 'nav' ? '  ' : '› '}
+        </Text>
         <TextInput
           key={inputKey}
           placeholder={
-            state?.running
-              ? 'Agent running — type to steer…'
-              : 'Target, command, or message — /help for reference'
+            inputMode === 'nav'
+              ? 'SCROLL MODE — Esc or type to return to input'
+              : state?.running
+                ? 'Agent running — type to steer…'
+                : 'Target, command, or message  (Esc = scroll mode)'
           }
           onSubmit={handleSubmit}
         />
+        {inputMode === 'nav' && (
+          <Text dimColor>  ↑↓:scroll  PgUp/Dn  1-4:tabs  q:quit</Text>
+        )}
       </Box>
 
     </Box>
