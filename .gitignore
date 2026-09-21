@@ -13,3 +13,6 @@ pentest_report_*
 *.log
 .gguf
 Qwen*
+
+vexor-tui/node_modules/
+vexor-tui/dist/
