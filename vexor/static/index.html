@@ -72,6 +72,17 @@ tailwind.config = {
   </div>
 </header>
 
+<!-- ── Token warning banner ────────────────────────────────────────────── -->
+<div id="token-banner" class="hidden items-center justify-between px-4 py-2 bg-warn/10 border-b border-warn/30 shrink-0">
+  <span class="text-warn text-xs">⚠ No Bedrock token set — LLM calls will fail. Click ENGAGE ⚙ to set your token.</span>
+  <div class="flex items-center gap-3">
+    <input id="banner-token-input" type="password" placeholder="Paste token here and press Enter…"
+      class="bg-transparent border-b border-warn text-text text-xs px-1 py-0.5 w-64 focus:outline-none"
+      autocomplete="off">
+    <button id="banner-token-btn" class="text-xs text-warn border border-warn px-2 py-0.5 rounded hover:bg-warn hover:text-bg transition-colors">SET TOKEN</button>
+  </div>
+</div>
+
 <!-- ── 3-column body ────────────────────────────────────────────────────── -->
 <main class="flex flex-1 min-h-0">
 
@@ -570,6 +581,15 @@ function applyState(s) {
     document.getElementById('log-panel').classList.remove('panel-running');
   }
   if (s.cost) document.getElementById('cost-badge').textContent = '$' + (s.cost.total_cost_usd||0).toFixed(4);
+  // Show/hide token warning banner
+  const banner = document.getElementById('token-banner');
+  if (!s.bedrock_token_set) {
+    banner.classList.remove('hidden');
+    banner.classList.add('flex');
+  } else {
+    banner.classList.add('hidden');
+    banner.classList.remove('flex');
+  }
   const confirmed = (s.findings||[]).filter(f => f.status !== 'dismissed');
   document.getElementById('findings-count').textContent = confirmed.length || '';
   const tests = s.tests||[];
@@ -974,6 +994,25 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('ctx-modal-close').addEventListener('click', () => document.getElementById('ctx-modal').classList.add('hidden'));
   document.getElementById('ctx-modal').addEventListener('click', e => { if(e.target===document.getElementById('ctx-modal')) document.getElementById('ctx-modal').classList.add('hidden'); });
   document.getElementById('engage-btn').addEventListener('click', () => openEngagementModal(activeProjectId));
+  // Banner token quick-set
+  async function setBannerToken() {
+    const inp = document.getElementById('banner-token-input');
+    const token = inp.value.trim();
+    if (!token) return;
+    const res = await fetch('/api/token', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({token})
+    });
+    if (res.ok) {
+      inp.value = '';
+      appendToProjectLog(activeProjectId, [{style:'green', text:'Bedrock token set.'}]);
+      renderActiveLog();
+    }
+  }
+  document.getElementById('banner-token-btn').addEventListener('click', setBannerToken);
+  document.getElementById('banner-token-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter') setBannerToken();
+  });
   document.getElementById('eng-modal-close').addEventListener('click', closeEngagementModal);
   document.getElementById('eng-skip-btn').addEventListener('click', closeEngagementModal);
   document.getElementById('eng-save-btn').addEventListener('click', saveEngagement);

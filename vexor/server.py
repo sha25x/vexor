@@ -898,6 +898,25 @@ class BedrockTokenInput(BaseModel):
     token: str
 
 
+@app.post("/api/token")
+async def set_token_unauthenticated(body: BedrockTokenInput):
+    """Set Bedrock token without a client_id — for curl/env setup before browser opens.
+
+    curl -X POST http://localhost:7337/api/token \\
+         -H 'Content-Type: application/json' \\
+         -d '{"token":"eyJ..."}'
+    """
+    token = body.token.strip()
+    if not token:
+        raise HTTPException(400, "Token cannot be empty.")
+    os.environ["AWS_BEARER_TOKEN_BEDROCK"] = token
+    # Reset LLM on all connected clients
+    for c in _clients.values():
+        for v in c.get("projects", {}).values():
+            v._llm = None
+    return {"ok": True}
+
+
 @app.post("/api/bedrock-token")
 async def set_bedrock_token(body: BedrockTokenInput, client_id: str, project_id: str = None):
     """Set AWS_BEARER_TOKEN_BEDROCK in the server process environment.
