@@ -6,7 +6,7 @@ const STYLE_COLOR: Record<string, string> = {
   red:     'red',
   green:   'green',
   yellow:  'yellow',
-  cyan:    'cyan',
+  cyan:    'cyanBright',
   magenta: 'magenta',
   blue:    'blueBright',
   bold:    'white',
@@ -15,8 +15,20 @@ const STYLE_COLOR: Record<string, string> = {
   white:   'white',
 };
 
+// Detect if a log line is a tool call (highlighted differently)
+function isToolLine(evt: LogEvent): boolean {
+  const text = evt.segments.map(s => s.text).join('');
+  return text.includes('[tool]') || text.includes('tool_use') || text.includes('► ') ||
+    evt.segments.some(s => s.style === 'cyan' || s.style === 'magenta');
+}
+
+// Detect if it's a user-echoed command
+function isCommandLine(evt: LogEvent): boolean {
+  return evt.segments.some(s => s.style === 'bold' && s.text.startsWith('› '));
+}
+
 function Segment({ seg }: { seg: LogSegment }) {
-  const color    = seg.style ? STYLE_COLOR[seg.style] : undefined;
+  const color    = seg.style ? (STYLE_COLOR[seg.style] ?? undefined) : undefined;
   const bold     = seg.style === 'bold';
   const dimColor = seg.style === 'dim' || seg.style === 'gray';
   return (
@@ -26,31 +38,36 @@ function Segment({ seg }: { seg: LogSegment }) {
   );
 }
 
+// Format HH:MM:SS from ISO string
+function fmtTime(ts: string): string {
+  try {
+    return ts.slice(11, 19); // "HH:MM:SS" from ISO
+  } catch {
+    return '        ';
+  }
+}
+
 interface Props {
   logs: LogEvent[];
   height: number;
   actionLine: string;
   running: boolean;
-  /** Lines scrolled up from the bottom. 0 = follow tail. */
+  /** Lines scrolled up from bottom. 0 = follow tail. */
   scrollOffset: number;
 }
 
 export function LogPanel({ logs, height, actionLine, running, scrollOffset }: Props) {
-  // Reserve: 1 header + 1 action bar + 2 borders = 4
-  const pageSize = Math.max(height - 4, 4);
+  // Reserve: 1 header row + 1 col-header row + 2 borders + 1 action bar = 5
+  const pageSize = Math.max(height - 5, 4);
 
   const visible = useMemo(() => {
-    if (scrollOffset <= 0) {
-      // Tail mode — show last pageSize lines
-      return logs.slice(-pageSize);
-    }
-    // Scrolled up — window ends `scrollOffset` lines before the tail
+    if (scrollOffset <= 0) return logs.slice(-pageSize);
     const end   = Math.max(logs.length - scrollOffset, pageSize);
     const start = Math.max(end - pageSize, 0);
     return logs.slice(start, end);
   }, [logs, pageSize, scrollOffset]);
 
-  const atTail   = scrollOffset <= 0;
+  const atTail    = scrollOffset <= 0;
   const maxScroll = Math.max(logs.length - pageSize, 0);
 
   return (
@@ -61,35 +78,54 @@ export function LogPanel({ logs, height, actionLine, running, scrollOffset }: Pr
       height={height}
       flexGrow={1}
     >
-      {/* Header */}
-      <Box paddingX={1} gap={2}>
-        <Text bold color="gray">EXECUTION LOG</Text>
-        {running && <Text color="yellow">⟳ running</Text>}
-        {!atTail && (
-          <Text color="cyan" dimColor>
-            ↑{scrollOffset}/{maxScroll}  ↓ to follow
-          </Text>
-        )}
-        {atTail && <Text dimColor color="gray">↑/↓ scroll  PgUp/PgDn</Text>}
+      {/* Header row */}
+      <Box paddingX={1} gap={1}>
+        <Text bold color="cyanBright">{'EXECUTION LOG'}</Text>
+        <Text color="gray">{'─'.repeat(6)}</Text>
+        {running
+          ? <Text color="yellow">{'⬡ RUNNING'}</Text>
+          : <Text dimColor color="gray">{'◇ IDLE'}</Text>
+        }
+        <Text color="gray">{'─'.repeat(4)}</Text>
+        {!atTail
+          ? <Text color="cyanBright" dimColor>{`↑ +${scrollOffset}  ↓ to tail`}</Text>
+          : <Text dimColor color="gray">{'↑↓ PgUp/PgDn  TAIL'}</Text>
+        }
+      </Box>
+
+      {/* Column header */}
+      <Box paddingX={1}>
+        <Text dimColor color="gray">{'TIME     '}</Text>
+        <Text dimColor color="gray">{'T '}</Text>
+        <Text dimColor color="gray">{'MESSAGE'}</Text>
       </Box>
 
       {/* Log lines */}
       <Box flexDirection="column" flexGrow={1} paddingX={1} overflow="hidden">
-        {visible.map((evt, i) => (
-          <Box key={i} flexWrap="wrap">
-            {evt.segments.map((seg, j) => (
-              <Segment key={j} seg={seg} />
-            ))}
-          </Box>
-        ))}
+        {visible.map((evt, i) => {
+          const isTool    = isToolLine(evt);
+          const isCmd     = isCommandLine(evt);
+          const rowBorder = isTool ? '►' : isCmd ? '›' : '·';
+          const rowColor  = isTool ? 'cyanBright' : isCmd ? 'yellow' : 'gray';
+          return (
+            <Box key={i}>
+              <Text dimColor color="gray">{fmtTime(evt.ts)}{' '}</Text>
+              <Text color={rowColor}>{rowBorder}{' '}</Text>
+              {evt.segments.map((seg, j) => (
+                <Segment key={j} seg={seg} />
+              ))}
+            </Box>
+          );
+        })}
       </Box>
 
-      {/* Action ticker — only shown when following tail */}
-      {atTail && actionLine ? (
-        <Box paddingX={1} borderStyle="single" borderTop borderColor="gray">
-          <Text dimColor>{actionLine.slice(0, 120)}</Text>
-        </Box>
-      ) : null}
+      {/* Action ticker — shown at tail */}
+      <Box paddingX={1} borderStyle="single" borderTop borderColor={running ? 'yellow' : 'gray'}>
+        {atTail && actionLine
+          ? <Text dimColor>{actionLine.slice(0, 120)}</Text>
+          : <Text dimColor color="gray">{`${logs.length} lines  scroll: ${scrollOffset}/${maxScroll}`}</Text>
+        }
+      </Box>
     </Box>
   );
 }

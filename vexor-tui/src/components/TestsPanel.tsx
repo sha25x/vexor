@@ -2,13 +2,18 @@ import React from 'react';
 import { Box, Text } from 'ink';
 import type { TestCase } from '../types.js';
 
-const STATUS_ICON: Record<string, { icon: string; color: string }> = {
-  pass:    { icon: '✓', color: 'green'  },
-  fail:    { icon: '✗', color: 'red'    },
-  running: { icon: '⟳', color: 'yellow' },
-  pending: { icon: '○', color: 'gray'   },
-  skipped: { icon: '–', color: 'gray'   },
+const STATUS: Record<string, { icon: string; color: string; label: string }> = {
+  pass:    { icon: '◆', color: 'green',  label: 'PASS' },
+  fail:    { icon: '✕', color: 'red',    label: 'FAIL' },
+  running: { icon: '⬡', color: 'yellow', label: 'RUN ' },
+  pending: { icon: '◇', color: 'gray',   label: 'PEND' },
+  skipped: { icon: '─', color: 'gray',   label: 'SKIP' },
 };
+
+function col(s: string, w: number): string {
+  if (s.length > w) return s.slice(0, w - 1) + '…';
+  return s.padEnd(w);
+}
 
 interface Props {
   tests: TestCase[];
@@ -21,39 +26,57 @@ export function TestsPanel({ tests, height }: Props) {
   const running = tests.filter(t => t.status === 'running').length;
   const pending = tests.length - passed - failed - running;
 
-  const visible = [...tests].reverse().slice(0, height - 5);
+  // Show newest first, leave room for header (3 rows) + col header (1 row) + summary (1 row)
+  const pageSize = Math.max(height - 5, 4);
+  const visible  = [...tests].reverse().slice(0, pageSize);
 
   return (
     <Box flexDirection="column" height={height}>
-      {/* Summary bar */}
-      <Box paddingX={1} gap={2} borderStyle="single" borderBottom borderColor="gray">
-        <Text bold color="cyan">TESTS</Text>
-        <Text color="green">✓ {passed}</Text>
-        <Text color="red">✗ {failed}</Text>
-        <Text color="yellow">⟳ {running}</Text>
-        <Text dimColor>○ {pending}</Text>
-        <Text dimColor>({tests.length} total)</Text>
-      </Box>
 
-      {/* Table header */}
+      {/* Summary row */}
       <Box paddingX={1} gap={1}>
-        <Text bold color="gray" dimColor>{'ST'}</Text>
-        <Text bold color="gray" dimColor>{'TEST'.padEnd(44)}</Text>
-        <Text bold color="gray" dimColor>CODE</Text>
+        <Text bold color="cyanBright">{'TESTS'}</Text>
+        <Text color="gray">{'─'.repeat(4)}</Text>
+        <Text color="green">{'◆ ' + passed}</Text>
+        <Text color="gray">{'  '}</Text>
+        <Text color="red">{'✕ ' + failed}</Text>
+        <Text color="gray">{'  '}</Text>
+        <Text color="yellow">{'⬡ ' + running}</Text>
+        <Text color="gray">{'  '}</Text>
+        <Text dimColor>{'◇ ' + pending}</Text>
+        <Text color="gray">{'  ─  '}</Text>
+        <Text dimColor>{tests.length + ' total'}</Text>
       </Box>
 
-      {/* Rows — newest first */}
+      {/* Column headers */}
+      <Box paddingX={1} borderStyle="single" borderBottom borderColor="gray">
+        <Text bold dimColor color="gray">{'ST    '}</Text>
+        <Text bold dimColor color="gray">{col('TEST NAME', 46)}</Text>
+        <Text bold dimColor color="gray">{'CODE'}</Text>
+      </Box>
+
+      {/* Test rows — newest first */}
       <Box flexDirection="column" paddingX={1} overflow="hidden">
         {tests.length === 0 && (
-          <Text dimColor>No tests logged yet.</Text>
+          <Box paddingY={1}>
+            <Text dimColor>{'No tests logged yet.'}</Text>
+          </Box>
         )}
         {visible.map((t, i) => {
-          const { icon, color } = STATUS_ICON[t.status] ?? { icon: '?', color: 'white' };
+          const s = STATUS[t.status] ?? { icon: '?', color: 'white', label: '????' };
+          const isFail = t.status === 'fail';
           return (
-            <Box key={i} gap={1}>
-              <Text color={color}>{icon}</Text>
-              <Text color="white">{(t.name ?? '').slice(0, 44).padEnd(44)}</Text>
-              <Text dimColor>{String(t.actual_status ?? t.result ?? '').slice(0, 6)}</Text>
+            <Box key={i}>
+              <Text color={s.color}>{s.icon + ' ' + s.label + '  '}</Text>
+              <Text
+                color={isFail ? 'redBright' : 'white'}
+                bold={isFail}
+              >
+                {col(t.name ?? '', 46)}
+              </Text>
+              <Text dimColor color="gray">
+                {String(t.actual_status ?? t.result ?? '').slice(0, 6)}
+              </Text>
             </Box>
           );
         })}

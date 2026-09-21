@@ -25,6 +25,9 @@ const TAB_LABEL: Record<ActiveTab, string> = {
   context:  'CONTEXT',
 };
 
+// Commands that should also quit the TUI
+const QUIT_COMMANDS = new Set(['/stop', '/q', '/quit', '/exit']);
+
 function getActionLine(logs: LogEvent[]): string {
   for (let i = logs.length - 1; i >= 0; i--) {
     const plain = logs[i]!.segments.map(s => s.text).join('');
@@ -52,47 +55,34 @@ export function App({ appState, onCommand, onQuit }: Props) {
 
   const logWidth    = Math.floor(termWidth * 0.55);
   const detailWidth = termWidth - logWidth;
-  const bodyHeight  = termHeight - 4;
+  const bodyHeight  = termHeight - 4; // 3 header + 3 input = 6, but header=3, input=3
   const panelHeight = bodyHeight;
-  const pageSize    = Math.max(panelHeight - 4, 4);
+  const pageSize    = Math.max(panelHeight - 5, 4);
 
-  // ── Always-on handler: Escape switches to nav mode ────────────────────────
-  // This fires even when TextInput is focused so Esc is always available
+  // ── Escape in input mode → nav mode ───────────────────────────────────────
   useInput((_input, key) => {
-    if (key.escape && inputMode === 'input') {
+    if (key.escape) {
       setInputMode('nav');
     }
   }, { isActive: inputMode === 'input' });
 
-  // ── Global keyhandler — only active when NOT in input mode ─────────────────
+  // ── Nav mode handler ──────────────────────────────────────────────────────
   useInput((input, key) => {
     const maxScroll = Math.max(logs.length - pageSize, 0);
 
-    // Esc in nav mode → back to input
+    // Esc in nav → back to input
     if (key.escape) {
       setInputMode('input');
       return;
     }
 
-    // Log scrolling
+    // Log scrolling (not in findings tab where ↑↓ navigates findings)
     if (activeTab !== 'findings') {
-      if (key.upArrow) {
-        setLogScroll(s => Math.min(s + 1, maxScroll));
-        return;
-      }
-      if (key.downArrow) {
-        setLogScroll(s => Math.max(s - 1, 0));
-        return;
-      }
+      if (key.upArrow)   { setLogScroll(s => Math.min(s + 1, maxScroll)); return; }
+      if (key.downArrow) { setLogScroll(s => Math.max(s - 1, 0));         return; }
     }
-    if (key.pageUp) {
-      setLogScroll(s => Math.min(s + Math.floor(pageSize / 2), maxScroll));
-      return;
-    }
-    if (key.pageDown) {
-      setLogScroll(s => Math.max(s - Math.floor(pageSize / 2), 0));
-      return;
-    }
+    if (key.pageUp)   { setLogScroll(s => Math.min(s + Math.floor(pageSize / 2), maxScroll)); return; }
+    if (key.pageDown) { setLogScroll(s => Math.max(s - Math.floor(pageSize / 2), 0));         return; }
 
     // Tab switching
     if (key.tab) {
@@ -104,6 +94,8 @@ export function App({ appState, onCommand, onQuit }: Props) {
     if (input === '2') { setActiveTab('findings'); return; }
     if (input === '3') { setActiveTab('tests');    return; }
     if (input === '4') { setActiveTab('context');  return; }
+
+    // Quit shortcut
     if (input === 'q' || input === 'Q') { onQuit(); return; }
 
     // Finding navigation
@@ -127,7 +119,7 @@ export function App({ appState, onCommand, onQuit }: Props) {
       return;
     }
 
-    // Any printable char while in nav mode → switch to input mode
+    // Any printable char → back to input mode
     if (input && input.length === 1 && !key.ctrl && !key.meta) {
       setInputMode('input');
     }
@@ -136,20 +128,60 @@ export function App({ appState, onCommand, onQuit }: Props) {
   // ── Submit ─────────────────────────────────────────────────────────────────
   const handleSubmit = useCallback((value: string) => {
     const cmd = value.trim();
-    if (cmd) onCommand(cmd);
+    if (cmd) {
+      onCommand(cmd);
+      // /stop, /q etc. — send to Python AND quit the TUI so it doesn't hang
+      if (QUIT_COMMANDS.has(cmd.toLowerCase().split(' ')[0] ?? '')) {
+        setTimeout(onQuit, 200); // small delay so command is flushed
+      }
+    }
     setInputKey(k => k + 1);
     setLogScroll(0);
     setInputMode('input');
-  }, [onCommand]);
+  }, [onCommand, onQuit]);
+
+  // ── Tab bar ────────────────────────────────────────────────────────────────
+  const tabBar = TABS.map((t, i) => {
+    const active = t === activeTab;
+    const count  = t === 'findings'
+      ? (state?.findings.filter(f => f.status !== 'dismissed').length ?? 0)
+      : t === 'tests' ? (state?.tests.length ?? 0) : null;
+    const label  = `${i + 1}:${TAB_LABEL[t]}${count != null ? `(${count})` : ''}`;
+    return (
+      <Box key={t} paddingX={1}>
+        {active ? (
+          // Active tab: inverse block with cyan
+          <Text bold color="cyanBright" inverse>{` ${label} `}</Text>
+        ) : (
+          <Text dimColor color="gray">{` ${label} `}</Text>
+        )}
+      </Box>
+    );
+  });
+
+  // ── Input bar prompt ───────────────────────────────────────────────────────
+  const promptChar = inputMode === 'nav'
+    ? '  '
+    : (state?.running ? '⬡ ' : '› ');
+  const promptColor = inputMode === 'nav'
+    ? 'gray'
+    : (state?.running ? 'yellow' : 'cyanBright');
+  const placeholder = inputMode === 'nav'
+    ? 'NAV MODE — Esc or type to return  ↑↓:scroll  1-4:tabs  q:quit'
+    : state?.running
+      ? 'Agent running — /stop to halt, or steer the agent…'
+      : 'Enter target, /command, or message  (Esc = nav mode)';
 
   return (
     <Box flexDirection="column" width={termWidth} height={termHeight}>
 
+      {/* Header */}
       <StatusBar state={state} connected={connected} />
 
+      {/* Body */}
       <Box flexDirection="row" flexGrow={1} height={bodyHeight}>
 
-        {/* Left: log */}
+        {/* Left: log panel */}
         <Box width={logWidth}>
           <LogPanel
             logs={logs}
@@ -160,30 +192,27 @@ export function App({ appState, onCommand, onQuit }: Props) {
           />
         </Box>
 
-        {/* Right: tabs */}
+        {/* Right: tab panel */}
         <Box flexDirection="column" width={detailWidth} borderStyle="single" borderColor="gray">
-          <Box paddingX={1} gap={1}>
-            {TABS.map((t, i) => {
-              const active = t === activeTab;
-              const count = t === 'findings'
-                ? state?.findings.filter(f => f.status !== 'dismissed').length
-                : t === 'tests' ? state?.tests.length : undefined;
-              return (
-                <Text key={t} bold={active} color={active ? 'cyan' : 'gray'} underline={active}>
-                  {i + 1}:{TAB_LABEL[t]}{count != null ? `(${count})` : ''}{'  '}
-                </Text>
-              );
-            })}
+
+          {/* Tab bar */}
+          <Box flexDirection="row" gap={0} borderStyle="single" borderBottom borderColor="gray">
+            {tabBar}
           </Box>
 
+          {/* Panel content */}
           <Box flexGrow={1} overflow="hidden">
-            {!state && <Box paddingX={2} paddingY={1}><Text dimColor>Waiting for Vexor…</Text></Box>}
-            {state && activeTab === 'overview'  && <OverviewPanel state={state} />}
-            {state && activeTab === 'findings'  && (
-              <FindingsPanel findings={state.findings} selected={selectedFinding} height={panelHeight - 2} />
+            {!state && (
+              <Box paddingX={2} paddingY={1}>
+                <Text dimColor>{'Connecting to Vexor…'}</Text>
+              </Box>
             )}
-            {state && activeTab === 'tests'     && <TestsPanel tests={state.tests} height={panelHeight - 2} />}
-            {state && activeTab === 'context'   && <ContextPanel state={state} height={panelHeight - 2} />}
+            {state && activeTab === 'overview' && <OverviewPanel state={state} />}
+            {state && activeTab === 'findings' && (
+              <FindingsPanel findings={state.findings} selected={selectedFinding} height={panelHeight - 3} />
+            )}
+            {state && activeTab === 'tests'   && <TestsPanel tests={state.tests} height={panelHeight - 3} />}
+            {state && activeTab === 'context' && <ContextPanel state={state} height={panelHeight - 3} />}
           </Box>
         </Box>
       </Box>
@@ -191,26 +220,18 @@ export function App({ appState, onCommand, onQuit }: Props) {
       {/* Input bar */}
       <Box
         borderStyle="single"
-        borderColor={inputMode === 'nav' ? 'gray' : (state?.running ? 'yellow' : 'cyan')}
+        borderColor={inputMode === 'nav' ? 'gray' : promptColor}
         paddingX={1}
         height={3}
       >
-        <Text color={inputMode === 'nav' ? 'gray' : (state?.running ? 'yellow' : 'cyan')}>
-          {inputMode === 'nav' ? '  ' : '› '}
-        </Text>
+        <Text color={promptColor} bold>{promptChar}</Text>
         <TextInput
           key={inputKey}
-          placeholder={
-            inputMode === 'nav'
-              ? 'SCROLL MODE — Esc or type to return to input'
-              : state?.running
-                ? 'Agent running — type to steer…'
-                : 'Target, command, or message  (Esc = scroll mode)'
-          }
+          placeholder={placeholder}
           onSubmit={handleSubmit}
         />
         {inputMode === 'nav' && (
-          <Text dimColor>  ↑↓:scroll  PgUp/Dn  1-4:tabs  q:quit</Text>
+          <Text dimColor color="gray">{'  ↑↓:scroll  PgUp/Dn  1-4:tabs  q:quit'}</Text>
         )}
       </Box>
 

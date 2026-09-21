@@ -7,60 +7,106 @@ interface Props {
   connected: boolean;
 }
 
+// Pill-style phase indicator
 const PHASE_COLOR: Record<string, string> = {
-  recon:   'cyan',
+  recon:   'cyanBright',
   exploit: 'yellow',
   report:  'green',
 };
 
+function AgentDots({ agents }: { agents: StateEvent['agents'] }) {
+  if (!agents.length) return null;
+  return (
+    <>
+      {agents.map(a => {
+        const color =
+          a.status === 'running'   ? 'yellow' :
+          a.status === 'completed' ? 'green'  :
+          a.status === 'failed'    ? 'red'    : 'gray';
+        return (
+          <Text key={a.name} color={color}>{'●'}</Text>
+        );
+      })}
+    </>
+  );
+}
+
 export function StatusBar({ state, connected }: Props) {
-  const phaseColor = PHASE_COLOR[state?.phase ?? 'recon'] ?? 'white';
+  const phase      = state?.phase ?? 'recon';
+  const phaseColor = PHASE_COLOR[phase] ?? 'white';
+  const running    = state?.running ?? false;
+  const cost       = state?.cost?.total_cost_usd ?? 0;
+  const findings   = state?.findings.filter(f => f.status !== 'dismissed').length ?? 0;
+  const turns      = state?.budget ? `${state.budget.agent_turns}/${state.budget.max_agent_turns}` : '—';
+  const reqs       = state?.budget ? `${state.budget.http_requests}/${state.budget.max_http_requests}` : '—';
 
   return (
     <Box
       borderStyle="single"
-      borderColor="gray"
+      borderColor="cyanBright"
       paddingX={1}
-      flexDirection="row"
-      justifyContent="space-between"
+      height={3}
     >
-      {/* Left */}
-      <Box gap={2}>
-        <Text bold color="cyan">VEXOR</Text>
+      {/* Wordmark */}
+      <Text bold color="cyanBright">{'VEXOR'}</Text>
+      <Text color="gray">{'  │  '}</Text>
 
-        {connected ? (
-          <Text color="green">● LIVE</Text>
-        ) : (
-          <Text color="yellow">○ CONNECTING</Text>
-        )}
+      {/* Connection */}
+      {connected
+        ? <Text color="green">{'●'}</Text>
+        : <Text color="yellow">{'○'}</Text>
+      }
+      <Text color="gray">{' '}</Text>
+      {connected
+        ? <Text color="green">{'LIVE'}</Text>
+        : <Text color="yellow">{'CONN'}</Text>
+      }
+      <Text color="gray">{'  │  '}</Text>
 
-        {state?.target ? (
-          <Text color="yellow">{state.target}</Text>
-        ) : (
-          <Text color="gray">no target</Text>
-        )}
+      {/* Target */}
+      <Text dimColor color="gray">{'TGT '}</Text>
+      {state?.target
+        ? <Text bold color="yellow">{state.target}</Text>
+        : <Text dimColor>{'—'}</Text>
+      }
+      <Text color="gray">{'  │  '}</Text>
 
-        <Text color={phaseColor}>{(state?.phase ?? 'recon').toUpperCase()}</Text>
+      {/* Phase pill */}
+      <Text dimColor color="gray">{'PHASE '}</Text>
+      <Text bold color={phaseColor} inverse>{` ${phase.toUpperCase()} `}</Text>
+      <Text color="gray">{'  │  '}</Text>
 
-        {state?.running && (
-          <Text color="yellow">⟳ RUNNING</Text>
-        )}
-      </Box>
+      {/* Running status */}
+      {running
+        ? <Text color="yellow">{'⬡ RUN'}</Text>
+        : <Text color="green">{'◇ IDLE'}</Text>
+      }
+      <Text color="gray">{'  │  '}</Text>
 
-      {/* Right */}
-      <Box gap={2}>
-        {state?.cost && (
-          <Text color="gray">${state.cost.total_cost_usd.toFixed(4)}</Text>
-        )}
-        {state?.findings && (
-          <Text color="cyan">
-            {state.findings.filter(f => f.status !== 'dismissed').length}f
-          </Text>
-        )}
-        <Text color="gray" dimColor>
-          q:quit  tab:switch  enter:send  /:command
-        </Text>
-      </Box>
+      {/* Agents */}
+      <Text dimColor color="gray">{'AGENTS '}</Text>
+      {state?.agents.length
+        ? <AgentDots agents={state.agents} />
+        : <Text dimColor>{'—'}</Text>
+      }
+      <Text color="gray">{'  │  '}</Text>
+
+      {/* Budget */}
+      <Text dimColor color="gray">{'T '}</Text>
+      <Text color="white">{turns}</Text>
+      <Text color="gray">{'  '}</Text>
+      <Text dimColor color="gray">{'R '}</Text>
+      <Text color="white">{reqs}</Text>
+      <Text color="gray">{'  │  '}</Text>
+
+      {/* Findings */}
+      <Text dimColor color="gray">{'F '}</Text>
+      <Text color={findings > 0 ? 'cyanBright' : 'gray'}>{String(findings)}</Text>
+      <Text color="gray">{'  │  '}</Text>
+
+      {/* Cost */}
+      <Text dimColor color="gray">{'$ '}</Text>
+      <Text color="green">{cost.toFixed(4)}</Text>
     </Box>
   );
 }
