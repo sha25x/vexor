@@ -44,44 +44,59 @@ if any(_STATIC.iterdir()) if _STATIC.exists() else False:
 
 
 # ── Connection registry ───────────────────────────────────────────────────────
-# Maps client_id → {"ws": WebSocket, "vexor": AsyncVexor, "loop": loop}
+# Maps client_id → {
+#   "ws": WebSocket,
+#   "loop": asyncio.AbstractEventLoop,
+#   "projects": {project_id: AsyncVexor},   ← up to 5 concurrent
+#   "active": project_id,                   ← which project's log goes to UI
+# }
 _clients: Dict[str, Dict] = {}
+MAX_PROJECTS = 5
 
 
-def _parts_to_event(parts: tuple) -> dict:
+def _get_client(client_id: str) -> Dict:
+    c = _clients.get(client_id)
+    if not c:
+        raise HTTPException(404, "Client not connected")
+    return c
+
+
+def _get_vexor(client_id: str, project_id: str = None) -> "AsyncVexor":
+    c = _get_client(client_id)
+    pid = project_id or c.get("active")
+    v = c["projects"].get(pid)
+    if not v:
+        raise HTTPException(404, f"Project '{pid}' not found")
+    return v
+
+
+def _parts_to_event(parts: tuple, project_id: str) -> dict:
     segments = []
     for p in parts:
         if isinstance(p, tuple) and len(p) == 2:
             segments.append({"style": p[0], "text": str(p[1])})
         else:
             segments.append({"style": None, "text": str(p)})
-    return {"type": "log", "segments": segments, "ts": datetime.utcnow().isoformat()}
+    return {"type": "log", "project_id": project_id, "segments": segments, "ts": datetime.utcnow().isoformat()}
 
 
-def _make_listener(client_id: str):
-    """Return a cprint listener scoped to one client.
-    
-    ponytail: set_output_listener is a single global — overwriting it breaks
-    multi-tab. Instead each client installs its own listener on its own
-    AsyncVexor instance via set_output_listener called once per WS connect,
-    then restored to None on disconnect. Single-client-per-process is the
-    current deployment model; for true multi-user add per-instance listeners.
-    """
+def _make_listener(client_id: str, project_id: str):
+    """Per-project cprint listener — routes log lines to the correct project."""
     def listener(parts: tuple):
-        client = _clients.get(client_id)
-        if not client:
+        c = _clients.get(client_id)
+        if not c:
             return
-        ws: WebSocket = client["ws"]
-        loop: asyncio.AbstractEventLoop = client.get("loop")
+        ws: WebSocket = c["ws"]
+        loop = c.get("loop")
         if not loop:
             return
-        event = _parts_to_event(parts)
+        event = _parts_to_event(parts, project_id)
         asyncio.run_coroutine_threadsafe(ws.send_json(event), loop)
     return listener
 
 
-def _vexor_state(v: AsyncVexor) -> dict:
-    """Snapshot of all UI-relevant state."""
+def _vexor_state(v: "AsyncVexor", project_id: str) -> dict:
+    """Full state snapshot for the active project."""
     # Budget
     budget = {}
     if v._budget:
@@ -150,6 +165,7 @@ def _vexor_state(v: AsyncVexor) -> dict:
 
     return {
         "type": "state",
+        "project_id": project_id,
         "running": v._agent_running,
         "target": v._target or "",
         "phase": (v._structured_context.current_phase if v._structured_context else "recon"),
@@ -167,43 +183,86 @@ def _vexor_state(v: AsyncVexor) -> dict:
     }
 
 
+def _projects_summary(client_id: str) -> dict:
+    """Compact summary of all projects for sidebar badges."""
+    c = _clients.get(client_id)
+    if not c:
+        return {"projects": []}
+    projects = []
+    for pid, v in c["projects"].items():
+        confirmed = 0
+        if v._finding_store:
+            confirmed = sum(1 for f in v._finding_store.list_by_status() if f.status.value != "dismissed")
+        projects.append({
+            "id": pid,
+            "name": v._session.info.title if v._session else pid,
+            "target": v._target or "",
+            "running": v._agent_running,
+            "phase": (v._structured_context.current_phase if v._structured_context else "recon"),
+            "findings": confirmed,
+            "engagement_configured": bool(v._scope_policy),
+            "active": pid == c.get("active"),
+        })
+    return {"type": "projects", "projects": projects, "active": c.get("active"), "ts": datetime.utcnow().isoformat()}
+
+
 # ── WebSocket ─────────────────────────────────────────────────────────────────
+
+async def _init_project(client_id: str, project_id: str, title: str = None) -> "AsyncVexor":
+    """Create and initialise one AsyncVexor instance for a project slot."""
+    v = AsyncVexor(project=f"web-{project_id}")
+    v._listener = _make_listener(client_id, project_id)
+    try:
+        if v.session_manager:
+            sessions = list(v.session_manager.list_sessions(limit=50))
+            # Find a session whose title matches project_id or use the most recent
+            match = next((s for s in sessions if s.title == (title or project_id)), None)
+            if match:
+                v._session = v.session_manager.get_session(match.id)
+            if not v._session:
+                v._session = v.session_manager.create_session(title=title or project_id)
+            v._update_tool_registry()
+            saved = v._session.memory_read("target")
+            if saved:
+                v._target = saved
+    except Exception as e:
+        log.warning(f"Project {project_id} init warning: {e}")
+    return v
+
 
 @app.websocket("/ws/{client_id}")
 async def websocket_endpoint(websocket: WebSocket, client_id: str):
     await websocket.accept()
     loop = asyncio.get_event_loop()
 
-    v = AsyncVexor(project="web")
-    _clients[client_id] = {"ws": websocket, "vexor": v, "loop": loop}
+    # Create slot 1 (default project) on connect
+    first_project_id = "project-1"
+    v1 = await _init_project(client_id, first_project_id, "Project 1")
 
-    # Wire cprint → WebSocket
-    set_output_listener(_make_listener(client_id))
-
-    # Init session
-    try:
-        if v.session_manager:
-            sessions = list(v.session_manager.list_sessions(limit=1))
-            if sessions:
-                v._session = v.session_manager.get_session(sessions[0].id)
-            if not v._session:
-                v._session = v.session_manager.create_session(title="Web Session")
-            v._update_tool_registry()
-            saved = v._session.memory_read("target")
-            if saved:
-                v._target = saved
-    except Exception as e:
-        log.warning(f"Session init warning: {e}")
+    _clients[client_id] = {
+        "ws": websocket,
+        "loop": loop,
+        "projects": {first_project_id: v1},
+        "active": first_project_id,
+    }
 
     # Send initial state
-    await websocket.send_json(_vexor_state(v))
-    await websocket.send_json({"type": "log", "segments": [{"style": "green", "text": "Vexor ready. Set a target with /target <url>"}], "ts": datetime.utcnow().isoformat()})
+    await websocket.send_json(_vexor_state(v1, first_project_id))
+    await websocket.send_json(_projects_summary(client_id))
+    await websocket.send_json({"type": "log", "project_id": first_project_id,
+                               "segments": [{"style": "green", "text": "Vexor ready. Configure an engagement to start."}],
+                               "ts": datetime.utcnow().isoformat()})
 
-    # State push loop (1 second)
+    # State push loop — sends active project full state + all projects summary
     async def push_state():
         while client_id in _clients:
             try:
-                await websocket.send_json(_vexor_state(v))
+                c = _clients[client_id]
+                active_pid = c.get("active")
+                active_v = c["projects"].get(active_pid)
+                if active_v:
+                    await websocket.send_json(_vexor_state(active_v, active_pid))
+                await websocket.send_json(_projects_summary(client_id))
             except Exception:
                 break
             await asyncio.sleep(1)
@@ -218,11 +277,75 @@ async def websocket_endpoint(websocket: WebSocket, client_id: str):
             except json.JSONDecodeError:
                 msg = {"type": "input", "text": raw}
 
-            if msg.get("type") == "input":
+            mtype = msg.get("type")
+
+            if mtype == "input":
                 text = msg.get("text", "").strip()
-                if text:
-                    await v.handle_input(text)
-            elif msg.get("type") == "ping":
+                project_id = msg.get("project_id") or _clients[client_id].get("active")
+                if text and project_id:
+                    v = _clients[client_id]["projects"].get(project_id)
+                    if v:
+                        await v.handle_input(text)
+
+            elif mtype == "switch_project":
+                pid = msg.get("project_id")
+                if pid and pid in _clients[client_id]["projects"]:
+                    _clients[client_id]["active"] = pid
+                    v = _clients[client_id]["projects"][pid]
+                    await websocket.send_json(_vexor_state(v, pid))
+                    await websocket.send_json(_projects_summary(client_id))
+
+            elif mtype == "add_project":
+                c = _clients[client_id]
+                if len(c["projects"]) >= MAX_PROJECTS:
+                    await websocket.send_json({"type": "error", "message": f"Maximum {MAX_PROJECTS} concurrent projects."})
+                    continue
+                # Find next available slot name
+                existing = set(c["projects"].keys())
+                for i in range(1, MAX_PROJECTS + 1):
+                    pid = f"project-{i}"
+                    if pid not in existing:
+                        break
+                title = msg.get("title") or f"Project {i}"
+                new_v = await _init_project(client_id, pid, title)
+                c["projects"][pid] = new_v
+                c["active"] = pid
+                await websocket.send_json(_vexor_state(new_v, pid))
+                await websocket.send_json(_projects_summary(client_id))
+                await websocket.send_json({"type": "log", "project_id": pid,
+                                           "segments": [{"style": "green", "text": f"Project '{title}' created. Configure engagement to start."}],
+                                           "ts": datetime.utcnow().isoformat()})
+
+            elif mtype == "remove_project":
+                pid = msg.get("project_id")
+                c = _clients[client_id]
+                v = c["projects"].get(pid)
+                if v and v._agent_running:
+                    await websocket.send_json({"type": "error", "message": "Stop the agent before removing this project."})
+                    continue
+                if pid and pid in c["projects"] and len(c["projects"]) > 1:
+                    del c["projects"][pid]
+                    if c["active"] == pid:
+                        c["active"] = next(iter(c["projects"]))
+                    await websocket.send_json(_projects_summary(client_id))
+
+            elif mtype == "rename_project":
+                pid = msg.get("project_id")
+                new_title = msg.get("title", "").strip()
+                c = _clients[client_id]
+                v = c["projects"].get(pid)
+                if v and v._session and new_title:
+                    v._session.info.title = new_title
+                    try:
+                        from .safe_session import SafeSessionWriter
+                    except ImportError:
+                        from safe_session import SafeSessionWriter
+                    from dataclasses import asdict
+                    writer = SafeSessionWriter(str(v.session_manager.palace_path / "sessions" / v._session.info.id / "info.json"))
+                    writer.write(asdict(v._session.info))
+                await websocket.send_json(_projects_summary(client_id))
+
+            elif mtype == "ping":
                 await websocket.send_json({"type": "pong"})
 
     except WebSocketDisconnect:
@@ -230,7 +353,6 @@ async def websocket_endpoint(websocket: WebSocket, client_id: str):
     finally:
         state_task.cancel()
         _clients.pop(client_id, None)
-        set_output_listener(None)
 
 
 # ── REST: root ────────────────────────────────────────────────────────────────
@@ -240,21 +362,22 @@ async def root():
     index = _STATIC / "index.html"
     if index.exists():
         return FileResponse(str(index))
-    return HTMLResponse("<h1>Vexor</h1><p>Static files not found. Check vexor/static/index.html</p>")
+    return HTMLResponse("<h1>Vexor</h1><p>Static files not found.</p>")
+
+
+# ── REST: projects ────────────────────────────────────────────────────────────
+
+@app.get("/api/projects")
+async def list_projects(client_id: str):
+    c = _get_client(client_id)
+    return _projects_summary(client_id)
 
 
 # ── REST: sessions ────────────────────────────────────────────────────────────
 
-def _get_vexor(client_id: str) -> AsyncVexor:
-    client = _clients.get(client_id)
-    if not client:
-        raise HTTPException(404, "Client not connected")
-    return client["vexor"]
-
-
 @app.get("/api/sessions")
-async def list_sessions(client_id: str):
-    v = _get_vexor(client_id)
+async def list_sessions(client_id: str, project_id: str = None):
+    v = _get_vexor(client_id, project_id)
     if not v.session_manager:
         return {"sessions": []}
     sessions = []
@@ -275,8 +398,8 @@ class SessionCreate(BaseModel):
 
 
 @app.post("/api/sessions")
-async def create_session(body: SessionCreate, client_id: str):
-    v = _get_vexor(client_id)
+async def create_session(body: SessionCreate, client_id: str, project_id: str = None):
+    v = _get_vexor(client_id, project_id)
     if not v.session_manager:
         raise HTTPException(500, "No session manager")
     s = v.session_manager.create_session(title=body.title)
@@ -289,8 +412,8 @@ async def create_session(body: SessionCreate, client_id: str):
 
 
 @app.post("/api/sessions/{session_id}/activate")
-async def activate_session(session_id: str, client_id: str):
-    v = _get_vexor(client_id)
+async def activate_session(session_id: str, client_id: str, project_id: str = None):
+    v = _get_vexor(client_id, project_id)
     if not v.session_manager:
         raise HTTPException(500, "No session manager")
     s = v.session_manager.get_session(session_id)
@@ -351,8 +474,8 @@ class SessionRename(BaseModel):
 
 
 @app.patch("/api/sessions/{session_id}")
-async def rename_session(session_id: str, body: SessionRename, client_id: str):
-    v = _get_vexor(client_id)
+async def rename_session(session_id: str, body: SessionRename, client_id: str, project_id: str = None):
+    v = _get_vexor(client_id, project_id)
     if not v.session_manager:
         raise HTTPException(500, "No session manager")
     s = v.session_manager.get_session(session_id)
@@ -373,10 +496,10 @@ async def rename_session(session_id: str, body: SessionRename, client_id: str):
 
 
 @app.delete("/api/sessions/{session_id}")
-async def delete_session(session_id: str, client_id: str):
+async def delete_session(session_id: str, client_id: str, project_id: str = None):
     """Delete a session and all its data from disk."""
     import shutil
-    v = _get_vexor(client_id)
+    v = _get_vexor(client_id, project_id)
     if not v.session_manager:
         raise HTTPException(500, "No session manager")
     # Refuse to delete the currently active session
@@ -392,8 +515,8 @@ async def delete_session(session_id: str, client_id: str):
 # ── REST: findings ────────────────────────────────────────────────────────────
 
 @app.get("/api/findings")
-async def list_findings(client_id: str):
-    v = _get_vexor(client_id)
+async def list_findings(client_id: str, project_id: str = None):
+    v = _get_vexor(client_id, project_id)
     if not v._finding_store:
         return {"findings": []}
     findings = []
@@ -414,8 +537,8 @@ async def list_findings(client_id: str):
 
 
 @app.get("/api/findings/{finding_id}")
-async def get_finding(finding_id: str, client_id: str):
-    v = _get_vexor(client_id)
+async def get_finding(finding_id: str, client_id: str, project_id: str = None):
+    v = _get_vexor(client_id, project_id)
     if not v._finding_store:
         raise HTTPException(404, "No finding store")
     f = v._finding_store.get(finding_id)
@@ -458,8 +581,8 @@ class DismissBody(BaseModel):
 
 
 @app.post("/api/findings/{finding_id}/dismiss")
-async def dismiss_finding(finding_id: str, body: DismissBody, client_id: str):
-    v = _get_vexor(client_id)
+async def dismiss_finding(finding_id: str, body: DismissBody, client_id: str, project_id: str = None):
+    v = _get_vexor(client_id, project_id)
     if not v._finding_store:
         raise HTTPException(404, "No finding store")
     try:
@@ -474,9 +597,9 @@ class ApproveBody(BaseModel):
 
 
 @app.post("/api/findings/{finding_id}/approve")
-async def approve_finding(finding_id: str, body: ApproveBody, client_id: str):
+async def approve_finding(finding_id: str, body: ApproveBody, client_id: str, project_id: str = None):
     """Operator explicitly approves a finding — marks it reviewed."""
-    v = _get_vexor(client_id)
+    v = _get_vexor(client_id, project_id)
     if not v._finding_store:
         raise HTTPException(404, "No finding store")
     f = v._finding_store.get(finding_id)
@@ -496,8 +619,8 @@ async def approve_finding(finding_id: str, body: ApproveBody, client_id: str):
 # ── REST: context ─────────────────────────────────────────────────────────────
 
 @app.get("/api/context")
-async def get_context(client_id: str):
-    v = _get_vexor(client_id)
+async def get_context(client_id: str, project_id: str = None):
+    v = _get_vexor(client_id, project_id)
     if not v._structured_context:
         return {"context": None}
     sc = v._structured_context
@@ -526,17 +649,17 @@ async def get_context(client_id: str):
 
 
 @app.get("/api/context/render")
-async def render_context(client_id: str):
-    v = _get_vexor(client_id)
+async def render_context(client_id: str, project_id: str = None):
+    v = _get_vexor(client_id, project_id)
     if not v._structured_context:
         return {"text": "No context yet."}
     return {"text": v._structured_context.render(max_chars=8000)}
 
 
 @app.delete("/api/context")
-async def clear_context(client_id: str):
+async def clear_context(client_id: str, project_id: str = None):
     """Reset structured context for current session — agent starts fresh."""
-    v = _get_vexor(client_id)
+    v = _get_vexor(client_id, project_id)
     try:
         from .context import StructuredContext
     except ImportError:
@@ -551,9 +674,9 @@ async def clear_context(client_id: str):
 
 
 @app.delete("/api/findings")
-async def clear_findings(client_id: str):
+async def clear_findings(client_id: str, project_id: str = None):
     """Wipe all findings for current session."""
-    v = _get_vexor(client_id)
+    v = _get_vexor(client_id, project_id)
     if v._finding_store:
         v._finding_store._findings.clear()
         if v._session:
@@ -585,9 +708,9 @@ class EngagementInput(BaseModel):
 
 
 @app.post("/api/engagement")
-async def apply_engagement(body: EngagementInput, client_id: str):
+async def apply_engagement(body: EngagementInput, client_id: str, project_id: str = None):
     """Apply engagement config from UI form. Mirrors _load_engagement() logic."""
-    v = _get_vexor(client_id)
+    v = _get_vexor(client_id, project_id)
 
     if v._agent_running:
         raise HTTPException(409, "Agent is running. Stop it before reconfiguring the engagement.")
@@ -714,9 +837,9 @@ async def apply_engagement(body: EngagementInput, client_id: str):
 
 
 @app.get("/api/engagement")
-async def get_engagement(client_id: str):
+async def get_engagement(client_id: str, project_id: str = None):
     """Return current engagement config + credential validation status."""
-    v = _get_vexor(client_id)
+    v = _get_vexor(client_id, project_id)
 
     # Load from session memory if available
     meta = {}
@@ -755,9 +878,9 @@ async def get_engagement(client_id: str):
 
 
 @app.get("/api/engagement/validate")
-async def validate_credentials(client_id: str):
+async def validate_credentials(client_id: str, project_id: str = None):
     """Re-check which env vars are currently set on the server."""
-    v = _get_vexor(client_id)
+    v = _get_vexor(client_id, project_id)
     if not v._credential_store:
         return {"credentials": []}
     result = []
@@ -776,7 +899,7 @@ class BedrockTokenInput(BaseModel):
 
 
 @app.post("/api/bedrock-token")
-async def set_bedrock_token(body: BedrockTokenInput, client_id: str):
+async def set_bedrock_token(body: BedrockTokenInput, client_id: str, project_id: str = None):
     """Set AWS_BEARER_TOKEN_BEDROCK in the server process environment.
 
     The token is written to os.environ so the LLM client picks it up on
@@ -787,14 +910,14 @@ async def set_bedrock_token(body: BedrockTokenInput, client_id: str):
         raise HTTPException(400, "Token cannot be empty.")
     os.environ["AWS_BEARER_TOKEN_BEDROCK"] = token
     # Reset the LLM client so it re-reads the new token
-    v = _get_vexor(client_id)
+    v = _get_vexor(client_id, project_id)
     v._llm = None
     return {"ok": True, "hint": "Token set. LLM client will use it on the next call."}
 
 
 @app.get("/api/tests")
-async def get_tests(client_id: str):
-    v = _get_vexor(client_id)
+async def get_tests(client_id: str, project_id: str = None):
+    v = _get_vexor(client_id, project_id)
     if not v._session:
         return {"tests": []}
     try:
@@ -805,9 +928,9 @@ async def get_tests(client_id: str):
 
 
 @app.get("/api/memory")
-async def list_memory(client_id: str):
+async def list_memory(client_id: str, project_id: str = None):
     """Expose session memory keys for UX transparency."""
-    v = _get_vexor(client_id)
+    v = _get_vexor(client_id, project_id)
     if not v._session:
         return {"keys": []}
     try:
@@ -827,8 +950,8 @@ async def list_memory(client_id: str):
 
 
 @app.delete("/api/memory/{key}")
-async def delete_memory(key: str, client_id: str):
-    v = _get_vexor(client_id)
+async def delete_memory(key: str, client_id: str, project_id: str = None):
+    v = _get_vexor(client_id, project_id)
     if not v._session:
         raise HTTPException(404, "No session")
     try:

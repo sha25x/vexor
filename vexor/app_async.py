@@ -46,10 +46,20 @@ except ImportError:
     RICH_AVAILABLE = False
 
 
+import contextvars as _cv
+
+# ponytail: per-instance listener via contextvars so concurrent AsyncVexor
+# agents don't clobber each other's output. Each asyncio task sets this
+# before entering the agent loop.
+_active_vexor_instance: _cv.ContextVar = _cv.ContextVar('_active_vexor_instance', default=None)
+
 _output_listener: Optional[Callable[[tuple], None]] = None
 
 
 def set_output_listener(listener: Optional[Callable[[tuple], None]]):
+    """Global fallback listener — used for single-instance CLI mode.
+    Multi-project web mode uses AsyncVexor._listener per instance instead.
+    """
     global _output_listener
     _output_listener = listener
 
@@ -62,6 +72,12 @@ def _escape_markup(text: str) -> str:
 
 def cprint(*parts):
     """Print colored output using rich (copyable text) or fallback to plain print."""
+    # Per-instance listener takes priority (multi-project web mode)
+    # Import here to avoid circular — AsyncVexor sets _active_instance on its loop
+    _inst = _active_vexor_instance.get()
+    if _inst is not None and _inst._listener:
+        _inst._listener(parts)
+        return
     if _output_listener:
         _output_listener(parts)
         return
@@ -192,8 +208,9 @@ class AsyncVexor:
         self._target = None
         self._agent_running = False
         self._steering_queue: asyncio.Queue = asyncio.Queue()
-        self._injected_skills: set = set()  # tracks skill rotation for auto-embedding
+        self._injected_skills: set = set()
         self._agent_task: Optional[asyncio.Task] = None
+        self._listener: Optional[Callable] = None  # per-instance output listener
         
         # MVP trust boundaries
         self._scope_policy = None  # ScopePolicy, set via /target or engagement config
@@ -1043,6 +1060,8 @@ GO NOW."""
             return
         
         self._agent_running = True
+        # Set per-instance contextvar so cprint routes to this instance's listener
+        _active_vexor_instance.set(self)
         tools = self.tool_registry.get_tools_for_bedrock()
         system = self._build_system_prompt()
         

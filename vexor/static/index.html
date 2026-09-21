@@ -21,205 +21,170 @@ tailwind.config = {
         text:    '#c9d1d9',
         dim:     '#586374',
       },
-      fontFamily: { mono: ['JetBrains Mono', 'Fira Code', 'Cascadia Code', 'ui-monospace', 'monospace'] },
+      fontFamily: { mono: ['JetBrains Mono','Fira Code','ui-monospace','monospace'] },
     }
   }
 }
 </script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { height: 100%; background: #0a0e14; color: #c9d1d9; font-family: 'JetBrains Mono', monospace; font-size: 12px; overflow: hidden; }
-
-  /* Scrollbars */
-  ::-webkit-scrollbar { width: 4px; height: 4px; }
-  ::-webkit-scrollbar-track { background: #0a0e14; }
-  ::-webkit-scrollbar-thumb { background: #1e2d3d; border-radius: 2px; }
-  ::-webkit-scrollbar-thumb:hover { background: #00d4ff44; }
-
-  /* Severity badges */
-  .sev-critical { color: #ff4444; }
-  .sev-high     { color: #e84040; }
-  .sev-medium   { color: #f0a500; }
-  .sev-low      { color: #39d353; }
-  .sev-info     { color: #4a5568; }
-
-  /* Log line styles */
-  .log-red     { color: #e84040; }
-  .log-green   { color: #39d353; }
-  .log-yellow  { color: #f0a500; }
-  .log-cyan    { color: #00d4ff; }
-  .log-magenta { color: #c678dd; }
-  .log-dim     { color: #586374; }
-  .log-bold    { font-weight: 600; color: #c9d1d9; }
-  .log-blue    { color: #4fc3f7; }
-
-  /* Tab active */
-  .tab-active { border-bottom: 2px solid #00d4ff; color: #00d4ff; }
-  .tab-inactive { border-bottom: 2px solid transparent; color: #586374; }
-  .tab-inactive:hover { color: #c9d1d9; }
-
-  /* Table row hover */
-  .finding-row:hover { background: #111820; cursor: pointer; }
-  .finding-row.selected { background: #0d1a26; border-left: 2px solid #00d4ff; }
-
-  /* Pulse dot */
-  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
-  .pulse { animation: pulse 1.5s ease-in-out infinite; }
-
-  /* Input focus */
-  #cmd-input:focus { outline: none; border-color: #00d4ff44; }
-
-  /* Panel border glow on running */
-  .panel-running { border-color: #f0a50066 !important; }
-
-  /* Context key row */
-  .mem-row:hover { background: #111820; }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:#0a0e14;color:#c9d1d9;font-family:'JetBrains Mono',monospace;font-size:12px;overflow:hidden}
+  ::-webkit-scrollbar{width:4px;height:4px}
+  ::-webkit-scrollbar-track{background:#0a0e14}
+  ::-webkit-scrollbar-thumb{background:#1e2d3d;border-radius:2px}
+  ::-webkit-scrollbar-thumb:hover{background:#00d4ff44}
+  .sev-critical{color:#ff4444}.sev-high{color:#e84040}.sev-medium{color:#f0a500}.sev-low{color:#39d353}.sev-info{color:#4a5568}
+  .log-red{color:#e84040}.log-green{color:#39d353}.log-yellow{color:#f0a500}.log-cyan{color:#00d4ff}
+  .log-magenta{color:#c678dd}.log-dim{color:#586374}.log-bold{font-weight:600;color:#c9d1d9}.log-blue{color:#4fc3f7}
+  .tab-active{border-bottom:2px solid #00d4ff;color:#00d4ff}
+  .tab-inactive{border-bottom:2px solid transparent;color:#586374}
+  .tab-inactive:hover{color:#c9d1d9}
+  .finding-row:hover{background:#111820;cursor:pointer}
+  .finding-row.selected{background:#0d1a26;border-left:2px solid #00d4ff}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+  .pulse{animation:pulse 1.5s ease-in-out infinite}
+  #cmd-input:focus{outline:none;border-color:#00d4ff44}
+  .panel-running{border-color:#f0a50066!important}
+  .mem-row:hover{background:#111820}
+  /* Project sidebar */
+  .proj-slot{border:1px solid #1e2d3d;border-radius:6px;padding:8px;cursor:pointer;transition:border-color .15s,background .15s}
+  .proj-slot:hover{background:#111820;border-color:#2a3f56}
+  .proj-slot.active{border-color:#00d4ff;background:#0d1a26}
+  .proj-slot.running{border-color:#f0a50066}
 </style>
 </head>
 <body class="flex flex-col h-screen">
 
-<!-- ── Top bar ──────────────────────────────────────────────────────────── -->
-<header class="flex items-center justify-between px-4 py-2 border-b border-border bg-surface shrink-0">
-  <div class="flex items-center gap-4">
+<!-- ── Top bar ─────────────────────────────────────────────────────────── -->
+<header class="flex items-center justify-between px-3 py-1.5 border-b border-border bg-surface shrink-0">
+  <div class="flex items-center gap-3">
     <span class="text-accent font-semibold tracking-widest text-sm">VEXOR</span>
     <span id="target-badge" class="text-dim text-xs">NO TARGET</span>
-    <span id="phase-badge" class="text-xs px-2 py-0.5 rounded border border-border text-dim">RECON</span>
+    <span id="phase-badge" class="text-xs px-1.5 py-0.5 rounded border border-border text-dim">RECON</span>
   </div>
-  <div class="flex items-center gap-4">
+  <div class="flex items-center gap-3">
     <span id="agent-status" class="flex items-center gap-1.5 text-xs text-dim">
-      <span class="w-2 h-2 rounded-full bg-muted" id="status-dot"></span>
-      IDLE
+      <span class="w-1.5 h-1.5 rounded-full bg-muted" id="status-dot"></span>IDLE
     </span>
     <span id="cost-badge" class="text-xs text-dim">$0.0000</span>
-    <button id="engage-btn" class="text-xs border border-border px-2 py-1 rounded text-dim hover:text-text hover:border-accent transition-colors">
-      ENGAGE ⚙
-    </button>
-    <!-- Session picker -->
-    <div class="relative">
-      <button id="session-btn" class="text-xs border border-border px-2 py-1 rounded text-dim hover:text-text hover:border-accent transition-colors">
-        SESSION ▾
-      </button>
-      <div id="session-menu" class="hidden absolute right-0 top-full mt-1 w-72 bg-surface border border-border rounded z-50 shadow-lg">
-        <div class="p-2 border-b border-border flex gap-2">
-          <input id="new-session-title" type="text" placeholder="New session title…"
-            class="flex-1 bg-bg border border-border text-text text-xs px-2 py-1 rounded focus:outline-none focus:border-accent">
-          <button id="new-session-btn" class="text-xs text-accent border border-accent px-2 py-1 rounded hover:bg-accent hover:text-bg transition-colors">NEW</button>
-        </div>
-        <div id="session-list" class="max-h-64 overflow-y-auto"></div>
-      </div>
-    </div>
+    <button id="engage-btn" class="text-xs border border-border px-2 py-1 rounded text-dim hover:text-text hover:border-accent transition-colors">ENGAGE ⚙</button>
   </div>
 </header>
 
-<!-- ── Main layout ───────────────────────────────────────────────────────── -->
-<main class="flex flex-1 min-h-0 gap-0">
+<!-- ── 3-column body ────────────────────────────────────────────────────── -->
+<main class="flex flex-1 min-h-0">
 
-  <!-- Left: Live log (60%) -->
-  <section class="flex flex-col w-[60%] min-h-0 border-r border-border" id="log-panel">
+  <!-- ── Col 1: Project sidebar (220px) ─────────────────────────────────── -->
+  <aside class="flex flex-col w-[220px] shrink-0 border-r border-border bg-surface">
+    <div class="flex items-center justify-between px-3 py-2 border-b border-border">
+      <span class="text-dim text-xs tracking-wider">PROJECTS</span>
+      <button id="add-project-btn" title="Add project (max 5)"
+        class="text-accent text-xs hover:text-text transition-colors font-bold leading-none">＋</button>
+    </div>
+
+    <!-- Project slots list -->
+    <div id="project-list" class="flex-1 overflow-y-auto p-2 space-y-2"></div>
+
+    <!-- Bedrock token status at bottom -->
+    <div class="px-3 py-2 border-t border-border">
+      <div class="flex items-center justify-between">
+        <span class="text-dim text-xs">BEDROCK</span>
+        <span id="bedrock-dot" class="text-xs text-muted">○ –</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ── Col 2: Execution log + input (grows) ───────────────────────────── -->
+  <section class="flex flex-col flex-1 min-w-0 min-h-0 border-r border-border" id="log-panel">
     <div class="flex items-center justify-between px-3 py-1.5 border-b border-border bg-surface shrink-0">
       <span class="text-xs text-dim tracking-wider">EXECUTION LOG</span>
       <button id="clear-log-btn" class="text-xs text-muted hover:text-dim">CLEAR</button>
     </div>
-    <div id="log" class="flex-1 overflow-y-auto px-3 py-2 space-y-0.5 font-mono text-xs leading-relaxed"></div>
-    <div id="action-bar" class="px-3 py-1 border-t border-border text-dim text-xs truncate min-h-[24px]"></div>
-    <!-- Input -->
+    <div id="log" class="flex-1 overflow-y-auto px-3 py-2 font-mono text-xs leading-relaxed"></div>
+    <div id="action-bar" class="px-3 py-1 border-t border-border text-dim text-xs truncate min-h-[22px]"></div>
     <div class="flex items-center gap-2 px-3 py-2 border-t border-border bg-surface shrink-0">
       <span class="text-dim text-xs shrink-0">›</span>
       <input id="cmd-input" type="text" autocomplete="off" spellcheck="false"
-        placeholder="Target, command, or message — /help for reference…"
-        class="flex-1 bg-transparent border-b border-border text-text text-xs py-1 focus:border-accent transition-colors placeholder-muted">
+        placeholder="Command or message — /help for reference…"
+        class="flex-1 bg-transparent border-b border-border text-text text-xs py-1 focus:border-accent transition-colors">
       <button id="send-btn" class="text-xs text-accent border border-accent px-3 py-1 rounded hover:bg-accent hover:text-bg transition-colors shrink-0">SEND</button>
     </div>
   </section>
 
-  <!-- Right: Tabbed panels (40%) -->
-  <section class="flex flex-col w-[40%] min-h-0">
+  <!-- ── Col 3: Data panels (380px) ─────────────────────────────────────── -->
+  <section class="flex flex-col w-[380px] shrink-0 min-h-0">
 
     <!-- Tab bar -->
     <div class="flex border-b border-border bg-surface shrink-0 px-2">
-      <button class="tab-btn tab-active text-xs px-3 py-2 tracking-wider transition-colors" data-tab="overview">OVERVIEW</button>
-      <button class="tab-btn tab-inactive text-xs px-3 py-2 tracking-wider transition-colors" data-tab="findings">FINDINGS <span id="findings-count" class="ml-1 text-accent"></span></button>
-      <button class="tab-btn tab-inactive text-xs px-3 py-2 tracking-wider transition-colors" data-tab="tests">TESTS <span id="tests-count" class="ml-1 text-dim"></span></button>
-      <button class="tab-btn tab-inactive text-xs px-3 py-2 tracking-wider transition-colors" data-tab="context">CONTEXT</button>
-      <button class="tab-btn tab-inactive text-xs px-3 py-2 tracking-wider transition-colors" data-tab="memory">MEMORY</button>
+      <button class="tab-btn tab-active text-xs px-3 py-2 tracking-wider" data-tab="overview">OVERVIEW</button>
+      <button class="tab-btn tab-inactive text-xs px-3 py-2 tracking-wider" data-tab="findings">FINDINGS<span id="findings-count" class="ml-1 text-accent"></span></button>
+      <button class="tab-btn tab-inactive text-xs px-3 py-2 tracking-wider" data-tab="tests">TESTS<span id="tests-count" class="ml-1 text-dim"></span></button>
+      <button class="tab-btn tab-inactive text-xs px-3 py-2 tracking-wider" data-tab="context">CONTEXT</button>
+      <button class="tab-btn tab-inactive text-xs px-3 py-2 tracking-wider" data-tab="memory">MEMORY</button>
     </div>
 
-    <!-- Tab: OVERVIEW -->
-    <div id="tab-overview" class="tab-content flex flex-col flex-1 min-h-0 overflow-y-auto p-3 space-y-3">
-
-      <!-- Target / Scope -->
+    <!-- OVERVIEW -->
+    <div id="tab-overview" class="tab-content flex-1 min-h-0 overflow-y-auto p-3 space-y-3">
       <div class="border border-border rounded p-3 space-y-2">
         <div class="text-dim text-xs tracking-wider mb-2">TARGET</div>
         <div class="flex gap-2">
           <input id="target-input" type="text" placeholder="https://target.example.com"
-            class="flex-1 bg-bg border border-border text-text text-xs px-2 py-1.5 rounded focus:outline-none focus:border-accent placeholder-muted">
-          <button id="set-target-btn" class="text-xs text-accent border border-accent px-3 py-1.5 rounded hover:bg-accent hover:text-bg transition-colors">SET</button>
+            class="flex-1 bg-bg border border-border text-text text-xs px-2 py-1.5 rounded focus:outline-none focus:border-accent">
+          <button id="set-target-btn" class="text-xs text-accent border border-accent px-2 py-1.5 rounded hover:bg-accent hover:text-bg transition-colors">SET</button>
         </div>
       </div>
-
-      <!-- Agents -->
       <div class="border border-border rounded p-3">
         <div class="text-dim text-xs tracking-wider mb-2">AGENTS</div>
         <div id="agents-list" class="space-y-1"></div>
       </div>
-
-      <!-- Budget -->
       <div class="border border-border rounded p-3">
         <div class="text-dim text-xs tracking-wider mb-2">BUDGET</div>
         <div id="budget-grid" class="grid grid-cols-2 gap-x-4 gap-y-1"></div>
       </div>
-
-      <!-- Cost -->
       <div class="border border-border rounded p-3">
         <div class="text-dim text-xs tracking-wider mb-2">COST</div>
         <div id="cost-grid" class="grid grid-cols-2 gap-x-4 gap-y-1"></div>
       </div>
-
-      <!-- Constitutions -->
       <div class="border border-border rounded p-3">
         <div class="flex items-center justify-between mb-2">
           <span class="text-dim text-xs tracking-wider">ATTACK CONSTITUTIONS</span>
           <span id="const-count" class="text-xs text-dim"></span>
         </div>
         <div id="constitutions-list" class="space-y-1 text-xs text-dim"></div>
-        <div id="const-empty" class="text-xs text-muted italic hidden">No constitutions yet. They build as findings are confirmed.</div>
+        <div id="const-empty" class="text-xs text-muted italic">No constitutions yet.</div>
       </div>
-
     </div>
 
-    <!-- Tab: FINDINGS -->
-    <div id="tab-findings" class="tab-content hidden flex flex-col flex-1 min-h-0">
-      <!-- Findings table -->
+    <!-- FINDINGS -->
+    <div id="tab-findings" class="tab-content hidden flex-col flex-1 min-h-0">
       <div class="flex-1 min-h-0 overflow-y-auto">
         <table class="w-full text-xs">
           <thead class="bg-surface border-b border-border sticky top-0">
             <tr>
-              <th class="text-left px-3 py-2 text-dim font-normal tracking-wider w-16">SEV</th>
-              <th class="text-left px-3 py-2 text-dim font-normal tracking-wider">TITLE</th>
-              <th class="text-left px-3 py-2 text-dim font-normal tracking-wider w-20 hidden lg:table-cell">STATUS</th>
+              <th class="text-left px-3 py-2 text-dim font-normal w-16">SEV</th>
+              <th class="text-left px-3 py-2 text-dim font-normal">TITLE</th>
+              <th class="text-left px-3 py-2 text-dim font-normal w-20">STATUS</th>
             </tr>
           </thead>
           <tbody id="findings-table"></tbody>
         </table>
       </div>
-      <!-- Finding detail panel -->
       <div id="finding-detail" class="hidden border-t border-border bg-surface" style="height:45%;overflow-y:auto">
         <div class="flex items-center justify-between px-3 py-2 border-b border-border">
-          <span id="detail-title" class="text-xs font-medium text-text"></span>
-          <div class="flex gap-2">
+          <span id="detail-title" class="text-xs font-medium text-text truncate flex-1 mr-2"></span>
+          <div class="flex gap-1.5 shrink-0">
             <button id="detail-approve-btn" class="text-xs text-ok border border-ok px-2 py-0.5 rounded hover:bg-ok hover:text-bg transition-colors">APPROVE</button>
             <button id="detail-dismiss-btn" class="text-xs text-warn border border-warn px-2 py-0.5 rounded hover:bg-warn hover:text-bg transition-colors">DISMISS</button>
-            <button id="detail-close-btn" class="text-xs text-muted hover:text-text">✕</button>
+            <button id="detail-close-btn" class="text-muted hover:text-text text-xs px-1">✕</button>
           </div>
         </div>
         <div id="detail-body" class="p-3 space-y-3 text-xs"></div>
       </div>
     </div>
 
-    <!-- Tab: TESTS -->
-    <div id="tab-tests" class="tab-content hidden flex flex-col flex-1 min-h-0">
+    <!-- TESTS -->
+    <div id="tab-tests" class="tab-content hidden flex-col flex-1 min-h-0">
       <div id="tests-summary-bar" class="px-3 py-2 border-b border-border bg-surface text-xs text-dim shrink-0"></div>
       <div class="flex-1 min-h-0 overflow-y-auto">
         <table class="w-full text-xs">
@@ -227,7 +192,7 @@ tailwind.config = {
             <tr>
               <th class="text-left px-3 py-2 text-dim font-normal w-8">ST</th>
               <th class="text-left px-3 py-2 text-dim font-normal">TEST</th>
-              <th class="text-left px-3 py-2 text-dim font-normal w-16 hidden lg:table-cell">CODE</th>
+              <th class="text-left px-3 py-2 text-dim font-normal w-14">CODE</th>
             </tr>
           </thead>
           <tbody id="tests-table"></tbody>
@@ -235,85 +200,77 @@ tailwind.config = {
       </div>
     </div>
 
-    <!-- Tab: CONTEXT -->
-    <div id="tab-context" class="tab-content hidden flex flex-col flex-1 min-h-0 overflow-y-auto p-3 space-y-3">
-      <div class="flex gap-2 shrink-0 flex-wrap">
-        <button id="ctx-render-btn" class="text-xs text-accent border border-accent px-3 py-1.5 rounded hover:bg-accent hover:text-bg transition-colors">VIEW RENDERED</button>
-        <button id="ctx-clear-btn" class="text-xs text-warn border border-warn px-3 py-1.5 rounded hover:bg-warn hover:text-bg transition-colors">RESET CONTEXT</button>
-        <button id="findings-clear-btn" class="text-xs text-danger border border-danger px-3 py-1.5 rounded hover:bg-danger hover:text-bg transition-colors">CLEAR FINDINGS</button>
+    <!-- CONTEXT -->
+    <div id="tab-context" class="tab-content hidden flex-col flex-1 min-h-0 overflow-y-auto p-3 space-y-3">
+      <div class="flex gap-2 flex-wrap shrink-0">
+        <button id="ctx-render-btn" class="text-xs text-accent border border-accent px-2 py-1 rounded hover:bg-accent hover:text-bg">VIEW RENDERED</button>
+        <button id="ctx-clear-btn" class="text-xs text-warn border border-warn px-2 py-1 rounded hover:bg-warn hover:text-bg">RESET CTX</button>
+        <button id="findings-clear-btn" class="text-xs text-danger border border-danger px-2 py-1 rounded hover:bg-danger hover:text-bg">CLEAR FINDINGS</button>
         <span id="ctx-meta" class="text-xs text-dim self-center ml-auto"></span>
       </div>
-      <!-- Facts -->
       <div class="border border-border rounded p-3">
         <div class="text-dim text-xs tracking-wider mb-2">FACTS</div>
-        <div id="facts-list" class="space-y-1 max-h-48 overflow-y-auto text-xs"></div>
+        <div id="facts-list" class="space-y-1 max-h-40 overflow-y-auto text-xs"></div>
       </div>
-      <!-- Tested techniques -->
       <div class="border border-border rounded p-3">
         <div class="text-dim text-xs tracking-wider mb-2">TESTED TECHNIQUES</div>
-        <div id="techniques-list" class="space-y-0.5 max-h-36 overflow-y-auto text-xs text-muted"></div>
+        <div id="techniques-list" class="space-y-0.5 max-h-32 overflow-y-auto text-xs text-muted"></div>
       </div>
-      <!-- Completed tasks -->
       <div class="border border-border rounded p-3">
         <div class="text-dim text-xs tracking-wider mb-2">COMPLETED TASKS</div>
-        <div id="tasks-list" class="space-y-0.5 max-h-36 overflow-y-auto text-xs text-muted"></div>
+        <div id="tasks-list" class="space-y-0.5 max-h-32 overflow-y-auto text-xs text-muted"></div>
       </div>
     </div>
 
-    <!-- Tab: MEMORY -->
-    <div id="tab-memory" class="tab-content hidden flex flex-col flex-1 min-h-0">
-      <div class="px-3 py-2 border-b border-border bg-surface text-xs text-dim shrink-0">
-        Session key-value store — agent memory
-      </div>
+    <!-- MEMORY -->
+    <div id="tab-memory" class="tab-content hidden flex-col flex-1 min-h-0">
+      <div class="px-3 py-2 border-b border-border bg-surface text-xs text-dim shrink-0">Session key-value store</div>
       <div class="flex-1 min-h-0 overflow-y-auto" id="memory-list"></div>
     </div>
 
   </section>
 </main>
 
-<!-- ── Context rendered modal ─────────────────────────────────────────────── -->
+<!-- ── Modals ─────────────────────────────────────────────────────────────── -->
+
+<!-- Context digest -->
 <div id="ctx-modal" class="hidden fixed inset-0 bg-bg/90 z-50 flex items-center justify-center p-4">
   <div class="bg-surface border border-border rounded w-full max-w-3xl max-h-[80vh] flex flex-col">
     <div class="flex items-center justify-between px-4 py-2 border-b border-border">
       <span class="text-xs tracking-wider text-dim">CONTEXT DIGEST</span>
-      <button id="ctx-modal-close" class="text-muted hover:text-text text-sm">✕</button>
+      <button id="ctx-modal-close" class="text-muted hover:text-text">✕</button>
     </div>
     <pre id="ctx-modal-body" class="flex-1 overflow-y-auto p-4 text-xs text-text whitespace-pre-wrap font-mono leading-relaxed"></pre>
   </div>
 </div>
 
-<!-- ── Engagement modal ────────────────────────────────────────────────────── -->
+<!-- Engagement setup -->
 <div id="engagement-modal" class="hidden fixed inset-0 bg-bg/95 z-50 flex items-center justify-center p-4">
   <div class="bg-surface border border-border rounded w-full max-w-2xl max-h-[90vh] flex flex-col">
-
-    <!-- Header -->
     <div class="flex items-center justify-between px-4 py-3 border-b border-border shrink-0">
       <div>
         <span class="text-accent text-sm font-semibold tracking-widest">ENGAGEMENT SETUP</span>
-        <span class="text-dim text-xs ml-3">Configure scope, budget, and credentials</span>
+        <span class="text-dim text-xs ml-3" id="eng-project-label"></span>
       </div>
-      <button id="eng-modal-close" class="text-muted hover:text-text text-sm">✕</button>
+      <button id="eng-modal-close" class="text-muted hover:text-text">✕</button>
     </div>
-
-    <!-- Body -->
-    <div class="flex-1 overflow-y-auto p-4 space-y-5">
+    <div class="flex-1 overflow-y-auto p-4 space-y-4">
 
       <!-- Bedrock token -->
       <div class="border border-border rounded p-3 space-y-2">
         <div class="flex items-center justify-between">
           <span class="text-dim text-xs tracking-wider">AWS BEDROCK TOKEN</span>
-          <span id="bedrock-status" class="text-xs"></span>
+          <span id="bedrock-status" class="text-xs text-muted">○ unknown</span>
         </div>
         <div class="flex gap-2">
           <input id="eng-bedrock-token" type="password" placeholder="Paste AWS_BEARER_TOKEN_BEDROCK…"
-            class="flex-1 bg-bg border border-border text-text text-xs px-2 py-1.5 rounded focus:outline-none focus:border-accent placeholder-muted font-mono"
-            autocomplete="off" spellcheck="false">
-          <button id="eng-bedrock-btn" class="text-xs text-accent border border-accent px-3 py-1.5 rounded hover:bg-accent hover:text-bg transition-colors shrink-0">SET</button>
+            class="flex-1 bg-bg border border-border text-text text-xs px-2 py-1.5 rounded focus:outline-none focus:border-accent font-mono" autocomplete="off">
+          <button id="eng-bedrock-btn" class="text-xs text-accent border border-accent px-3 py-1.5 rounded hover:bg-accent hover:text-bg shrink-0">SET</button>
         </div>
-        <div class="text-muted text-xs">Token is set in server memory only — never stored to disk or logged.</div>
+        <div class="text-muted text-xs">Set in server memory only — never stored to disk.</div>
       </div>
 
-      <!-- Engagement ID + target -->
+      <!-- Engagement ID + primary target -->
       <div class="border border-border rounded p-3 space-y-3">
         <div class="text-dim text-xs tracking-wider">ENGAGEMENT</div>
         <div class="grid grid-cols-2 gap-3">
@@ -333,11 +290,11 @@ tailwind.config = {
       <!-- Scope -->
       <div class="border border-border rounded p-3 space-y-2">
         <div class="flex items-center justify-between">
-          <span class="text-dim text-xs tracking-wider">SCOPE</span>
+          <span class="text-dim text-xs tracking-wider">SCOPE — ADDITIONAL HOSTS</span>
           <button id="eng-add-host-btn" class="text-xs text-accent hover:underline">+ add host</button>
         </div>
         <div id="eng-hosts-list" class="space-y-1.5"></div>
-        <label class="flex items-center gap-2 mt-2 cursor-pointer">
+        <label class="flex items-center gap-2 cursor-pointer">
           <input id="eng-subdomains" type="checkbox" class="accent-accent">
           <span class="text-xs text-dim">Allow subdomains</span>
         </label>
@@ -347,21 +304,15 @@ tailwind.config = {
       <div class="border border-border rounded p-3 space-y-2">
         <div class="text-dim text-xs tracking-wider">BUDGET</div>
         <div class="grid grid-cols-3 gap-3">
-          <div>
-            <label class="text-dim text-xs mb-1 block">Max turns</label>
+          <div><label class="text-dim text-xs mb-1 block">Max turns</label>
             <input id="eng-turns" type="number" value="200" min="1" max="2000"
-              class="w-full bg-bg border border-border text-text text-xs px-2 py-1.5 rounded focus:outline-none focus:border-accent">
-          </div>
-          <div>
-            <label class="text-dim text-xs mb-1 block">Max requests</label>
+              class="w-full bg-bg border border-border text-text text-xs px-2 py-1.5 rounded focus:outline-none focus:border-accent"></div>
+          <div><label class="text-dim text-xs mb-1 block">Max requests</label>
             <input id="eng-requests" type="number" value="2000" min="1" max="50000"
-              class="w-full bg-bg border border-border text-text text-xs px-2 py-1.5 rounded focus:outline-none focus:border-accent">
-          </div>
-          <div>
-            <label class="text-dim text-xs mb-1 block">Duration (sec)</label>
+              class="w-full bg-bg border border-border text-text text-xs px-2 py-1.5 rounded focus:outline-none focus:border-accent"></div>
+          <div><label class="text-dim text-xs mb-1 block">Duration (sec)</label>
             <input id="eng-duration" type="number" value="7200" min="60" max="86400"
-              class="w-full bg-bg border border-border text-text text-xs px-2 py-1.5 rounded focus:outline-none focus:border-accent">
-          </div>
+              class="w-full bg-bg border border-border text-text text-xs px-2 py-1.5 rounded focus:outline-none focus:border-accent"></div>
         </div>
       </div>
 
@@ -371,260 +322,321 @@ tailwind.config = {
           <span class="text-dim text-xs tracking-wider">CREDENTIALS</span>
           <button id="eng-add-cred-btn" class="text-xs text-accent hover:underline">+ add credential</button>
         </div>
-        <div class="text-muted text-xs mb-2">Add one row per user role. Token values must be set as env vars on the server.</div>
+        <div class="text-muted text-xs mb-1">One row per role. Token values must be env vars on the server.</div>
         <div id="eng-creds-list" class="space-y-2"></div>
       </div>
-
     </div>
-
-    <!-- Footer -->
     <div class="flex items-center justify-between px-4 py-3 border-t border-border shrink-0">
       <div id="eng-error" class="text-danger text-xs flex-1 mr-4"></div>
       <div class="flex gap-2 shrink-0">
-        <button id="eng-skip-btn" class="text-xs text-muted border border-border px-4 py-1.5 rounded hover:text-text transition-colors">SKIP</button>
-        <button id="eng-save-btn" class="text-xs text-bg bg-accent border border-accent px-4 py-1.5 rounded hover:bg-accent/80 font-semibold transition-colors">SAVE &amp; START</button>
+        <button id="eng-skip-btn" class="text-xs text-muted border border-border px-4 py-1.5 rounded hover:text-text">SKIP</button>
+        <button id="eng-save-btn" class="text-xs text-bg bg-accent border border-accent px-4 py-1.5 rounded font-semibold">SAVE &amp; START</button>
       </div>
     </div>
-
   </div>
 </div>
 
 <script>
-// ── State ────────────────────────────────────────────────────────────────────
-const CLIENT_ID = 'c' + Math.random().toString(36).slice(2, 10);
+// ─────────────────────────────────────────────────────────────────────────────
+// Core state
+// ─────────────────────────────────────────────────────────────────────────────
+const CLIENT_ID = 'c' + Math.random().toString(36).slice(2,10);
 let ws = null;
-let state = {};
+let activeProjectId = 'project-1';  // which project the log/panels show
+let projectStates = {};             // project_id → last state snapshot
+let projectLogs = {};               // project_id → [{segments, ts}]
 let selectedFindingId = null;
-let logLines = 0;
 const MAX_LOG_LINES = 2000;
+let engHostCount = 0, engCredCount = 0;
+// Which project the engagement modal is editing
+let engModalProjectId = null;
 
-// ── WebSocket ────────────────────────────────────────────────────────────────
+// ─────────────────────────────────────────────────────────────────────────────
+// WebSocket
+// ─────────────────────────────────────────────────────────────────────────────
 function connect() {
   const proto = location.protocol === 'https:' ? 'wss' : 'ws';
   ws = new WebSocket(`${proto}://${location.host}/ws/${CLIENT_ID}`);
-
   ws.onopen = () => {
-    appendLog([{style:'green', text:'Connected to Vexor server.'}]);
-    // Auto-open engagement modal on fresh connect if no target set
+    appendToProjectLog('project-1', [{style:'green', text:'Connected to Vexor server.'}]);
     setTimeout(() => {
-      if (!state.target && !state.engagement_configured) openEngagementModal();
-    }, 800);
+      const s = projectStates[activeProjectId];
+      if (!s || (!s.target && !s.engagement_configured)) openEngagementModal(activeProjectId);
+    }, 900);
   };
-
-  ws.onmessage = (e) => {
+  ws.onmessage = e => {
     const msg = JSON.parse(e.data);
-    if (msg.type === 'log')   appendLog(msg.segments);
-    else if (msg.type === 'state') applyState(msg);
-    else if (msg.type === 'pong') {}
+    if (msg.type === 'log') {
+      const pid = msg.project_id || activeProjectId;
+      appendToProjectLog(pid, msg.segments);
+      // If this project is active, update the visible log
+      if (pid === activeProjectId) renderActiveLog();
+    } else if (msg.type === 'state') {
+      projectStates[msg.project_id] = msg;
+      if (msg.project_id === activeProjectId) applyState(msg);
+    } else if (msg.type === 'projects') {
+      renderProjectSidebar(msg);
+    } else if (msg.type === 'error') {
+      appendToProjectLog(activeProjectId, [{style:'red', text:'⚠ ' + msg.message}]);
+      renderActiveLog();
+    }
   };
-
   ws.onclose = () => {
-    appendLog([{style:'dim', text:'Connection closed. Reconnecting in 3s…'}]);
+    appendToProjectLog(activeProjectId, [{style:'dim', text:'Connection closed. Reconnecting in 3s…'}]);
+    renderActiveLog();
     setTimeout(connect, 3000);
   };
-
   ws.onerror = () => ws.close();
 }
 
-function send(text) {
-  if (ws && ws.readyState === WebSocket.OPEN)
-    ws.send(JSON.stringify({type:'input', text}));
+function sendWS(msg) {
+  if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(msg));
 }
 
-// ── Log rendering ─────────────────────────────────────────────────────────
+function send(text) {
+  sendWS({type:'input', project_id: activeProjectId, text});
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Per-project log buffer
+// ─────────────────────────────────────────────────────────────────────────────
+function appendToProjectLog(pid, segments) {
+  if (!projectLogs[pid]) projectLogs[pid] = [];
+  projectLogs[pid].push({segments, ts: Date.now()});
+  if (projectLogs[pid].length > MAX_LOG_LINES)
+    projectLogs[pid] = projectLogs[pid].slice(-MAX_LOG_LINES);
+}
+
 const STYLE_MAP = {
   red:'log-red', green:'log-green', yellow:'log-yellow', cyan:'log-cyan',
   magenta:'log-magenta', dim:'log-dim', bold:'log-bold', blue:'log-blue',
   gray:'log-dim', white:''
 };
 
-function appendLog(segments) {
-  const log = document.getElementById('log');
-  const line = document.createElement('div');
-  line.className = 'leading-relaxed';
-
-  // Action bar update — pick up tool/iteration lines
-  const plain = segments.map(s => s.text).join('');
-  if (plain.includes('[tool]') || plain.includes('Iteration') || plain.includes('Vuln added')) {
-    const bar = document.getElementById('action-bar');
-    bar.textContent = plain.trim().slice(0, 120);
-    bar.className = 'px-3 py-1 border-t border-border text-dim text-xs truncate min-h-[24px]';
-    if (plain.includes('Vuln added') || plain.includes('Vuln')) bar.className += ' text-ok';
+function renderActiveLog() {
+  const logEl = document.getElementById('log');
+  const logs = projectLogs[activeProjectId] || [];
+  // Only add new lines since last render — track a watermark
+  const existing = logEl.children.length;
+  const toAdd = logs.slice(existing);
+  for (const {segments} of toAdd) {
+    const line = document.createElement('div');
+    line.className = 'leading-relaxed';
+    const plain = segments.map(s => s.text).join('');
+    if (plain.includes('[tool]') || plain.includes('Iteration') || plain.includes('Vuln added')) {
+      const bar = document.getElementById('action-bar');
+      bar.textContent = plain.trim().slice(0,120);
+      if (plain.includes('Vuln')) bar.className = 'px-3 py-1 border-t border-border text-ok text-xs truncate min-h-[22px]';
+    }
+    for (const seg of segments) {
+      if (!seg.text) continue;
+      const span = document.createElement('span');
+      const cls = STYLE_MAP[seg.style] || '';
+      if (cls) span.className = cls;
+      span.textContent = seg.text;
+      line.appendChild(span);
+    }
+    logEl.appendChild(line);
   }
-
-  for (const seg of segments) {
-    if (!seg.text) continue;
-    const span = document.createElement('span');
-    const cls = STYLE_MAP[seg.style] || '';
-    if (cls) span.className = cls;
-    span.textContent = seg.text;
-    line.appendChild(span);
-  }
-
-  log.appendChild(line);
-  logLines++;
-
-  // Trim old lines
-  while (logLines > MAX_LOG_LINES) {
-    log.removeChild(log.firstChild);
-    logLines--;
-  }
-
-  // Auto-scroll unless user scrolled up
-  const atBottom = log.scrollHeight - log.scrollTop - log.clientHeight < 80;
-  if (atBottom) log.scrollTop = log.scrollHeight;
+  // Trim excess
+  while (logEl.children.length > MAX_LOG_LINES) logEl.removeChild(logEl.firstChild);
+  const atBottom = logEl.scrollHeight - logEl.scrollTop - logEl.clientHeight < 80;
+  if (atBottom) logEl.scrollTop = logEl.scrollHeight;
 }
 
-// ── State application ─────────────────────────────────────────────────────
-function applyState(s) {
-  state = s;
+// ─────────────────────────────────────────────────────────────────────────────
+// Project sidebar
+// ─────────────────────────────────────────────────────────────────────────────
+function renderProjectSidebar(msg) {
+  const list = document.getElementById('project-list');
+  const projects = msg.projects || [];
 
+  // Update bedrock dot
+  const anyState = Object.values(projectStates)[0];
+  const bedrockSet = anyState && anyState.bedrock_token_set;
+  const bedrockDot = document.getElementById('bedrock-dot');
+  bedrockDot.textContent = bedrockSet ? '● SET' : '○ NOT SET';
+  bedrockDot.className = bedrockSet ? 'text-xs text-ok' : 'text-xs text-danger';
+
+  list.innerHTML = '';
+  for (const p of projects) {
+    const slot = document.createElement('div');
+    slot.className = 'proj-slot' + (p.active ? ' active' : '') + (p.running ? ' running' : '');
+    slot.dataset.pid = p.id;
+
+    const phaseColor = {recon:'text-cyan-400', exploit:'text-warn', report:'text-ok'}[p.phase] || 'text-dim';
+    const runDot = p.running
+      ? '<span class="w-1.5 h-1.5 rounded-full bg-warn pulse inline-block"></span>'
+      : '<span class="w-1.5 h-1.5 rounded-full bg-muted inline-block"></span>';
+    const findBadge = p.findings > 0
+      ? `<span class="text-ok text-xs">${p.findings}f</span>` : '';
+    const engIcon = p.engagement_configured ? '' : '<span class="text-warn text-xs" title="No engagement">⚙</span>';
+
+    slot.innerHTML = `
+      <div class="flex items-center justify-between mb-1">
+        <div class="flex items-center gap-1.5">${runDot}
+          <span class="text-text text-xs font-medium truncate max-w-[110px]" title="${escHtml(p.name)}">${escHtml(p.name)}</span>
+        </div>
+        <div class="flex items-center gap-1">${findBadge}${engIcon}
+          <button class="text-muted hover:text-accent text-xs" data-pid="${p.id}" data-action="engage" title="Configure engagement">⚙</button>
+          ${projects.length > 1 ? `<button class="text-muted hover:text-danger text-xs" data-pid="${p.id}" data-action="remove" title="Remove project">✕</button>` : ''}
+        </div>
+      </div>
+      <div class="text-muted text-xs truncate">${escHtml(p.target || 'no target')}</div>
+      <div class="text-xs mt-0.5 ${phaseColor}">${(p.phase||'recon').toUpperCase()}</div>`;
+
+    slot.addEventListener('click', e => {
+      const btn = e.target.closest('[data-action]');
+      if (btn) {
+        e.stopPropagation();
+        if (btn.dataset.action === 'engage') openEngagementModal(btn.dataset.pid);
+        if (btn.dataset.action === 'remove') removeProject(btn.dataset.pid);
+        return;
+      }
+      switchProject(p.id);
+    });
+
+    list.appendChild(slot);
+  }
+
+  // Add "new project" slot if < 5
+  if (projects.length < 5) {
+    const add = document.createElement('div');
+    add.className = 'proj-slot border-dashed flex items-center justify-center gap-1 text-dim hover:text-accent hover:border-accent';
+    add.style.minHeight = '52px';
+    add.innerHTML = '<span class="text-lg leading-none">＋</span><span class="text-xs">New project</span>';
+    add.addEventListener('click', addProject);
+    list.appendChild(add);
+  }
+}
+
+function switchProject(pid) {
+  if (pid === activeProjectId) return;
+  activeProjectId = pid;
+  // Clear and re-render the log for the new project
+  document.getElementById('log').innerHTML = '';
+  document.getElementById('action-bar').textContent = '';
+  selectedFindingId = null;
+  document.getElementById('finding-detail').classList.add('hidden');
+  renderActiveLog();
+  // Apply cached state if we have it
+  const s = projectStates[pid];
+  if (s) applyState(s);
+  // Tell server to switch active project
+  sendWS({type:'switch_project', project_id: pid});
+}
+
+function addProject() {
+  const title = prompt('Project name:') || `Project ${Date.now()}`;
+  if (!title) return;
+  sendWS({type:'add_project', title});
+}
+
+function removeProject(pid) {
+  const s = projectStates[pid];
+  if (s && s.running) { alert('Stop the agent first.'); return; }
+  if (!confirm('Remove this project? The session data is preserved.')) return;
+  sendWS({type:'remove_project', project_id: pid});
+  if (activeProjectId === pid) {
+    // Switch to another project
+    const other = Object.keys(projectStates).find(p => p !== pid);
+    if (other) switchProject(other);
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// State → panels
+// ─────────────────────────────────────────────────────────────────────────────
+function applyState(s) {
   // Header
   const tb = document.getElementById('target-badge');
   tb.textContent = s.target || 'NO TARGET';
   tb.className = s.target ? 'text-accent text-xs font-medium' : 'text-dim text-xs';
-
   const pb = document.getElementById('phase-badge');
-  const phaseColors = {recon:'text-cyan-400 border-cyan-800', exploit:'text-warn border-yellow-800', report:'text-ok border-green-800'};
-  pb.textContent = (s.phase || 'recon').toUpperCase();
-  pb.className = 'text-xs px-2 py-0.5 rounded border ' + (phaseColors[s.phase] || 'text-dim border-border');
-
-  // Agent status
+  const pc = {recon:'text-cyan-400 border-cyan-800', exploit:'text-warn border-yellow-800', report:'text-ok border-green-800'};
+  pb.textContent = (s.phase||'recon').toUpperCase();
+  pb.className = 'text-xs px-1.5 py-0.5 rounded border ' + (pc[s.phase]||'text-dim border-border');
   const dot = document.getElementById('status-dot');
-  const statusLabel = document.getElementById('agent-status');
+  const sl = document.getElementById('agent-status');
   if (s.running) {
-    dot.className = 'w-2 h-2 rounded-full bg-warn pulse';
-    statusLabel.innerHTML = `<span class="w-2 h-2 rounded-full bg-warn pulse"></span> RUNNING`;
-    statusLabel.className = 'flex items-center gap-1.5 text-xs text-warn';
+    dot.className = 'w-1.5 h-1.5 rounded-full bg-warn pulse';
+    sl.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-warn pulse"></span> RUNNING';
+    sl.className = 'flex items-center gap-1.5 text-xs text-warn';
     document.getElementById('log-panel').classList.add('panel-running');
   } else {
-    dot.className = 'w-2 h-2 rounded-full bg-ok';
-    statusLabel.innerHTML = `<span class="w-2 h-2 rounded-full bg-ok"></span> IDLE`;
-    statusLabel.className = 'flex items-center gap-1.5 text-xs text-dim';
+    dot.className = 'w-1.5 h-1.5 rounded-full bg-ok';
+    sl.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-ok"></span> IDLE';
+    sl.className = 'flex items-center gap-1.5 text-xs text-dim';
     document.getElementById('log-panel').classList.remove('panel-running');
   }
-
-  // Cost badge
-  if (s.cost && s.cost.total_cost_usd !== undefined)
-    document.getElementById('cost-badge').textContent = '$' + s.cost.total_cost_usd.toFixed(4);
-
-  // Engage button — show warning if no bedrock token
-  const engBtn = document.getElementById('engage-btn');
-  if (!s.bedrock_token_set) {
-    engBtn.className = engBtn.className.replace('text-dim', 'text-warn');
-    engBtn.title = 'Bedrock token not set — click to configure';
-  } else if (!s.engagement_configured) {
-    engBtn.className = engBtn.className.replace('text-dim', 'text-accent');
-    engBtn.title = 'Engagement not configured';
-  } else {
-    engBtn.title = 'Edit engagement';
-  }
-
-  // Findings count badge
-  const confirmed = (s.findings || []).filter(f => f.status !== 'dismissed');
+  if (s.cost) document.getElementById('cost-badge').textContent = '$' + (s.cost.total_cost_usd||0).toFixed(4);
+  const confirmed = (s.findings||[]).filter(f => f.status !== 'dismissed');
   document.getElementById('findings-count').textContent = confirmed.length || '';
-
-  // Tests count
-  const tests = s.tests || [];
-  const passed = tests.filter(t => t.status === 'pass').length;
-  const failed = tests.filter(t => t.status === 'fail').length;
-  document.getElementById('tests-count').textContent = tests.length ? `${passed}✓ ${failed}✗` : '';
-
+  const tests = s.tests||[];
+  const p = tests.filter(t=>t.status==='pass').length, f = tests.filter(t=>t.status==='fail').length;
+  document.getElementById('tests-count').textContent = tests.length ? `${p}✓ ${f}✗` : '';
   renderOverview(s);
-  renderFindingsTable(s.findings || []);
-  renderTestsTable(s.tests || []);
-  renderContext(s.context || {});
+  renderFindingsTable(s.findings||[]);
+  renderTestsTable(tests);
+  renderContext(s.context||{});
 }
 
-// ── Overview tab ─────────────────────────────────────────────────────────
+// ─────────────────────────────────────────────────────────────────────────────
+// Panel renderers (unchanged from before)
+// ─────────────────────────────────────────────────────────────────────────────
 function renderOverview(s) {
-  // Agents
-  const al = document.getElementById('agents-list');
-  al.innerHTML = (s.agents || []).map(a => {
-    const dot = a.status === 'running'
-      ? '<span class="w-1.5 h-1.5 rounded-full bg-warn pulse inline-block mr-2"></span>'
-      : a.status === 'completed'
-        ? '<span class="w-1.5 h-1.5 rounded-full bg-ok inline-block mr-2"></span>'
-        : '<span class="w-1.5 h-1.5 rounded-full bg-muted inline-block mr-2"></span>';
-    const findings = a.findings > 0 ? `<span class="text-ok ml-auto">${a.findings}f</span>` : '';
-    return `<div class="flex items-center text-xs py-0.5">${dot}<span class="text-text">${a.name}</span><span class="text-muted ml-2">${a.status}</span>${findings}</div>`;
+  document.getElementById('agents-list').innerHTML = (s.agents||[]).map(a => {
+    const dot = a.status==='running' ? '<span class="w-1.5 h-1.5 rounded-full bg-warn pulse inline-block mr-1.5"></span>'
+      : a.status==='completed' ? '<span class="w-1.5 h-1.5 rounded-full bg-ok inline-block mr-1.5"></span>'
+      : '<span class="w-1.5 h-1.5 rounded-full bg-muted inline-block mr-1.5"></span>';
+    return `<div class="flex items-center text-xs py-0.5">${dot}<span class="text-text">${a.name}</span><span class="text-muted ml-1.5">${a.status}</span>${a.findings>0?`<span class="text-ok ml-auto">${a.findings}f</span>`:''}</div>`;
   }).join('');
-
-  // Budget
-  const bg = document.getElementById('budget-grid');
-  const b = s.budget || {};
-  bg.innerHTML = [
-    ['turns',    `${b.agent_turns||0} / ${b.max_agent_turns||'∞'}`],
-    ['requests', `${b.http_requests||0} / ${b.max_http_requests||'∞'}`],
-    ['subagents',`${b.active_subagents||0} / ${b.max_parallel_tasks||3}`],
-    ['elapsed',  `${b.elapsed_seconds||0}s`],
-  ].map(([k,v]) => `<span class="text-dim">${k}</span><span class="text-text tabular-nums">${v}</span>`).join('');
-
-  // Cost
-  const cg = document.getElementById('cost-grid');
-  const c = s.cost || {};
-  cg.innerHTML = [
-    ['run cost',  `$${(c.total_cost_usd||0).toFixed(4)}`],
-    ['calls',     c.call_count||0],
-    ['in tokens', (c.total_input_tokens||0).toLocaleString()],
+  const b = s.budget||{};
+  document.getElementById('budget-grid').innerHTML = [
+    ['turns',`${b.agent_turns||0}/${b.max_agent_turns||'∞'}`],
+    ['requests',`${b.http_requests||0}/${b.max_http_requests||'∞'}`],
+    ['subagents',`${b.active_subagents||0}/${b.max_parallel_tasks||3}`],
+    ['elapsed',`${b.elapsed_seconds||0}s`],
+  ].map(([k,v])=>`<span class="text-dim">${k}</span><span class="text-text tabular-nums">${v}</span>`).join('');
+  const c = s.cost||{};
+  document.getElementById('cost-grid').innerHTML = [
+    ['run cost',`$${(c.total_cost_usd||0).toFixed(4)}`],
+    ['calls',c.call_count||0],
+    ['in tokens',(c.total_input_tokens||0).toLocaleString()],
     ['out tokens',(c.total_output_tokens||0).toLocaleString()],
     ['cache read',(c.cache_read_tokens||0).toLocaleString()],
-    ['model',     (c.model_id||'').split('.').pop()?.slice(0,20)||''],
-  ].map(([k,v]) => `<span class="text-dim">${k}</span><span class="text-text tabular-nums">${v}</span>`).join('');
-
-  // Constitutions
-  const consts = s.constitutions || [];
-  const cl = document.getElementById('constitutions-list');
-  const ce = document.getElementById('const-empty');
+    ['model',(c.model_id||'').split('.').pop()?.slice(0,18)||''],
+  ].map(([k,v])=>`<span class="text-dim">${k}</span><span class="text-text tabular-nums">${v}</span>`).join('');
+  const consts = s.constitutions||[];
   document.getElementById('const-count').textContent = consts.length ? `${consts.length} rules` : '';
-  if (consts.length) {
-    cl.innerHTML = consts.map(r => `<div class="text-xs text-muted py-0.5 border-l-2 border-accent pl-2">— ${escHtml(r)}</div>`).join('');
-    ce.classList.add('hidden');
-  } else {
-    cl.innerHTML = '';
-    ce.classList.remove('hidden');
-  }
+  document.getElementById('constitutions-list').innerHTML = consts.map(r=>`<div class="text-xs text-muted py-0.5 border-l-2 border-accent pl-2">— ${escHtml(r)}</div>`).join('');
+  document.getElementById('const-empty').className = consts.length ? 'hidden' : 'text-xs text-muted italic';
 }
 
-// ── Findings table ────────────────────────────────────────────────────────
-const SEV_ORDER = {critical:0, high:1, medium:2, low:3, info:4};
-const SEV_ICONS = {critical:'● CRIT', high:'● HIGH', medium:'● MED', low:'● LOW', info:'○ INFO'};
+const SEV_ORDER={critical:0,high:1,medium:2,low:3,info:4};
+const SEV_ICONS={critical:'● CRIT',high:'● HIGH',medium:'● MED',low:'● LOW',info:'○ INFO'};
 
 function renderFindingsTable(findings) {
-  const tbody = document.getElementById('findings-table');
-  const sorted = [...findings].sort((a,b) => (SEV_ORDER[a.severity]||5) - (SEV_ORDER[b.severity]||5));
-  tbody.innerHTML = sorted.map(f => {
-    const sevClass = `sev-${f.severity}`;
-    const dismissed = f.status === 'dismissed';
-    const approved = f.operator_reviewed;
-    const sel = f.id === selectedFindingId ? ' selected' : '';
-    const reviewedDot = approved
-      ? '<span class="inline-block w-1.5 h-1.5 rounded-full bg-ok ml-1" title="Operator approved"></span>'
-      : '';
+  const sorted = [...findings].sort((a,b)=>(SEV_ORDER[a.severity]||5)-(SEV_ORDER[b.severity]||5));
+  document.getElementById('findings-table').innerHTML = sorted.map(f => {
+    const dismissed = f.status==='dismissed', approved = f.operator_reviewed;
+    const sel = f.id===selectedFindingId?' selected':'';
     return `<tr class="finding-row border-b border-border${dismissed?' opacity-40':''}${sel}" data-id="${f.id}" onclick="openFinding('${f.id}')">
-      <td class="px-3 py-2 ${sevClass} font-medium">${SEV_ICONS[f.severity]||'●'}</td>
-      <td class="px-3 py-2 text-text max-w-0">
-        <div class="truncate flex items-center gap-1">${escHtml(f.title)}${reviewedDot}</div>
-        <div class="text-muted truncate mt-0.5">${escHtml(f.endpoint)}</div>
-      </td>
-      <td class="px-3 py-2 hidden lg:table-cell"><span class="${dismissed?'text-muted':approved?'text-ok':'text-dim'}">${dismissed?'dismissed':approved?'approved':'confirmed'}</span></td>
+      <td class="px-3 py-1.5 sev-${f.severity} font-medium">${SEV_ICONS[f.severity]||'●'}</td>
+      <td class="px-3 py-1.5 text-text max-w-0"><div class="truncate">${escHtml(f.title)}${approved?'<span class="inline-block w-1.5 h-1.5 rounded-full bg-ok ml-1"></span>':''}</div><div class="text-muted truncate">${escHtml(f.endpoint)}</div></td>
+      <td class="px-3 py-1.5"><span class="${dismissed?'text-muted':approved?'text-ok':'text-dim'}">${dismissed?'dismissed':approved?'approved':'confirmed'}</span></td>
     </tr>`;
   }).join('');
 }
 
 async function openFinding(id) {
   selectedFindingId = id;
-  // Highlight row
-  document.querySelectorAll('.finding-row').forEach(r => r.classList.remove('selected'));
+  document.querySelectorAll('.finding-row').forEach(r=>r.classList.remove('selected'));
   document.querySelector(`.finding-row[data-id="${id}"]`)?.classList.add('selected');
-
-  const res = await fetch(`/api/findings/${id}?client_id=${CLIENT_ID}`);
+  const res = await fetch(`/api/findings/${id}?client_id=${CLIENT_ID}&project_id=${activeProjectId}`);
   if (!res.ok) return;
   const f = await res.json();
-
-  document.getElementById('detail-title').innerHTML =
-    `<span class="sev-${f.severity}">${SEV_ICONS[f.severity]||'●'}</span> ${escHtml(f.title)}`;
-
+  document.getElementById('detail-title').innerHTML = `<span class="sev-${f.severity}">${SEV_ICONS[f.severity]||'●'}</span> ${escHtml(f.title)}`;
   document.getElementById('detail-body').innerHTML = `
     <div class="grid grid-cols-2 gap-x-4 gap-y-1">
       <span class="text-dim">Endpoint</span><span class="text-text truncate">${escHtml(f.endpoint)}</span>
@@ -632,23 +644,14 @@ async function openFinding(id) {
       <span class="text-dim">Status</span><span class="text-text">${f.status}</span>
       <span class="text-dim">Filed</span><span class="text-muted">${new Date(f.created_at).toLocaleString()}</span>
     </div>
-    <div class="mt-3">
-      <div class="text-dim mb-1 tracking-wider">OBSERVABLE DIFFERENCE</div>
-      <div class="text-text bg-bg border border-border rounded p-2 whitespace-pre-wrap leading-relaxed">${escHtml(f.observable_difference)}</div>
+    <div class="mt-2"><div class="text-dim mb-1">OBSERVABLE DIFFERENCE</div>
+      <div class="bg-bg border border-border rounded p-2 text-text whitespace-pre-wrap leading-relaxed">${escHtml(f.observable_difference)}</div></div>
+    ${f.assessor_recommendation?`<div class="mt-1 text-muted">${escHtml(f.assessor_recommendation)}</div>`:''}
+    <div class="mt-2 grid grid-cols-2 gap-2">
+      <div><div class="text-dim mb-1">BASELINE</div><pre class="bg-bg border border-border rounded p-2 text-muted overflow-x-auto max-h-28 text-xs">${escHtml((f.baseline_response||f.baseline_excerpt||'').slice(0,600))}</pre></div>
+      <div><div class="text-dim mb-1">TEST</div><pre class="bg-bg border border-border rounded p-2 text-accent overflow-x-auto max-h-28 text-xs">${escHtml((f.test_response||f.test_excerpt||'').slice(0,600))}</pre></div>
     </div>
-    ${f.assessor_recommendation ? `<div class="mt-2"><span class="text-dim">Assessor: </span><span class="text-muted">${escHtml(f.assessor_recommendation)}</span></div>` : ''}
-    <div class="mt-3 grid grid-cols-2 gap-2">
-      <div>
-        <div class="text-dim mb-1 tracking-wider">BASELINE (${escHtml(f.baseline_receipt_id||'')})</div>
-        <pre class="bg-bg border border-border rounded p-2 text-muted overflow-x-auto max-h-32 text-xs">${escHtml((f.baseline_response||f.baseline_excerpt||'').slice(0,800))}</pre>
-      </div>
-      <div>
-        <div class="text-dim mb-1 tracking-wider">TEST (${escHtml(f.test_receipt_id||'')})</div>
-        <pre class="bg-bg border border-border rounded p-2 text-accent overflow-x-auto max-h-32 text-xs">${escHtml((f.test_response||f.test_excerpt||'').slice(0,800))}</pre>
-      </div>
-    </div>
-    ${f.replay_request ? `<div class="mt-3"><div class="text-dim mb-1 tracking-wider">REPLAY REQUEST</div><pre class="bg-bg border border-border rounded p-2 text-muted overflow-x-auto max-h-28 text-xs">${escHtml(JSON.stringify(f.replay_request, null, 2))}</pre></div>` : ''}
-  `;
+    ${f.replay_request?`<div class="mt-2"><div class="text-dim mb-1">REPLAY REQUEST</div><pre class="bg-bg border border-border rounded p-2 text-muted overflow-x-auto max-h-24 text-xs">${escHtml(JSON.stringify(f.replay_request,null,2))}</pre></div>`:''}`;
   document.getElementById('finding-detail').classList.remove('hidden');
   document.getElementById('detail-dismiss-btn').onclick = () => dismissFinding(id);
   document.getElementById('detail-approve-btn').onclick = () => approveFinding(id);
@@ -656,85 +659,53 @@ async function openFinding(id) {
 
 async function dismissFinding(id) {
   const reason = prompt('Dismiss reason:') || 'false positive';
-  await fetch(`/api/findings/${id}/dismiss?client_id=${CLIENT_ID}`, {
-    method:'POST', headers:{'Content-Type':'application/json'},
-    body: JSON.stringify({reason})
-  });
+  await fetch(`/api/findings/${id}/dismiss?client_id=${CLIENT_ID}&project_id=${activeProjectId}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({reason})});
   document.getElementById('finding-detail').classList.add('hidden');
   selectedFindingId = null;
 }
 
 async function approveFinding(id) {
-  const note = prompt('Approval note (optional):') ?? 'Verified by operator';
-  if (note === null) return; // cancelled
-  await fetch(`/api/findings/${id}/approve?client_id=${CLIENT_ID}`, {
-    method:'POST', headers:{'Content-Type':'application/json'},
-    body: JSON.stringify({note: note || 'Verified by operator'})
-  });
-  // Refresh detail to show updated status
+  const note = prompt('Approval note:') ?? 'Verified by operator';
+  if (note === null) return;
+  await fetch(`/api/findings/${id}/approve?client_id=${CLIENT_ID}&project_id=${activeProjectId}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({note:note||'Verified by operator'})});
   openFinding(id);
 }
 
-// ── Tests table ───────────────────────────────────────────────────────────
 function renderTestsTable(tests) {
-  const passed  = tests.filter(t => t.status === 'pass').length;
-  const failed  = tests.filter(t => t.status === 'fail').length;
-  const running = tests.filter(t => t.status === 'running').length;
-  const pending = tests.length - passed - failed - running;
+  const p=tests.filter(t=>t.status==='pass').length, f=tests.filter(t=>t.status==='fail').length,
+    r=tests.filter(t=>t.status==='running').length, pend=tests.length-p-f-r;
   document.getElementById('tests-summary-bar').innerHTML =
-    `<span class="text-ok">✓ ${passed}</span>&nbsp;&nbsp;` +
-    `<span class="text-danger">✗ ${failed}</span>&nbsp;&nbsp;` +
-    `<span class="text-warn">● ${running}</span>&nbsp;&nbsp;` +
-    `<span class="text-muted">○ ${pending}</span>&nbsp;&nbsp;` +
-    `<span class="text-muted">(${tests.length} total)</span>`;
-
-  const ICONS = {pass:'<span class="text-ok">✓</span>', fail:'<span class="text-danger">✗</span>',
-    running:'<span class="text-warn pulse inline-block">●</span>', pending:'<span class="text-muted">○</span>',
-    skipped:'<span class="text-muted">–</span>'};
-  const tbody = document.getElementById('tests-table');
-  tbody.innerHTML = [...tests].reverse().map(t => `
+    `<span class="text-ok">✓${p}</span>&nbsp;<span class="text-danger">✗${f}</span>&nbsp;<span class="text-warn">●${r}</span>&nbsp;<span class="text-muted">○${pend}</span>&nbsp;<span class="text-muted">(${tests.length})</span>`;
+  const ICONS={pass:'<span class="text-ok">✓</span>',fail:'<span class="text-danger">✗</span>',running:'<span class="text-warn pulse inline-block">●</span>',pending:'<span class="text-muted">○</span>',skipped:'<span class="text-muted">–</span>'};
+  document.getElementById('tests-table').innerHTML = [...tests].reverse().map(t=>`
     <tr class="border-b border-border hover:bg-surface">
       <td class="px-3 py-1.5 w-8">${ICONS[t.status]||'?'}</td>
       <td class="px-3 py-1.5 text-text max-w-0"><div class="truncate">${escHtml(t.name||'')}</div></td>
-      <td class="px-3 py-1.5 text-muted hidden lg:table-cell">${escHtml(String(t.actual_status||t.result||''))}</td>
+      <td class="px-3 py-1.5 text-muted">${escHtml(String(t.actual_status||t.result||''))}</td>
     </tr>`).join('');
 }
 
-// ── Context tab ───────────────────────────────────────────────────────────
 function renderContext(ctx) {
   if (!ctx) return;
-  document.getElementById('ctx-meta').textContent =
-    ctx.target ? `${ctx.facts_count||0} facts · ${ctx.techniques_tested||0} techniques · ${ctx.failed_approaches_count||0} failed` : '';
-
-  // Facts
-  document.getElementById('facts-list').innerHTML = (ctx.facts||[]).map(f => `
+  document.getElementById('ctx-meta').textContent = ctx.target ? `${ctx.facts_count||0}f · ${ctx.techniques_tested||0}t · ${ctx.failed_approaches_count||0}x` : '';
+  document.getElementById('facts-list').innerHTML = (ctx.facts||[]).map(f=>`
     <div class="flex gap-2 py-0.5 border-b border-border">
-      <span class="text-muted shrink-0 w-24 truncate">${escHtml(f.category)}</span>
-      <span class="text-dim shrink-0 w-32 truncate">${escHtml(f.key)}</span>
+      <span class="text-muted shrink-0 w-20 truncate">${escHtml(f.category)}</span>
+      <span class="text-dim shrink-0 w-28 truncate">${escHtml(f.key)}</span>
       <span class="text-text flex-1 truncate">${escHtml(f.value)}</span>
-      <span class="text-muted shrink-0 w-8 text-right">${(f.confidence*100).toFixed(0)}%</span>
+      <span class="text-muted shrink-0 w-6 text-right">${(f.confidence*100).toFixed(0)}%</span>
     </div>`).join('');
-
-  // Techniques
-  document.getElementById('techniques-list').innerHTML =
-    (ctx.tested_techniques||[]).map(t => `<div class="py-0.5 truncate">— ${escHtml(t)}</div>`).join('');
-
-  // Tasks
-  document.getElementById('tasks-list').innerHTML =
-    (ctx.completed_tasks||[]).map(t => `<div class="py-0.5 truncate">✓ ${escHtml(t)}</div>`).join('');
+  document.getElementById('techniques-list').innerHTML = (ctx.tested_techniques||[]).map(t=>`<div class="py-0.5 truncate">— ${escHtml(t)}</div>`).join('');
+  document.getElementById('tasks-list').innerHTML = (ctx.completed_tasks||[]).map(t=>`<div class="py-0.5 truncate">✓ ${escHtml(t)}</div>`).join('');
 }
 
-// ── Memory tab ────────────────────────────────────────────────────────────
 async function loadMemory() {
-  const res = await fetch(`/api/memory?client_id=${CLIENT_ID}`);
+  const res = await fetch(`/api/memory?client_id=${CLIENT_ID}&project_id=${activeProjectId}`);
   if (!res.ok) return;
   const {items} = await res.json();
   const list = document.getElementById('memory-list');
-  if (!items.length) {
-    list.innerHTML = '<div class="p-4 text-muted text-xs">No memory entries.</div>';
-    return;
-  }
-  list.innerHTML = items.map(item => `
+  if (!items.length) { list.innerHTML = '<div class="p-4 text-muted text-xs">No memory entries.</div>'; return; }
+  list.innerHTML = items.map(item=>`
     <div class="mem-row flex items-start gap-2 px-3 py-2 border-b border-border">
       <div class="flex-1 min-w-0">
         <div class="text-accent text-xs font-medium">${escHtml(item.key)}</div>
@@ -742,251 +713,71 @@ async function loadMemory() {
       </div>
       <button class="mem-del-btn text-xs text-muted hover:text-danger shrink-0" data-key="${escHtml(item.key)}">DEL</button>
     </div>`).join('');
-  // Bind delete buttons via data attribute — avoids XSS from key names with quotes
-  list.querySelectorAll('.mem-del-btn').forEach(btn => {
-    btn.addEventListener('click', () => deleteMemKey(btn.dataset.key));
+  list.querySelectorAll('.mem-del-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>deleteMemKey(btn.dataset.key));
   });
 }
 
 async function deleteMemKey(key) {
-  if (!confirm(`Delete memory key: ${key}?`)) return;
-  await fetch(`/api/memory/${encodeURIComponent(key)}?client_id=${CLIENT_ID}`, {method:'DELETE'});
+  if (!confirm(`Delete: ${key}?`)) return;
+  await fetch(`/api/memory/${encodeURIComponent(key)}?client_id=${CLIENT_ID}&project_id=${activeProjectId}`,{method:'DELETE'});
   loadMemory();
 }
 
-// ── Sessions ──────────────────────────────────────────────────────────────
-async function loadSessions() {
-  const res = await fetch(`/api/sessions?client_id=${CLIENT_ID}`);
-  if (!res.ok) return;
-  const {sessions} = await res.json();
-  document.getElementById('session-list').innerHTML = sessions.map(s => `
-    <div class="flex items-center gap-2 px-3 py-2 border-b border-border hover:bg-bg ${s.active?'text-accent':'text-text'}">
-      <span class="flex-1 truncate text-xs cursor-pointer" onclick="activateSession('${s.id}')">${escHtml(s.title)}</span>
-      <span class="text-muted text-xs shrink-0">${new Date(s.updated).toLocaleDateString()}</span>
-      ${!s.active ? `<button class="text-muted hover:text-danger text-xs shrink-0 ml-1" title="Delete session" onclick="deleteSession('${s.id}', event)">✕</button>` : '<span class="w-4 shrink-0"></span>'}
-    </div>`).join('') || '<div class="p-3 text-muted text-xs">No sessions.</div>';
-}
-
-async function activateSession(id) {
-  await fetch(`/api/sessions/${id}/activate?client_id=${CLIENT_ID}`, {method:'POST'});
-  document.getElementById('session-menu').classList.add('hidden');
-  appendLog([{style:'green', text:`Switched to session ${id}`}]);
-}
-
-async function deleteSession(id, event) {
-  event && event.stopPropagation();
-  if (!confirm('Delete this session and all its data? This cannot be undone.')) return;
-  const res = await fetch(`/api/sessions/${id}?client_id=${CLIENT_ID}`, {method:'DELETE'});
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({detail:'Unknown error'}));
-    alert('Delete failed: ' + (err.detail || JSON.stringify(err)));
-    return;
-  }
-  loadSessions();
-}
-
-async function createSession() {
-  const title = document.getElementById('new-session-title').value.trim() || 'New Session';
-  await fetch(`/api/sessions?client_id=${CLIENT_ID}`, {
-    method:'POST', headers:{'Content-Type':'application/json'},
-    body: JSON.stringify({title})
-  });
-  document.getElementById('new-session-title').value = '';
-  loadSessions();
-}
-
-// ── Context rendered modal ────────────────────────────────────────────────
 async function showContextModal() {
-  const res = await fetch(`/api/context/render?client_id=${CLIENT_ID}`);
+  const res = await fetch(`/api/context/render?client_id=${CLIENT_ID}&project_id=${activeProjectId}`);
   if (!res.ok) return;
   const {text} = await res.json();
   document.getElementById('ctx-modal-body').textContent = text;
   document.getElementById('ctx-modal').classList.remove('hidden');
 }
 
-// ── Tab switching ─────────────────────────────────────────────────────────
-// ponytail: don't toggle 'flex' alone — restores as flex without flex-col.
-// Store each tab's original display class and toggle hidden instead.
-const TAB_DISPLAY = {};
+// ─────────────────────────────────────────────────────────────────────────────
+// Tab switching
+// ─────────────────────────────────────────────────────────────────────────────
 function switchTab(name) {
-  document.querySelectorAll('.tab-btn').forEach(b => {
-    const active = b.dataset.tab === name;
-    b.className = b.className.replace(/tab-active|tab-inactive/g, '').trim() +
-      (active ? ' tab-active' : ' tab-inactive');
+  document.querySelectorAll('.tab-btn').forEach(b=>{
+    const active = b.dataset.tab===name;
+    b.className = b.className.replace(/tab-active|tab-inactive/g,'').trim()+(active?' tab-active':' tab-inactive');
   });
-  document.querySelectorAll('.tab-content').forEach(t => {
-    const tabName = t.id.replace('tab-', '');
-    const isActive = tabName === name;
-    if (isActive) {
-      t.classList.remove('hidden');
-    } else {
-      t.classList.add('hidden');
-    }
+  document.querySelectorAll('.tab-content').forEach(t=>{
+    t.classList.toggle('hidden', !t.id.endsWith(name));
   });
-  if (name === 'memory') loadMemory();
+  if (name==='memory') loadMemory();
 }
 
-// ── Input handling ────────────────────────────────────────────────────────
+// ─────────────────────────────────────────────────────────────────────────────
+// Input
+// ─────────────────────────────────────────────────────────────────────────────
 function submitInput() {
   const inp = document.getElementById('cmd-input');
   const text = inp.value.trim();
   if (!text) return;
   inp.value = '';
-  appendLog([{style:'bold', text:'› ' + text}]);
-  // Set target shortcut
-  if (document.getElementById('target-input') && !text.startsWith('/')) {
-    const ti = document.getElementById('target-input');
-    // If input looks like a URL and no target set
-    if ((text.startsWith('http://') || text.startsWith('https://')) && !state.target) {
-      ti.value = text;
-    }
-  }
+  appendToProjectLog(activeProjectId, [{style:'bold', text:'› '+text}]);
+  renderActiveLog();
   send(text);
 }
 
-// ── Helpers ───────────────────────────────────────────────────────────────
 function escHtml(s) {
   return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
 
-// ── Event wiring ──────────────────────────────────────────────────────────
-document.addEventListener('DOMContentLoaded', () => {
-  connect();
-
-  // Input
-  document.getElementById('cmd-input').addEventListener('keydown', e => {
-    if (e.key === 'Enter') submitInput();
-  });
-  document.getElementById('send-btn').addEventListener('click', submitInput);
-
-  // Set target button
-  document.getElementById('set-target-btn').addEventListener('click', () => {
-    const url = document.getElementById('target-input').value.trim();
-    if (url) send(`/target ${url}`);
-  });
-  document.getElementById('target-input').addEventListener('keydown', e => {
-    if (e.key === 'Enter') document.getElementById('set-target-btn').click();
-  });
-
-  // Tab buttons
-  document.querySelectorAll('.tab-btn').forEach(btn => {
-    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
-  });
-
-  // Clear log
-  document.getElementById('clear-log-btn').addEventListener('click', () => {
-    document.getElementById('log').innerHTML = '';
-    logLines = 0;
-    document.getElementById('action-bar').textContent = '';
-  });
-
-  // Finding detail close
-  document.getElementById('detail-close-btn').addEventListener('click', () => {
-    document.getElementById('finding-detail').classList.add('hidden');
-    selectedFindingId = null;
-    document.querySelectorAll('.finding-row').forEach(r => r.classList.remove('selected'));
-  });
-
-  // Finding approve/dismiss — wired dynamically in openFinding, but also wire static buttons
-  document.getElementById('detail-approve-btn').addEventListener('click', () => {
-    if (selectedFindingId) approveFinding(selectedFindingId);
-  });
-  document.getElementById('detail-dismiss-btn').addEventListener('click', () => {
-    if (selectedFindingId) dismissFinding(selectedFindingId);
-  });
-
-  // Context reset
-  document.getElementById('ctx-clear-btn').addEventListener('click', async () => {
-    if (!confirm('Reset context? This clears all facts, techniques, and tasks the agent accumulated. Cannot be undone.')) return;
-    await fetch(`/api/context?client_id=${CLIENT_ID}`, {method:'DELETE'});
-    appendLog([{style:'yellow', text:'Context reset.'}]);
-  });
-
-  // Findings clear
-  document.getElementById('findings-clear-btn').addEventListener('click', async () => {
-    if (!confirm('Clear ALL findings? This permanently deletes all filed vulnerabilities.')) return;
-    await fetch(`/api/findings?client_id=${CLIENT_ID}`, {method:'DELETE'});
-    document.getElementById('finding-detail').classList.add('hidden');
-    selectedFindingId = null;
-    appendLog([{style:'yellow', text:'All findings cleared.'}]);
-  });
-
-  // Session menu
-  document.getElementById('session-btn').addEventListener('click', (e) => {
-    e.stopPropagation();
-    const menu = document.getElementById('session-menu');
-    menu.classList.toggle('hidden');
-    if (!menu.classList.contains('hidden')) loadSessions();
-  });
-  document.addEventListener('click', () => {
-    document.getElementById('session-menu').classList.add('hidden');
-  });
-  document.getElementById('session-menu').addEventListener('click', e => e.stopPropagation());
-  document.getElementById('new-session-btn').addEventListener('click', createSession);
-
-  // Context render modal
-  document.getElementById('ctx-render-btn').addEventListener('click', showContextModal);
-  document.getElementById('ctx-modal-close').addEventListener('click', () => {
-    document.getElementById('ctx-modal').classList.add('hidden');
-  });
-  document.getElementById('ctx-modal').addEventListener('click', e => {
-    if (e.target === document.getElementById('ctx-modal'))
-      document.getElementById('ctx-modal').classList.add('hidden');
-  });
-
-  // Keyboard: Escape closes modal
-  document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') {
-      document.getElementById('ctx-modal').classList.add('hidden');
-      document.getElementById('session-menu').classList.add('hidden');
-    }
-    // Focus input on any character key (not modifiers)
-    if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.length === 1) {
-      const inp = document.getElementById('cmd-input');
-      if (document.activeElement !== inp) inp.focus();
-    }
-  });
-
-  // Ping keepalive every 20s
-  setInterval(() => {
-    if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({type:'ping'}));
-  }, 20000);
-
-  // Engagement modal
-  document.getElementById('engage-btn').addEventListener('click', openEngagementModal);
-  document.getElementById('eng-modal-close').addEventListener('click', closeEngagementModal);
-  document.getElementById('eng-skip-btn').addEventListener('click', closeEngagementModal);
-  document.getElementById('eng-save-btn').addEventListener('click', saveEngagement);
-  document.getElementById('eng-add-host-btn').addEventListener('click', () => addHostRow(''));
-  document.getElementById('eng-add-cred-btn').addEventListener('click', () => addCredRow());
-  document.getElementById('eng-bedrock-btn').addEventListener('click', setBedrockToken);
-  document.getElementById('eng-bedrock-token').addEventListener('keydown', e => {
-    if (e.key === 'Enter') setBedrockToken();
-  });
-  // Engagement modal backdrop close
-  document.getElementById('engagement-modal').addEventListener('click', e => {
-    if (e.target === document.getElementById('engagement-modal')) closeEngagementModal();
-  });
-});
-
-// ── Engagement modal ──────────────────────────────────────────────────────────
-
-let engHostCount = 0;
-let engCredCount = 0;
-
-function openEngagementModal() {
-  document.getElementById('engagement-modal').classList.remove('hidden');
+// ─────────────────────────────────────────────────────────────────────────────
+// Engagement modal
+// ─────────────────────────────────────────────────────────────────────────────
+function openEngagementModal(pid) {
+  engModalProjectId = pid || activeProjectId;
   document.getElementById('eng-error').textContent = '';
-  // Load existing engagement if configured
-  fetch(`/api/engagement?client_id=${CLIENT_ID}`)
-    .then(r => r.json())
-    .then(data => {
-      if (data.configured) populateEngagementForm(data);
-    })
-    .catch(() => {});
-  // Check bedrock token status
-  updateBedrockStatus();
-  // Ensure at least one host row and one cred row
+  document.getElementById('eng-project-label').textContent = `for ${engModalProjectId}`;
+  document.getElementById('engagement-modal').classList.remove('hidden');
+  const s = projectStates[engModalProjectId];
+  const bedrockSet = s && s.bedrock_token_set;
+  document.getElementById('bedrock-status').textContent = bedrockSet ? '● TOKEN SET' : '○ NOT SET';
+  document.getElementById('bedrock-status').className = bedrockSet ? 'text-xs text-ok' : 'text-xs text-danger';
+  fetch(`/api/engagement?client_id=${CLIENT_ID}&project_id=${engModalProjectId}`)
+    .then(r=>r.json()).then(d=>{ if(d.configured) populateEngagementForm(d); })
+    .catch(()=>{});
   if (!document.getElementById('eng-hosts-list').children.length) addHostRow('');
   if (!document.getElementById('eng-creds-list').children.length) addCredRow();
 }
@@ -995,212 +786,214 @@ function closeEngagementModal() {
   document.getElementById('engagement-modal').classList.add('hidden');
 }
 
-function updateBedrockStatus() {
-  const el = document.getElementById('bedrock-status');
-  const set = state.bedrock_token_set;
-  el.textContent = set ? '● TOKEN SET' : '○ NOT SET';
-  el.className = set ? 'text-xs text-ok' : 'text-xs text-danger';
-}
-
-function addHostRow(value = '') {
+function addHostRow(value='') {
   const list = document.getElementById('eng-hosts-list');
-  const id = 'host-' + (engHostCount++);
+  const id = 'host-'+(engHostCount++);
   const row = document.createElement('div');
-  row.className = 'flex gap-2 items-center';
-  row.id = id;
-  row.innerHTML = `
-    <input type="text" value="${escHtml(value)}" placeholder="api.example.com"
-      class="flex-1 bg-bg border border-border text-text text-xs px-2 py-1.5 rounded focus:outline-none focus:border-accent host-input">
-    <button class="text-muted hover:text-danger text-xs shrink-0" onclick="document.getElementById('${id}').remove()">✕</button>`;
+  row.id = id; row.className = 'flex gap-2 items-center';
+  row.innerHTML = `<input type="text" value="${escHtml(value)}" placeholder="api.example.com"
+    class="flex-1 bg-bg border border-border text-text text-xs px-2 py-1.5 rounded focus:outline-none focus:border-accent host-input">
+    <button class="text-muted hover:text-danger text-xs" onclick="document.getElementById('${id}').remove()">✕</button>`;
   list.appendChild(row);
 }
 
-function addCredRow(data = {}) {
+function addCredRow(data={}) {
   const list = document.getElementById('eng-creds-list');
   const idx = engCredCount++;
   const row = document.createElement('div');
-  row.className = 'bg-bg border border-border rounded p-3 space-y-2 cred-row';
-  row.id = 'cred-' + idx;
+  row.id = 'cred-'+idx; row.className = 'bg-bg border border-border rounded p-3 space-y-2 cred-row';
   row.innerHTML = `
     <div class="flex items-center justify-between">
-      <span class="text-dim text-xs">CREDENTIAL ${idx + 1}</span>
+      <span class="text-dim text-xs">CREDENTIAL ${idx+1}</span>
       <button class="text-muted hover:text-danger text-xs" onclick="document.getElementById('cred-${idx}').remove()">✕ remove</button>
     </div>
     <div class="grid grid-cols-2 gap-2">
-      <div>
-        <label class="text-dim text-xs mb-1 block">ID / Label</label>
+      <div><label class="text-dim text-xs mb-1 block">ID / Label</label>
         <input type="text" placeholder="user-a" value="${escHtml(data.id||'')}"
-          class="w-full bg-surface border border-border text-text text-xs px-2 py-1.5 rounded focus:outline-none focus:border-accent cred-id">
-      </div>
-      <div>
-        <label class="text-dim text-xs mb-1 block">Role</label>
+          class="w-full bg-surface border border-border text-text text-xs px-2 py-1.5 rounded focus:outline-none focus:border-accent cred-id"></div>
+      <div><label class="text-dim text-xs mb-1 block">Role</label>
         <input type="text" placeholder="standard_user" value="${escHtml(data.role||'')}"
-          class="w-full bg-surface border border-border text-text text-xs px-2 py-1.5 rounded focus:outline-none focus:border-accent cred-role">
-      </div>
+          class="w-full bg-surface border border-border text-text text-xs px-2 py-1.5 rounded focus:outline-none focus:border-accent cred-role"></div>
     </div>
     <div class="grid grid-cols-2 gap-2">
-      <div>
-        <label class="text-dim text-xs mb-1 block">Token type</label>
-        <select class="w-full bg-surface border border-border text-text text-xs px-2 py-1.5 rounded focus:outline-none focus:border-accent cred-type"
-          onchange="toggleHeaderName(this)">
+      <div><label class="text-dim text-xs mb-1 block">Token type</label>
+        <select class="w-full bg-surface border border-border text-text text-xs px-2 py-1.5 rounded focus:outline-none focus:border-accent cred-type" onchange="toggleHeaderName(this)">
           <option value="bearer_env" ${(data.credential_type||data.type)==='bearer_env'?'selected':''}>Bearer token</option>
           <option value="cookie_env" ${(data.credential_type||data.type)==='cookie_env'?'selected':''}>Cookie</option>
           <option value="header_env" ${(data.credential_type||data.type)==='header_env'?'selected':''}>Custom header</option>
-        </select>
-      </div>
+        </select></div>
       <div class="cred-header-name-wrap ${(data.credential_type||data.type)==='header_env'?'':'hidden'}">
         <label class="text-dim text-xs mb-1 block">Header name</label>
         <input type="text" placeholder="X-Api-Key" value="${escHtml(data.header_name||'')}"
-          class="w-full bg-surface border border-border text-text text-xs px-2 py-1.5 rounded focus:outline-none focus:border-accent cred-header-name">
-      </div>
+          class="w-full bg-surface border border-border text-text text-xs px-2 py-1.5 rounded focus:outline-none focus:border-accent cred-header-name"></div>
     </div>
-    <div>
-      <label class="text-dim text-xs mb-1 block">Server env var name</label>
-      <div class="flex gap-2 items-center">
-        <input type="text" placeholder="VEXOR_USER_A_TOKEN" value="${escHtml(data.env_var||'')}"
-          class="flex-1 bg-surface border border-border text-text text-xs px-2 py-1.5 rounded focus:outline-none focus:border-accent cred-env font-mono">
-        <span class="cred-env-status text-xs shrink-0 text-muted">–</span>
-      </div>
-      <div class="text-muted text-xs mt-1">Set this env var on the server: <code class="text-dim">export VEXOR_... = &lt;token&gt;</code></div>
+    <div><label class="text-dim text-xs mb-1 block">Server env var name</label>
+      <input type="text" placeholder="VEXOR_USER_A_TOKEN" value="${escHtml(data.env_var||'')}"
+        class="w-full bg-surface border border-border text-text text-xs px-2 py-1.5 rounded focus:outline-none focus:border-accent cred-env font-mono">
+      <div class="text-muted text-xs mt-1">Set on server: <code class="text-dim">export VEXOR_... = &lt;token&gt;</code></div>
     </div>`;
   list.appendChild(row);
-
-  // Live env var validation on blur
-  const envInput = row.querySelector('.cred-env');
-  const statusEl = row.querySelector('.cred-env-status');
-  envInput.addEventListener('blur', () => checkEnvVar(envInput.value.trim(), statusEl));
-  if (data.env_var) checkEnvVar(data.env_var, statusEl);
 }
 
 function toggleHeaderName(select) {
-  const wrap = select.closest('.cred-row').querySelector('.cred-header-name-wrap');
-  wrap.classList.toggle('hidden', select.value !== 'header_env');
-}
-
-async function checkEnvVar(envVar, statusEl) {
-  if (!envVar) { statusEl.textContent = '–'; statusEl.className = 'cred-env-status text-xs shrink-0 text-muted'; return; }
-  // We can't check arbitrary env vars without a credential store, so we just
-  // show a hint — actual validation happens on save via POST /api/engagement
-  statusEl.textContent = '?'; statusEl.className = 'cred-env-status text-xs shrink-0 text-dim';
+  select.closest('.cred-row').querySelector('.cred-header-name-wrap').classList.toggle('hidden', select.value !== 'header_env');
 }
 
 function populateEngagementForm(data) {
-  document.getElementById('eng-id').value = data.engagement_id || '';
-  // Hosts
+  document.getElementById('eng-id').value = data.engagement_id||'';
   const hostList = document.getElementById('eng-hosts-list');
-  hostList.innerHTML = '';
-  engHostCount = 0;
-  const hosts = data.allowed_hosts || [];
-  if (hosts.length) {
-    hosts.forEach(h => addHostRow(h));
-  } else {
-    addHostRow('');
-  }
-  document.getElementById('eng-subdomains').checked = data.allow_subdomains || false;
-  // Primary host
+  hostList.innerHTML = ''; engHostCount = 0;
+  const hosts = data.allowed_hosts||[];
+  hosts.forEach(h=>addHostRow(h));
+  if (!hosts.length) addHostRow('');
+  document.getElementById('eng-subdomains').checked = data.allow_subdomains||false;
   if (hosts.length) document.getElementById('eng-primary-host').value = hosts[0];
-  // Budget
-  const b = data.budget || {};
+  const b = data.budget||{};
   if (b.max_agent_turns) document.getElementById('eng-turns').value = b.max_agent_turns;
   if (b.max_http_requests) document.getElementById('eng-requests').value = b.max_http_requests;
   if (b.max_duration_seconds) document.getElementById('eng-duration').value = b.max_duration_seconds;
-  // Credentials
   const credList = document.getElementById('eng-creds-list');
-  credList.innerHTML = '';
-  engCredCount = 0;
-  const creds = data.credentials || [];
-  if (creds.length) {
-    creds.forEach(c => addCredRow(c));
-  } else {
-    addCredRow();
-  }
+  credList.innerHTML = ''; engCredCount = 0;
+  const creds = data.credentials||[];
+  creds.forEach(c=>addCredRow(c));
+  if (!creds.length) addCredRow();
 }
 
 async function saveEngagement() {
   const errEl = document.getElementById('eng-error');
   errEl.textContent = '';
-
-  // Collect hosts
-  const primaryHost = document.getElementById('eng-primary-host').value.trim();
-  const extraHosts = Array.from(document.querySelectorAll('.host-input'))
-    .map(i => i.value.trim()).filter(Boolean);
-  const allHosts = [...new Set([primaryHost, ...extraHosts].filter(Boolean))];
+  const primary = document.getElementById('eng-primary-host').value.trim();
+  const extra = Array.from(document.querySelectorAll('.host-input')).map(i=>i.value.trim()).filter(Boolean);
+  const allHosts = [...new Set([primary,...extra].filter(Boolean))];
   if (!allHosts.length) { errEl.textContent = 'At least one target host is required.'; return; }
-
-  // Collect credentials
-  const creds = [];
-  let credError = null;
-  document.querySelectorAll('.cred-row').forEach(row => {
+  const creds = []; let credError = null;
+  document.querySelectorAll('.cred-row').forEach(row=>{
     const id = row.querySelector('.cred-id').value.trim();
     const role = row.querySelector('.cred-role').value.trim();
     const type = row.querySelector('.cred-type').value;
     const envVar = row.querySelector('.cred-env').value.trim();
-    const headerName = row.querySelector('.cred-header-name')?.value.trim() || '';
-    if (!id) { credError = 'Each credential must have an ID.'; return; }
-    if (!envVar) { credError = `Credential "${id}": env var name is required.`; return; }
-    if (type === 'header_env' && !headerName) { credError = `Credential "${id}": header name is required for custom header type.`; return; }
-    creds.push({ id, role, credential_type: type, env_var: envVar, header_name: headerName });
+    const headerName = row.querySelector('.cred-header-name')?.value.trim()||'';
+    if (!id) { credError='Each credential needs an ID.'; return; }
+    if (!envVar) { credError=`Credential "${id}": env var required.`; return; }
+    if (type==='header_env'&&!headerName) { credError=`Credential "${id}": header name required.`; return; }
+    creds.push({id, role, credential_type:type, env_var:envVar, header_name:headerName});
   });
   if (credError) { errEl.textContent = credError; return; }
-
   const body = {
-    engagement_id: document.getElementById('eng-id').value.trim() || 'engagement',
-    allowed_hosts: allHosts,
-    allow_subdomains: document.getElementById('eng-subdomains').checked,
+    engagement_id: document.getElementById('eng-id').value.trim()||'engagement',
+    allowed_hosts: allHosts, allow_subdomains: document.getElementById('eng-subdomains').checked,
     excluded_hosts: [],
-    max_agent_turns: parseInt(document.getElementById('eng-turns').value) || 200,
-    max_http_requests: parseInt(document.getElementById('eng-requests').value) || 2000,
-    max_duration_seconds: parseInt(document.getElementById('eng-duration').value) || 7200,
-    max_subagent_turns: 50,
-    max_parallel_tasks: 3,
-    credentials: creds,
+    max_agent_turns: parseInt(document.getElementById('eng-turns').value)||200,
+    max_http_requests: parseInt(document.getElementById('eng-requests').value)||2000,
+    max_duration_seconds: parseInt(document.getElementById('eng-duration').value)||7200,
+    max_subagent_turns: 50, max_parallel_tasks: 3, credentials: creds,
   };
-
-  const saveBtn = document.getElementById('eng-save-btn');
-  saveBtn.textContent = 'SAVING…';
-  saveBtn.disabled = true;
-
+  const btn = document.getElementById('eng-save-btn');
+  btn.textContent = 'SAVING…'; btn.disabled = true;
   try {
-    const res = await fetch(`/api/engagement?client_id=${CLIENT_ID}`, {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify(body),
-    });
+    const res = await fetch(`/api/engagement?client_id=${CLIENT_ID}&project_id=${engModalProjectId}`,
+      {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
     const data = await res.json();
-    if (!res.ok) { errEl.textContent = data.detail || 'Save failed.'; return; }
-
-    // Show credential status
-    const notSet = (data.credentials || []).filter(c => !c.present);
-    if (notSet.length) {
-      const names = notSet.map(c => c.env_var).join(', ');
-      appendLog([{style:'yellow', text:`⚠ Engagement saved. Env vars not set on server: ${names}`}]);
-    } else {
-      appendLog([{style:'green', text:`Engagement saved. ${creds.length} credential(s) verified.`}]);
-    }
+    if (!res.ok) { errEl.textContent = data.detail||'Save failed.'; return; }
+    const notSet = (data.credentials||[]).filter(c=>!c.present);
+    const msg = notSet.length
+      ? `⚠ Saved. Env vars missing: ${notSet.map(c=>c.env_var).join(', ')}`
+      : `Engagement saved. ${creds.length} credential(s) verified.`;
+    appendToProjectLog(engModalProjectId, [{style: notSet.length?'yellow':'green', text: msg}]);
+    if (engModalProjectId === activeProjectId) renderActiveLog();
     closeEngagementModal();
-  } catch (e) {
-    errEl.textContent = 'Network error: ' + e.message;
+  } catch(e) {
+    errEl.textContent = 'Network error: '+e.message;
   } finally {
-    saveBtn.textContent = 'SAVE & START';
-    saveBtn.disabled = false;
+    btn.textContent = 'SAVE & START'; btn.disabled = false;
   }
 }
 
 async function setBedrockToken() {
   const token = document.getElementById('eng-bedrock-token').value.trim();
   if (!token) return;
-  const res = await fetch(`/api/bedrock-token?client_id=${CLIENT_ID}`, {
-    method: 'POST',
-    headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify({token}),
-  });
+  const res = await fetch(`/api/bedrock-token?client_id=${CLIENT_ID}&project_id=${engModalProjectId}`,
+    {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({token})});
   if (res.ok) {
     document.getElementById('eng-bedrock-token').value = '';
     document.getElementById('bedrock-status').textContent = '● TOKEN SET';
     document.getElementById('bedrock-status').className = 'text-xs text-ok';
-    appendLog([{style:'green', text:'Bedrock token updated.'}]);
+    document.getElementById('bedrock-dot').textContent = '● SET';
+    document.getElementById('bedrock-dot').className = 'text-xs text-ok';
+    appendToProjectLog(activeProjectId, [{style:'green', text:'Bedrock token updated.'}]);
+    if (engModalProjectId === activeProjectId) renderActiveLog();
   }
 }
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Event wiring
+// ─────────────────────────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  connect();
+
+  document.getElementById('cmd-input').addEventListener('keydown', e => { if(e.key==='Enter') submitInput(); });
+  document.getElementById('send-btn').addEventListener('click', submitInput);
+  document.getElementById('set-target-btn').addEventListener('click', () => {
+    const url = document.getElementById('target-input').value.trim();
+    if (url) send(`/target ${url}`);
+  });
+  document.getElementById('target-input').addEventListener('keydown', e => {
+    if (e.key==='Enter') document.getElementById('set-target-btn').click();
+  });
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+  });
+  document.getElementById('clear-log-btn').addEventListener('click', () => {
+    document.getElementById('log').innerHTML = '';
+    projectLogs[activeProjectId] = [];
+    document.getElementById('action-bar').textContent = '';
+  });
+  document.getElementById('add-project-btn').addEventListener('click', addProject);
+  document.getElementById('detail-close-btn').addEventListener('click', () => {
+    document.getElementById('finding-detail').classList.add('hidden');
+    selectedFindingId = null;
+    document.querySelectorAll('.finding-row').forEach(r=>r.classList.remove('selected'));
+  });
+  document.getElementById('detail-approve-btn').addEventListener('click', () => { if(selectedFindingId) approveFinding(selectedFindingId); });
+  document.getElementById('detail-dismiss-btn').addEventListener('click', () => { if(selectedFindingId) dismissFinding(selectedFindingId); });
+  document.getElementById('ctx-clear-btn').addEventListener('click', async () => {
+    if (!confirm('Reset context? Cannot be undone.')) return;
+    await fetch(`/api/context?client_id=${CLIENT_ID}&project_id=${activeProjectId}`,{method:'DELETE'});
+    appendToProjectLog(activeProjectId,[{style:'yellow',text:'Context reset.'}]);
+    renderActiveLog();
+  });
+  document.getElementById('findings-clear-btn').addEventListener('click', async () => {
+    if (!confirm('Clear ALL findings? Permanent.')) return;
+    await fetch(`/api/findings?client_id=${CLIENT_ID}&project_id=${activeProjectId}`,{method:'DELETE'});
+    document.getElementById('finding-detail').classList.add('hidden');
+    selectedFindingId = null;
+    appendToProjectLog(activeProjectId,[{style:'yellow',text:'Findings cleared.'}]);
+    renderActiveLog();
+  });
+  document.getElementById('ctx-render-btn').addEventListener('click', showContextModal);
+  document.getElementById('ctx-modal-close').addEventListener('click', () => document.getElementById('ctx-modal').classList.add('hidden'));
+  document.getElementById('ctx-modal').addEventListener('click', e => { if(e.target===document.getElementById('ctx-modal')) document.getElementById('ctx-modal').classList.add('hidden'); });
+  document.getElementById('engage-btn').addEventListener('click', () => openEngagementModal(activeProjectId));
+  document.getElementById('eng-modal-close').addEventListener('click', closeEngagementModal);
+  document.getElementById('eng-skip-btn').addEventListener('click', closeEngagementModal);
+  document.getElementById('eng-save-btn').addEventListener('click', saveEngagement);
+  document.getElementById('eng-add-host-btn').addEventListener('click', () => addHostRow(''));
+  document.getElementById('eng-add-cred-btn').addEventListener('click', () => addCredRow());
+  document.getElementById('eng-bedrock-btn').addEventListener('click', setBedrockToken);
+  document.getElementById('eng-bedrock-token').addEventListener('keydown', e => { if(e.key==='Enter') setBedrockToken(); });
+  document.getElementById('engagement-modal').addEventListener('click', e => { if(e.target===document.getElementById('engagement-modal')) closeEngagementModal(); });
+  document.addEventListener('keydown', e => {
+    if (e.key==='Escape') {
+      document.getElementById('ctx-modal').classList.add('hidden');
+      document.getElementById('engagement-modal').classList.add('hidden');
+    }
+    if (!e.ctrlKey&&!e.metaKey&&!e.altKey&&e.key.length===1) {
+      const inp = document.getElementById('cmd-input');
+      if (document.activeElement!==inp) inp.focus();
+    }
+  });
+  setInterval(() => { if(ws&&ws.readyState===WebSocket.OPEN) ws.send(JSON.stringify({type:'ping'})); }, 20000);
+});
 </script>
 </body>
 </html>
