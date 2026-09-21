@@ -2,183 +2,83 @@
 
 ---
 
-## Option 1: Technical Announcement
+## Option 1: Announcement
 
-**Introducing Vexor: An AI-Powered Autonomous Penetration Testing Agent**
+**Introducing Vexor**
 
-After months of building, I'm excited to open-source Vexor — an LLM-driven security testing tool that actually finds real vulnerabilities.
+Been working on something for a while — an AI agent that does penetration testing autonomously.
 
-**What makes it different:**
+The hard part wasn't getting an LLM to find vulnerabilities. It was getting it to stop making them up.
 
-🎯 **Evidence-backed findings** — No hallucinations. Every finding requires baseline vs exploit HTTP receipts with observable differential proof. Auto-verification replays the attack to confirm.
+So I built evidence requirements into the core. Every finding needs proof that can be replayed and verified. No proof, no finding. The agent literally cannot file a hallucinated vulnerability.
 
-🔒 **Trust boundaries built-in** — Scope enforcement blocks off-target requests. Budget limits cap turns, requests, and time. The agent can't go rogue.
+It also can't go rogue — hard scope boundaries, budget limits, human review of everything.
 
-🤖 **Parallel sub-agents** — Spawns specialized testers (IDOR, SQLi, AuthZ, SSRF) that run concurrently. Each gets methodology from 7600+ security skills (OWASP WSTG, MITRE ATT&CK, CIS).
-
-🔗 **Burp Suite integration** — Routes through your proxy for visibility. Import existing traffic. Correlate with scanner findings.
-
-**The architecture:**
-```
-Operator → Vexor Agent → Sub-Agents (parallel)
-                ↓              ↓
-         Scope/Budget    Finding Store
-                         (evidence-backed)
-```
-
-**Try it:**
-```bash
-pip install -r requirements.txt
-python -m vexor.app_async
-/target https://your-app.com
-```
-
-The agent handles reconnaissance, endpoint discovery, vulnerability testing, and report generation — but YOU stay in control of scope and review every finding.
-
-Built with Claude on Bedrock. Open for contributions.
-
-[GitHub link]
-
-#cybersecurity #pentesting #AI #LLM #automation #infosec #appsec
-
----
-
-## Option 2: Shorter, Punchier
-
-**I built an AI pentester that can't hallucinate.**
-
-Every vulnerability finding in Vexor requires:
-✅ Baseline HTTP receipt (normal request)
-✅ Exploit HTTP receipt (attack request)
-✅ Observable difference between them
-✅ Auto-replay verification
-
-No evidence = no finding. Period.
-
-It also:
-• Enforces scope (can't test outside your target)
-• Caps budget (won't run forever)
-• Spawns parallel testers for IDOR, SQLi, AuthZ
-• Has 7600+ security skills from OWASP, MITRE, CIS
-
-Open-sourcing today.
-
-[GitHub link]
+Early results have been interesting. Planning to open-source soon.
 
 #cybersecurity #AI #pentesting
 
 ---
 
-## Option 3: Story-Driven
+## Option 2: Problem-Focused
 
-**"The AI found 3 IDORs in 10 minutes."**
+**The problem with AI security tools**
 
-That was my first real test of Vexor — an autonomous pentest agent I've been building.
+They hallucinate. Confidently. "Found critical SQLi!" — no you didn't.
 
-But here's what matters more: it didn't hallucinate a single finding.
+I spent the last few months solving this for penetration testing. Built an agent that requires cryptographic-style proof for every finding. Baseline behavior, exploit behavior, observable difference, replay verification.
 
-**The problem with AI security tools:**
-LLMs confidently claim vulnerabilities that don't exist. "I found SQLi!" — no you didn't, you imagined it.
+The agent can discover real vulnerabilities autonomously. But it physically cannot report something it can't prove.
 
-**The solution:**
-Every finding requires evidence:
-- Baseline request (how it normally works)
-- Exploit request (the attack)
-- Observable difference (proof it worked)
-- Auto-replay verification (confirm it's real)
+Working on open-sourcing it. More soon.
 
-No evidence → finding rejected.
-
-**What else it does:**
-🎯 Scope enforcement — won't test outside your target
-⏱️ Budget limits — caps turns, requests, time
-🔀 Parallel sub-agents — IDOR, SQLi, AuthZ testers run concurrently
-📚 7600+ skills — OWASP WSTG, MITRE ATT&CK, CIS benchmarks
-
-The goal: AI that augments pentesters, not replaces them. You define scope, review findings, dismiss false positives.
-
-Open-sourcing now. Link in comments.
-
-#cybersecurity #pentesting #AI #infosec
+#cybersecurity #AI #infosec
 
 ---
 
-## Architecture Diagram (for LinkedIn image)
+## Option 3: Teaser
 
-Use this ASCII as reference to create a visual:
+**What if your pentester couldn't lie to you?**
+
+Not "wouldn't" — couldn't. Architecturally impossible.
+
+That's what I've been building. An AI security agent with evidence requirements baked into the core.
+
+It finds real bugs. It proves they're real. It can't do one without the other.
+
+More details coming soon.
+
+#cybersecurity #pentesting #AI
+
+---
+
+## Architecture Diagram (simplified)
 
 ```
-┌──────────────────────────────────────────────────────────────┐
-│                        VEXOR                                  │
-│              AI-Powered Penetration Testing                   │
-└──────────────────────────────────────────────────────────────┘
-
-     ┌─────────┐                              ┌─────────┐
-     │ Operator│                              │  Burp   │
-     │  (You)  │                              │  Suite  │
-     └────┬────┘                              └────┬────┘
-          │                                        │
-          │  scope, budget, creds                  │ proxy
-          ▼                                        ▼
-┌──────────────────────────────────────────────────────────────┐
-│                     VEXOR AGENT                               │
-│  ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌──────────┐        │
-│  │  Scope   │ │  Budget  │ │  Skills  │ │  Tools   │        │
-│  │  Policy  │ │  Limits  │ │  7600+   │ │   40+    │        │
-│  └──────────┘ └──────────┘ └──────────┘ └──────────┘        │
-└──────────────────────────┬───────────────────────────────────┘
-                           │
-           ┌───────────────┼───────────────┐
-           │               │               │
-           ▼               ▼               ▼
-     ┌──────────┐    ┌──────────┐    ┌──────────┐
-     │   IDOR   │    │   SQLi   │    │  AuthZ   │
-     │  Tester  │    │  Tester  │    │  Tester  │
-     └────┬─────┘    └────┬─────┘    └────┬─────┘
-          │               │               │
-          └───────────────┼───────────────┘
-                          │
-                          ▼
-┌──────────────────────────────────────────────────────────────┐
-│                    FINDING STORE                              │
-│                                                               │
-│   ┌─────────────┐  ┌─────────────┐  ┌─────────────┐         │
-│   │  Baseline   │  │   Exploit   │  │    Auto     │         │
-│   │   Receipt   │→ │   Receipt   │→ │   Verify    │         │
-│   └─────────────┘  └─────────────┘  └─────────────┘         │
-│                                                               │
-│   Evidence-backed findings only. No hallucinations.          │
-└──────────────────────────────────────────────────────────────┘
-                          │
-                          ▼
-                   ┌─────────────┐
-                   │   REPORT    │
-                   │  MD/JSON/   │
-                   │    HTML     │
-                   └─────────────┘
+    OPERATOR (you)
+         |
+         v
+    VEXOR AGENT
+    - Scope limits
+    - Budget caps  
+    - Skill library
+         |
+         v
+    SUB-AGENTS (parallel)
+    IDOR | SQLi | AuthZ | ...
+         |
+         v
+    EVIDENCE STORE
+    (proof required)
+         |
+         v
+    VERIFIED FINDINGS
 ```
 
----
-
-## Suggested Image Creation
-
-For a polished LinkedIn image, use a tool like:
-- **Excalidraw** (excalidraw.com) — hand-drawn style
-- **Mermaid Live** (mermaid.live) — flowchart from code
-- **Figma** — professional diagrams
-- **draw.io** — free diagramming
-
-Key elements to include:
-1. Vexor logo/name at top
-2. Flow from Operator → Agent → Sub-Agents → Findings
-3. Trust boundaries highlighted (scope, budget, evidence)
-4. "No hallucinations" callout on Finding Store
-5. Clean, dark theme works well for security tools
+Keep the visual simple. The key message is: evidence-backed, can't hallucinate, human stays in control.
 
 ---
 
-## Hashtags to Use
+## Hashtags
 
-Primary: #cybersecurity #pentesting #AI #LLM
-Secondary: #infosec #appsec #automation #opensource
-Reach: #machinelearning #claude #aws #bedrock
+#cybersecurity #pentesting #AI #infosec #appsec

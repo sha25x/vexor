@@ -1,46 +1,56 @@
-%%{init: {'theme': 'dark', 'themeVariables': { 'primaryColor': '#6366f1', 'primaryTextColor': '#fff', 'primaryBorderColor': '#818cf8', 'lineColor': '#94a3b8', 'secondaryColor': '#1e293b', 'tertiaryColor': '#0f172a'}}}%%
+%%{init: {'theme': 'dark', 'themeVariables': { 'primaryColor': '#1a1a2e', 'primaryTextColor': '#eee', 'lineColor': '#4a9eff', 'fontSize': '14px'}}}%%
 
 flowchart TB
-    subgraph Operator["👤 OPERATOR"]
-        scope["Scope & Budget"]
-        creds["Credentials"]
-        review["Review Findings"]
+    subgraph operator["OPERATOR"]
+        scope["Scope Definition"]
+        review["Finding Review"]
     end
 
-    subgraph Vexor["🤖 VEXOR AGENT"]
+    subgraph vexor["VEXOR CORE"]
         direction TB
-        sp["🔒 Scope Policy"]
-        bl["⏱️ Budget Limits"]
-        sk["📚 7600+ Skills"]
-        tools["🔧 40+ Tools"]
+        orchestrator["Agent Orchestrator"]
+        
+        subgraph boundaries["Trust Boundaries"]
+            sb["Scope Enforcement"]
+            bb["Budget Limits"]
+            eb["Evidence Gates"]
+        end
+        
+        subgraph agents["Parallel Execution"]
+            a1["Specialist"]
+            a2["Specialist"]
+            a3["Specialist"]
+            a4["..."]
+        end
+        
+        subgraph intel["Intelligence Layer"]
+            skills["Skill Corpus"]
+            ctx["Shared Context"]
+        end
     end
 
-    subgraph SubAgents["⚡ PARALLEL SUB-AGENTS"]
-        direction LR
-        idor["IDOR\nTester"]
-        sqli["SQLi\nTester"]
-        authz["AuthZ\nTester"]
-        ssrf["SSRF\nTester"]
+    subgraph evidence["VERIFICATION"]
+        baseline["Baseline"]
+        exploit["Differential"]
+        replay["Replay Proof"]
     end
 
-    subgraph Evidence["✅ EVIDENCE-BACKED FINDINGS"]
-        direction TB
-        baseline["Baseline\nReceipt"]
-        exploit["Exploit\nReceipt"]
-        verify["Auto\nVerify"]
-        diff["Observable\nDifference"]
-    end
+    burp["Burp Suite"]
+    report["Report"]
 
-    burp["🔗 Burp Suite\n(Optional)"]
-    report["📄 Report\nMD / JSON / HTML"]
-
-    Operator --> Vexor
-    burp -.-> Vexor
-    Vexor --> SubAgents
-    SubAgents --> Evidence
-    Evidence --> report
+    scope --> orchestrator
+    orchestrator --> boundaries
+    boundaries --> agents
+    agents --> evidence
+    intel -.-> agents
+    burp -.-> orchestrator
+    evidence --> report
     report --> review
 
-    baseline --> diff
-    exploit --> diff
-    diff --> verify
+    baseline --> replay
+    exploit --> replay
+
+    style evidence fill:#0d1117,stroke:#30d158,stroke-width:2px
+    style boundaries fill:#1a1a2e,stroke:#ff6b6b,stroke-width:2px
+    style intel fill:#1a1a2e,stroke:#4a9eff,stroke-dasharray: 5 5
+    style agents fill:#1a1a2e,stroke:#4a9eff

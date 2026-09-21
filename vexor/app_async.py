@@ -125,11 +125,12 @@ LOG_DIR.mkdir(parents=True, exist_ok=True)
 LOG_FILE = LOG_DIR / f"vexor_{datetime.now().strftime('%Y%m%d')}.log"
 
 logging.basicConfig(
-    level=logging.DEBUG,
+    level=logging.WARNING,  # suppress third-party debug spam (markdown-it etc.)
     format='%(asctime)s [%(levelname)s] %(message)s',
     handlers=[logging.FileHandler(LOG_FILE)]
 )
 log = logging.getLogger("vexor")
+log.setLevel(logging.DEBUG)  # keep vexor internals at full verbosity
 
 # Load .env
 try:
