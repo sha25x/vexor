@@ -206,6 +206,7 @@ tailwind.config = {
         <div class="flex items-center justify-between px-3 py-2 border-b border-border">
           <span id="detail-title" class="text-xs font-medium text-text"></span>
           <div class="flex gap-2">
+            <button id="detail-approve-btn" class="text-xs text-ok border border-ok px-2 py-0.5 rounded hover:bg-ok hover:text-bg transition-colors">APPROVE</button>
             <button id="detail-dismiss-btn" class="text-xs text-warn border border-warn px-2 py-0.5 rounded hover:bg-warn hover:text-bg transition-colors">DISMISS</button>
             <button id="detail-close-btn" class="text-xs text-muted hover:text-text">✕</button>
           </div>
@@ -233,9 +234,11 @@ tailwind.config = {
 
     <!-- Tab: CONTEXT -->
     <div id="tab-context" class="tab-content hidden flex flex-col flex-1 min-h-0 overflow-y-auto p-3 space-y-3">
-      <div class="flex gap-2 shrink-0">
+      <div class="flex gap-2 shrink-0 flex-wrap">
         <button id="ctx-render-btn" class="text-xs text-accent border border-accent px-3 py-1.5 rounded hover:bg-accent hover:text-bg transition-colors">VIEW RENDERED</button>
-        <span id="ctx-meta" class="text-xs text-dim self-center"></span>
+        <button id="ctx-clear-btn" class="text-xs text-warn border border-warn px-3 py-1.5 rounded hover:bg-warn hover:text-bg transition-colors">RESET CONTEXT</button>
+        <button id="findings-clear-btn" class="text-xs text-danger border border-danger px-3 py-1.5 rounded hover:bg-danger hover:text-bg transition-colors">CLEAR FINDINGS</button>
+        <span id="ctx-meta" class="text-xs text-dim self-center ml-auto"></span>
       </div>
       <!-- Facts -->
       <div class="border border-border rounded p-3">
@@ -513,6 +516,7 @@ async function openFinding(id) {
   `;
   document.getElementById('finding-detail').classList.remove('hidden');
   document.getElementById('detail-dismiss-btn').onclick = () => dismissFinding(id);
+  document.getElementById('detail-approve-btn').onclick = () => approveFinding(id);
 }
 
 async function dismissFinding(id) {
@@ -523,6 +527,17 @@ async function dismissFinding(id) {
   });
   document.getElementById('finding-detail').classList.add('hidden');
   selectedFindingId = null;
+}
+
+async function approveFinding(id) {
+  const note = prompt('Approval note (optional):') ?? 'Verified by operator';
+  if (note === null) return; // cancelled
+  await fetch(`/api/findings/${id}/approve?client_id=${CLIENT_ID}`, {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({note: note || 'Verified by operator'})
+  });
+  // Refresh detail to show updated status
+  openFinding(id);
 }
 
 // ── Tests table ───────────────────────────────────────────────────────────
@@ -603,10 +618,10 @@ async function loadSessions() {
   if (!res.ok) return;
   const {sessions} = await res.json();
   document.getElementById('session-list').innerHTML = sessions.map(s => `
-    <div class="flex items-center gap-2 px-3 py-2 border-b border-border hover:bg-bg cursor-pointer ${s.active?'text-accent':'text-text'}"
-         onclick="activateSession('${s.id}')">
-      <span class="flex-1 truncate text-xs">${escHtml(s.title)}</span>
+    <div class="flex items-center gap-2 px-3 py-2 border-b border-border hover:bg-bg ${s.active?'text-accent':'text-text'}">
+      <span class="flex-1 truncate text-xs cursor-pointer" onclick="activateSession('${s.id}')">${escHtml(s.title)}</span>
       <span class="text-muted text-xs shrink-0">${new Date(s.updated).toLocaleDateString()}</span>
+      ${!s.active ? `<button class="text-muted hover:text-danger text-xs shrink-0 ml-1" title="Delete session" onclick="deleteSession('${s.id}', event)">✕</button>` : '<span class="w-4 shrink-0"></span>'}
     </div>`).join('') || '<div class="p-3 text-muted text-xs">No sessions.</div>';
 }
 
@@ -614,6 +629,18 @@ async function activateSession(id) {
   await fetch(`/api/sessions/${id}/activate?client_id=${CLIENT_ID}`, {method:'POST'});
   document.getElementById('session-menu').classList.add('hidden');
   appendLog([{style:'green', text:`Switched to session ${id}`}]);
+}
+
+async function deleteSession(id, event) {
+  event && event.stopPropagation();
+  if (!confirm('Delete this session and all its data? This cannot be undone.')) return;
+  const res = await fetch(`/api/sessions/${id}?client_id=${CLIENT_ID}`, {method:'DELETE'});
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({detail:'Unknown error'}));
+    alert('Delete failed: ' + (err.detail || JSON.stringify(err)));
+    return;
+  }
+  loadSessions();
 }
 
 async function createSession() {
@@ -707,6 +734,30 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('finding-detail').classList.add('hidden');
     selectedFindingId = null;
     document.querySelectorAll('.finding-row').forEach(r => r.classList.remove('selected'));
+  });
+
+  // Finding approve/dismiss — wired dynamically in openFinding, but also wire static buttons
+  document.getElementById('detail-approve-btn').addEventListener('click', () => {
+    if (selectedFindingId) approveFinding(selectedFindingId);
+  });
+  document.getElementById('detail-dismiss-btn').addEventListener('click', () => {
+    if (selectedFindingId) dismissFinding(selectedFindingId);
+  });
+
+  // Context reset
+  document.getElementById('ctx-clear-btn').addEventListener('click', async () => {
+    if (!confirm('Reset context? This clears all facts, techniques, and tasks the agent accumulated. Cannot be undone.')) return;
+    await fetch(`/api/context?client_id=${CLIENT_ID}`, {method:'DELETE'});
+    appendLog([{style:'yellow', text:'Context reset.'}]);
+  });
+
+  // Findings clear
+  document.getElementById('findings-clear-btn').addEventListener('click', async () => {
+    if (!confirm('Clear ALL findings? This permanently deletes all filed vulnerabilities.')) return;
+    await fetch(`/api/findings?client_id=${CLIENT_ID}`, {method:'DELETE'});
+    document.getElementById('finding-detail').classList.add('hidden');
+    selectedFindingId = null;
+    appendLog([{style:'yellow', text:'All findings cleared.'}]);
   });
 
   // Session menu

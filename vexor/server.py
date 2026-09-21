@@ -326,6 +326,23 @@ async def rename_session(session_id: str, body: SessionRename, client_id: str):
     return {"ok": True}
 
 
+@app.delete("/api/sessions/{session_id}")
+async def delete_session(session_id: str, client_id: str):
+    """Delete a session and all its data from disk."""
+    import shutil
+    v = _get_vexor(client_id)
+    if not v.session_manager:
+        raise HTTPException(500, "No session manager")
+    # Refuse to delete the currently active session
+    if v._session and v._session.info.id == session_id:
+        raise HTTPException(400, "Cannot delete the active session. Switch to another session first.")
+    session_dir = v.session_manager.palace_path / "sessions" / session_id
+    if not session_dir.exists():
+        raise HTTPException(404, "Session not found")
+    shutil.rmtree(str(session_dir))
+    return {"ok": True}
+
+
 # ── REST: findings ────────────────────────────────────────────────────────────
 
 @app.get("/api/findings")
@@ -406,6 +423,34 @@ async def dismiss_finding(finding_id: str, body: DismissBody, client_id: str):
     return {"ok": True}
 
 
+class ApproveBody(BaseModel):
+    note: str = "Approved by operator"
+
+
+@app.post("/api/findings/{finding_id}/approve")
+async def approve_finding(finding_id: str, body: ApproveBody, client_id: str):
+    """Operator explicitly approves a finding — marks it reviewed."""
+    v = _get_vexor(client_id)
+    if not v._finding_store:
+        raise HTTPException(404, "No finding store")
+    f = v._finding_store.get(finding_id)
+    if not f:
+        raise HTTPException(404, "Finding not found")
+    # Re-confirm if previously dismissed, and stamp reviewer note
+    try:
+        from .findings import FindingStatus
+    except ImportError:
+        from findings import FindingStatus
+    if f.status == FindingStatus.DISMISSED:
+        f.status = FindingStatus.CONFIRMED
+        f.dismiss_reason = None
+    f.assessor_recommendation = f"APPROVED: {body.note}"
+    # Persist
+    if v._session:
+        v._finding_store.save_to_session(v._session)
+    return {"ok": True, "id": finding_id}
+
+
 # ── REST: context ─────────────────────────────────────────────────────────────
 
 @app.get("/api/context")
@@ -444,6 +489,34 @@ async def render_context(client_id: str):
     if not v._structured_context:
         return {"text": "No context yet."}
     return {"text": v._structured_context.render(max_chars=8000)}
+
+
+@app.delete("/api/context")
+async def clear_context(client_id: str):
+    """Reset structured context for current session — agent starts fresh."""
+    v = _get_vexor(client_id)
+    try:
+        from .context import StructuredContext
+    except ImportError:
+        from context import StructuredContext
+    v._structured_context = StructuredContext(
+        target=v._target or "",
+        goal=f"Security assessment of {v._target or 'unknown'}",
+    )
+    if v._session:
+        v._structured_context.save_to_session(v._session)
+    return {"ok": True}
+
+
+@app.delete("/api/findings")
+async def clear_findings(client_id: str):
+    """Wipe all findings for current session."""
+    v = _get_vexor(client_id)
+    if v._finding_store:
+        v._finding_store._findings.clear()
+        if v._session:
+            v._finding_store.save_to_session(v._session)
+    return {"ok": True}
 
 
 @app.get("/api/tests")
