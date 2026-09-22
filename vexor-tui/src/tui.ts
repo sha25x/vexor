@@ -554,7 +554,7 @@ function handleKey(key: Buffer) {
   if (k === '\x03') { quit(); return; }
 
   if (state.mode === 'input') {
-    if (k === '\x1b') { state.mode = 'nav'; return; }               // Esc → nav
+    if (k === '\x1b') { state.mode = 'nav'; return; }               // Esc → nav (only bare Esc)
     if (k === '\r' || k === '\n') {                                  // Enter
       const cmd = state.input.trim();
       state.input = '';
@@ -570,8 +570,12 @@ function handleKey(key: Buffer) {
       state.input = state.input.slice(0, -1);
       return;
     }
-    if (k.length === 1 && k >= ' ') {                               // Printable
-      state.input += k;
+    // Accept any printable chars — handles both single keypresses and pastes.
+    // Filter out control chars (< 0x20) and lone escape sequences.
+    // eslint-disable-next-line no-control-regex
+    const printable = k.replace(/[\x00-\x1f\x7f]/g, '');
+    if (printable.length > 0) {
+      state.input += printable;
       return;
     }
     return;
