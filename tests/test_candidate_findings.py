@@ -23,10 +23,10 @@ def _valid_params(**overrides):
 
 
 class TestCandidateCreation(unittest.TestCase):
-    def test_valid_finding_has_status_confirmed(self):
+    def test_valid_finding_has_status_candidate(self):
         store = FindingStore()
         f = store.log_candidate(_valid_params())
-        self.assertEqual(f.status, FindingStatus.CONFIRMED)
+        self.assertEqual(f.status, FindingStatus.CANDIDATE)
         self.assertEqual(len(f.id), 12)
 
     def test_missing_baseline_receipt_id(self):
@@ -62,11 +62,11 @@ class TestCandidateCreation(unittest.TestCase):
         with self.assertRaises(ValueError):
             store.log_candidate(_valid_params(replay_request=bad_replay))
 
-    def test_status_always_confirmed_on_creation(self):
-        """log_candidate files as CONFIRMED directly."""
+    def test_status_is_candidate_on_creation(self):
+        """log_candidate files as CANDIDATE — evidence check promotes later."""
         store = FindingStore()
         f = store.log_candidate(_valid_params())
-        self.assertEqual(f.status, FindingStatus.CONFIRMED)
+        self.assertEqual(f.status, FindingStatus.CANDIDATE)
 
 
 class TestStateTransitions(unittest.TestCase):
@@ -91,7 +91,7 @@ class TestListByStatus(unittest.TestCase):
         f1 = store.log_candidate(_valid_params(title="one"))
         f2 = store.log_candidate(_valid_params(title="two"))
         store.dismiss(f1.id, "fp")
-        self.assertEqual(len(store.list_by_status(FindingStatus.CONFIRMED)), 1)
+        self.assertEqual(len(store.list_by_status(FindingStatus.CANDIDATE)), 1)
         self.assertEqual(len(store.list_by_status(FindingStatus.DISMISSED)), 1)
         self.assertEqual(len(store.list_by_status()), 2)
 
@@ -105,7 +105,7 @@ class TestFindingStorePersistence(unittest.TestCase):
 
         d = store.to_dict()
         store2 = FindingStore.from_dict(d)
-        self.assertEqual(len(store2.list_by_status(FindingStatus.CONFIRMED)), 1)
+        self.assertEqual(len(store2.list_by_status(FindingStatus.CANDIDATE)), 1)
         self.assertEqual(len(store2.list_by_status(FindingStatus.DISMISSED)), 1)
         self.assertEqual(store2.get(f1.id).title, "XSS in search")
 
@@ -135,16 +135,16 @@ class TestMarkFailedWiring(unittest.TestCase):
 
     def test_refuted_finding_marks_failed(self):
         from vexor.evidence import ReceiptStore
-        from vexor.context import StructuredContext
+        from vexor.world_model import WorldModel
         from vexor.tools import ToolRegistry
 
         rs = ReceiptStore()
         rs.capture("GET", "https://app.test/", {}, None, 200, {}, "same")
         rs.capture("GET", "https://app.test/?q=x", {}, None, 200, {}, "same")
-        ctx = StructuredContext()
+        ctx = WorldModel()
         ctx.current_phase = "exploit"
         fs = FindingStore(receipt_store=rs)
-        tr = ToolRegistry(finding_store=fs, structured_context=ctx, receipt_store=rs)
+        tr = ToolRegistry(finding_store=fs, world=ctx, receipt_store=rs)
 
         tool = tr.get_tool("log_candidate_finding")
         tool.handler({
@@ -163,16 +163,16 @@ class TestMarkFailedWiring(unittest.TestCase):
     def test_was_tried_guard_blocks_relog(self):
         """Second log_candidate_finding with same endpoint+vector is blocked."""
         from vexor.evidence import ReceiptStore
-        from vexor.context import StructuredContext
+        from vexor.world_model import WorldModel
         from vexor.tools import ToolRegistry
 
         rs = ReceiptStore()
         rs.capture("GET", "https://app.test/", {}, None, 200, {}, "same")
         rs.capture("GET", "https://app.test/?q=x", {}, None, 200, {}, "same")
-        ctx = StructuredContext()
+        ctx = WorldModel()
         ctx.current_phase = "exploit"
         fs = FindingStore(receipt_store=rs)
-        tr = ToolRegistry(finding_store=fs, structured_context=ctx, receipt_store=rs)
+        tr = ToolRegistry(finding_store=fs, world=ctx, receipt_store=rs)
 
         params = {
             "title": "Fake", "severity_estimate": "high",

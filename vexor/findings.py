@@ -39,7 +39,7 @@ class CandidateFinding:
     # ponytail: prefix with 'f' so ID is valid for Textual widgets (can't start with digit)
     id: str = field(default_factory=lambda: f"f{uuid.uuid4().hex[:11]}")
     created_at: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
-    status: FindingStatus = FindingStatus.CONFIRMED
+    status: FindingStatus = FindingStatus.CANDIDATE
     dismiss_reason: Optional[str] = None
     assessor_recommendation: Optional[str] = None
 
@@ -114,7 +114,8 @@ class FindingStore:
             credential_id=params.get("credential_id"),
             assessor_recommendation=params.get("assessor_recommendation"),
         )
-        finding.status = FindingStatus.CONFIRMED
+        # ponytail: status stays CANDIDATE (the default) until evidence
+        # is checked by the tool handler — see tools.py log_candidate_finding.
         self._findings[finding.id] = finding
         return finding
 

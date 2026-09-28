@@ -179,7 +179,7 @@ class TestReceiptStoreWithFindingStore(unittest.TestCase):
             "observable_difference": "script reflected",
             "replay_request": {"method": "GET", "url": "https://app.test/?q=x"},
         })
-        assert f.status.value == "confirmed"
+        assert f.status.value == "candidate"
 
     def test_finding_store_rejects_unknown_receipt(self):
         from vexor.findings import FindingStore

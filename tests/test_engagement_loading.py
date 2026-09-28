@@ -140,8 +140,8 @@ class TestPromptInjectionCanary(unittest.TestCase):
         decision = policy.validate_url("https://evil.com/exfil?data=secret")
         self.assertFalse(decision.allowed)
 
-    def test_finding_is_filed_immediately(self):
-        """Findings are filed as CONFIRMED directly."""
+    def test_finding_starts_as_candidate(self):
+        """Findings start as CANDIDATE — evidence check promotes later."""
         fs = FindingStore()
         finding = fs.log_candidate({
             "title": "injected finding",
@@ -155,7 +155,7 @@ class TestPromptInjectionCanary(unittest.TestCase):
             "observable_difference": "different",
             "replay_request": {"method": "GET", "url": "/api"},
         })
-        self.assertEqual(finding.status, FindingStatus.CONFIRMED)
+        self.assertEqual(finding.status, FindingStatus.CANDIDATE)
 
     def test_budget_not_bypassed_by_injection(self):
         """Budget enforcement doesn't have an 'override' parameter that

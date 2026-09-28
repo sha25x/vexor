@@ -1,7 +1,7 @@
 import json
 import unittest
 
-from vexor.context import StructuredContext, Fact
+from vexor.world_model import WorldModel as StructuredContext, Fact
 
 
 class TestFactAccumulation(unittest.TestCase):
@@ -245,9 +245,9 @@ class TestAutoVerifyStitch(unittest.TestCase):
             "observable_difference": "401 vs 200",
             "replay_request": {"method": "GET", "url": "https://app.test/admin"},
         })
-        # Real differential: stays as suspected, filed immediately
+        # Real differential: suspected evidence → CANDIDATE status
         assert result["evidence_verdict"] == "suspected"
-        assert result["status"] == "confirmed"
+        assert result["status"] == "candidate"
 
 
 if __name__ == "__main__":

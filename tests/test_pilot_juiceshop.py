@@ -39,7 +39,7 @@ def _make_registry(budget_http=50, budget_turns=10):
     from vexor.budget import ExecutionBudget
     from vexor.findings import FindingStore
     from vexor.evidence import ReceiptStore
-    from vexor.context import StructuredContext
+    from vexor.world_model import WorldModel as StructuredContext
     from vexor.tools import ToolRegistry
 
     scope = ScopePolicy.from_config({
@@ -198,7 +198,7 @@ class TestGate3EvidenceLive(unittest.TestCase):
             "replay_request": {"method": "GET", "url": f"{TARGET}/rest/admin/application-version"},
             "task_id": "pilot-1",
         })
-        self.assertEqual(f.status.value, "confirmed")
+        self.assertEqual(f.status.value, "candidate")
 
 
 # ============================================================================
@@ -252,8 +252,8 @@ class TestGate4SessionWithLiveData(unittest.TestCase):
         tool.handler({"url": f"{TARGET}/rest/admin/application-version", "method": "GET"})
         # Round-trip through JSON
         d = self.ctx.to_dict()
-        from vexor.context import StructuredContext
-        restored = StructuredContext.from_dict(d)
+        from vexor.world_model import WorldModel
+        restored = WorldModel.from_dict(d)
         self.assertEqual(len(restored.facts), len(self.ctx.facts))
         self.assertEqual(restored.target, TARGET_HOST)
 

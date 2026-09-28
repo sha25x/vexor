@@ -60,6 +60,44 @@ except ImportError:
 
 
 # ============================================================================
+# Lead detection — deterministic heuristic for "interesting" HTTP responses
+# ============================================================================
+
+# ponytail: simple string-match heuristics. Covers the standard signals a
+# pentester would notice. Upgrade path: add Jaccard body-diff vs baseline.
+_INTERESTING_BODY_PATTERNS = re.compile(
+    r"(?i)"
+    r"(?:sql\s*(?:syntax|error|exception))"       # SQL errors
+    r"|(?:ORA-\d{5})"                             # Oracle errors
+    r"|(?:pg_query|PG::)"                          # Postgres errors
+    r"|(?:Traceback \(most recent call last\))"    # Python stack trace
+    r"|(?:at \S+\.java:\d+\))"                     # Java stack trace
+    r"|(?:at \S+ \([\w/]+\.(?:js|ts):\d+:\d+\))"  # Node stack trace
+    r"|(?:Fatal error:.*on line \d+)"              # PHP fatal
+    r"|(?:\/(?:etc|proc|var|home)\/\w+)"           # Unix path disclosure
+    r"|(?:C:\\\\(?:Windows|Users|inetpub)\\\\)"    # Windows path disclosure
+    r"|(?:(?:access[_ ]?token|api[_ ]?key|secret[_ ]?key)\s*[:=])" # leaked creds
+    r"|(?:root:[x*]:0:0:)"                         # /etc/passwd content
+    r"|(?:BEGIN (?:RSA |DSA )?PRIVATE KEY)"        # leaked key
+)
+
+
+def _response_is_interesting(status: int, body: str) -> bool:
+    """Return True if an HTTP response suggests a promising lead.
+
+    Heuristics (all deterministic — no LLM, no network):
+    - Server error (5xx) — unexpected backend behavior
+    - Body contains vulnerability indicators (SQL errors, stack traces,
+      path disclosure, credential leaks)
+    """
+    if 500 <= status <= 599:
+        return True
+    if body and _INTERESTING_BODY_PATTERNS.search(body[:4000]):
+        return True
+    return False
+
+
+# ============================================================================
 # Tool Dataclass
 # ============================================================================
 
@@ -94,7 +132,7 @@ def _constitution_key(target: str) -> str:
     return f"constitutions_{hashlib.sha256(target.encode()).hexdigest()[:8]}"
 
 
-def _update_constitutions(session, finding_store, structured_context, llm) -> None:
+def _update_constitutions(session, finding_store, world, llm) -> None:
     """Rebuild attack constitutions from all confirmed findings and save.
 
     Called immediately after every confirmed finding so the current session
@@ -106,12 +144,12 @@ def _update_constitutions(session, finding_store, structured_context, llm) -> No
     import threading
     threading.Thread(
         target=_build_and_save_constitutions,
-        args=(session, finding_store, structured_context, llm),
+        args=(session, finding_store, world, llm),
         daemon=True,
     ).start()
 
 
-def _build_and_save_constitutions(session, finding_store, structured_context, llm) -> None:
+def _build_and_save_constitutions(session, finding_store, world, llm) -> None:
     """Blocking worker — runs in background thread."""
     try:
         from .findings import FindingStatus
@@ -122,7 +160,7 @@ def _build_and_save_constitutions(session, finding_store, structured_context, ll
     if not confirmed:
         return
 
-    target = (structured_context.target if structured_context else None) or \
+    target = (world.target if world else None) or \
              session.memory_read("target") or "unknown"
 
     # Build a compact findings summary for the LLM
@@ -398,7 +436,7 @@ class ToolRegistry:
     
     def __init__(self, session=None, skill_loader=None, config=None, scope_policy=None, budget=None,
                  finding_store=None, credential_store=None, receipt_store=None,
-                 structured_context=None, context_manager=None):
+                 world=None, structured_context=None, context_manager=None):
         self.session = session
         self.skill_loader = skill_loader
         self.config = config or {}
@@ -407,8 +445,9 @@ class ToolRegistry:
         self.finding_store = finding_store  # FindingStore instance, None = legacy mode
         self.credential_store = credential_store  # CredentialStore instance, None = no redaction
         self.receipt_store = receipt_store  # ReceiptStore instance, None = no capture
-        self.structured_context = structured_context  # StructuredContext instance, None = no accumulation
-        self.context_manager = context_manager  # ContextManager instance, None = no shared state
+        # WorldModel instance, None = no state accumulation. structured_context /
+        # context_manager kwargs kept as aliases for pre-collapse callers.
+        self.world = world if world is not None else (structured_context or context_manager)
         self.subagent_orchestrator = None
         
         # Audit log for scope denials and budget events
@@ -773,7 +812,7 @@ class ToolRegistry:
                          headers: Dict[str, str] = None, body: str = None,
                          tool_name: str = "") -> Dict[str, Any]:
         """Capture an HTTP result as a receipt. Mutates result to add receipt_id.
-        Also writes endpoint fact to StructuredContext."""
+        Also writes endpoint fact to the world model."""
         if self.receipt_store is not None and isinstance(result, dict) and "error" not in result:
             rid = self.receipt_store.capture(
                 method=method, url=result.get("url", url),
@@ -786,26 +825,26 @@ class ToolRegistry:
             )
             result["receipt_id"] = rid
             # ponytail: accumulate endpoint facts from HTTP responses
-            if self.structured_context:
+            if self.world:
                 try:
                     from urllib.parse import urlparse
                     parsed = urlparse(result.get("url", url))
                     path = parsed.path or "/"
                     status = result.get("status", 0)
                     # Record endpoint with status as the value
-                    self.structured_context.add_fact(
+                    self.world.add_fact(
                         "endpoint", f"{method} {path}",
                         f"status={status}", confidence=0.3,
                         source_tool=tool_name,
                     )
                     # ponytail: auto-track that this endpoint was tested,
                     # so coverage gap works without LLM calling log_test_case
-                    self.structured_context.tested_techniques.add(f"{method} {path}:http_tested")
+                    self.world.tested_techniques.add(f"{method} {path}:http_tested")
                     # High-value: record server header as technology fact
                     resp_headers = result.get("headers", {})
                     server = resp_headers.get("Server") or resp_headers.get("server", "")
                     if server:
-                        self.structured_context.add_fact(
+                        self.world.add_fact(
                             "technology", "server", server,
                             confidence=0.8, source_tool=tool_name,
                         )
@@ -862,11 +901,19 @@ class ToolRegistry:
         return result
     
     def _update_state_from_result(self, tool_name: str, tool_input: Dict[str, Any], result: Any):
-        """Update shared context_manager state from tool execution results.
-        
+        """Update shared world-model state from tool execution results.
+
         ponytail: one seam for state accumulation. No scattered state writes.
         """
-        if not self.context_manager:
+        # Planner lifecycle hook — work items move DISPATCHED/VALIDATING/FILED
+        # here, driven by observed tool activity. Never decided by the loop.
+        planner = getattr(self, "planner", None)
+        if planner:
+            try:
+                planner.on_tool_event(tool_name, tool_input, result)
+            except Exception as e:
+                log.debug(f"Planner hook failed for {tool_name}: {e}")
+        if not self.world:
             return
         if not isinstance(result, dict):
             return
@@ -881,12 +928,20 @@ class ToolRegistry:
                 from urllib.parse import urlparse
                 parsed = urlparse(url)
                 endpoint = f"{method} {parsed.path or '/'}"
-                self.context_manager.add_endpoint(endpoint, source="tool")
-                self.context_manager.set_last_action(endpoint, receipt_id)
+                self.world.add_endpoint(endpoint, source="tool")
+                self.world.set_last_action(endpoint, receipt_id)
+                # ponytail: extract "lead" signal so planner can prioritize
+                # endpoints with interesting responses over boring ones.
+                body = result.get("body", result.get("content", ""))
+                if _response_is_interesting(status, body):
+                    self.world.add_fact(
+                        "lead", endpoint,
+                        f"interesting response: status={status} on {endpoint}",
+                        confidence=0.6, source_tool="http_request")
                 
             elif tool_name == "bash":
                 cmd = tool_input.get("command", "")[:50]
-                self.context_manager.set_last_action(f"bash: {cmd}")
+                self.world.set_last_action(f"bash: {cmd}")
                 
             elif tool_name in ("log_candidate_finding", "report_vulnerability"):
                 if result.get("logged") or result.get("recorded"):
@@ -896,11 +951,11 @@ class ToolRegistry:
                         "title": tool_input.get("title", ""),
                         "severity": tool_input.get("severity_estimate", tool_input.get("severity", "")),
                     }
-                    self.context_manager.add_vuln(vuln, source="tool")
+                    self.world.add_vuln(vuln, source="tool")
                     
             elif tool_name == "webfetch":
                 url = tool_input.get("url", "")
-                self.context_manager.add_endpoint(f"webfetch {url}", source="tool")
+                self.world.add_endpoint(f"webfetch {url}", source="tool")
                 
         except Exception as e:
             log.debug(f"State update failed for {tool_name}: {e}")
@@ -1386,10 +1441,10 @@ The finding is filed immediately. The operator can /dismiss false positives.
             if not self.finding_store:
                 return {"error": "FindingStore not configured"}
             # Programmatic guard: block re-logging a previously refuted payload
-            if self.structured_context:
+            if self.world:
                 ep = params.get("endpoint", "")
                 av = params.get("attack_vector", "")
-                if ep and av and self.structured_context.was_tried(ep, av):
+                if ep and av and self.world.was_tried(ep, av):
                     return {"error": f"Already refuted: {av} on {ep}. Try a different payload."}
             try:
                 finding = self.finding_store.log_candidate(params)
@@ -1410,28 +1465,32 @@ The finding is filed immediately. The operator can /dismiss false positives.
                         verdict = check_evidence_discipline(baseline, test_rcpt)
                         verdict_info = {"evidence_verdict": verdict.status,
                                         "evidence_reason": verdict.reason}
-                        if verdict.status == "refuted":
+                        # ponytail: set finding status from evidence verdict
+                        if verdict.status == "confirmed":
+                            finding.status = FindingStatus.CONFIRMED
+                        elif verdict.status == "refuted":
                             self.finding_store.dismiss(finding.id, f"auto-refuted: {verdict.reason}")
                             # Wire mark_failed so agent doesn't retry this payload
-                            if self.structured_context:
-                                self.structured_context.mark_failed(
+                            if self.world:
+                                self.world.mark_failed(
                                     finding.endpoint, finding.attack_vector,
                                     f"refuted: {verdict.reason[:60]}")
+                        # else: stays CANDIDATE (suspected evidence)
                 
-                # Record in StructuredContext
-                if self.structured_context:
+                # Record in the world model
+                if self.world:
                     conf = 0.7 if verdict_info.get("evidence_verdict") != "refuted" else 0.2
-                    self.structured_context.add_fact(
+                    self.world.add_fact(
                         "vulnerability", finding.id,
                         f"[{finding.severity_estimate}] {finding.title} @ {finding.endpoint}"
                         + (f" (REFUTED: {verdict_info.get('evidence_reason', '')})"
                            if verdict_info.get("evidence_verdict") == "refuted" else ""),
                         confidence=conf, source_tool="log_candidate_finding",
                     )
-                    self.structured_context.mark_task_done(
+                    self.world.mark_task_done(
                         f"Tested {finding.attack_vector} on {finding.endpoint}")
                     # Auto-track so coverage gap knows this was tested
-                    self.structured_context.tested_techniques.add(
+                    self.world.tested_techniques.add(
                         f"{finding.endpoint}:{finding.attack_vector}")
                 
                 result = {
@@ -1453,7 +1512,7 @@ The finding is filed immediately. The operator can /dismiss false positives.
                     if self.session and finding.status.value != "dismissed":
                         _update_constitutions(
                             self.session, self.finding_store,
-                            self.structured_context, self.llm
+                            self.world, self.llm
                         )
                 return result
             except ValueError as e:
@@ -2468,10 +2527,10 @@ Parameters:
                 ) or []
 
             findings_so_far = []
-            if self.structured_context and self.structured_context.facts:
+            if self.world and self.world.facts:
                 findings_so_far = [
                     f"{f.category}: {f.key} = {f.value[:100]}"
-                    for f in list(self.structured_context.facts.values())[:15]
+                    for f in list(self.world.facts.values())[:15]
                 ]
 
             skill_hits = []
@@ -2837,7 +2896,7 @@ skills below as your methodology reference. Follow the confirmation protocol str
                 llm=llm,
                 tool_registry=self,  # scope/budget/Burp/receipts enforced
                 session=self.session,
-                context_manager=self.context_manager,
+                world=self.world,
             )
             self.subagent_orchestrator = orchestrator
 
@@ -3770,7 +3829,7 @@ Results from all agents are saved to session memory and aggregated in the respon
                     llm=llm,
                     tool_registry=self,
                     session=self.session,
-                    context_manager=self.context_manager,
+                    world=self.world,
                 )
                 self.subagent_orchestrator = orchestrator
                 
@@ -4137,13 +4196,13 @@ WORKFLOW:
             }
             
             # Accumulate into StructuredContext
-            if self.structured_context and endpoint:
+            if self.world and endpoint:
                 if status == "pass":
-                    self.structured_context.mark_task_done(f"{category}: {name}")
-                    self.structured_context.tested_techniques.add(f"{endpoint}:{category}")
+                    self.world.mark_task_done(f"{category}: {name}")
+                    self.world.tested_techniques.add(f"{endpoint}:{category}")
                 elif status == "fail":
-                    self.structured_context.tested_techniques.add(f"{endpoint}:{category}")
-                    self.structured_context.mark_failed(
+                    self.world.tested_techniques.add(f"{endpoint}:{category}")
+                    self.world.mark_failed(
                         endpoint, name, category)
             
             if self.session:
@@ -4284,7 +4343,7 @@ WHEN TO USE:
                     finding_store=self.finding_store,
                     budget=self.budget,
                     credential_store=self.credential_store,
-                    structured_context=self.structured_context,
+                    structured_context=self.world,
                     receipt_store=self.receipt_store,
                 )
                 
@@ -5050,9 +5109,9 @@ EXAMPLE:
             if phase not in ("recon", "exploit", "report"):
                 return {"error": f"Invalid phase '{phase}'. Use: recon, exploit, report"}
             
-            if self.structured_context:
-                old = self.structured_context.current_phase
-                self.structured_context.current_phase = phase
+            if self.world:
+                old = self.world.current_phase
+                self.world.current_phase = phase
                 return {"status": "updated", "old_phase": old, "new_phase": phase}
             return {"error": "No structured context"}
         
