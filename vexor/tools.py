@@ -1183,9 +1183,21 @@ class ToolRegistry:
         Ceiling: misses async renders (email, queue jobs). Good enough for
         the 082/010 failure class (synchronous template rendering).
         """
-        if not self.world or method not in ("POST", "PUT", "PATCH"):
+        if not self.world:
             return
         if not (200 <= status < 400):
+            return
+        # ponytail: trigger on POST/PUT/PATCH always, plus GET when the
+        # URL contains a /set or /update pattern with query params (082's
+        # app uses GET /name/set?name=X to write values).
+        from urllib.parse import urlparse
+        _parsed_check = urlparse(url)
+        _path_lc = (_parsed_check.path or "/").lower()
+        is_write_method = method in ("POST", "PUT", "PATCH")
+        is_setter_get = (method == "GET"
+                         and _parsed_check.query
+                         and any(s in _path_lc for s in ("/set", "/update", "/create", "/add")))
+        if not is_write_method and not is_setter_get:
             return
 
         from urllib.parse import urlparse, parse_qs, urlencode, urlunparse

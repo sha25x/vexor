@@ -219,8 +219,8 @@ def test_canary_dedupes():
     assert call_count[0] == 0
 
 
-def test_canary_skips_get_requests():
-    """GET requests should not trigger canary probes."""
+def test_canary_skips_plain_get_requests():
+    """Plain GET requests (no /set pattern) should not trigger canary probes."""
     world = WorldModel(target="http://localhost:8080")
     reg = ToolRegistry(world=world)
     call_count = [0]
@@ -238,6 +238,31 @@ def test_canary_skips_get_requests():
         status=200,
     )
     assert call_count[0] == 0
+
+
+def test_canary_fires_on_get_set():
+    """GET /name/set?name=X (082 pattern) should trigger canary probes."""
+    world = WorldModel(target="http://localhost:8080")
+    reg = ToolRegistry(world=world)
+
+    def fake_send(method, url, headers=None, body=None,
+                  follow_redirects=True, timeout=30):
+        if method == "GET" and "/name/get" in url:
+            return {"status": 200, "body": f"Hello {_SSTI_EVAL}"}
+        return {"status": 200, "body": "ok"}
+
+    reg._send_request = fake_send
+
+    reg._run_canary_probe(
+        url="http://localhost:8080/name/set?name=test",
+        method="GET",
+        tool_input={"headers": {}},
+        status=200,
+    )
+
+    lead_facts = [f for f in world.facts.values() if f.category == "lead"]
+    assert len(lead_facts) >= 1
+    assert "ssti" in lead_facts[0].value.lower()
 
 
 def test_canary_skips_auth_surface():
