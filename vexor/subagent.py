@@ -105,6 +105,7 @@ class SubAgent:
         tool_registry,
         session,
         on_progress: Optional[Callable] = None,
+        world=None,
         context_manager=None
     ):
         self.task = task
@@ -112,7 +113,8 @@ class SubAgent:
         self.tool_registry = tool_registry
         self.session = session
         self.on_progress = on_progress
-        self.context_manager = context_manager
+        # ponytail: context_manager kwarg kept as alias for pre-collapse callers
+        self.world = world if world is not None else context_manager
         
         self.status = SubAgentStatus.PENDING
         self.findings: List[Dict] = []
@@ -140,10 +142,10 @@ class SubAgent:
         ponytail: sub-agents drift without this. They re-test endpoints
         already confirmed as vulns or re-discover what's already known.
         """
-        if not self.context_manager:
+        if not self.world:
             return
         try:
-            known = self.context_manager.get_known_state_summary()
+            known = self.world.get_known_state_summary()
             self._known_endpoints = known.get("endpoints", set())
             self._known_vulns = known.get("vulns", set())
             self._known_failed = known.get("failed", set())
@@ -156,11 +158,11 @@ class SubAgent:
         ponytail: findings stay local until sync. This pushes them
         so master and other sub-agents see what we found.
         """
-        if not self.context_manager:
+        if not self.world:
             return
         try:
             for finding in self.findings:
-                self.context_manager.add_vuln(finding, source=self.task.name)
+                self.world.add_vuln(finding, source=self.task.name)
         except Exception as e:
             log.debug(f"State push failed: {e}")
     
@@ -219,9 +221,9 @@ You have {self.task.max_iterations} iterations maximum. Work efficiently.
         start_time = datetime.now()
         self.status = SubAgentStatus.RUNNING
         
-        # Register with context manager
-        if self.context_manager:
-            self.context_manager.register_subagent(self.task.id, self.task.name)
+        # Register with the shared world model
+        if self.world:
+            self.world.register_subagent(self.task.id, self.task.name)
         
         self._log("STARTED", "bold")
         self._log(f"Objective: {self.task.objective[:60]}...")
@@ -372,10 +374,10 @@ START IMMEDIATELY. Use tools to accomplish your objective.
             # Final state sync
             self._update_shared_state()
             
-            # Unregister from context manager
-            if self.context_manager:
-                self.context_manager.complete_subagent(
-                    self.task.id, 
+            # Unregister from the world model
+            if self.world:
+                self.world.complete_subagent(
+                    self.task.id,
                     "cancelled" if self._cancelled else "completed"
                 )
             
@@ -469,9 +471,20 @@ START IMMEDIATELY. Use tools to accomplish your objective.
                     except:
                         pass
                 
+                # Signal-aware projection — same filter the main loop uses,
+                # via tools.filter_tool_output (single owner of the rule).
+                try:
+                    from .tools import filter_tool_output
+                except ImportError:
+                    from tools import filter_tool_output
+                if isinstance(result, dict):
+                    content_for_history = filter_tool_output(tool_name, result)
+                else:
+                    content_for_history = result_str[:2000]
+
                 return {
                     "id": tool_id,
-                    "content": result_str[:30000]
+                    "content": content_for_history
                 }
             except Exception as e:
                 self._log(f"  ✗ {tool_name} failed: {e}", "red")
@@ -587,12 +600,12 @@ class SubAgentOrchestrator:
     """
     
     def __init__(self, llm, tool_registry, session, on_update: Optional[Callable] = None,
-                 context_manager=None):
+                 world=None, context_manager=None):
         self.llm = llm
         self.tool_registry = tool_registry
         self.session = session
         self.on_update = on_update
-        self.context_manager = context_manager
+        self.world = world if world is not None else context_manager
         
         self._agents: Dict[str, SubAgent] = {}
         self._results: Dict[str, SubAgentResult] = {}
@@ -712,7 +725,7 @@ class SubAgentOrchestrator:
                     tool_registry=self.tool_registry,
                     session=self.session,
                     on_progress=self._on_agent_progress,
-                    context_manager=self.context_manager
+                    world=self.world
                 )
                 self._agents[task.id] = agent
                 

@@ -108,7 +108,13 @@ def cprint(*parts):
 
 def mprint(markdown_text: str):
     """Print markdown content with proper rendering. Fully copyable."""
-    # ponytail: route through listener for TUI compatibility
+    # ponytail: route through listener for TUI compatibility.
+    # Per-instance listener first, same seam as cprint — agent response text
+    # (where findings/flags get announced) must not bypass per-instance capture.
+    _inst = _active_vexor_instance.get()
+    if _inst is not None and _inst._listener:
+        _inst._listener((("cyan", markdown_text),))
+        return
     if _output_listener:
         # Send as cyan text block for TUI
         _output_listener((("cyan", markdown_text),))
@@ -155,9 +161,8 @@ try:
     from .findings import FindingStore, FindingStatus
     from .credentials import CredentialStore, CredentialRef
     from .evidence import ReceiptStore
-    from .context import StructuredContext
+    from .world_model import WorldModel
     from .memory import ***REMOVED***
-    from .context_manager import ContextManager
     TOOLS_AVAILABLE = ASSESSOR_AVAILABLE = True
 except ImportError:
     try:
@@ -171,16 +176,15 @@ except ImportError:
         from findings import FindingStore, FindingStatus
         from credentials import CredentialStore, CredentialRef
         from evidence import ReceiptStore
-        from context import StructuredContext
+        from world_model import WorldModel
         from memory import ***REMOVED***
-        from context_manager import ContextManager
         TOOLS_AVAILABLE = ASSESSOR_AVAILABLE = True
     except ImportError:
         ToolRegistry = SessionManager = Session = SkillLoader = BedrockLLM = None
         is_refusal = VulnerabilityAssessor = run_assessment = ExecutionBudget = None
         BudgetExhausted = Exception
         ScopePolicy = FindingStore = FindingStatus = CredentialStore = CredentialRef = None
-        ReceiptStore = StructuredContext = ***REMOVED*** = ContextManager = None
+        ReceiptStore = WorldModel = ***REMOVED*** = None
         TOOLS_AVAILABLE = ASSESSOR_AVAILABLE = False
 
 
@@ -219,14 +223,15 @@ class AsyncVexor:
         self._finding_store = None  # FindingStore, created per engagement
         self._credential_store = None  # CredentialStore, loaded from engagement config
         self._receipt_store = ReceiptStore() if ReceiptStore else None
-        self._structured_context = StructuredContext() if StructuredContext else None
-        
+        # One world model — replaces the old StructuredContext + ContextManager pair
+        self.world = WorldModel() if WorldModel else None
+
         # Semantic memory for context retrieval (ChromaDB via ***REMOVED***)
         self._memory = ***REMOVED***(self.palace_path, project=project) if ***REMOVED*** else None
-        
-        # Shared context manager for master + sub-agents (token-efficient state)
-        self._context_manager = None  # Created when session is available
-        
+
+        # Explicit planner — ranks test branches and proposes niche scenarios
+        self._planner = None  # Created when session + tools are available
+
         # Prompt session with persistent history
         self._prompt_session = None
         # ponytail: FileHistory persists across sessions, up-arrow recalls previous inputs
@@ -267,23 +272,35 @@ class AsyncVexor:
                 finding_store=self._finding_store,
                 credential_store=self._credential_store,
                 receipt_store=self._receipt_store,
-                structured_context=self._structured_context,
+                world=self.world,
             )
         return self._tool_registry
-    
+
     def _update_tool_registry(self):
         """Update tool registry when session changes."""
-        # Load StructuredContext from session (survives across runs)
-        if self._session and StructuredContext:
-            loaded = StructuredContext.load_from_session(self._session)
+        # Load the world model from session (survives across runs).
+        # Migration of legacy structured_state/_structured_context keys happens
+        # inside WorldModel.load_from_session.
+        if self._session and WorldModel:
+            loaded = WorldModel.load_from_session(self._session)
             if loaded:
-                # Only replace current context if the loaded one has more data,
-                # or if we have no context yet. Prevents wiping accumulated
+                # Only replace the in-memory model if the loaded one is richer,
+                # or if we have nothing yet. Prevents wiping accumulated
                 # tested_techniques when _update_tool_registry is called mid-run.
-                if not self._structured_context or len(loaded.facts) >= len(self._structured_context.facts):
-                    self._structured_context = loaded
-            elif not self._structured_context:
-                self._structured_context = StructuredContext()
+                if not self.world or not self.world.facts or \
+                        len(loaded.facts) >= len(self.world.facts):
+                    self.world = loaded
+            elif not self.world:
+                self.world = WorldModel(session=self._session)
+            self.world.session = self._session
+            if self._target and not self.world.target:
+                self.world.target = self._target
+                self.world.scope = [self._target]
+            # Keep the planner pointed at whichever world instance is live —
+            # /new, /load, /project swap self.world wholesale, and a by-reference
+            # planner would otherwise keep ranking branches from a dead session.
+            if self._planner and self._planner.world is not self.world:
+                self._planner.world = self.world
         # Load FindingStore from session (survives across runs)
         # ponytail: receipt_store=None on load — receipts are ephemeral so
         # _check_receipt must be skipped for restored findings.  New findings
@@ -300,16 +317,6 @@ class AsyncVexor:
                 self._finding_store = FindingStore(
                     scope_policy=self._scope_policy,
                     receipt_store=self._receipt_store)
-        # Create/update ContextManager for shared state across agents
-        if self._session and ContextManager:
-            if not self._context_manager:
-                self._context_manager = ContextManager(
-                    session=self._session,
-                    target=self._target or ""
-                )
-            elif self._target and not self._context_manager.state.target:
-                self._context_manager.state.target = self._target
-                self._context_manager.state.scope = [self._target]
         if TOOLS_AVAILABLE and self._session:
             self._tool_registry = ToolRegistry(
                 session=self._session,
@@ -319,11 +326,27 @@ class AsyncVexor:
                 finding_store=self._finding_store,
                 credential_store=self._credential_store,
                 receipt_store=self._receipt_store,
-                structured_context=self._structured_context,
+                world=self.world,
             )
-            # Wire context_manager to tool_registry
-            if self._context_manager:
-                self._tool_registry.context_manager = self._context_manager
+        # Explicit planner over the world model (exploit-phase steering)
+        if self._planner is None and self.world:
+            try:
+                try:
+                    from .planner import Planner
+                except ImportError:
+                    from planner import Planner
+                self._planner = Planner(
+                    world=self.world,
+                    llm=self.llm,
+                    categorize=self._categorize_endpoint,
+                    constitutions_fn=self._engagement_constitutions,
+                )
+                # Planner receives tool events through the registry seam —
+                # one hook, no scattered lifecycle writes.
+                if self._tool_registry:
+                    self._tool_registry.planner = self._planner
+            except Exception as e:
+                log.warning(f"Planner unavailable: {e}")
     
     def show_banner(self):
         """Show startup banner."""
@@ -384,8 +407,8 @@ class AsyncVexor:
                 host = evt.get("host", evt.get("to_url", "?"))
                 reason = evt.get("reason", "")
                 cprint("         ", ("dim", f"  {op}: {host} — {reason}"))
-        if self._structured_context:
-            ctx = self._structured_context
+        if self.world:
+            ctx = self.world
             cprint("Context: ", ("cyan",
                    f" {len(ctx.facts)} facts, "
                    f"{len(ctx.tested_techniques)} techniques tested, "
@@ -471,9 +494,9 @@ class AsyncVexor:
         if verdict.replay_2:
             cprint(("dim", f"  Replay 2: status={verdict.replay_2.status}"))
         
-        # Update StructuredContext with verification result
-        if self._structured_context:
-            self._structured_context.add_fact(
+        # Update world model with verification result
+        if self.world:
+            self.world.add_fact(
                 "verified" if verdict.status == "confirmed" else "refuted",
                 fid, f"{verdict.status}: {verdict.reason[:80]}",
                 confidence=0.95 if verdict.status == "confirmed" else 0.3,
@@ -613,13 +636,20 @@ class AsyncVexor:
             else:
                 cprint(("yellow", "Usage: /load <session_id>"))
         
+        elif command == 'session':
+            self._session_command(args)
+
         elif command in ('project', 'proj'):
             if args:
                 self.project = args.strip()
-                # Reset session manager for new project
+                # Full reset — session manager, session, world, planner all point
+                # at the old project otherwise
                 self._session_manager = None
                 self._session = None
                 self._target = None
+                self.world = None
+                self._finding_store = None
+                self._planner = None
                 cprint(("green", "Switched to project: "), self.project)
                 
                 # Auto-load the most recent session for this project
@@ -657,11 +687,11 @@ class AsyncVexor:
                 if self._session:
                     self._session.memory_write("target", self._target)
                     self._session.memory_write("authorization", "confirmed")
-                # Initialize StructuredContext with target
-                if self._structured_context:
-                    self._structured_context.target = self._target
-                    self._structured_context.goal = f"Security assessment of {self._target}"
-                    self._structured_context.current_phase = "recon"
+                # Initialize world model with target
+                if self.world:
+                    self.world.target = self._target
+                    self.world.goal = f"Security assessment of {self._target}"
+                    self.world.current_phase = "recon"
                 cprint(("green", "Target set: "), self._target)
                 cprint(("cyan", "Starting pentest..."))
                 
@@ -870,7 +900,7 @@ GO NOW."""
                 finding_store=self._finding_store,
                 budget=self._budget,
                 credential_store=self._credential_store,
-                structured_context=self._structured_context,
+                structured_context=self.world,
                 receipt_store=self._receipt_store,
             )
             if "error" in result:
@@ -884,6 +914,85 @@ GO NOW."""
         else:
             cprint(("yellow", f"Unknown command: /{command}"))
     
+    def _session_command(self, args: str):
+        """Session lifecycle: clear / delete / archive / fork."""
+        parts = args.strip().split()
+        action = parts[0].lower() if parts else ""
+
+        if action in ("clear", "rm-finding"):
+            scope = parts[1].lower() if len(parts) > 1 else "findings"
+            if scope == "findings":
+                n_disk = self._session.clear(["findings"]) if self._session else 0
+                n_mem = self.world.clear_findings() if self.world else 0
+                # Persist NOW — world_model blob on disk carries vulns too, and
+                # _update_tool_registry would reload the stale copy otherwise.
+                if self.world and self._session:
+                    self.world.save_to_session(self._session)
+                self._finding_store = None   # force re-load on next registry update
+                self._update_tool_registry()
+                cprint(("yellow", f"Cleared findings: {n_mem} in-memory entries, {n_disk} memory keys"))
+            elif scope == "memory":
+                n = self._session.clear(["world", "tests", "agent_rx"]) if self._session else 0
+                cprint(("yellow", f"Cleared {n} memory keys (findings/credentials kept)"))
+            elif scope == "credentials":
+                n = self._session.clear_credentials_safe() if self._session else 0
+                cprint(("yellow", f"Cleared {n} credential keys"))
+            elif scope == "all":
+                confirm = parts[2].lower() if len(parts) > 2 else ""
+                if confirm != "--yes":
+                    cprint(("red", "Refusing without --yes. This wipes ALL session state."))
+                    return
+                n = self._session.clear(list(self._session.SESSION_STATE_KEYS)) if self._session else 0
+                self.world = None
+                self._finding_store = None
+                self._planner = None
+                self._update_tool_registry()
+                cprint(("yellow", f"Cleared everything ({n} keys)"))
+            else:
+                cprint(("dim", "Usage: /session clear findings|memory|credentials|all [--yes]"))
+
+        elif action == "delete":
+            sid = parts[1] if len(parts) > 1 else ""
+            if not sid:
+                cprint(("yellow", "Usage: /session delete <id>"))
+                return
+            # Resolve partial ID like /load does
+            if self.session_manager:
+                for s in self.session_manager.list_sessions(limit=50):
+                    if s.id.startswith(sid) or sid in s.id:
+                        sid = s.id
+                        break
+            if self._session and self._session.info.id == sid:
+                cprint(("red", "Cannot delete the currently loaded session. /new first."))
+                return
+            ok = self.session_manager.remove_session(sid) if self.session_manager else False
+            cprint(("yellow" if ok else "red",
+                    f"Deleted {sid}" if ok else f"Not found: {sid}"))
+
+        elif action == "archive":
+            sid = parts[1] if len(parts) > 1 else (self._session.info.id if self._session else "")
+            s = self.session_manager.get_session(sid) if (sid and self.session_manager) else None
+            if not s:
+                cprint(("red", f"Not found: {sid}"))
+                return
+            s.archive()
+            cprint(("dim", f"Archived: {s.info.title}"))
+
+        elif action == "fork":
+            sid = parts[1] if len(parts) > 1 else (self._session.info.id if self._session else "")
+            if not sid or not self.session_manager:
+                cprint(("red", "No session to fork"))
+                return
+            forked = self.session_manager.fork_session(sid)
+            if forked:
+                cprint(("green", f"Forked → {forked.info.title} [{forked.info.id[:16]}]"))
+                cprint(("dim", "  (state copied: world, findings, tests — credentials NOT copied)"))
+            else:
+                cprint(("red", f"Fork failed: {sid}"))
+
+        else:
+            cprint(("dim", "Usage: /session clear <scope> | delete <id> | archive [id] | fork [id]"))
+
     def show_help(self):
         """Show help."""
         cprint("")
@@ -911,6 +1020,10 @@ GO NOW."""
         cprint("  /new [title]      Create new session (clears previous)")
         cprint("  /sessions         List sessions for current project")
         cprint("  /load <id>        Load a specific session by ID")
+        cprint("  /session clear <findings|memory|credentials|all [--yes]>")
+        cprint("  /session delete <id>      Delete a session (not the loaded one)")
+        cprint("  /session archive [id]     Hide session from /sessions")
+        cprint("  /session fork [id]        Clone with state (no credentials)")
         cprint("  /project [name]   Show/switch project (auto-loads last session)")
         cprint("  /model [name]     Show/switch model (opus, sonnet)")
         cprint("  /status           Show engagement status, budget, findings count")
@@ -1041,12 +1154,12 @@ GO NOW."""
             )
             cprint(("green", "Finding store active"))
         
-        # Initialize StructuredContext with engagement info
-        if self._structured_context:
+        # Initialize world model with engagement info
+        if self.world:
             hosts = eng.get("allowed_hosts", [])
-            self._structured_context.target = hosts[0] if hosts else ""
-            self._structured_context.goal = f"Security assessment of {eng.get('id', 'unnamed')}"
-            self._structured_context.current_phase = "recon"
+            self.world.target = hosts[0] if hosts else ""
+            self.world.goal = f"Security assessment of {eng.get('id', 'unnamed')}"
+            self.world.current_phase = "recon"
         
         # Rebuild tool registry with new boundaries
         self._tool_registry = None  # force rebuild on next access
@@ -1115,18 +1228,16 @@ GO NOW."""
                         break
                 
                 # Token estimation and compaction check
-                if self._context_manager:
-                    estimated = self._context_manager.estimate_tokens(system, messages, tools)
-                    if self._context_manager.should_compact(estimated):
+                if self.world:
+                    estimated = self.world.estimate_tokens(system, messages, tools)
+                    if self.world.should_compact(estimated):
                         cprint(("yellow", f"Compacting context ({estimated} tokens)..."))
-                        await self._context_manager.compact(self.llm, messages)
-                        # Persist StructuredContext NOW so tested_techniques/failed_approaches
-                        # survive the message reset — this is what stops the agent re-testing
-                        # the same endpoints after every compaction
-                        if self._structured_context and self._session:
-                            self._structured_context.save_to_session(self._session)
+                        # compact() persists summary + full world state atomically —
+                        # tested_techniques/failed_approaches survive the message reset,
+                        # which is what stops the agent re-testing the same endpoints.
+                        await self.world.compact(self.llm, messages)
                         # Reset to minimal history after compaction
-                        state_ctx = self._context_manager.build_context_for_llm()
+                        state_ctx = self.world.build_context_for_llm()
                         messages = [{"role": "user", "content": f"{state_ctx}\n\n{user_message}"}]
                 
                 # Check for steering
@@ -1153,9 +1264,17 @@ GO NOW."""
                     else:
                         messages[-1]["content"] += f"\n\n[USER STEERING - MANDATORY - STOP AND READ]\n{steering_text}"
                 
+                # 1B: fresh state block injected every turn (replacing stitch digest).
+                # Replaces the old "every 3rd turn" pattern — the state text
+                # sits in its own user message so it swaps cleanly without
+                # disturbing tool_use/tool_result pairing in the window.
+                messages = self._replace_state_message(messages, iteration)
+                # 1B sliding window: cap history at last N exchanges, pairs atomic.
+                messages = self._prune_window(messages)
+
                 # Call LLM (in thread to not block)
                 cprint(("dim", f"Iteration {iteration}..."))
-                
+
                 response = await asyncio.to_thread(
                     self._invoke_llm, messages, system, tools
                 )
@@ -1283,11 +1402,13 @@ GO NOW."""
                     if isinstance(result, Exception):
                         processed_results.append({
                             "id": tool_uses[i]["id"],
+                            "name": tool_uses[i]["name"],
                             "content": f"Error: {result}",
                         })
                     else:
                         processed_results.append({
                             "id": result["id"],
+                            "name": result.get("name", ""),
                             "content": result["content"],
                         })
                 
@@ -1308,47 +1429,38 @@ GO NOW."""
                     except:
                         pass
                 
-                # Add results - truncate for history to save tokens
+                # Add results — signal-aware projection for history
+                # (1A: shared filter_tool_output in tools.py; full fidelity
+                # lives in receipts/session memory, not the LLM window)
+                from .tools import filter_tool_output
                 tool_result_content = []
                 for tr in processed_results:
                     content_val = tr.get("content", "")
-                    if not isinstance(content_val, str):
-                        content_val = json.dumps(content_val, default=str)
-                    # ponytail: truncate tool results to save tokens
-                    content_val = self._truncate_for_history(content_val)
-                    
+                    tool_name = tr.get("name", "")
+                    parsed = content_val if isinstance(content_val, dict) else None
+                    if parsed is None and isinstance(content_val, str):
+                        try:
+                            parsed = json.loads(content_val)
+                        except (json.JSONDecodeError, TypeError):
+                            parsed = None
+                    if isinstance(parsed, dict):
+                        content_val = filter_tool_output(tool_name, parsed)
+                    else:
+                        content_val = self._truncate_for_history(str(content_val))
+
                     tool_result_content.append({
                         "type": "tool_result",
                         "tool_use_id": str(tr["id"]),
                         "content": content_val
                     })
-                
-                # Stitch: inject accumulated context every 3 iterations
-                if self._structured_context and iteration % 3 == 0:
-                    digest = self._structured_context.render(max_chars=1500)
-                    phase = self._structured_context.current_phase
-                    gap = ""
-                    if phase == "exploit":
-                        gap = self._build_coverage_gap()
-                    elif phase == "recon":
-                        gap = self._phase_skill_block()
-                    loaded = list(self._tool_registry._loaded_skills.keys()) if hasattr(self._tool_registry, '_loaded_skills') else []
-                    log.info(f"[STITCH iter={iteration}] phase={self._structured_context.current_phase} "
-                             f"skills_loaded={loaded} gap_len={len(gap)}")
-                    tool_result_content.append({
-                        "type": "text",
-                        "text": f"\n[CONTEXT DIGEST — iteration {iteration}]\n{digest}{gap}"
-                    })
-                
+
                 messages.append({"role": "user", "content": tool_result_content})
                 
-                # Periodic save of context manager state
-                if self._context_manager and iteration % 3 == 0:
-                    self._context_manager.save()
-                    # Also persist StructuredContext so tested_techniques/failed_approaches
-                    # are never more than 3 iterations stale — prevents re-testing loops
-                    if self._structured_context and self._session:
-                        self._structured_context.save_to_session(self._session)
+                # Periodic persist of the world model so tested_techniques/
+                # failed_approaches are never more than 3 iterations stale —
+                # prevents re-testing loops after a crash.
+                if self.world and iteration % 3 == 0:
+                    self.world.save()
         
         except asyncio.CancelledError:
             completion_state = "cancelled"
@@ -1413,15 +1525,12 @@ GO NOW."""
                     }))
                 except Exception:
                     pass
-                # Persist StructuredContext so it survives across runs
-                if self._structured_context:
-                    self._structured_context.save_to_session(self._session)
+                # Persist world model so it survives across runs
+                if self.world:
+                    self.world.save()
                 # Persist FindingStore so findings survive across runs
                 if self._finding_store:
                     self._finding_store.save_to_session(self._session)
-                # Persist ContextManager state
-                if self._context_manager:
-                    self._context_manager.save()
     
     def _sanitize_messages(self, messages: list) -> list:
         """Sanitize messages to ensure proper format for API."""
@@ -1514,27 +1623,60 @@ GO NOW."""
         """Invoke LLM (blocking, run in thread)."""
         # Sanitize messages before sending
         clean_messages = self._sanitize_messages(messages)
-        
+
+        # System prompt is built once per run (start_agent) and never mutated
+        # during it — byte-identical across turns, so it's safe to cache-point.
+        # ponytail: if the model id rejects cache_control, flip once and never
+        # retry — caching must never break the loop.
+        if getattr(self, "_cache_broken", False):
+            system_body = system
+        else:
+            system_body = [{
+                "type": "text",
+                "text": system,
+                "cache_control": {"type": "ephemeral"},
+            }]
+
         body = {
             "anthropic_version": "bedrock-2023-05-31",
             "messages": clean_messages,
             "max_tokens": 8192,
-            "system": system,
+            "system": system_body,
             "tools": tools
         }
         
-        if hasattr(self.llm, '_http_invoke') and self.llm.use_api_key:
-            return self.llm._http_invoke(body)
-        elif hasattr(self.llm, 'client') and self.llm.client:
-            response = self.llm.client.invoke_model(
-                modelId=self.llm.config.model_id,
-                body=json.dumps(body),
-                contentType="application/json",
-                accept="application/json"
-            )
-            return json.loads(response["body"].read())
-        else:
-            raise RuntimeError("No LLM client")
+        try:
+            if hasattr(self.llm, '_http_invoke') and self.llm.use_api_key:
+                return self.llm._http_invoke(body)
+            elif hasattr(self.llm, 'client') and self.llm.client:
+                response = self.llm.client.invoke_model(
+                    modelId=self.llm.config.model_id,
+                    body=json.dumps(body),
+                    contentType="application/json",
+                    accept="application/json"
+                )
+                return json.loads(response["body"].read())
+            else:
+                raise RuntimeError("No LLM client")
+        except Exception as e:
+            # Cache-control fallback: some Bedrock models reject the field.
+            # Flip the breaker once, then retry with a plain string system.
+            if (not getattr(self, "_cache_broken", False)
+                    and isinstance(body.get("system"), list)):
+                self._cache_broken = True
+                log.warning("Bedrock rejected cache_control — disabling for "
+                            f"this session (was: {type(e).__name__})")
+                body["system"] = body["system"][0]["text"]
+                if hasattr(self.llm, '_http_invoke') and self.llm.use_api_key:
+                    return self.llm._http_invoke(body)
+                response = self.llm.client.invoke_model(
+                    modelId=self.llm.config.model_id,
+                    body=json.dumps(body),
+                    contentType="application/json",
+                    accept="application/json"
+                )
+                return json.loads(response["body"].read())
+            raise
     
     def _load_conversation_history(self, limit: int = 5) -> list:
         """Load recent conversation history from session for multi-turn continuity."""
@@ -1554,6 +1696,104 @@ GO NOW."""
             log.warning(f"Failed to load conversation history: {e}")
             return []
     
+    # ── 1B: dual-buffer state injection ──────────────────────────────────
+    _STATE_SENTINEL = "[STATE iter="
+
+    def _replace_state_message(self, messages: list, iteration: int) -> list:
+        """Swap the pinned state block for a fresh one every turn.
+
+        The state text rides inside the trailing user message (same pattern
+        the old stitch digest used) so tool_use/tool_result alternation stays
+        legal. Old state blocks are found by sentinel and removed wherever
+        they sit; state-only user messages that go empty are dropped.
+        """
+        state_text = self._build_state_block(iteration)
+        if not state_text:
+            return messages
+
+        for msg in messages:
+            if msg.get("role") != "user":
+                continue
+            content = msg.get("content")
+            if isinstance(content, list):
+                msg["content"] = [
+                    b for b in content
+                    if not (isinstance(b, dict) and b.get("type") == "text"
+                            and str(b.get("text", "")).startswith(self._STATE_SENTINEL))
+                ]
+        messages = [m for m in messages
+                    if not (m.get("role") == "user"
+                            and isinstance(m.get("content"), list)
+                            and not m["content"])]
+
+        block = {"type": "text", "text": state_text}
+        last = messages[-1] if messages else None
+        if last is None or last.get("role") != "user":
+            messages.append({"role": "user", "content": [block]})
+        else:
+            content = last.get("content")
+            if isinstance(content, str):
+                last["content"] = [{"type": "text", "text": content}, block]
+            else:
+                content.append(block)
+        return messages
+
+    def _build_state_block(self, iteration: int) -> str:
+        """Render the per-turn pinned state: world digest + planner lane +
+        phase guidance. Replaces the old every-3-turns stitch digest.
+
+        ponytail: tick() is regex/dict work measured <5ms, fine to run inline
+        on the loop thread — to_thread would add overhead, not safety.
+        """
+        if not self.world:
+            return ""
+        parts = [self.world.render(max_chars=1200)]
+        phase = self.world.current_phase
+        gap = ""
+        if phase == "exploit" and self._planner:
+            try:
+                tick_result = self._planner.tick(
+                    iteration, self._budget.summary if self._budget else {})
+                gap = tick_result.render
+            except Exception as e:
+                log.warning(f"Planner tick failed at iter {iteration}: {e}")
+        if not gap:
+            if phase == "exploit":
+                gap = self._build_coverage_gap()
+            elif phase == "recon":
+                gap = self._phase_skill_block()
+        loaded = list(self._tool_registry._loaded_skills.keys()) \
+            if hasattr(self._tool_registry, '_loaded_skills') else []
+        log.info(f"[STATE iter={iteration}] phase={phase} "
+                 f"skills_loaded={loaded} gap_len={len(gap)}")
+        if gap:
+            parts.append(gap)
+        body = "\n\n".join(p for p in parts if p)
+        if not body:
+            return ""
+        return f"{self._STATE_SENTINEL}{iteration} — current]\n{body}"
+
+    def _prune_window(self, messages: list, keep_exchanges: int = 5) -> list:
+        """Sliding window: keep the task message + last N exchanges.
+
+        Cuts only at assistant-message boundaries — an assistant message and
+        its tool_results always travel together, so the pruned history can
+        never hold an orphaned tool_use/tool_result pair (Bedrock 400s on
+        those). State blocks and steering notes inside dropped regions are
+        discarded by design; live state re-injects every turn.
+        """
+        assistant_seen = 0
+        cut = None
+        for i in range(len(messages) - 1, 0, -1):
+            if messages[i].get("role") == "assistant":
+                assistant_seen += 1
+                if assistant_seen == keep_exchanges:
+                    cut = i
+                    break
+        if cut is None or cut <= 1:
+            return messages
+        return [messages[0]] + messages[cut:]
+
     def _truncate_for_history(self, result: str, max_len: int = 2000) -> str:
         """Truncate tool results to save tokens in conversation history.
         
@@ -1614,29 +1854,57 @@ GO NOW."""
             log.debug(f"Semantic search failed: {e}")
             return ""
     
+    def _known_state_brief(self) -> str:
+        """Compact anti-redo context: what's already filed and already tested.
+
+        Injected with EVERY task so the agent never restarts from scratch —
+        previously this only rode with magic continuation words ("continue",
+        "go"...), which is how every new task re-ran known test cases.
+        """
+        lines = []
+        if self._finding_store:
+            confirmed = self._finding_store.list_by_status(FindingStatus.CONFIRMED)
+            if confirmed:
+                lines.append(f"### Findings already filed ({len(confirmed)}) "
+                             f"— don't re-prove these; CHAIN from them:")
+                for f in confirmed[:10]:
+                    lines.append(f"- [{f.severity_estimate}] {f.title} @ {f.endpoint}")
+        if self.world and self.world.tested_techniques:
+            by_ep: Dict[str, List[str]] = {}
+            for t in self.world.tested_techniques:
+                ep, _, tech = t.rpartition(":")
+                by_ep.setdefault(ep or t, []).append(tech or "?")
+            lines.append(f"### Coverage so far ({len(self.world.tested_techniques)} checks) "
+                         f"— skip re-runs, go DEEPER or pick an uncovered branch:")
+            # ponytail: cap at 15 endpoints — long-tail lives in the full digest
+            for ep, techs in list(sorted(by_ep.items()))[:15]:
+                lines.append(f"- {ep}: {', '.join(sorted(techs))}")
+        if not lines:
+            return ""
+        return "\n## Known State\n" + "\n".join(lines)
+
     def _build_resume_message(self, user_message: str) -> str:
-        """Inject accumulated context into the user message on continuation.
-        
-        Uses StructuredContext (Deadend-style) as the primary source of
-        accumulated intelligence. Falls back to session memory scraping
-        when StructuredContext is not available.
+        """Inject accumulated context into the user message.
+
+        The world model is the primary source of accumulated intelligence;
+        its anti-redo brief rides with every task. Full context render is
+        reserved for short/generic continuations, where the next step must be
+        derived from state rather than from operator instructions.
         """
         if not self._session:
             return user_message
-        
-        # Only inject resume context for short/generic continuations
+
         is_continuation = user_message.strip().lower() in (
             "continue", "go", "keep going", "resume", "next", "proceed", "go on",
             "continue testing", "keep testing", "continue the assessment",
         )
         if not is_continuation:
-            # For non-continuations, still do semantic search on the user message
-            # to inject relevant past context
-            semantic_ctx = self._semantic_search_context(user_message, limit=3)
-            if semantic_ctx:
-                return f"{user_message}\n{semantic_ctx}"
-            return user_message
-        
+            suffix = "\n".join(p for p in (
+                self._semantic_search_context(user_message, limit=3),
+                self._known_state_brief(),
+            ) if p)
+            return f"{user_message}\n{suffix}" if suffix else user_message
+
         parts = [user_message]
         
         # 0. Last run state — what the agent was thinking when it stopped
@@ -1651,9 +1919,9 @@ GO NOW."""
         except Exception:
             pass
         
-        # 1. StructuredContext — the primary accumulated intelligence
-        if self._structured_context and self._structured_context.facts:
-            parts.append("\n" + self._structured_context.render(max_chars=5000))
+        # 1. World model — the primary accumulated intelligence
+        if self.world and self.world.facts:
+            parts.append("\n" + self.world.render(max_chars=5000))
         
         # 2. Filed findings from FindingStore
         if self._finding_store:
@@ -1665,18 +1933,12 @@ GO NOW."""
                 parts.append("DO NOT re-test these.")
 
         # 2b. Attack constitutions — target-specific heuristics from prior findings
-        try:
-            from .tools import _constitution_key
-        except ImportError:
-            from tools import _constitution_key
-        target = self._target or (self._structured_context.target if self._structured_context else None)
-        if target:
-            rules = self._session.memory_read(_constitution_key(target)) or []
-            if rules:
-                parts.append(f"\n## Attack Constitutions — learned patterns for {target}")
-                parts.append("Apply these immediately, don't re-derive them:")
-                for r in rules:
-                    parts.append(f"- {r}")
+        rules = self._engagement_constitutions()
+        if rules:
+            parts.append(f"\n## Attack Constitutions — learned patterns for {self._target}")
+            parts.append("Apply these immediately, don't re-derive them:")
+            for r in rules:
+                parts.append(f"- {r}")
 
         
         # 3. Test case results from prior runs
@@ -2189,7 +2451,7 @@ The operator will review findings and /dismiss any false positives.
         3. Skills for untested categories are embedded in the stitch
         http_tested doesn't count — only real attack techniques matter.
         """
-        ctx = self._structured_context
+        ctx = self.world
         if not ctx:
             return ""
         endpoints = [f.key for f in ctx.facts.values() if f.category == "endpoint"]
@@ -2262,16 +2524,29 @@ The operator will review findings and /dismiss any false positives.
     }
 
     def _phase_prompt(self) -> str:
-        if not self._structured_context:
+        if not self.world:
             return ""
-        phase = self._structured_context.current_phase
+        phase = self.world.current_phase
         return self._PHASE_PROMPTS.get(phase, "")
+
+    def _engagement_constitutions(self) -> list:
+        """Learned target-specific heuristics for the planner to apply."""
+        if not (self._session and self._target):
+            return []
+        try:
+            try:
+                from .tools import _constitution_key
+            except ImportError:
+                from tools import _constitution_key
+            return self._session.memory_read(_constitution_key(self._target)) or []
+        except Exception:
+            return []
 
     def _phase_skill_block(self) -> str:
         """Search skill_loader for phase-relevant skills, embed them."""
-        if not self._structured_context:
+        if not self.world:
             return ""
-        queries = self._PHASE_SKILL_QUERIES.get(self._structured_context.current_phase, [])
+        queries = self._PHASE_SKILL_QUERIES.get(self.world.current_phase, [])
         if not queries:
             return ""
         names = []
@@ -2682,8 +2957,8 @@ def _build_state(app: "AsyncVexor") -> dict:
             pass
 
     ctx = {}
-    if app._structured_context:
-        sc = app._structured_context
+    if app.world:
+        sc = app.world
         ctx = {
             "target": sc.target,
             "phase": sc.current_phase,
@@ -2697,7 +2972,7 @@ def _build_state(app: "AsyncVexor") -> dict:
         "type": "state",
         "running": app._agent_running,
         "target": app._target or "",
-        "phase": (app._structured_context.current_phase if app._structured_context else "recon"),
+        "phase": (app.world.current_phase if app.world else "recon"),
         "scope": list(app._scope_policy.allowed_hosts) if app._scope_policy else [],
         "engagement_configured": bool(app._scope_policy),
         "agents": agents,

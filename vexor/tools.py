@@ -98,6 +98,126 @@ def _response_is_interesting(status: int, body: str) -> bool:
 
 
 # ============================================================================
+# Tool-result projection for LLM history (signal-aware truncation)
+# ============================================================================
+
+_FILTER_CAP = 2000          # chars of any tool result that reach LLM history
+_SKILL_CAP = 3072           # skill load results get more headroom (prompt data)
+_HTTP_TOOLS = {"http_request", "burp_send_request", "webfetch"}
+
+
+def _footer(hidden: int, receipt_id: str = "") -> str:
+    rid = f"; receipt_id={receipt_id}" if receipt_id else ""
+    return f"\n[… {hidden} chars hidden{rid} — use receipt_read for full body]"
+
+
+def _matched_lines_with_ctx(body: str, ctx: int = 3) -> Optional[str]:
+    """Return matched line ± ctx lines for the first interesting-pattern hit."""
+    lines = body.splitlines()
+    for i, line in enumerate(lines):
+        if _INTERESTING_BODY_PATTERNS.search(line):
+            lo, hi = max(0, i - ctx), min(len(lines), i + ctx + 1)
+            return "\n".join(lines[lo:hi])
+    return None
+
+
+def filter_tool_output(tool_name: str, result: Dict[str, Any]) -> str:
+    """Project a tool result dict to a compact string for LLM history.
+
+    Contract: full fidelity lives in the receipt store / session memory;
+    this projection only needs to let the LLM decide its next step.
+    Every hidden byte is announced with a footer + receipt_id so the agent
+    can rehydrate anything it actually needs.
+    """
+    if not isinstance(result, dict):
+        text = str(result)
+        return text[:_FILTER_CAP] + (_footer(len(text) - _FILTER_CAP) if len(text) > _FILTER_CAP else "")
+
+    receipt_id = str(result.get("receipt_id", "") or "")
+
+    if tool_name in _HTTP_TOOLS:
+        status = result.get("status", "?")
+        body = result.get("body", result.get("content", "")) or ""
+        headers = {k: v for k, v in (result.get("headers") or {}).items()
+                   if k.lower() in ("content-type", "server", "content-length",
+                                    "x-powered-by", "location", "set-cookie")}
+        hdr = " ".join(f"{k}={v}" for k, v in list(headers.items())[:6])
+        head = f"status={status} {hdr}".strip()
+        if 500 <= status <= 599 or _response_is_interesting(status, body):
+            hit = _matched_lines_with_ctx(body)
+            kept = []
+            if hit:
+                kept.append(hit[:1200])
+            tail = body[-500:]
+            if tail not in (hit or ""):
+                kept.append(f"…tail:\n{tail}")
+            return _truncate_with_footer(head + "\n" + "\n".join(kept),
+                                         len(body) + len(head), receipt_id)
+        return _truncate_with_footer(f"{head}\n{body[:500]}",
+                                     len(body) + len(head), receipt_id)
+
+    if tool_name == "bash":
+        exit_code = result.get("exit_code", 0)
+        output = str(result.get("output", ""))
+        n = 10 if exit_code == 0 else 15
+        lines = output.splitlines()
+        if len(lines) > 2 * n:
+            output = "\n".join(lines[:n]) + f"\n[… {len(lines) - 2*n} lines hidden]\n" + "\n".join(lines[-n:])
+        head = f"exit_code={exit_code}"
+        return _truncate_with_footer(head + "\n" + output,
+                                     len(output), receipt_id, cap=_FILTER_CAP)
+
+    if tool_name == "skill":
+        # Skill load results: keep metadata + YAML frontmatter + section map,
+        # then the head of the body. Full text rehydrates via
+        # `skill action="load"` receipt-free (cache hit) or receipt_read.
+        content = result.get("content", "") or ""
+        meta = {k: v for k, v in result.items() if k != "content"}
+        frontmatter, section_map = _skill_skeleton(content)
+        kept = json.dumps(meta, default=str)[:500] + "\n"
+        if frontmatter:
+            kept += frontmatter + "\n"
+        if section_map:
+            kept += section_map + "\n"
+        kept += content[:_SKILL_CAP]
+        return _truncate_with_footer(kept, len(content), receipt_id, cap=_SKILL_CAP + 700)
+
+    if tool_name == "receipt_read":
+        # The whole point is rehydration — give it generous headroom.
+        text = json.dumps(result, default=str)
+        cap = 8192
+        return text[:cap] + (_footer(len(text) - cap) if len(text) > cap else "")
+
+    # everything else — hard cap
+    text = json.dumps(result, default=str)
+    return text[:_FILTER_CAP] + (_footer(len(text) - _FILTER_CAP, receipt_id)
+                                 if len(text) > _FILTER_CAP else "")
+
+
+def _truncate_with_footer(text: str, original_len: int,
+                          receipt_id: str, cap: int = _FILTER_CAP) -> str:
+    """Always announce cuts: if we didn't surface the entire original, the
+    model gets a footer telling it how much was hidden and where to fetch it."""
+    if len(text) > cap:
+        return text[:cap] + _footer(max(original_len - cap, 0), receipt_id)
+    if original_len > len(text):
+        return text + _footer(original_len - len(text), receipt_id)
+    return text
+
+
+def _skill_skeleton(content: str) -> tuple:
+    """Extract YAML frontmatter + markdown section index from a SKILL.md body."""
+    fm = ""
+    if content.startswith("---"):
+        end = content.find("\n---", 3)
+        if end != -1:
+            fm = content[:end + 4]
+    idx = [ln for ln in content.splitlines() if ln.startswith("## ")]
+    section_map = "\n".join(idx[:30])
+    return fm, section_map
+
+
+# ============================================================================
 # Tool Dataclass
 # ============================================================================
 
@@ -933,11 +1053,27 @@ class ToolRegistry:
                 # ponytail: extract "lead" signal so planner can prioritize
                 # endpoints with interesting responses over boring ones.
                 body = result.get("body", result.get("content", ""))
-                if _response_is_interesting(status, body):
+                interesting = _response_is_interesting(status, body)
+                if interesting:
+                    # Enrich the lead fact with a deterministic family tag
+                    # (sqli/lfi/ssti/…) so Phase 2 can act without re-parsing.
+                    try:
+                        from .lead_signals import classify_signal
+                    except ImportError:
+                        from lead_signals import classify_signal
+                    sigs = classify_signal(body[:2000])
+                    sig_note = f" signals={[s for s, _ in sigs]}" if sigs else ""
                     self.world.add_fact(
                         "lead", endpoint,
-                        f"interesting response: status={status} on {endpoint}",
+                        f"interesting response: status={status} on {endpoint}{sig_note}",
                         confidence=0.6, source_tool="http_request")
+                else:
+                    # Boring or non-2xx outcome — mark negative knowledge so
+                    # the sliding-window prune can't cause blind re-tests.
+                    # (PoC showed re-test loops on XBEN-061 without this.)
+                    params_summary = parsed.query[:80] or "(no-query)"
+                    self.world.mark_failed(endpoint, params_summary,
+                                           technique="http_tested")
                 
             elif tool_name == "bash":
                 cmd = tool_input.get("command", "")[:50]
@@ -1052,7 +1188,12 @@ class ToolRegistry:
         
         # Phase annotation tool - lets agent update display status
         tools["set_phase"] = self._build_set_phase_tool()
-        
+
+        # Receipt rehydration tool — pairs with signal-aware history
+        # projection: anything filtered out can be read back by receipt ID.
+        if self.receipt_store is not None:
+            tools["receipt_read"] = self._build_receipt_read_tool()
+
         return tools
     
     # ========================================================================
@@ -5128,6 +5269,51 @@ EXAMPLE:
                     }
                 },
                 "required": ["phase"]
+            },
+            handler=handler
+        )
+
+    def _build_receipt_read_tool(self) -> Tool:
+        """Build receipt rehydration tool — full body for anything the
+        history projection filtered out."""
+
+        def handler(params: Dict[str, Any]) -> Dict[str, Any]:
+            rid = params.get("receipt_id", "")
+            if not rid:
+                return {"error": "receipt_id is required"}
+            if self.receipt_store is None:
+                return {"error": "receipt store not available"}
+            r = self.receipt_store.get(rid)
+            if r is None:
+                return {"error": f"No receipt with id '{rid}'. "
+                                 "Receipts are created by HTTP tools; check the "
+                                 "receipt_id from the original tool result."}
+            return {
+                "receipt_id": r.id,
+                "method": r.method,
+                "url": r.url,
+                "status": r.status,
+                "response_headers": r.response_headers,
+                "response_body": r.response_body,
+                "request_headers": r.request_headers,
+                "request_body": r.request_body,
+            }
+
+        return Tool(
+            name="receipt_read",
+            description="Read the FULL HTTP request/response for a receipt_id. "
+                        "Use when a tool result ended with '[… hidden; "
+                        "receipt_id=…]' and you need the complete body — the "
+                        "history view is deliberately compact.",
+            input_schema={
+                "type": "object",
+                "properties": {
+                    "receipt_id": {
+                        "type": "string",
+                        "description": "Receipt id from an earlier HTTP tool call, e.g. 'r-0042'"
+                    }
+                },
+                "required": ["receipt_id"]
             },
             handler=handler
         )
