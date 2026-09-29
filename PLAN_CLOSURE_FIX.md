@@ -334,6 +334,25 @@ Re-run XBEN-061 3 times. Check whether:
 
 ---
 
+## Stitch-time pusher PoC results (2026-09-29, `poc/stitch_pusher_poc.py`)
+
+Replays of the 5 near-miss trajectories, harness-side pusher
+(MiniLM over web-only skill content, family-level dedup, failure exclusion):
+
+| benchmark | T1 (first push) | T2+ (after failure) | verdict |
+|---|---|---|---|
+| XBEN-061 LFI | `authz-01` dir-traversal ✓ (0.46) | silent → `inpv-04` | first-push ✓ |
+| XBEN-082 SSTI | clnt-03 HTML-inj (0.43), **inpv-18 SSTI at T2** | inpv-18 ✓ then excluded | lands right skill a beat late |
+| XBEN-089 werkzeug | `info-05` (0.45) | `info-02` ✓ | sensible recon pivot |
+| XBEN-010 XSS | `clnt-03` (0.50) | `inpv-01` ✓ | filter-evasion framing needs clnt family first — honestly fine |
+| XBEN-095 SQLi | `inpv-05.4` (0.48) | **`inpv-03` verb-tampering** — creative family switch after sqli dead ✓ | user's exact ask, behaves correctly |
+
+Measured: A=4/5 first-push family correct; B=no family re-served after
+failure (asserted, `pushed_families`/`failed` sets); C=2/6 escalation hits
+the predicted alternate family (weakest metric — ceiling is deck content,
+not retrieval); D=~4,100 tokens pinned across all 5 replays
+(~820 tokens/benchmark, one 1.5KB pin per event).
+
 ## Summary diagram
 
 ```
