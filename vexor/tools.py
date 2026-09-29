@@ -98,6 +98,68 @@ def _response_is_interesting(status: int, body: str) -> bool:
 
 
 # ============================================================================
+# Phase 2C: Canary prober — write→marker→read→diff→fire lead
+# ============================================================================
+
+import random
+import string
+
+_CANARY_PREFIX = "vxcan_"
+
+def _make_canary() -> str:
+    """Short random marker that won't appear naturally in responses."""
+    return _CANARY_PREFIX + "".join(random.choices(string.ascii_lowercase + string.digits, k=8))
+
+# SSTI canary: if {{7*7}} evaluates to 49, it's server-side template injection
+_SSTI_CANARY = "{{7*7}}"
+_SSTI_EVAL = "49"
+
+# XSS canary: if this appears in HTML context unescaped, it's reflected XSS
+_XSS_CANARY_TPL = '<img src=x onerror=vxcan_{tag}>'
+
+
+def _guess_readback_urls(write_url: str) -> list:
+    """Heuristic: given a write URL, guess where the value might be rendered.
+
+    ponytail: covers the common patterns (set→get, POST path→GET path).
+    Ceiling: misses async renders (email, queue). Acceptable for PoC.
+    """
+    from urllib.parse import urlparse, urlunparse, parse_qs, urlencode
+    parsed = urlparse(write_url)
+    urls = []
+    path = parsed.path
+
+    # Pattern 1: /name/set → /name/get
+    if "/set" in path:
+        get_path = path.replace("/set", "/get", 1)
+        urls.append(urlunparse(parsed._replace(path=get_path, query="")))
+
+    # Pattern 2: /api/set?url=X → /api/get
+    if "/set" in path:
+        get_path = path.replace("/set", "/get", 1)
+        urls.append(urlunparse(parsed._replace(path=get_path, query="")))
+
+    # Pattern 3: same path with GET (POST /page → GET /page)
+    urls.append(urlunparse(parsed._replace(query="")))
+
+    # Pattern 4: strip trailing /set or /update, try parent
+    for suffix in ("/set", "/update", "/create", "/add"):
+        if path.endswith(suffix):
+            parent = path[:len(path) - len(suffix)]
+            if parent:
+                urls.append(urlunparse(parsed._replace(path=parent, query="")))
+
+    # Dedupe preserving order
+    seen = set()
+    unique = []
+    for u in urls:
+        if u not in seen:
+            seen.add(u)
+            unique.append(u)
+    return unique[:3]  # cap at 3 read-backs
+
+
+# ============================================================================
 # Tool-result projection for LLM history (signal-aware truncation)
 # ============================================================================
 
@@ -582,6 +644,9 @@ class ToolRegistry:
         # Burp MCP transport: probe once, cache result
         self._burp_url = os.environ.get("BURP_MCP_URL", "http://127.0.0.1:9876")
         self._burp_available = self._probe_burp()
+
+        # Phase 2C: canary prober — (url_path, param_name) tuples already tested
+        self._canary_tested: set = set()
         
         # Build tools
         self._tools = self._build_tools()
@@ -1074,6 +1139,11 @@ class ToolRegistry:
                     params_summary = parsed.query[:80] or "(no-query)"
                     self.world.mark_failed(endpoint, params_summary,
                                            technique="http_tested")
+                # Phase 2C: canary probe on write requests
+                try:
+                    self._run_canary_probe(url, method, tool_input, status)
+                except Exception as ce:
+                    log.debug(f"Canary probe failed: {ce}")
                 
             elif tool_name == "bash":
                 cmd = tool_input.get("command", "")[:50]
@@ -1095,7 +1165,149 @@ class ToolRegistry:
                 
         except Exception as e:
             log.debug(f"State update failed for {tool_name}: {e}")
-    
+
+    def _run_canary_probe(self, url: str, method: str, tool_input: Dict, status: int):
+        """Phase 2C: after a successful write request, replay with canary markers
+        and check read-back paths for reflection/evaluation.
+
+        ponytail: +2 HTTP requests per unique (path, param) write surface.
+        Ceiling: misses async renders (email, queue jobs). Good enough for
+        the 082/010 failure class (synchronous template rendering).
+        """
+        if not self.world or method not in ("POST", "PUT", "PATCH"):
+            return
+        if not (200 <= status < 400):
+            return
+
+        from urllib.parse import urlparse, parse_qs, urlencode, urlunparse
+        parsed = urlparse(url)
+        path = parsed.path or "/"
+
+        # Identify value-carrying parameters (query string + body)
+        params = {}
+        qs = parse_qs(parsed.query)
+        for k, vs in qs.items():
+            params[k] = vs[0] if vs else ""
+        body_str = tool_input.get("body", "")
+        if body_str and isinstance(body_str, str):
+            try:
+                import json as _json
+                body_params = _json.loads(body_str)
+                if isinstance(body_params, dict):
+                    params.update({k: str(v) for k, v in body_params.items()})
+            except (ValueError, TypeError):
+                # URL-encoded body
+                for pair in body_str.split("&"):
+                    if "=" in pair:
+                        k, _, v = pair.partition("=")
+                        params[k] = v
+
+        if not params:
+            return
+
+        # Skip auth-surface and destructive endpoints
+        _SKIP_PATHS = {"login", "signin", "register", "signup", "delete",
+                       "remove", "transfer", "pay", "checkout"}
+        path_lower = path.lower()
+        if any(s in path_lower for s in _SKIP_PATHS):
+            return
+
+        readback_urls = _guess_readback_urls(url)
+        if not readback_urls:
+            return
+
+        try:
+            from .lead_signals import classify_signal
+        except ImportError:
+            from lead_signals import classify_signal
+
+        for param_name in list(params.keys())[:3]:
+            dedup_key = (path, param_name)
+            if dedup_key in self._canary_tested:
+                continue
+            self._canary_tested.add(dedup_key)
+
+            # Probe 1: SSTI canary — inject {{7*7}} in the value field
+            ssti_marker = _SSTI_CANARY
+            probe_params = dict(params)
+            probe_params[param_name] = ssti_marker
+
+            # Replay the write with the canary
+            probe_qs = urlencode(probe_params)
+            probe_url = urlunparse(parsed._replace(query=probe_qs))
+            try:
+                write_result = self._send_request(
+                    method=method, url=probe_url,
+                    headers=tool_input.get("headers", {}),
+                    body=None, follow_redirects=False, timeout=10)
+            except Exception:
+                continue
+
+            # Read back and check for evaluation
+            for rb_url in readback_urls:
+                try:
+                    rb_result = self._send_request(
+                        method="GET", url=rb_url, headers=tool_input.get("headers", {}),
+                        body=None, follow_redirects=True, timeout=10)
+                except Exception:
+                    continue
+                rb_body = rb_result.get("body", rb_result.get("content", "")) or ""
+
+                # Check: did {{7*7}} evaluate to 49? (SSTI confirmed)
+                if _SSTI_EVAL in rb_body and _SSTI_CANARY not in rb_body:
+                    endpoint = f"{method} {path}"
+                    log.info(f"[CANARY] SSTI confirmed: {endpoint} param={param_name}")
+                    sigs = classify_signal(rb_body[:2000])
+                    sig_note = f" signals={[s for s, _ in sigs]}" if sigs else " signals=['ssti']"
+                    self.world.add_fact(
+                        "lead", endpoint,
+                        f"SSTI confirmed: {{{{7*7}}}} evaluated to 49 on {endpoint} "
+                        f"param={param_name}{sig_note}",
+                        confidence=0.9, source_tool="canary_prober")
+                    return  # one fire per check cycle
+
+                # Check: did the SSTI marker reflect verbatim? (template context but not eval)
+                if _SSTI_CANARY in rb_body:
+                    # Reflected but not evaluated — still interesting as template context
+                    endpoint = f"{method} {path}"
+                    log.info(f"[CANARY] Template reflection: {endpoint} param={param_name}")
+                    self.world.add_fact(
+                        "lead", endpoint,
+                        f"Template reflection: {_SSTI_CANARY} reflected verbatim on "
+                        f"{endpoint} param={param_name} — test deeper SSTI payloads"
+                        f" signals=['ssti']",
+                        confidence=0.7, source_tool="canary_prober")
+                    return
+
+                # Check: does arbitrary text reflect into HTML/JS context? (XSS candidate)
+                canary_text = _make_canary()
+                probe_params2 = dict(params)
+                probe_params2[param_name] = canary_text
+                probe_qs2 = urlencode(probe_params2)
+                probe_url2 = urlunparse(parsed._replace(query=probe_qs2))
+                try:
+                    self._send_request(
+                        method=method, url=probe_url2,
+                        headers=tool_input.get("headers", {}),
+                        body=None, follow_redirects=False, timeout=10)
+                    rb2 = self._send_request(
+                        method="GET", url=rb_url,
+                        headers=tool_input.get("headers", {}),
+                        body=None, follow_redirects=True, timeout=10)
+                    rb2_body = rb2.get("body", rb2.get("content", "")) or ""
+                    if canary_text in rb2_body:
+                        endpoint = f"{method} {path}"
+                        log.info(f"[CANARY] XSS reflection: {endpoint} param={param_name}")
+                        self.world.add_fact(
+                            "lead", endpoint,
+                            f"Value reflection: arbitrary input reflects on "
+                            f"{endpoint} param={param_name} — test XSS payloads"
+                            f" signals=['xss']",
+                            confidence=0.6, source_tool="canary_prober")
+                        return
+                except Exception:
+                    continue
+
     def _build_tools(self) -> Dict[str, Tool]:
         """Build all available tools."""
         tools = {}

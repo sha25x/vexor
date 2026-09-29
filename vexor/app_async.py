@@ -225,6 +225,9 @@ class AsyncVexor:
         self._receipt_store = ReceiptStore() if ReceiptStore else None
         # One world model — replaces the old StructuredContext + ContextManager pair
         self.world = WorldModel() if WorldModel else None
+        # Phase 2: harness-driven lead exploitation
+        self._spawned_leads: set = set()  # (endpoint, signal) tuples already acted on
+        self._lead_task: Optional[asyncio.Task] = None  # at most 1 active lead sub-agent
 
         # Semantic memory for context retrieval (ChromaDB via ***REMOVED***)
         self._memory = ***REMOVED***(self.palace_path, project=project) if ***REMOVED*** else None
@@ -1455,6 +1458,9 @@ GO NOW."""
                     })
 
                 messages.append({"role": "user", "content": tool_result_content})
+
+                # Phase 2: check for new lead facts and spawn exploitation sub-agent
+                await self._check_and_spawn_lead()
                 
                 # Periodic persist of the world model so tested_techniques/
                 # failed_approaches are never more than 3 iterations stale —
@@ -1471,6 +1477,12 @@ GO NOW."""
             log.error(f"Agent error: {e}", exc_info=True)
         finally:
             self._agent_running = False
+            # Wait for any active lead sub-agent to finish
+            if self._lead_task and not self._lead_task.done():
+                try:
+                    await asyncio.wait_for(self._lead_task, timeout=30)
+                except (asyncio.TimeoutError, Exception):
+                    self._lead_task.cancel()
             # Extract last assistant text — always needed for memory and sometimes for display
             last_text = ""
             try:
@@ -1655,7 +1667,12 @@ GO NOW."""
                     contentType="application/json",
                     accept="application/json"
                 )
-                return json.loads(response["body"].read())
+                result = json.loads(response["body"].read())
+                # ponytail: raw invoke_model bypasses llm._invoke — track here
+                if hasattr(self.llm, '_track_usage'):
+                    self.llm._track_usage(result.get("usage", {}))
+                    self.llm.call_count += 1
+                return result
             else:
                 raise RuntimeError("No LLM client")
         except Exception as e:
@@ -1675,7 +1692,11 @@ GO NOW."""
                     contentType="application/json",
                     accept="application/json"
                 )
-                return json.loads(response["body"].read())
+                result = json.loads(response["body"].read())
+                if hasattr(self.llm, '_track_usage'):
+                    self.llm._track_usage(result.get("usage", {}))
+                    self.llm.call_count += 1
+                return result
             raise
     
     def _load_conversation_history(self, limit: int = 5) -> list:
@@ -1768,6 +1789,11 @@ GO NOW."""
                  f"skills_loaded={loaded} gap_len={len(gap)}")
         if gap:
             parts.append(gap)
+        # Phase 2: advisory for active lead sub-agent
+        if self._lead_task and not self._lead_task.done() and self._spawned_leads:
+            last_ep = list(self._spawned_leads)[-1][0]
+            parts.append(f"### ACTIVE LEAD\nSub-agent exploiting {last_ep} "
+                         "— work OTHER branches, do not test this endpoint.")
         body = "\n\n".join(p for p in parts if p)
         if not body:
             return ""
@@ -1793,6 +1819,177 @@ GO NOW."""
         if cut is None or cut <= 1:
             return messages
         return [messages[0]] + messages[cut:]
+
+    # ── Phase 2: harness-driven lead exploitation ─────────────────────────
+
+    async def _check_and_spawn_lead(self):
+        """Scan world for new lead facts; spawn a sub-agent with a pinned
+        playbook if budget allows and no lead mission is active.
+
+        ponytail: one active lead at a time (concurrency=1), dedupe on
+        (endpoint, signal). Sequential fallback for auth-surface endpoints
+        is enforced by checking AUTH_SURFACE_PATTERN.
+        """
+        if not self.world or not self._budget:
+            return
+        # Already running a lead mission?
+        if self._lead_task and not self._lead_task.done():
+            return
+
+        # Collect results from finished lead task before scanning for new ones
+        if self._lead_task and self._lead_task.done():
+            try:
+                result = self._lead_task.result()
+                if result and result.findings:
+                    cprint(("red", f"LEAD SUB-AGENT FOUND {len(result.findings)} VULN(S)"))
+                    await self._steering_queue.put(
+                        f"[LEAD RESOLVED] Sub-agent for {result.task_name} "
+                        f"found {len(result.findings)} finding(s). "
+                        "Check filed candidates and move to next target.")
+            except Exception as e:
+                log.warning(f"Lead task finished with error: {e}")
+            self._lead_task = None
+            if self._budget:
+                self._budget.release_subagent()
+
+        # Budget headroom: need at least 6 sub-agent turns for one mission
+        bsum = self._budget.summary
+        subagent_remaining = self._budget.max_subagent_turns - bsum.get("agent_turns", 0)
+        # ponytail: use the subagent counter from _budget, not agent_turns
+        sa_used = getattr(self._budget, '_subagent_turns', 0)
+        sa_headroom = self._budget.max_subagent_turns - sa_used
+        if sa_headroom < 6:
+            return
+
+        try:
+            from .lead_signals import classify_signal, SIGNAL_TO_SKILLS, AUTH_SURFACE_PATTERN
+        except ImportError:
+            from lead_signals import classify_signal, SIGNAL_TO_SKILLS, AUTH_SURFACE_PATTERN
+
+        # Find unhandled lead facts
+        for fkey, fact in list(self.world.facts.items()):
+            if fact.category != "lead":
+                continue
+            # Parse signal from the fact value
+            sigs = classify_signal(fact.value)
+            sig_type = sigs[0][0] if sigs else ""
+            if not sig_type or sig_type not in SIGNAL_TO_SKILLS:
+                continue
+            dedup_key = (fact.key, sig_type)
+            if dedup_key in self._spawned_leads:
+                continue
+
+            # Got a new actionable lead — spawn
+            self._spawned_leads.add(dedup_key)
+            endpoint = fact.key
+            is_auth = bool(AUTH_SURFACE_PATTERN.search(endpoint))
+            tier_skills = SIGNAL_TO_SKILLS[sig_type][0]  # tier-1
+
+            cprint("")
+            cprint(("yellow", "=" * 50))
+            cprint(("yellow", f"  LEAD DETECTED: {sig_type} on {endpoint}"))
+            cprint(("yellow", f"  Spawning harness sub-agent (tier-1: {tier_skills})"))
+            cprint(("yellow", "=" * 50))
+
+            try:
+                from .subagent import SubAgentTask, SubAgent
+            except ImportError:
+                from subagent import SubAgentTask, SubAgent
+
+            # Build the pinned playbook prompt
+            skill_content = self._load_skill_content_for_lead(tier_skills)
+            system_prompt = self._build_lead_system_prompt(
+                sig_type, endpoint, fact.value, skill_content)
+
+            task = SubAgentTask(
+                id=str(uuid.uuid4()),
+                name=f"lead_{sig_type}_{endpoint[:30]}",
+                objective=(f"Exploit {sig_type} on {endpoint}. "
+                           f"Evidence: {fact.value[:200]}"),
+                target=self._target or self.world.target,
+                max_iterations=6,
+                priority=0,  # highest
+                system_prompt=system_prompt,
+                tool_names=["http_request", "log_candidate_finding",
+                            "skill", "think", "memory_read", "receipt_read"],
+            )
+
+            agent = SubAgent(
+                task=task,
+                llm=self.llm,
+                tool_registry=self._tool_registry,
+                session=self._session,
+                world=self.world,
+            )
+
+            # TUI visibility: same one-liner dispatch_testers uses
+            from .subagent import SubAgentOrchestrator
+            if not hasattr(self._tool_registry, 'subagent_orchestrator') or \
+               self._tool_registry.subagent_orchestrator is None:
+                orch = SubAgentOrchestrator(
+                    llm=self.llm, tool_registry=self._tool_registry,
+                    session=self._session, world=self.world)
+                self._tool_registry.subagent_orchestrator = orch
+            self._tool_registry.subagent_orchestrator._agents[task.id] = agent
+
+            self._budget.register_subagent()
+            self.world.register_subagent(task.id, task.name)
+
+            if is_auth:
+                # Sequential: run inline, main loop waits
+                cprint(("yellow", "  (auth-surface — running sequentially)"))
+                result = await agent.run()
+                self._budget.release_subagent()
+                if result.findings:
+                    await self._steering_queue.put(
+                        f"[LEAD RESOLVED] {result.task_name}: "
+                        f"{len(result.findings)} finding(s) filed.")
+            else:
+                # Isolated parallel: fire and forget, main loop continues
+                self._lead_task = asyncio.create_task(agent.run())
+
+            return  # one spawn per check cycle
+
+    def _load_skill_content_for_lead(self, skill_names: list) -> str:
+        """Load skill file content for the pinned playbook tier."""
+        blocks = []
+        for name in skill_names[:3]:
+            if self._skill_loader:
+                loaded = self._skill_loader.load(name)
+                if loaded and loaded.content:
+                    raw = self._strip_yaml_frontmatter(loaded.content)
+                    raw = self._strip_defensive_sections(raw)
+                    if raw:
+                        blocks.append(f'<skill name="{name}">\n{raw[:4000]}\n</skill>')
+        return "\n\n".join(blocks)
+
+    def _build_lead_system_prompt(self, sig_type: str, endpoint: str,
+                                   evidence: str, skill_content: str) -> str:
+        """Build a focused system prompt for a lead exploitation sub-agent."""
+        return f"""You are a Vexor lead-exploitation sub-agent under authorized pentest.
+Authorization: CONFIRMED for {self._target or self.world.target}.
+
+## YOUR MISSION
+A {sig_type} signal was detected on {endpoint}.
+Evidence: {evidence}
+
+Your ONLY job: turn this signal into a confirmed finding with proof.
+Work through the playbook below systematically. Do NOT explore other endpoints.
+
+## AUTH — READ BEFORE FIRST REQUEST
+Call memory_read key="auth_headers" to get session auth headers.
+Add them to every http_request.
+
+## PLAYBOOK
+{skill_content or f"Test {sig_type} on {endpoint} using standard methodology."}
+
+## RULES
+1. STAY ON {endpoint} — do not wander
+2. Try escalating payloads from the playbook
+3. When you have proof (different response for malicious vs benign), call log_candidate_finding IMMEDIATELY
+4. If the signal is a false positive after exhausting the playbook, say so and stop
+5. You have 6 iterations — be efficient
+"""
 
     def _truncate_for_history(self, result: str, max_len: int = 2000) -> str:
         """Truncate tool results to save tokens in conversation history.
@@ -2050,6 +2247,7 @@ Authorization: CONFIRMED
             "- UNDERSTANDS the application before attacking it",
             "- Forms HYPOTHESES about what might be vulnerable and WHY",
             "- Goes DEEP into promising leads instead of surface-level scanning",
+            "- After EVERY write request (POST/PUT), immediately GET the render path and check if your value appears — reflection is the first signal for SSTI/XSS",
             "- Uses the `think` tool to analyze findings and decide next steps",
             "- Loads SKILLS for specific vulnerability types you're investigating",
             "",
