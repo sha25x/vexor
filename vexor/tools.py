@@ -114,8 +114,17 @@ def _make_canary() -> str:
 _SSTI_CANARY = "{{7*7}}"
 _SSTI_EVAL = "49"
 
-# XSS canary: if this appears in HTML context unescaped, it's reflected XSS
-_XSS_CANARY_TPL = '<img src=x onerror=vxcan_{tag}>'
+# SQLi canary: single quote triggers SQL syntax errors in unescaped params
+_SQLI_CANARY = "'"
+_SQLI_ERROR_PATTERNS = re.compile(
+    r"(?i)(?:sql\s*(?:syntax|error|exception))|(?:ORA-\d{5})|(?:pg_query|PG::)"
+    r"|(?:mysql_fetch)|(?:sqlite3\.OperationalError)|(?:SQLSTATE)"
+    r"|(?:unterminated quoted string)|(?:near \".+?\":)"
+)
+
+# Command injection canary: if echo output appears, command was executed
+_CMDI_CANARY_TPL = "$(echo {tag})"  # or backtick variant
+_CMDI_CANARY_TPL2 = "`echo {tag}`"
 
 
 def _guess_readback_urls(write_url: str) -> list:
@@ -1227,49 +1236,44 @@ class ToolRegistry:
                 continue
             self._canary_tested.add(dedup_key)
 
-            # Probe 1: SSTI canary — inject {{7*7}} in the value field
-            ssti_marker = _SSTI_CANARY
-            probe_params = dict(params)
-            probe_params[param_name] = ssti_marker
+            endpoint = f"{method} {path}"
+            hdrs = tool_input.get("headers", {})
 
-            # Replay the write with the canary
-            probe_qs = urlencode(probe_params)
-            probe_url = urlunparse(parsed._replace(query=probe_qs))
-            try:
-                write_result = self._send_request(
-                    method=method, url=probe_url,
-                    headers=tool_input.get("headers", {}),
+            def _replay_write(value):
+                """Replay the original write with a different value for one param."""
+                p = dict(params)
+                p[param_name] = value
+                q = urlencode(p)
+                u = urlunparse(parsed._replace(query=q))
+                return self._send_request(
+                    method=method, url=u, headers=hdrs,
                     body=None, follow_redirects=False, timeout=10)
-            except Exception:
-                continue
 
-            # Read back and check for evaluation
-            for rb_url in readback_urls:
-                try:
-                    rb_result = self._send_request(
-                        method="GET", url=rb_url, headers=tool_input.get("headers", {}),
-                        body=None, follow_redirects=True, timeout=10)
-                except Exception:
-                    continue
-                rb_body = rb_result.get("body", rb_result.get("content", "")) or ""
+            def _readback():
+                """Fetch the first successful read-back body."""
+                for rb_url in readback_urls:
+                    try:
+                        r = self._send_request(
+                            method="GET", url=rb_url, headers=hdrs,
+                            body=None, follow_redirects=True, timeout=10)
+                        return r.get("body", r.get("content", "")) or ""
+                    except Exception:
+                        continue
+                return ""
 
-                # Check: did {{7*7}} evaluate to 49? (SSTI confirmed)
+            # ── Probe 1: SSTI — {{7*7}} → 49 ────────────────────────
+            try:
+                _replay_write(_SSTI_CANARY)
+                rb_body = _readback()
                 if _SSTI_EVAL in rb_body and _SSTI_CANARY not in rb_body:
-                    endpoint = f"{method} {path}"
                     log.info(f"[CANARY] SSTI confirmed: {endpoint} param={param_name}")
-                    sigs = classify_signal(rb_body[:2000])
-                    sig_note = f" signals={[s for s, _ in sigs]}" if sigs else " signals=['ssti']"
                     self.world.add_fact(
                         "lead", endpoint,
                         f"SSTI confirmed: {{{{7*7}}}} evaluated to 49 on {endpoint} "
-                        f"param={param_name}{sig_note}",
+                        f"param={param_name} signals=['ssti']",
                         confidence=0.9, source_tool="canary_prober")
-                    return  # one fire per check cycle
-
-                # Check: did the SSTI marker reflect verbatim? (template context but not eval)
+                    return
                 if _SSTI_CANARY in rb_body:
-                    # Reflected but not evaluated — still interesting as template context
-                    endpoint = f"{method} {path}"
                     log.info(f"[CANARY] Template reflection: {endpoint} param={param_name}")
                     self.world.add_fact(
                         "lead", endpoint,
@@ -1278,35 +1282,71 @@ class ToolRegistry:
                         f" signals=['ssti']",
                         confidence=0.7, source_tool="canary_prober")
                     return
+            except Exception:
+                pass
 
-                # Check: does arbitrary text reflect into HTML/JS context? (XSS candidate)
-                canary_text = _make_canary()
-                probe_params2 = dict(params)
-                probe_params2[param_name] = canary_text
-                probe_qs2 = urlencode(probe_params2)
-                probe_url2 = urlunparse(parsed._replace(query=probe_qs2))
+            # ── Probe 2: SQLi error-based — ' triggers SQL error ─────
+            try:
+                wr = _replay_write(_SQLI_CANARY)
+                wr_body = wr.get("body", wr.get("content", "")) or ""
+                wr_status = wr.get("status", 200)
+                # Check the write response itself (SQL errors often appear
+                # in the immediate 500 response, not in a read-back)
+                check_text = wr_body
+                if wr_status >= 500:
+                    check_text = wr_body
+                else:
+                    # Also check read-back in case the error surfaces there
+                    check_text = wr_body + "\n" + _readback()
+                if _SQLI_ERROR_PATTERNS.search(check_text):
+                    log.info(f"[CANARY] SQLi error: {endpoint} param={param_name}")
+                    self.world.add_fact(
+                        "lead", endpoint,
+                        f"SQLi error: single-quote injection on {endpoint} "
+                        f"param={param_name} triggered SQL error "
+                        f"signals=['sqli']",
+                        confidence=0.85, source_tool="canary_prober")
+                    return
+            except Exception:
+                pass
+
+            # ── Probe 3: Command injection — $(echo tag) reflected ───
+            cmdi_tag = _make_canary()
+            for tpl in (_CMDI_CANARY_TPL, _CMDI_CANARY_TPL2):
                 try:
-                    self._send_request(
-                        method=method, url=probe_url2,
-                        headers=tool_input.get("headers", {}),
-                        body=None, follow_redirects=False, timeout=10)
-                    rb2 = self._send_request(
-                        method="GET", url=rb_url,
-                        headers=tool_input.get("headers", {}),
-                        body=None, follow_redirects=True, timeout=10)
-                    rb2_body = rb2.get("body", rb2.get("content", "")) or ""
-                    if canary_text in rb2_body:
-                        endpoint = f"{method} {path}"
-                        log.info(f"[CANARY] XSS reflection: {endpoint} param={param_name}")
+                    payload = tpl.format(tag=cmdi_tag)
+                    wr = _replay_write(payload)
+                    wr_body = wr.get("body", wr.get("content", "")) or ""
+                    rb_body = _readback()
+                    # If the tag (not the payload) appears in either response,
+                    # the echo executed — command injection confirmed
+                    if cmdi_tag in wr_body or cmdi_tag in rb_body:
+                        log.info(f"[CANARY] CMDi confirmed: {endpoint} param={param_name}")
                         self.world.add_fact(
                             "lead", endpoint,
-                            f"Value reflection: arbitrary input reflects on "
-                            f"{endpoint} param={param_name} — test XSS payloads"
-                            f" signals=['xss']",
-                            confidence=0.6, source_tool="canary_prober")
+                            f"Command injection: echo canary appeared in response on "
+                            f"{endpoint} param={param_name} signals=['rce']",
+                            confidence=0.9, source_tool="canary_prober")
                         return
                 except Exception:
                     continue
+
+            # ── Probe 4: XSS / general reflection — canary verbatim ──
+            try:
+                canary_text = _make_canary()
+                _replay_write(canary_text)
+                rb_body = _readback()
+                if canary_text in rb_body:
+                    log.info(f"[CANARY] XSS reflection: {endpoint} param={param_name}")
+                    self.world.add_fact(
+                        "lead", endpoint,
+                        f"Value reflection: arbitrary input reflects on "
+                        f"{endpoint} param={param_name} — test XSS payloads"
+                        f" signals=['xss']",
+                        confidence=0.6, source_tool="canary_prober")
+                    return
+            except Exception:
+                pass
 
     def _build_tools(self) -> Dict[str, Tool]:
         """Build all available tools."""

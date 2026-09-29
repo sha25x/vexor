@@ -119,6 +119,71 @@ def test_canary_fires_xss_lead():
     assert "xss" in lead_facts[0].value.lower() or "reflect" in lead_facts[0].value.lower()
 
 
+def test_canary_fires_sqli_lead():
+    """Simulate: POST /search?q=' triggers SQL error → SQLi lead."""
+    world = WorldModel(target="http://localhost:8080")
+    reg = ToolRegistry(world=world)
+
+    def fake_send(method, url, headers=None, body=None,
+                  follow_redirects=True, timeout=30):
+        # URL-encoded ' is %27
+        if method == "POST" and ("%27" in url or "'" in url):
+            return {"status": 500,
+                    "body": 'Error: You have an error in your SQL syntax near "\'"'}
+        return {"status": 200, "body": "ok"}
+
+    reg._send_request = fake_send
+
+    reg._run_canary_probe(
+        url="http://localhost:8080/search?q=test",
+        method="POST",
+        tool_input={"headers": {}},
+        status=200,
+    )
+
+    lead_facts = [f for f in world.facts.values() if f.category == "lead"]
+    assert len(lead_facts) >= 1
+    assert "sqli" in lead_facts[0].value.lower() or "sql" in lead_facts[0].value.lower()
+
+
+def test_canary_fires_cmdi_lead():
+    """Simulate: POST /run?cmd=$(echo vxcan_xxx) → canary in response → CMDi lead."""
+    world = WorldModel(target="http://localhost:8080")
+    reg = ToolRegistry(world=world)
+
+    def fake_send(method, url, headers=None, body=None,
+                  follow_redirects=True, timeout=30):
+        if method == "POST":
+            # Parse the URL-decoded query to find the canary tag
+            from urllib.parse import urlparse, parse_qs
+            qs = parse_qs(urlparse(url).query)
+            for k, vs in qs.items():
+                for v in vs:
+                    # $(echo vxcan_xxx) or `echo vxcan_xxx` — simulate
+                    # command execution: extract the canary tag and return it
+                    if _CANARY_PREFIX in v:
+                        # Find the actual canary tag
+                        import re
+                        m = re.search(r'(vxcan_\w+)', v)
+                        if m:
+                            return {"status": 200, "body": f"Output: {m.group(1)}"}
+            return {"status": 200, "body": "ok"}
+        return {"status": 200, "body": "ok"}
+
+    reg._send_request = fake_send
+
+    reg._run_canary_probe(
+        url="http://localhost:8080/run?cmd=ls",
+        method="POST",
+        tool_input={"headers": {}},
+        status=200,
+    )
+
+    lead_facts = [f for f in world.facts.values() if f.category == "lead"]
+    assert len(lead_facts) >= 1
+    assert "command" in lead_facts[0].value.lower() or "rce" in lead_facts[0].value.lower()
+
+
 def test_canary_dedupes():
     """Same (path, param) is only probed once."""
     world = WorldModel(target="http://localhost:8080")
