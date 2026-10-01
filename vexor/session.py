@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """
-Session Management - Full pentest session tracking with ***REMOVED*** backend
+Session Management - Full pentest session tracking.
 
-Uses ***REMOVED*** for storage instead of SQLite/Drizzle ORM.
+Sessions are JSON blobs on disk (atomic writes via SafeSessionWriter), indexed
+by a thin SQLite catalog (vexor/catalog.py) so listing is an indexed query
+rather than a directory walk.
 
 This is the central orchestration point for:
 - Session lifecycle (create, fork, archive, share)
@@ -16,7 +18,7 @@ Usage:
     from session import Session, SessionManager
     
     # Create a session manager
-    manager = SessionManager(palace_path="~/.***REMOVED***/pentest", project="target-app")
+    manager = SessionManager(palace_path="~/.vexor/pentest", project="target-app")
     
     # Create a new session
     session = manager.create_session(title="API Security Assessment")
@@ -58,20 +60,17 @@ try:
 except ImportError:
     from models import CWE_MAP, Severity, Vulnerability, VulnerabilityPoC, severity_key
 
-# ***REMOVED*** imports
-try:
-    from ***REMOVED*** import get_collection
-    from ***REMOVED*** import add_drawer
-    from ***REMOVED*** import search_memories
-    ***REMOVED*** = True
-except ImportError:
-    ***REMOVED*** = False
-
 # Atomic writes
 try:
     from safe_session import SafeSessionWriter
 except ImportError:
     from vexor.safe_session import SafeSessionWriter
+
+# Indexed session/project catalog (replaces the O(n) directory walk)
+try:
+    from catalog import Catalog
+except ImportError:
+    from vexor.catalog import Catalog
 
 # Secret redaction
 try:
@@ -265,10 +264,9 @@ class Session:
             Session._writers[path] = SafeSessionWriter(path)
         return Session._writers[path]
     
-    def __init__(self, info: SessionInfo, palace_path: Path, collection=None):
+    def __init__(self, info: SessionInfo, palace_path: Path):
         self.info = info
         self.palace_path = palace_path
-        self._collection = collection
         self._credential_store = None
         
         # In-memory state
@@ -387,23 +385,6 @@ class Session:
         timestamp = int(datetime.now().timestamp() * 1000)
         return f"{prefix}_{timestamp}_{self._counters[prefix]:04d}"
     
-    def _index_in_***REMOVED***(self, room: str, item_id: str, content: str):
-        """Index item in ***REMOVED*** for semantic search."""
-        if not ***REMOVED*** or not self._collection:
-            return
-        try:
-            add_drawer(
-                collection=self._collection,
-                wing=self.info.project_id,
-                room=f"session_{self.info.id}_{room}",
-                content=content,
-                source_file=f"{room}/{item_id}.txt",
-                chunk_index=0,
-                agent="pentest-session"
-            )
-        except Exception:
-            pass
-    
     # ========================================================================
     # Message Management
     # ========================================================================
@@ -475,11 +456,7 @@ class Session:
         self.requests[req_id] = req
         self._save_room("requests")
         self._touch()
-        
-        # Index for search
-        content = f"REQUEST: {req.method} {req.normalized_path}\nCredential: {req.credential_id or 'N/A'}"
-        self._index_in_***REMOVED***("requests", req_id, content)
-        
+
         return req
     
     def request_exists(self, method: str, normalized_path: str, 
@@ -645,10 +622,7 @@ class Session:
         self.credentials[cred_id] = cred
         self._save_room("credentials")
         self._touch()
-        
-        content = f"CREDENTIAL: {cred.label}\nHeaders: {', '.join(cred.headers.keys())}"
-        self._index_in_***REMOVED***("credentials", cred_id, content)
-        
+
         return cred
     
     def get_credential(self, credential_id: str) -> Optional[Credential]:
@@ -876,16 +850,7 @@ class Session:
         self.vulnerabilities[vuln_id] = vuln
         self._save_room("vulnerabilities")
         self._touch()
-        
-        # Index for search
-        content = f"""VULNERABILITY: {vuln.title}
-Severity: {vuln.severity}
-Endpoint: {vuln.endpoint or 'N/A'}
-CWE: {vuln.cwe_id or 'N/A'}
-Description: {vuln.description[:500] if vuln.description else 'N/A'}
-"""
-        self._index_in_***REMOVED***("vulnerabilities", vuln_id, content)
-        
+
         return {'duplicate': False, 'id': vuln_id, **vuln.to_dict()}
     
     def get_vulnerabilities(self, severity: Optional[str] = None,
@@ -1250,22 +1215,21 @@ class SessionManager:
     def __init__(self, palace_path: Union[str, Path], project: str = "default"):
         self.palace_path = Path(palace_path).expanduser()
         self.project = project
-        
-        # Initialize ***REMOVED***
-        self._collection = None
-        if ***REMOVED***:
-            try:
-                self._collection = get_collection(
-                    str(self.palace_path),
-                    collection_name="pentest_sessions",
-                    create=True
-                )
-            except Exception as e:
-                print(f"Warning: Could not initialize ***REMOVED***: {e}")
-        
+
         # Ensure base directories exist
         (self.palace_path / "sessions").mkdir(parents=True, exist_ok=True)
-    
+
+        # Indexed catalog. One-shot migrate on first build (db absent) so the
+        # catalog reflects any sessions created before it existed; after that
+        # it's kept in sync by create/remove, so startup is never an O(n) walk.
+        catalog_path = self.palace_path / "catalog.db"
+        fresh = not catalog_path.exists()
+        self.catalog = Catalog(catalog_path)
+        self.catalog.upsert_project(self.project)
+        self.catalog.touch_project(self.project)
+        if fresh:
+            self.catalog.migrate_from_dir(self.palace_path / "sessions")
+
     def create_session(self, title: Optional[str] = None,
                        parent_id: Optional[str] = None,
                        directory: Optional[str] = None) -> Session:
@@ -1292,72 +1256,71 @@ class SessionManager:
         
         writer = SafeSessionWriter(str(session_dir / "info.json"))
         writer.write(asdict(info))
-        
-        return Session(info, self.palace_path, self._collection)
-    
-    def get_session(self, session_id: str) -> Optional[Session]:
-        """Get an existing session by ID."""
-        session_dir = self.palace_path / "sessions" / session_id
-        info_file = session_dir / "info.json"
-        
+
+        # Index it so listing never has to discover it by walking the dir.
+        self.catalog.upsert_session(
+            session_id=info.id,
+            project_id=info.project_id,
+            title=info.title,
+            dir=str(session_dir),
+            created_at=info.time_created,
+            updated_at=info.time_updated,
+        )
+
+        return Session(info, self.palace_path)
+
+    def _read_info(self, session_id: str) -> Optional[SessionInfo]:
+        """Load SessionInfo from the blob (the source of truth)."""
+        info_file = self.palace_path / "sessions" / session_id / "info.json"
         if not info_file.exists():
             return None
-        
         try:
             with open(info_file) as f:
-                data = json.load(f)
-                info = SessionInfo(**data)
-                return Session(info, self.palace_path, self._collection)
+                return SessionInfo(**json.load(f))
         except Exception:
             return None
-    
-    def list_sessions(self, limit: int = 100, 
+
+    def get_session(self, session_id: str) -> Optional[Session]:
+        """Get an existing session by ID."""
+        info = self._read_info(session_id)
+        if info is None:
+            return None
+        return Session(info, self.palace_path)
+
+    def list_sessions(self, limit: int = 100,
                       archived: bool = False) -> Generator[SessionInfo, None, None]:
-        """List sessions."""
-        sessions_dir = self.palace_path / "sessions"
-        if not sessions_dir.exists():
-            return
-        
-        sessions = []
-        for session_dir in sessions_dir.iterdir():
-            if not session_dir.is_dir():
+        """List sessions for the current project, newest first.
+
+        The catalog returns the project-scoped, update-ordered id set via an
+        indexed query (no cross-project directory walk). Each yielded row is
+        then hydrated from its blob — the source of truth — so the archived
+        flag reflects Session.archive() even if the catalog is stale.
+        """
+        # ponytail: fetch cap 10k rows from the index; a project with more
+        # sessions than that would truncate the oldest. Upgrade = keyset page.
+        count = 0
+        for row in self.catalog.list_sessions(self.project, limit=10000,
+                                               include_archived=True):
+            info = self._read_info(row["id"])
+            if info is None:
                 continue
-            
-            info_file = session_dir / "info.json"
-            if not info_file.exists():
+            if not archived and info.time_archived:
                 continue
-            
-            try:
-                with open(info_file) as f:
-                    data = json.load(f)
-                    info = SessionInfo(**data)
-                    
-                    # Filter by project
-                    if info.project_id != self.project:
-                        continue
-                    
-                    # Filter archived
-                    if not archived and info.time_archived:
-                        continue
-                    
-                    sessions.append(info)
-            except Exception:
-                continue
-        
-        # Sort by updated time (newest first)
-        sessions.sort(key=lambda s: s.time_updated, reverse=True)
-        
-        for info in sessions[:limit]:
             yield info
-    
+            count += 1
+            if count >= limit:
+                return
+
     def remove_session(self, session_id: str) -> bool:
         """Remove a session and all its data."""
         import shutil
         session_dir = self.palace_path / "sessions" / session_id
         if not session_dir.exists():
+            self.catalog.delete(session_id)  # drop any stale index row too
             return False
         log.warning(f"Deleting session: {session_id}")
         shutil.rmtree(session_dir)
+        self.catalog.delete(session_id)
         return True
     
     def fork_session(self, session_id: str, 
@@ -1446,10 +1409,9 @@ class SessionManager:
 if __name__ == "__main__":
     import sys
     
-    palace_path = Path.home() / ".***REMOVED***" / "pentest-security"
+    palace_path = Path.home() / ".vexor" / "pentest-security"
     manager = SessionManager(palace_path, project="test-app")
-    
-    print(f"***REMOVED*** available: {***REMOVED***}")
+
     print(f"Palace path: {palace_path}")
     print(f"Project: {manager.project}")
     

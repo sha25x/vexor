@@ -161,7 +161,6 @@ try:
     from .credentials import CredentialStore, CredentialRef
     from .evidence import ReceiptStore
     from .world_model import WorldModel
-    from .memory import ***REMOVED***
     TOOLS_AVAILABLE = True
 except ImportError:
     try:
@@ -174,14 +173,13 @@ except ImportError:
         from credentials import CredentialStore, CredentialRef
         from evidence import ReceiptStore
         from world_model import WorldModel
-        from memory import ***REMOVED***
         TOOLS_AVAILABLE = True
     except ImportError:
         ToolRegistry = SessionManager = Session = SkillLoader = BedrockLLM = None
         is_refusal = ExecutionBudget = None
         BudgetExhausted = Exception
         ScopePolicy = CredentialStore = CredentialRef = None
-        ReceiptStore = WorldModel = ***REMOVED*** = None
+        ReceiptStore = WorldModel = None
         TOOLS_AVAILABLE = False
 
 
@@ -197,8 +195,13 @@ class AsyncVexor:
     def __init__(self, project: str = "default"):
         self.project = project
         
-        # State
-        self.palace_path = Path.home() / ".***REMOVED***" / "vexor"
+        # State. Data now lives under ~/.vexor; fall back to the old
+        # ~/.***REMOVED***/vexor for one release so existing sessions still load.
+        # ponytail: delete the legacy fallback next release (upgrade = drop it).
+        self.palace_path = Path.home() / ".vexor"
+        _legacy = Path.home() / ".***REMOVED***" / "vexor"
+        if not self.palace_path.exists() and _legacy.exists():
+            self.palace_path = _legacy
         self.skill_path = Path(__file__).parent.parent / ".vexor-skills" / "skill"
         
         self._session_manager = None
@@ -209,7 +212,7 @@ class AsyncVexor:
         
         self._target = None
         self._agent_running = False
-        self._steering_queue: asyncio.Queue = asyncio.Queue()
+        self._steering_queue_obj: Optional[asyncio.Queue] = None  # lazy; see property
         self._injected_skills: set = set()
         self._agent_task: Optional[asyncio.Task] = None
         self._listener: Optional[Callable] = None  # per-instance output listener
@@ -224,9 +227,6 @@ class AsyncVexor:
         # Phase 2: harness-driven lead exploitation
         self._spawned_leads: set = set()  # (endpoint, signal) tuples already acted on
         self._lead_task: Optional[asyncio.Task] = None  # at most 1 active lead sub-agent
-
-        # Semantic memory for context retrieval (ChromaDB via ***REMOVED***)
-        self._memory = ***REMOVED***(self.palace_path, project=project) if ***REMOVED*** else None
 
         # Explicit planner — ranks test branches and proposes niche scenarios
         self._planner = None  # Created when session + tools are available
@@ -250,8 +250,33 @@ class AsyncVexor:
         self._perm_mode = "default"         # default | auto | plan | bypass (Shift-Tab cycles)
         self._always_allow: set = set()     # tool names the operator chose "always allow"
         self._pending_approval: Optional[asyncio.Future] = None
-        self._approval_lock = asyncio.Lock()  # one approval prompt at a time (tools run in parallel)
-    
+        self._approval_lock_obj: Optional[asyncio.Lock] = None  # lazy; see property
+
+    # Py3.9: asyncio.Queue/Lock bind to the current loop at construction. The app
+    # is built in main() BEFORE asyncio.run(app.run()), so building them in
+    # __init__ binds them to the wrong loop and every put()/acquire() under
+    # run()'s loop raises cross-loop. Build them on first use instead — that
+    # happens inside the running loop, in production and in tests alike.
+    @property
+    def _steering_queue(self) -> asyncio.Queue:
+        if self._steering_queue_obj is None:
+            self._steering_queue_obj = asyncio.Queue()
+        return self._steering_queue_obj
+
+    @_steering_queue.setter
+    def _steering_queue(self, value):
+        self._steering_queue_obj = value
+
+    @property
+    def _approval_lock(self) -> asyncio.Lock:
+        if self._approval_lock_obj is None:
+            self._approval_lock_obj = asyncio.Lock()
+        return self._approval_lock_obj
+
+    @_approval_lock.setter
+    def _approval_lock(self, value):
+        self._approval_lock_obj = value
+
     @property
     def session_manager(self):
         if self._session_manager is None and SessionManager:
@@ -425,6 +450,57 @@ class AsyncVexor:
         cprint(("dim", "Input is ALWAYS available - even during agent execution."))
         cprint("")
     
+    _STATUS_GLYPH = {
+        "running": ("yellow", "● "),
+        "idle": ("dim", "○ "),
+        "done": ("green", "✓ "),
+        "stopped": ("red", "■ "),
+    }
+
+    def _show_sessions(self):
+        """Dashboard for the current project — reads the indexed catalog
+        (no directory walk) and overlays the loaded session's live finding
+        count. This is the onboarding/parallel-session surface."""
+        if not self.session_manager:
+            cprint(("dim", "No session manager active."))
+            return
+        cat = getattr(self.session_manager, "catalog", None)
+        rows = (cat.list_sessions(self.project, limit=20) if cat
+                else [{"id": s.id, "title": s.title, "status": "idle",
+                       "target": None, "findings_count": 0}
+                      for s in self.session_manager.list_sessions(limit=20)])
+        if not rows:
+            cprint(("dim", f"No sessions in project '{self.project}'. "),
+                   ("cyan", "/new "), ("dim", "to start one."))
+            return
+        cur = self._session.info.id if self._session else None
+        # Keep the loaded session's catalog count honest while we're here.
+        # Confirmed findings live on the candidate ledger (single source of truth).
+        live = None
+        if cur and self.world and self.world.candidates:
+            try:
+                live = sum(1 for c in self.world.candidates.values()
+                           if c.state == "confirmed")
+                if cat:
+                    cat.set_findings(cur, live)
+            except Exception:
+                live = None
+        cprint(("bold", f"Sessions — project '{self.project}':"))
+        for r in rows:
+            focused = (r["id"] == cur)
+            glyph = ("cyan", "➤ ") if focused else ("dim", "  ")
+            status = r.get("status") or "idle"
+            sglyph = self._STATUS_GLYPH.get(status, ("dim", "? "))
+            n = live if (focused and live is not None) else (r.get("findings_count") or 0)
+            tgt = r.get("target") or "—"
+            if len(tgt) > 32:
+                tgt = tgt[:29] + "…"
+            cprint(glyph, sglyph,
+                   f"{r['id'][:22]:<22} ",
+                   ("dim", f"{tgt:<34} "),
+                   (("green" if n else "dim"), f"{n} findings  "),
+                   ("dim", (r.get("title") or "")[:30]))
+
     def get_prompt(self):
         """Get the prompt based on current state."""
         if self._pending_approval is not None and not self._pending_approval.done():
@@ -544,14 +620,8 @@ class AsyncVexor:
                 cprint(("green", "Created session: "), self._session.info.id)
         
         elif command == 'sessions':
-            if self.session_manager:
-                sessions = list(self.session_manager.list_sessions(limit=10))
-                for s in sessions:
-                    if self._session and self._session.info.id == s.id:
-                        cprint("  ", ("green", "● "), f"{s.id[:20]} - {s.title}")
-                    else:
-                        cprint("  ", ("dim", "○ "), f"{s.id[:20]} - {s.title}")
-        
+            self._show_sessions()
+
         elif command == 'load':
             if args and self.session_manager:
                 session_id = args.strip()
@@ -893,7 +963,7 @@ GO NOW."""
         cprint("")
         cprint(("bold", "Session:"))
         cprint("  /new [title]      Create new session (clears previous)")
-        cprint("  /sessions         List sessions for current project")
+        cprint("  /sessions         Dashboard: sessions, status, target, findings")
         cprint("  /load <id>        Load a specific session by ID")
         cprint("  /session clear <findings|memory|credentials|all [--yes]>")
         cprint("  /session delete <id>      Delete a session (not the loaded one)")
@@ -2018,26 +2088,6 @@ Add them to every http_request.
         # Fallback: simple truncation
         return result[:max_len] + f"\n[truncated, {len(result)} total chars]"
     
-    def _semantic_search_context(self, query: str, limit: int = 5) -> str:
-        """Search ***REMOVED*** for relevant past findings/requests."""
-        if not self._memory:
-            return ""
-        try:
-            results = self._memory.search(query, n_results=limit)
-            if not results:
-                return ""
-            lines = ["\n### Relevant Past Context (semantic search):"]
-            for r in results:
-                relevance = r.get("relevance", 0)
-                if relevance < 0.3:
-                    continue
-                content = r.get("content", "")[:200]
-                lines.append(f"- [{r.get('type', '?')}] {content}")
-            return "\n".join(lines) if len(lines) > 1 else ""
-        except Exception as e:
-            log.debug(f"Semantic search failed: {e}")
-            return ""
-    
     def _known_state_brief(self) -> str:
         """Compact anti-redo context: what's already filed and already tested.
 
@@ -2085,10 +2135,7 @@ Add them to every http_request.
             "continue testing", "keep testing", "continue the assessment",
         )
         if not is_continuation:
-            suffix = "\n".join(p for p in (
-                self._semantic_search_context(user_message, limit=3),
-                self._known_state_brief(),
-            ) if p)
+            suffix = self._known_state_brief()
             return f"{user_message}\n{suffix}" if suffix else user_message
 
         parts = [user_message]
@@ -2143,12 +2190,6 @@ Add them to every http_request.
                 parts.append("DO NOT repeat these tests.")
         except Exception:
             pass
-
-        # 4. Semantic search for relevant past findings
-        if self._target:
-            semantic_ctx = self._semantic_search_context(self._target, limit=5)
-            if semantic_ctx:
-                parts.append(semantic_ctx)
 
         # 5. Instructions
         parts.append("\n### YOUR TASK NOW:")

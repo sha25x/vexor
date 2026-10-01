@@ -3,7 +3,7 @@
 
 Run: python -m vexor.migrate_finding_ids
 
-Scans all sessions in ~/.***REMOVED***/vexor/sessions/ and updates finding IDs
+Scans all sessions in ~/.vexor/sessions/ and updates finding IDs
 that start with a digit to start with 'f'.
 """
 
@@ -63,10 +63,15 @@ def migrate_session(session_dir: Path) -> int:
 
 
 def main():
-    palace = Path.home() / ".***REMOVED***" / "vexor" / "sessions"
+    palace = Path.home() / ".vexor" / "sessions"
     if not palace.exists():
-        print(f"No sessions found at {palace}")
-        return
+        # one-release fallback to the legacy location
+        legacy = Path.home() / ".***REMOVED***" / "vexor" / "sessions"
+        if legacy.exists():
+            palace = legacy
+        else:
+            print(f"No sessions found at {palace}")
+            return
     
     total = 0
     for session_dir in palace.iterdir():

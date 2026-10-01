@@ -2668,7 +2668,7 @@ class ToolRegistry:
         )
     
     # ========================================================================
-    # Memory Tools - Uses Session's ***REMOVED*** memory
+    # Memory Tools - Uses Session's JSON-backed key-value memory
     # ========================================================================
     
     def _build_memory_write_tool(self) -> Tool:
@@ -2681,7 +2681,7 @@ class ToolRegistry:
             if not key:
                 return {"error": "Key is required"}
             
-            # Use session's memory if available (persisted to ***REMOVED***)
+            # Use session's memory if available (persisted to memory.json)
             if self.session:
                 success = self.session.memory_write(key, value)
                 return {"stored": success, "key": key, "persistent": True}
