@@ -1,0 +1,97 @@
+%%{init: {
+  'theme': 'dark',
+  'themeVariables': {
+    'background': '#0a0e14',
+    'mainBkg': '#111820',
+    'nodeBorder': '#00d4ff',
+    'clusterBkg': '#0d1117',
+    'clusterBorder': '#1e2d3d',
+    'titleColor': '#00d4ff',
+    'primaryColor': '#111820',
+    'primaryTextColor': '#c9d1d9',
+    'primaryBorderColor': '#00d4ff',
+    'lineColor': '#586374',
+    'secondaryColor': '#0d1117',
+    'tertiaryColor': '#1e2d3d',
+    'edgeLabelBackground': '#0a0e14',
+    'fontFamily': 'monospace',
+    'fontSize': '14px'
+  }
+}}%%
+
+flowchart TB
+
+  %% Row 1 — Operator console (NEW: Claude-Code-style control)
+  subgraph OP["OPERATOR CONSOLE  —  Python REPL (app_async.py)"]
+    direction LR
+    PERM["Permission modes\ndefault · auto · plan · bypass\n(Shift-Tab cycles)"]
+    VERB["Full-verbosity transcript\nrequest + response + PoC inline"]
+    STEER["Live steer · ^C interrupt\nstatus line: phase·turns·$cost·mode"]
+  end
+
+  %% Row 2 — Agent core
+  subgraph CORE["VEXOR AGENT LOOP"]
+    direction TB
+    AL["async loop · system prompt\nphase · on-demand skills\nappend-only history (cache-stable)"]
+    GATE["⛔ PERMISSION GATE\nbash + mutating/outbound HTTP\nask operator (headless = auto)"]
+  end
+
+  %% Row 3 — Sub-agents
+  subgraph SUB["SUB-AGENTS (parallel)"]
+    direction LR
+    SA1["IDOR/BOLA\n2 creds required"]
+    SA2["Injection\nSQLi·XSS·SSTI"]
+    SA3["AuthZ·AuthN\nSSRF·BizLogic"]
+  end
+
+  %% Row 4 — Document -> Prove -> Report (the refactor)
+  subgraph DPR["DOCUMENT → PROVE → REPORT"]
+    direction LR
+    DOC["① DOCUMENT\nnote_finding()\n→ candidate: noticed"]
+    PRV["② PROVE\nverify_finding(oracle=diff|time)\nindependent replay"]
+    REP["③ REPORT\nconfirmed-with-PoC ONLY\n0 unverified may leak"]
+    DOC --> PRV --> REP
+  end
+
+  %% Row 5 — Single source of truth + trust boundaries
+  subgraph TRUTH["WORLD MODEL  —  typed observation graph (single source of truth)"]
+    direction LR
+    LED["Candidate ledger\nnoticed·triaged·verifying\nconfirmed·refuted·saturated"]
+    REC["ReceiptStore\nbaseline + exploit receipts"]
+  end
+
+  subgraph TRUST["HARD TRUST BOUNDARIES (runtime, not prompt)"]
+    direction LR
+    SCOPE["ScopePolicy\nhost allowlist + redirects"]
+    BUD["ExecutionBudget\nturns·requests·time·tasks"]
+    CRED["CredentialStore\nenv-var only · redacted"]
+    BASH["bash scope guard\nblocks docker/kubectl/host escape"]
+  end
+
+  %% Row 6 — Storage + skills (post-refactor)
+  subgraph STORE["STORAGE  (***REMOVED*** removed)"]
+    direction LR
+    JSON["Session JSON blobs\nSafeSessionWriter (atomic)"]
+    CAT["SQLite catalog (planned)\nprojects · engagements · status"]
+  end
+
+  SK["SKILL CORPUS 7600+\nOWASP WSTG · MITRE ATT&CK\nCIS · NIST — semantic, on-demand"]
+
+  %% Edges
+  OP --> CORE
+  CORE --> GATE
+  GATE --> SUB
+  SUB --> DPR
+  DPR --> TRUTH
+  CORE --> TRUST
+  SUB --> TRUST
+  PRV -->|"receipts + reproducible delta"| REC
+  DOC --> LED
+  PRV --> LED
+  TRUTH --> STORE
+  CORE --> SK
+
+  classDef refactor fill:#111820,stroke:#39d353,stroke-width:2px;
+  classDef danger fill:#111820,stroke:#e84040,stroke-width:2px;
+  class DPR,TRUTH,OP refactor;
+  class GATE,TRUST,BASH danger;

@@ -1,66 +1,103 @@
-%%{init: {'theme': 'dark', 'themeVariables': { 'primaryColor': '#1f2937', 'primaryTextColor': '#fff', 'primaryBorderColor': '#3b82f6', 'lineColor': '#6b7280', 'secondaryColor': '#374151', 'tertiaryColor': '#4b5563'}}}%%
+%%{init: {
+  'theme': 'dark',
+  'themeVariables': {
+    'background': '#0a0e14',
+    'mainBkg': '#111820',
+    'nodeBorder': '#00d4ff',
+    'clusterBkg': '#0d1117',
+    'clusterBorder': '#1e2d3d',
+    'titleColor': '#00d4ff',
+    'primaryColor': '#111820',
+    'primaryTextColor': '#c9d1d9',
+    'primaryBorderColor': '#00d4ff',
+    'lineColor': '#586374',
+    'secondaryColor': '#0d1117',
+    'tertiaryColor': '#1e2d3d',
+    'edgeLabelBackground': '#0a0e14',
+    'fontFamily': 'monospace',
+    'fontSize': '14px'
+  }
+}}%%
+
 flowchart TB
-    subgraph Operator["OPERATOR LAYER"]
-        TUI["Textual TUI"]
-        CLI["CLI Interface"]
-        Config["Engagement Config"]
-        Reports["Report Viewer"]
-    end
 
-    subgraph Orchestration["ORCHESTRATION LAYER"]
-        subgraph AsyncVexor["AsyncVexor (app_async.py)"]
-            AgentLoop["Agent Loop"]
-            MessageHist["Message History"]
-            ToolDispatch["Tool Dispatch"]
-            SessionState["Session State"]
-        end
-        
-        SubAgentOrch["SubAgentOrchestrator"]
-        ContextMgr["ContextManager"]
-    end
+  %% Row 1 — Operator
+  TUI["🖥 TypeScript Ink TUI\nvexor-tui/ · React/Ink v5"]
+  CLI["⌨ Python CLI\npython -m vexor.app_async"]
+  ENG["⚙ Engagement Setup\nscope · budget · credentials\nBedrock token"]
 
-    subgraph Execution["EXECUTION LAYER"]
-        subgraph ToolRegistry["ToolRegistry (40+ tools)"]
-            HTTPTools["HTTP Tools"]
-            ReconTools["Recon Tools"]
-            FindingTools["Finding Tools"]
-            BrowserTools["Browser Tools"]
-            UtilTools["Utility Tools"]
-        end
-        
-        ScopePolicy["Scope Policy"]
-        Budget["Budget Enforcer"]
-        FindingStore["Finding Store"]
-        ReceiptStore["Receipt Store"]
-        SkillLoader["Skill Loader"]
-    end
+  %% Row 2 — Bridge
+  BR["JSON-LINE BRIDGE\nstdout: log + state events\nstdin: JSON commands"]
 
-    subgraph External["EXTERNAL LAYER"]
-        Bedrock["AWS Bedrock\n(Claude)"]
-        Burp["Burp Suite\n(Proxy)"]
-        Target["Target\n(HTTP)"]
-        Browser["Chromium\n(Playwright)"]
+  %% Row 3 — Core
+  subgraph CORE["VEXOR AGENT  —  app_async.py"]
+    direction TB
+    AL["Agent Loop · System Prompt\nphase · skills · constitutions\nauth conventions"]
+    subgraph TR["ToolRegistry  50 tools"]
+      direction LR
+      TH["http_request\nwebfetch · bash\nweb_search"]
+      TF["log_candidate_finding\nlog_test_case\ngenerate_report"]
+      TI["think · skill\nset_phase\nmemory_*"]
+      TD["dispatch_testers\nspawn_parallel_agents"]
+      TB2["browser_* ×8\nPlaywright"]
+      TBU["burp_* ×8"]
     end
+  end
 
-    TUI --> AsyncVexor
-    CLI --> AsyncVexor
-    Config --> AsyncVexor
-    
-    AsyncVexor <--> SubAgentOrch
-    AsyncVexor <--> ContextMgr
-    SubAgentOrch <--> ContextMgr
-    
-    AsyncVexor --> ToolRegistry
-    SubAgentOrch --> ToolRegistry
-    
-    ToolRegistry --> ScopePolicy
-    ToolRegistry --> Budget
-    ToolRegistry --> FindingStore
-    ToolRegistry --> ReceiptStore
-    ToolRegistry --> SkillLoader
-    
-    AgentLoop <--> Bedrock
-    HTTPTools --> Burp
-    HTTPTools --> Target
-    BrowserTools --> Browser
-    Burp --> Target
+  %% Row 4 — Three columns
+  subgraph TRUST["TRUST BOUNDARIES"]
+    direction TB
+    SC2["ScopePolicy\nhost allowlist"]
+    BUD["ExecutionBudget\nturns · requests · time"]
+    CR["CredentialStore\nenv-var only\n2-cred IDOR rule"]
+  end
+
+  subgraph SUB["SUB-AGENT ORCHESTRATION  subagent.py"]
+    direction LR
+    SA1["IDOR/BOLA\n2 creds required"]
+    SA2["Injection\nSQLi·XSS·SSTI"]
+    SA3["AuthZ · AuthN\nSSRF · BizLogic"]
+  end
+
+  subgraph LLM["LLM  llm.py"]
+    direction TB
+    BED["AWS Bedrock\nClaude via HTTP"]
+    PCACHE["Prompt Caching\n~90% input savings\n50K token threshold"]
+  end
+
+  %% Row 5 — Data + Skills
+  subgraph DATA["DATA LAYER"]
+    direction LR
+    FS["FindingStore\nauto-verify on file"]
+    RS["ReceiptStore\nbaseline + exploit"]
+    CTX["StructuredContext\nfacts · techniques"]
+    CONST["Attack Constitutions\nper confirmed finding"]
+    SES["Session · ***REMOVED***\npersists across runs"]
+  end
+
+  subgraph SK["SKILL CORPUS  7600+"]
+    direction LR
+    SK1["OWASP WSTG\n91 skills"]
+    SK2["MITRE ATT&CK"]
+    SK3["CIS Benchmarks"]
+    SK4["NIST SP800-171\nCSF v2.0"]
+  end
+
+  %% Edges
+  TUI -->|"subprocess"| BR
+  CLI --> CORE
+  ENG -->|"/engage"| CORE
+  BR --> CORE
+
+  CORE --> TRUST
+  CORE --> SUB
+  CORE --> LLM
+  CORE --> DATA
+  CORE --> SK
+
+  FS -->|"on confirm"| CONST
+  CONST -->|"resume inject"| AL
+
+  SUB -->|"reads auth_headers"| SES
+  SUB --> FS
+  SUB --> TRUST

@@ -148,7 +148,7 @@ class TestFindingStatusFromEvidence(unittest.TestCase):
 # ── _note_finding respects evidence_verdict ──────────────────────────────
 
 class TestNoteFindingSuspected(unittest.TestCase):
-    def test_suspected_stays_validating(self):
+    def test_note_without_proof_stays_validating(self):
         w = WorldModel(target="app.test")
         w.add_endpoint("GET /api/vuln")
         p = Planner(w)
@@ -157,15 +157,14 @@ class TestNoteFindingSuspected(unittest.TestCase):
         p.registry.upsert(WorkItem(
             endpoint="GET /api/vuln", category="injection",
             status=WorkStatus.DISPATCHED, dispatch_count=1))
-        # Simulate log_candidate_finding with suspected evidence
-        p.on_tool_event("log_candidate_finding",
-                        {"endpoint": "GET /api/vuln", "attack_vector": "injection"},
-                        {"logged": True, "status": "candidate",
-                         "evidence_verdict": "suspected"})
+        # A bare note_finding documents but does not prove — stays VALIDATING
+        p.on_tool_event("note_finding",
+                        {"endpoint": "GET /api/vuln", "suspected_class": "injection"},
+                        {"noted": True, "state": "noticed"})
         item = p.registry.get("GET /api/vuln|injection")
         assert item.status == WorkStatus.VALIDATING  # NOT FILED
 
-    def test_confirmed_goes_to_filed(self):
+    def test_verify_confirmed_goes_to_filed(self):
         w = WorldModel(target="app.test")
         w.add_endpoint("GET /api/vuln")
         p = Planner(w)
@@ -173,10 +172,12 @@ class TestNoteFindingSuspected(unittest.TestCase):
         p.registry.upsert(WorkItem(
             endpoint="GET /api/vuln", category="injection",
             status=WorkStatus.DISPATCHED, dispatch_count=1))
-        p.on_tool_event("log_candidate_finding",
-                        {"endpoint": "GET /api/vuln", "attack_vector": "injection"},
-                        {"logged": True, "status": "confirmed",
-                         "evidence_verdict": "confirmed"})
+        p.on_tool_event("note_finding",
+                        {"endpoint": "GET /api/vuln", "suspected_class": "injection"},
+                        {"noted": True, "state": "noticed"})
+        p.on_tool_event("verify_finding",
+                        {"endpoint": "GET /api/vuln", "suspected_class": "injection"},
+                        {"verdict": "confirmed", "poc": {}})
         item = p.registry.get("GET /api/vuln|injection")
         assert item.status == WorkStatus.FILED
 

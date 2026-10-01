@@ -30,6 +30,7 @@ warnings.filterwarnings("ignore")
 from prompt_toolkit import PromptSession
 from prompt_toolkit.history import FileHistory
 from prompt_toolkit.styles import Style as PTStyle
+from prompt_toolkit.key_binding import KeyBindings
 
 # Rich for markdown rendering and copyable output
 try:
@@ -155,37 +156,33 @@ try:
     from .session import SessionManager, Session
     from .skill_loader import SkillLoader
     from .llm import BedrockLLM, is_refusal
-    from .assessor import VulnerabilityAssessor, run_assessment
     from .budget import ExecutionBudget, BudgetExhausted
     from .scope import ScopePolicy
-    from .findings import FindingStore, FindingStatus
     from .credentials import CredentialStore, CredentialRef
     from .evidence import ReceiptStore
     from .world_model import WorldModel
     from .memory import ***REMOVED***
-    TOOLS_AVAILABLE = ASSESSOR_AVAILABLE = True
+    TOOLS_AVAILABLE = True
 except ImportError:
     try:
         from tools import ToolRegistry
         from session import SessionManager, Session
         from skill_loader import SkillLoader
         from llm import BedrockLLM, is_refusal
-        from assessor import VulnerabilityAssessor, run_assessment
         from budget import ExecutionBudget, BudgetExhausted
         from scope import ScopePolicy
-        from findings import FindingStore, FindingStatus
         from credentials import CredentialStore, CredentialRef
         from evidence import ReceiptStore
         from world_model import WorldModel
         from memory import ***REMOVED***
-        TOOLS_AVAILABLE = ASSESSOR_AVAILABLE = True
+        TOOLS_AVAILABLE = True
     except ImportError:
         ToolRegistry = SessionManager = Session = SkillLoader = BedrockLLM = None
-        is_refusal = VulnerabilityAssessor = run_assessment = ExecutionBudget = None
+        is_refusal = ExecutionBudget = None
         BudgetExhausted = Exception
-        ScopePolicy = FindingStore = FindingStatus = CredentialStore = CredentialRef = None
+        ScopePolicy = CredentialStore = CredentialRef = None
         ReceiptStore = WorldModel = ***REMOVED*** = None
-        TOOLS_AVAILABLE = ASSESSOR_AVAILABLE = False
+        TOOLS_AVAILABLE = False
 
 
 class AsyncVexor:
@@ -220,7 +217,6 @@ class AsyncVexor:
         # MVP trust boundaries
         self._scope_policy = None  # ScopePolicy, set via /target or engagement config
         self._budget = None  # ExecutionBudget, created per assessment run
-        self._finding_store = None  # FindingStore, created per engagement
         self._credential_store = None  # CredentialStore, loaded from engagement config
         self._receipt_store = ReceiptStore() if ReceiptStore else None
         # One world model — replaces the old StructuredContext + ContextManager pair
@@ -234,6 +230,10 @@ class AsyncVexor:
 
         # Explicit planner — ranks test branches and proposes niche scenarios
         self._planner = None  # Created when session + tools are available
+        # Skill-driven coverage: surface→skill matcher (Gate 1) + per-candidate
+        # injection cache (Gate 2). Harness loads the methodology; model executes.
+        self._skill_router = None
+        self._skill_inject_cache: dict = {}  # candidate_id → injected methodology text
 
         # Prompt session with persistent history
         self._prompt_session = None
@@ -241,6 +241,16 @@ class AsyncVexor:
         history_path = Path.home() / ".vexor" / "input_history"
         history_path.parent.mkdir(parents=True, exist_ok=True)
         self._history = FileHistory(str(history_path))
+
+        # Stage 4 operator UX (Claude-Code-style): verbosity, permission modes,
+        # interrupt. Defaults are the "on" preset — gate mutating actions, concise
+        # transcript. Headless/benchmark leaves _interactive False → auto-approve.
+        self._verbose = False               # /verbose → full request/response bodies
+        self._interactive = False           # True only inside run(); gates never block headless
+        self._perm_mode = "default"         # default | auto | plan | bypass (Shift-Tab cycles)
+        self._always_allow: set = set()     # tool names the operator chose "always allow"
+        self._pending_approval: Optional[asyncio.Future] = None
+        self._approval_lock = asyncio.Lock()  # one approval prompt at a time (tools run in parallel)
     
     @property
     def session_manager(self):
@@ -272,7 +282,6 @@ class AsyncVexor:
                 skill_loader=self.skill_loader,
                 scope_policy=self._scope_policy,
                 budget=self._budget,
-                finding_store=self._finding_store,
                 credential_store=self._credential_store,
                 receipt_store=self._receipt_store,
                 world=self.world,
@@ -304,29 +313,12 @@ class AsyncVexor:
             # planner would otherwise keep ranking branches from a dead session.
             if self._planner and self._planner.world is not self.world:
                 self._planner.world = self.world
-        # Load FindingStore from session (survives across runs)
-        # ponytail: receipt_store=None on load — receipts are ephemeral so
-        # _check_receipt must be skipped for restored findings.  New findings
-        # will still validate against the live receipt_store.
-        if self._session and FindingStore:
-            loaded_fs = FindingStore.load_from_session(
-                self._session, scope_policy=self._scope_policy,
-                receipt_store=None)
-            if loaded_fs:
-                # Re-attach live receipt_store for new finding validation
-                loaded_fs._receipt_store = self._receipt_store
-                self._finding_store = loaded_fs
-            elif not self._finding_store:
-                self._finding_store = FindingStore(
-                    scope_policy=self._scope_policy,
-                    receipt_store=self._receipt_store)
         if TOOLS_AVAILABLE and self._session:
             self._tool_registry = ToolRegistry(
                 session=self._session,
                 skill_loader=self.skill_loader,
                 scope_policy=self._scope_policy,
                 budget=self._budget,
-                finding_store=self._finding_store,
                 credential_store=self._credential_store,
                 receipt_store=self._receipt_store,
                 world=self.world,
@@ -350,6 +342,16 @@ class AsyncVexor:
                     self._tool_registry.planner = self._planner
             except Exception as e:
                 log.warning(f"Planner unavailable: {e}")
+        # Skill router over the live corpus (Gate 1/2)
+        if self._skill_router is None and self.skill_loader:
+            try:
+                try:
+                    from .skill_router import SkillRouter
+                except ImportError:
+                    from skill_router import SkillRouter
+                self._skill_router = SkillRouter(self.skill_loader)
+            except Exception as e:
+                log.warning(f"SkillRouter unavailable: {e}")
     
     def show_banner(self):
         """Show startup banner."""
@@ -387,12 +389,13 @@ class AsyncVexor:
                 cprint("         ", ("yellow", f"stop_reason: {s['stop_reason']}"))
         else:
             cprint("Budget:  ", ("dim", "not set"))
-        if self._finding_store:
-            confirmed = len(self._finding_store.list_by_status(FindingStatus.CONFIRMED))
-            dismissed = len(self._finding_store.list_by_status(FindingStatus.DISMISSED))
+        if self.world and self.world.candidates:
+            cands = list(self.world.candidates.values())
+            confirmed = sum(1 for c in cands if c.state == "confirmed")
+            pending = sum(1 for c in cands if c.state in ("noticed", "triaged", "verifying"))
+            dismissed = sum(1 for c in cands if c.state in ("refuted", "saturated"))
             cprint("Findings:", ("cyan",
-                   f" {confirmed} filed, "
-                   f"{dismissed} dismissed"))
+                   f" {confirmed} confirmed, {pending} documented, {dismissed} dropped"))
         if self._credential_store:
             cprint("Creds:   ", ("green", f"{len(self._credential_store.list_ids())} identity/ies"))
         if self._tool_registry:
@@ -422,101 +425,30 @@ class AsyncVexor:
         cprint(("dim", "Input is ALWAYS available - even during agent execution."))
         cprint("")
     
-    def _verify_finding(self, args: str):
-        """Verify a candidate finding via VERDICT-style evidence discipline.
-        
-        Replays baseline + test requests and checks:
-        1. Negative control (baseline) matches original status
-        2. Two positive replays (test) reproduce exploit stably
-        """
-        if not self._finding_store:
-            cprint(("dim", "No finding store active."))
-            return
-        if not self._receipt_store:
-            cprint(("dim", "No receipt store active."))
-            return
-        if not args:
-            cprint(("yellow", "Usage: /verify <finding_id>"))
-            return
-        
-        fid = args.split()[0]
-        f = self._finding_store.get(fid)
-        if not f:
-            cprint(("red", f"Finding not found: {fid}"))
-            return
-        
-        baseline = self._receipt_store.get(f.baseline_receipt_id)
-        test = self._receipt_store.get(f.test_receipt_id)
-        if not baseline or not test:
-            cprint(("red", f"Receipt(s) not found: baseline={f.baseline_receipt_id} test={f.test_receipt_id}"))
-            cprint(("dim", "Receipts only live in memory for the current session."))
-            return
-        
-        # Import what we need
-        try:
-            from evidence import check_evidence_discipline, Receipt
-            from http_client import make_request
-        except ImportError:
-            from .evidence import check_evidence_discipline, Receipt
-            from .http_client import make_request
-        
-        cprint(("cyan", f"Verifying: [{f.severity_estimate}] {f.title}"))
-        cprint(("dim", f"  Baseline: {baseline.method} {baseline.url} -> {baseline.status}"))
-        cprint(("dim", f"  Test:     {test.method} {test.url} -> {test.status}"))
-        cprint("")
-        
-        def replay_fn(method, url, headers, body):
-            """Replay via tool registry transport (Burp first, then requests)."""
-            if self._tool_registry:
-                result = self._tool_registry._send_request(
-                    method=method, url=url, headers=headers or {},
-                    body=body, follow_redirects=False, timeout=15)
-            else:
-                result = make_request(method=method, url=url, headers=headers or {},
-                                      body=body, follow_redirects=False, timeout=15)
-            rid = self._receipt_store.capture(
-                method=method, url=url,
-                request_headers=headers or {}, request_body=body,
-                status=result.get("status", 0),
-                response_headers=result.get("headers", {}),
-                response_body=result.get("body", result.get("content", "")),
-                tool_name="verify_replay",
-            )
-            return self._receipt_store.get(rid)
-        
-        verdict = check_evidence_discipline(baseline, test, replay_fn=replay_fn)
-        
-        status_colors = {"confirmed": "green", "suspected": "yellow", "refuted": "red"}
-        cprint((status_colors.get(verdict.status, "dim"), f"  VERDICT: {verdict.status.upper()}"))
-        cprint(f"  Reason:  {verdict.reason}")
-        
-        if verdict.negative_control:
-            cprint(("dim", f"  Neg ctrl: status={verdict.negative_control.status}"))
-        if verdict.replay_1:
-            cprint(("dim", f"  Replay 1: status={verdict.replay_1.status}"))
-        if verdict.replay_2:
-            cprint(("dim", f"  Replay 2: status={verdict.replay_2.status}"))
-        
-        # Update world model with verification result
-        if self.world:
-            self.world.add_fact(
-                "verified" if verdict.status == "confirmed" else "refuted",
-                fid, f"{verdict.status}: {verdict.reason[:80]}",
-                confidence=0.95 if verdict.status == "confirmed" else 0.3,
-                source_tool="verify",
-            )
-
     def get_prompt(self):
         """Get the prompt based on current state."""
+        if self._pending_approval is not None and not self._pending_approval.done():
+            return [('fg:ansiyellow bold', 'approve [y/n/a]'), ('', ' › ')]
         if self._agent_running:
             return [('fg:ansimagenta bold', 'steer'), ('', ' › ')]
         return [('fg:ansigreen bold', 'vexor'), ('', ' › ')]
-    
+
     def get_toolbar(self):
         """Get bottom toolbar text."""
         parts = []
         if self._agent_running:
-            parts.append('<running>')
+            # Live status line: phase · turns/max · $cost · mode · interrupt hint
+            phase = self.world.current_phase if self.world else "?"
+            status = f"● {phase}"
+            if self._budget:
+                status += f" · {self._budget._agent_turns}/{self._budget.max_agent_turns} turns"
+            if self._llm:  # read directly — don't trigger lazy init from the toolbar
+                cost = self._llm.get_usage_stats().get("total_cost_usd", 0)
+                status += f" · ${cost:.2f}"
+            status += f" · {self._perm_mode} · ^C stop"
+            parts.append(status)
+        else:
+            parts.append(f"mode:{self._perm_mode}")
         if self._session:
             parts.append(f"Session: {self._session.info.title or self._session.info.id[:12]}")
             # Test case counts
@@ -537,9 +469,16 @@ class AsyncVexor:
     async def handle_input(self, user_input: str):
         """Handle user input - command or message."""
         user_input = user_input.strip()
+
+        # Approval gate takes priority: a pending tool is waiting for y/n/a on the
+        # one REPL input channel. Empty input (bare Enter) counts as "yes".
+        if self._pending_approval is not None and not self._pending_approval.done():
+            self._pending_approval.set_result(user_input)
+            return
+
         if not user_input:
             return
-        
+
         # If agent is running, this is steering
         if self._agent_running and not user_input.startswith('/'):
             await self._steering_queue.put(user_input)
@@ -582,6 +521,21 @@ class AsyncVexor:
                 self._llm = None  # force re-init with new token
                 cprint(("green", "Bedrock token updated. LLM will use it on the next call."))
         
+        elif command == 'verbose':
+            self._verbose = not self._verbose
+            cprint(("green", f"Verbose transcript: {'ON' if self._verbose else 'OFF'}"))
+
+        elif command == 'mode':
+            choice = args.strip().lower()
+            if choice in ("default", "auto", "plan", "bypass"):
+                self._perm_mode = choice
+            elif choice:
+                cprint(("yellow", "Modes: default | auto | plan | bypass (or /mode with no arg to cycle)"))
+                return
+            else:
+                self._cycle_mode()
+            cprint(("green", f"Permission mode: {self._perm_mode}"))
+
         elif command in ('new', 'n'):
             title = args or f"Session {datetime.now().strftime('%Y-%m-%d %H:%M')}"
             if self.session_manager:
@@ -651,7 +605,6 @@ class AsyncVexor:
                 self._session = None
                 self._target = None
                 self.world = None
-                self._finding_store = None
                 self._planner = None
                 cprint(("green", "Switched to project: "), self.project)
                 
@@ -709,20 +662,29 @@ GO NOW."""
         
         elif command in ('vulns', 'v', 'findings'):
             shown = False
-            if self._finding_store:
-                confirmed = self._finding_store.list_by_status(FindingStatus.CONFIRMED)
-                dismissed = self._finding_store.list_by_status(FindingStatus.DISMISSED)
-                if confirmed:
-                    cprint(("cyan", f"Filed findings ({len(confirmed)}):"))
-                    for f in confirmed:
-                        sev_color = {"critical": "red", "high": "red", "medium": "yellow"}.get(f.severity_estimate, "green")
-                        cprint(f"  ", (sev_color, f"{f.severity_estimate.upper():8}"), f" {f.id}  {f.title}")
-                    shown = True
-                if dismissed:
-                    cprint(("dim", f"Dismissed ({len(dismissed)}):"))
-                    for f in dismissed:
-                        cprint(("dim", f"  ~~{f.title}~~ — {f.dismiss_reason or 'no reason'}"))
-                    shown = True
+            # Observation graph is the source of truth: confirmed candidates ARE
+            # findings; pending ones are the live scratchpad; refuted are dropped.
+            cands = list(self.world.candidates.values()) if self.world else []
+            confirmed = [c for c in cands if c.state == "confirmed"]
+            pending = [c for c in cands if c.state in ("noticed", "triaged", "verifying")]
+            refuted = [c for c in cands if c.state in ("refuted", "saturated")]
+            if confirmed:
+                cprint(("cyan", f"Confirmed findings ({len(confirmed)}):"))
+                for c in confirmed:
+                    sev_color = {"critical": "red", "high": "red", "medium": "yellow"}.get(c.severity_estimate, "green")
+                    poc = "✓ PoC" if (c.verification or {}).get("poc") else "no PoC"
+                    cprint("  ", (sev_color, f"{c.severity_estimate.upper():8}"), f" [{c.vuln_class}] {c.claim[:60]}  ({poc})")
+                shown = True
+            if pending:
+                cprint(("dim", f"Documented, unproven ({len(pending)}):"))
+                for c in pending:
+                    cprint(("dim", f"  [{c.state}] [{c.vuln_class}] {c.claim[:60]}"))
+                shown = True
+            if refuted:
+                cprint(("dim", f"Refuted/saturated ({len(refuted)}):"))
+                for c in refuted:
+                    cprint(("dim", f"  ~~[{c.vuln_class}] {c.claim[:50]}~~ — {c.dismiss_reason or 'no reason'}"))
+                shown = True
             if self._session:
                 vulns = self._session.get_vulnerabilities()
                 if vulns:
@@ -733,45 +695,6 @@ GO NOW."""
                     shown = True
             if not shown:
                 cprint(("dim", "No findings yet."))
-        
-        elif command == 'assess':
-            # Run vulnerability assessor on pending findings
-            if not ASSESSOR_AVAILABLE:
-                cprint(("red", "Assessor not available"))
-                return
-            if not self._session:
-                cprint(("red", "No active session"))
-                return
-            if not self.llm:
-                cprint(("red", "LLM not available"))
-                return
-            
-            cprint(("cyan", "Running assessment..."))
-            try:
-                result = await run_assessment(self._session, self.llm,
-                                              finding_store=self._finding_store)
-                cprint(("green", f"Assessed {result.findings_reviewed} findings:"))
-                cprint(f"  Filed:    {len(result.filed)}")
-                cprint(f"  Dismissed: {len(result.dismissed)}")
-                cprint(f"  Probes:   {len(result.probes_requested)}")
-                if result.errors:
-                    cprint(("red", f"  Errors:   {len(result.errors)}"))
-            except Exception as e:
-                cprint(("red", f"Assessment failed: {e}"))
-        
-        elif command == 'pending':
-            # Show potential findings awaiting assessment
-            if self._session:
-                findings = self._session.memory_read("potential_findings") or []
-                pending = [f for f in findings if not f.get("verdict")]
-                if pending:
-                    cprint(("cyan", f"Pending findings ({len(pending)}):"))
-                    for f in pending[:10]:
-                        cprint(f"  [{f.get('type', 'unknown'):15}] {f.get('summary', '')[:50]}")
-                else:
-                    cprint(("dim", "No pending findings."))
-            else:
-                cprint(("red", "No active session"))
         
         elif command == 'model':
             # Switch or show model with interactive selection
@@ -842,52 +765,9 @@ GO NOW."""
         elif command == 'status':
             self.show_status()
         
-        elif command == 'finding':
-            if not self._finding_store:
-                cprint(("dim", "No finding store active."))
-                return
-            if not args:
-                cprint(("yellow", "Usage: /finding <id>"))
-                return
-            f = self._finding_store.get(args.strip())
-            if not f:
-                cprint(("red", f"Finding not found: {args}"))
-                return
-            cprint(("cyan", f"Finding: {f.id}"))
-            cprint(f"  Title:       {f.title}")
-            cprint(f"  Severity:    {f.severity_estimate}")
-            cprint(f"  Status:      {f.status.value}")
-            cprint(f"  Endpoint:    {f.endpoint}")
-            cprint(f"  Vector:      {f.attack_vector}")
-            cprint(f"  Baseline:    receipt {f.baseline_receipt_id}")
-            cprint(f"  Test:        receipt {f.test_receipt_id}")
-            cprint(f"  Difference:  {f.observable_difference[:100]}")
-            cprint(f"  Created:     {f.created_at}")
-            if f.dismiss_reason:
-                cprint(f"  Dismiss reason: {f.dismiss_reason}")
-
-        elif command == 'dismiss':
-            if not self._finding_store:
-                cprint(("dim", "No finding store active."))
-                return
-            if not args:
-                cprint(("yellow", "Usage: /dismiss <id> <reason>"))
-                return
-            parts_dm = args.strip().split(maxsplit=1)
-            fid = parts_dm[0]
-            reason = parts_dm[1] if len(parts_dm) > 1 else "dismissed by operator"
-            try:
-                f = self._finding_store.dismiss(fid, reason)
-                cprint(("yellow", f"DISMISSED: {f.title} — {reason}"))
-            except (ValueError, KeyError) as e:
-                cprint(("red", f"Cannot dismiss: {e}"))
-        
         elif command in ('engage', 'engagement'):
             self._load_engagement(args.strip() if args else None)
-        
-        elif command == 'verify':
-            self._verify_finding(args.strip() if args else "")
-        
+
         elif command == 'report':
             # Directly extract findings from memory and write markdown — no LLM needed
             target = args.strip() if args else self._target or "unknown"
@@ -900,7 +780,6 @@ GO NOW."""
                 session=self._session,
                 target=target,
                 formats=["md"],
-                finding_store=self._finding_store,
                 budget=self._budget,
                 credential_store=self._credential_store,
                 structured_context=self.world,
@@ -931,7 +810,6 @@ GO NOW."""
                 # _update_tool_registry would reload the stale copy otherwise.
                 if self.world and self._session:
                     self.world.save_to_session(self._session)
-                self._finding_store = None   # force re-load on next registry update
                 self._update_tool_registry()
                 cprint(("yellow", f"Cleared findings: {n_mem} in-memory entries, {n_disk} memory keys"))
             elif scope == "memory":
@@ -947,7 +825,6 @@ GO NOW."""
                     return
                 n = self._session.clear(list(self._session.SESSION_STATE_KEYS)) if self._session else 0
                 self.world = None
-                self._finding_store = None
                 self._planner = None
                 self._update_tool_registry()
                 cprint(("yellow", f"Cleared everything ({n} keys)"))
@@ -1008,15 +885,10 @@ GO NOW."""
         cprint("  /target <domain>  Set target and start pentest")
         cprint("")
         cprint(("bold", "Findings:"))
-        cprint("  /vulns            List all filed and dismissed findings")
-        cprint("  /finding <id>     Show finding detail (evidence, receipts)")
-        cprint("  /dismiss <id> <r> Dismiss a finding as false positive")
-        cprint("  /verify <id>      Replay-verify a finding (neg control + 2 replays)")
+        cprint("  /vulns            List confirmed, documented, and dropped findings")
         cprint("")
         cprint(("bold", "Assessment:"))
         cprint("  /tests            Show test case summary")
-        cprint("  /pending          Show potential findings awaiting assessment")
-        cprint("  /assess           Run assessor to review pending findings")
         cprint("  /report [target]  Generate pentest report (switches to report phase)")
         cprint("")
         cprint(("bold", "Session:"))
@@ -1032,10 +904,15 @@ GO NOW."""
         cprint("  /status           Show engagement status, budget, findings count")
         cprint("")
         cprint(("bold", "Control:"))
+        cprint("  /mode [name]      Permission mode: default|auto|plan|bypass (Shift-Tab cycles)")
+        cprint("  /verbose          Toggle full request/response bodies in the transcript")
         cprint("  /stop             Stop running agent")
         cprint("  /token <tok>      Set Bedrock API token at runtime")
         cprint("  /clear            Clear screen")
         cprint("  /quit             Exit")
+        cprint("")
+        cprint(("dim", "  Default mode asks before bash + mutating/outbound HTTP."))
+        cprint(("dim", "  At the approve prompt: [y]/Enter once · [a] always · [n] deny. ^C interrupts."))
         cprint("")
         cprint(("bold", "Aliases:"))
         cprint("  /h, /?            Help")
@@ -1052,7 +929,7 @@ GO NOW."""
     def _load_engagement(self, path: Optional[str] = None):
         """Load engagement config from YAML/JSON file.
         
-        Sets up ScopePolicy, ExecutionBudget, CredentialStore, and FindingStore.
+        Sets up ScopePolicy, ExecutionBudget, and CredentialStore.
         
         Expected format (YAML or JSON):
         
@@ -1148,14 +1025,6 @@ GO NOW."""
             # Wire into session for redaction
             if self._session and hasattr(self._session, '_credential_store'):
                 self._session._credential_store = self._credential_store
-        
-        # Finding store
-        if FindingStore:
-            self._finding_store = FindingStore(
-                scope_policy=self._scope_policy,
-                receipt_store=self._receipt_store,
-            )
-            cprint(("green", "Finding store active"))
         
         # Initialize world model with engagement info
         if self.world:
@@ -1362,7 +1231,17 @@ GO NOW."""
                     param_summary = self._summarize_params(tool_name, tool_input)
                     cprint("")
                     cprint(("cyan", f"▶ {tool_name}"), ("dim", f" {param_summary}"))
-                    
+
+                    # Permission gate (Claude-Code-style). No-op when headless.
+                    if not await self._check_permission(tool_name, tool_input):
+                        cprint(("red", "  ✗ denied by operator"))
+                        return {
+                            "id": tool_id,
+                            "name": tool_name,
+                            "content": "Denied by operator. Choose a different action or ask why.",
+                            "success": False,
+                        }
+
                     try:
                         result = await asyncio.to_thread(
                             self.tool_registry.execute_tool, tool_name, tool_input
@@ -1545,9 +1424,6 @@ GO NOW."""
                 # Persist world model so it survives across runs
                 if self.world:
                     self.world.save()
-                # Persist FindingStore so findings survive across runs
-                if self._finding_store:
-                    self._finding_store.save_to_session(self._session)
     
     def _sanitize_messages(self, messages: list) -> list:
         """Sanitize messages to ensure proper format for API."""
@@ -1836,6 +1712,50 @@ GO NOW."""
         except Exception:
             pass
 
+    def _inject_skill_for_active_candidate(self, k: int = 3) -> str:
+        """Gate 2: route the top-k pending candidates to their skills and inject
+        the methodology for each. Top-k (not top-1) so a class that's never #1
+        still gets its playbook — raises skill-in-context. Cached per candidate
+        so repeated turns don't re-read the corpus. Each block is capped so k
+        skills stay token-bounded in the uncached state tail."""
+        if not (self._skill_router and self.world and self.world.candidates):
+            return ""
+        pend = [c for c in self.world.candidates.values()
+                if c.state in ("noticed", "triaged", "verifying")]
+        if not pend:
+            return ""
+        pend.sort(key=lambda c: (-c.score, c.updated_at))
+        loader = getattr(self._skill_router, "loader", None) or self.skill_loader
+        blocks = []
+        for cand in pend[:k]:
+            if cand.id in self._skill_inject_cache:
+                blocks.append(self._skill_inject_cache[cand.id])
+                continue
+            node = self.world.nodes.get(cand.target_node)
+            endpoint = (node.label or node.key) if node else ""
+            try:
+                skills = self._skill_router.match(vuln_class=cand.vuln_class,
+                                                  endpoint=endpoint, k=1)
+            except Exception as e:
+                log.debug(f"SkillRouter match failed: {e}")
+                continue
+            if not skills:
+                continue
+            skill = skills[0]
+            loaded = loader.load(skill.name) if loader else None
+            raw = getattr(loaded, "content", "") or ""
+            raw = self._strip_defensive_sections(self._strip_yaml_frontmatter(raw))
+            content = raw[:1200]
+            if not content:
+                continue
+            block = (f"### Methodology — {skill.name} (for {cand.vuln_class} @ {endpoint})\n"
+                     f"{content}\n"
+                     "Follow these steps: note_finding to document, verify_finding to prove.")
+            self._skill_inject_cache[cand.id] = block
+            blocks.append(block)
+            log.info(f"[SKILL] injected {skill.name} for {cand.vuln_class} @ {endpoint}")
+        return "\n\n".join(blocks)
+
     def _build_state_block(self, iteration: int) -> str:
         """Render the per-turn pinned state: world digest + planner lane +
         phase guidance. Replaces the old every-3-turns stitch digest.
@@ -1852,6 +1772,11 @@ GO NOW."""
         if graph_md:
             parts.append(graph_md)
         parts.append(self.world.render(max_chars=1200))
+        # Gate 2: auto-load the routed skill methodology for the active candidate,
+        # so the model always has the right playbook without searching.
+        skill_md = self._inject_skill_for_active_candidate()
+        if skill_md:
+            parts.append(skill_md)
         phase = self.world.current_phase
         gap = ""
         if phase == "exploit" and self._planner:
@@ -1972,7 +1897,7 @@ GO NOW."""
                 max_iterations=6,
                 priority=0,  # highest
                 system_prompt=system_prompt,
-                tool_names=["http_request", "log_candidate_finding",
+                tool_names=["http_request", "note_finding", "verify_finding",
                             "skill", "think", "memory_read", "receipt_read"],
             )
 
@@ -2048,7 +1973,7 @@ Add them to every http_request.
 ## RULES
 1. FOCUS ON {endpoint} — test inputs here and explore any related setter/getter endpoints, render triggers, or SSRF/fetch chains that evaluate values stored here
 2. Try escalating payloads from the playbook (if a payload reflects verbatim on a set/input endpoint, check if an SSRF/fetch chain renders it elsewhere)
-3. When you have proof (different response for malicious vs benign, or code execution output), call log_candidate_finding IMMEDIATELY
+3. DOCUMENT the suspicion immediately with note_finding; once you have proof (different response for malicious vs benign, or code execution output), call verify_finding with baseline + exploit to confirm it
 4. If the signal is a false positive after exhausting the playbook, say so and stop
 5. You have 6 iterations — be efficient
 """
@@ -2121,13 +2046,15 @@ Add them to every http_request.
         "go"...), which is how every new task re-ran known test cases.
         """
         lines = []
-        if self._finding_store:
-            confirmed = self._finding_store.list_by_status(FindingStatus.CONFIRMED)
-            if confirmed:
-                lines.append(f"### Findings already filed ({len(confirmed)}) "
-                             f"— don't re-prove these; CHAIN from them:")
-                for f in confirmed[:10]:
-                    lines.append(f"- [{f.severity_estimate}] {f.title} @ {f.endpoint}")
+        confirmed = [c for c in self.world.candidates.values()
+                     if c.state == "confirmed"] if self.world else []
+        if confirmed:
+            lines.append(f"### Findings already confirmed ({len(confirmed)}) "
+                         f"— don't re-prove these; CHAIN from them:")
+            for c in confirmed[:10]:
+                node = self.world.nodes.get(c.target_node)
+                lines.append(f"- [{c.severity_estimate}] [{c.vuln_class}] "
+                             f"{c.claim[:60]} @ {node.label if node else '?'}")
         if self.world and self.world.tested_techniques:
             by_ep: Dict[str, List[str]] = {}
             for t in self.world.tested_techniques:
@@ -2182,14 +2109,16 @@ Add them to every http_request.
         if self.world and self.world.facts:
             parts.append("\n" + self.world.render(max_chars=5000))
         
-        # 2. Filed findings from FindingStore
-        if self._finding_store:
-            findings = self._finding_store.list_by_status(FindingStatus.CONFIRMED)
-            if findings:
-                parts.append(f"\n### Filed findings ({len(findings)}):")
-                for f in findings[:10]:
-                    parts.append(f"- [{f.severity_estimate}] {f.title} @ {f.endpoint}")
-                parts.append("DO NOT re-test these.")
+        # 2. Confirmed findings from the observation graph
+        findings = [c for c in self.world.candidates.values()
+                    if c.state == "confirmed"] if self.world else []
+        if findings:
+            parts.append(f"\n### Confirmed findings ({len(findings)}):")
+            for c in findings[:10]:
+                node = self.world.nodes.get(c.target_node)
+                parts.append(f"- [{c.severity_estimate}] [{c.vuln_class}] "
+                             f"{c.claim[:60]} @ {node.label if node else '?'}")
+            parts.append("DO NOT re-test these.")
 
         # 2b. Attack constitutions — target-specific heuristics from prior findings
         rules = self._engagement_constitutions()
@@ -2224,7 +2153,7 @@ Add them to every http_request.
         # 5. Instructions
         parts.append("\n### YOUR TASK NOW:")
         parts.append("Pick up where you left off. Do NOT re-test filed findings.")
-        parts.append("If a finding is proven but not formally reported, use log_candidate_finding.")
+        parts.append("Document suspicions with note_finding; prove them with verify_finding.")
         parts.append("Focus on UNEXPLORED areas.")
         
         # 6. Budget remaining
@@ -2436,10 +2365,11 @@ Authorization: CONFIRMED
             "2. TEST: Modified/exploit request → note the receipt_id (e.g., r-0013)",
             "3. DIFF: Clear measurable difference (status code, body, headers) proving the finding",
             "",
-            "When you have all 3 gates, use `log_candidate_finding` IMMEDIATELY with both receipt IDs.",
-            "⚠️ FILE FINDINGS AS YOU FIND THEM — do NOT batch findings or wait until later.",
-            "Each confirmed vulnerability gets logged the moment you have evidence. Move on, find the next one.",
-            "DO NOT re-test a finding that is already filed.",
+            "DOCUMENT the suspicion with `note_finding` the moment you see it (no proof needed yet).",
+            "When you have all 3 gates, call `verify_finding` with the baseline + exploit requests to CONFIRM it.",
+            "⚠️ DOCUMENT FINDINGS AS YOU FIND THEM — do NOT batch or wait until later.",
+            "Each suspicion is noted the moment you see it, then proven. Move on, find the next one.",
+            "DO NOT re-test a finding that is already confirmed.",
             "",
             "## PARALLEL EXECUTION (when doing recon)",
             "Use spawn_parallel_agents or parallel_recon for initial reconnaissance.",
@@ -2594,8 +2524,8 @@ The tool:
 - Returns paths to the generated reports
 
 ### What the tool includes:
-- Filed findings (logged via log_candidate_finding)
-- Verified findings (confirmed via /verify)
+- Confirmed findings (proven via verify_finding, with PoC)
+- Documented suspicions (noted via note_finding)
 - Test coverage summary
 - Reconnaissance data
 - Executive summary
@@ -2605,7 +2535,7 @@ The tool:
 2. Report the paths returned to the user
 3. DONE — do NOT output the report content
 
-The operator will review findings and /dismiss any false positives.
+The operator will review the confirmed findings in the report.
 """,
     }
     
@@ -2820,6 +2750,56 @@ The operator will review findings and /dismiss any false positives.
             return ""
         return self._build_skill_block(fresh[:4])
     
+    def _cycle_mode(self):
+        """Rotate the permission mode (Shift-Tab / `/mode` with no arg)."""
+        order = ["default", "auto", "plan", "bypass"]
+        self._perm_mode = order[(order.index(self._perm_mode) + 1) % len(order)]
+
+    def _is_gated(self, tool_name: str, tool_input: dict) -> bool:
+        """A mutating/outbound action the operator should approve in default mode.
+        ponytail: GET-based injection isn't gated (upgrade = payload heuristics)."""
+        if tool_name == "bash":
+            return True
+        if tool_name == "http_request":
+            method = (tool_input.get("method") or "GET").upper()
+            has_body = bool(tool_input.get("body") or tool_input.get("json")
+                            or tool_input.get("data"))
+            return method not in ("GET", "HEAD") or has_body
+        return False
+
+    async def _check_permission(self, tool_name: str, tool_input: dict) -> bool:
+        """Return True if the tool may run. Gates mutating actions in default mode.
+        Headless/non-interactive runs always allow (the benchmark must not hang)."""
+        if not self._interactive or self._perm_mode in ("auto", "bypass"):
+            return True
+        if not self._is_gated(tool_name, tool_input):
+            return True
+        if tool_name in self._always_allow:
+            return True
+        if self._perm_mode == "plan":
+            cprint(("yellow", f"  ⏸ plan mode: {tool_name} blocked — present a plan, don't act."))
+            return False
+        return await self._prompt_approval(tool_name, tool_input)
+
+    async def _prompt_approval(self, tool_name: str, tool_input: dict) -> bool:
+        """Ask the operator through the single REPL input channel. handle_input
+        routes the next keystroke (y/n/a/Enter) into _pending_approval."""
+        async with self._approval_lock:  # tools run in parallel — one prompt at a time
+            summary = self._summarize_params(tool_name, tool_input)
+            cprint("")
+            cprint(("yellow", f"  ⏸ approve {tool_name}"), ("dim", f" {summary}"))
+            cprint(("dim", "    [y]/Enter allow once · [a] always allow this tool · [n] deny"))
+            self._pending_approval = asyncio.get_event_loop().create_future()
+            try:
+                answer = await self._pending_approval
+            finally:
+                self._pending_approval = None
+            answer = (answer or "").strip().lower()
+            if answer in ("a", "always"):
+                self._always_allow.add(tool_name)
+                return True
+            return answer in ("", "y", "yes")
+
     def _summarize_params(self, tool_name: str, params: dict) -> str:
         """Get a concise summary of tool params for display."""
         if not params:
@@ -2851,10 +2831,10 @@ The operator will review findings and /dismiss any false positives.
             return f"{action} {name}"
         elif tool_name == "log_test_case":
             return f"{params.get('status', '')} - {params.get('name', '')[:30]}"
-        elif tool_name == "log_potential_finding":
-            return f"{params.get('type', '')} @ {params.get('source', '')[:30]}"
-        elif tool_name == "report_vulnerability":
-            return f"{params.get('severity', '')} - {params.get('title', '')[:30]}"
+        elif tool_name == "note_finding":
+            return f"{params.get('suspected_class', '')} @ {params.get('endpoint', '')[:30]}"
+        elif tool_name == "verify_finding":
+            return f"{params.get('oracle', '')} - {params.get('candidate_id', '')[:30]}"
         elif tool_name == "think":
             obs = params.get("observation", "")
             return obs[:50] + "..." if len(obs) > 50 else obs
@@ -2865,14 +2845,33 @@ The operator will review findings and /dismiss any false positives.
                     return f"{k}={v[:40]}"
             return ""
     
+    def _print_body(self, body, limit: Optional[int] = None):
+        """Pretty-print a request/response body. JSON is indented; long bodies
+        truncate unless /verbose is on (`limit` forces an explicit cap)."""
+        text = body if isinstance(body, str) else json.dumps(body, default=str)
+        try:
+            text = json.dumps(json.loads(text), indent=2)
+        except Exception:
+            pass  # not JSON — show as-is
+        lines = text.split('\n')
+        cap = limit if limit is not None else (len(lines) if self._verbose else 15)
+        width = 200 if self._verbose else 100
+        for line in lines[:cap]:
+            cprint(("dim", f"  │ {line[:width]}"))
+        if len(lines) > cap:
+            cprint(("dim", f"  │ … ({len(lines) - cap} more lines — /verbose for all)"))
+
     def _show_tool_output(self, tool_name: str, params: dict, result: any):
-        """Show concise, useful output for each tool type."""
+        """Show concise, useful output for each tool type.
+
+        Transcript is Claude-Code-style: request line + status always; headers,
+        bodies and PoC proof shown inline, fuller when /verbose is on."""
         if isinstance(result, dict):
             # Error handling
             if result.get("error"):
                 cprint(("red", f"  ✗ {result['error'][:80]}"))
                 return
-            
+
             # Tool-specific output
             if tool_name == "bash":
                 output = result.get("output", "")
@@ -2881,19 +2880,35 @@ The operator will review findings and /dismiss any false positives.
                 cprint("  ", status)
                 if output.strip():
                     lines = output.strip().split('\n')
-                    for line in lines[:8]:
-                        cprint(("dim", f"  │ {line[:70]}"))
-                    if len(lines) > 8:
-                        cprint(("dim", f"  │ ... ({len(lines) - 8} more lines)"))
-            
+                    cap = len(lines) if self._verbose else 8
+                    width = 200 if self._verbose else 70
+                    for line in lines[:cap]:
+                        cprint(("dim", f"  │ {line[:width]}"))
+                    if len(lines) > cap:
+                        cprint(("dim", f"  │ ... ({len(lines) - cap} more lines — /verbose for all)"))
+
             elif tool_name == "http_request":
                 status = result.get("status_code", 0)
                 if not isinstance(status, int):
                     status = 0
-                size = result.get("content_length", len(result.get("body", "")))
+                body = result.get("body", "") or ""
+                size = result.get("content_length", len(body))
                 color = "green" if 200 <= status < 300 else "yellow" if 300 <= status < 400 else "red"
+                method = params.get("method", "GET")
+                url = params.get("url", "")
+                cprint(("dim", f"  {method} {url}"))
+                if self._verbose:
+                    for k, v in (params.get("headers") or {}).items():
+                        cprint(("dim", f"    {k}: {v}"))
+                    req_body = params.get("body") or params.get("json") or params.get("data")
+                    if req_body:
+                        cprint(("dim", "    ─ request body ─"))
+                        self._print_body(req_body)
                 cprint("  ", (color, f"✓ {status}"), f" ({size} bytes)")
-            
+                # Response body: inline when verbose, or always on an error status.
+                if body and (self._verbose or status >= 400):
+                    self._print_body(body, limit=(None if self._verbose else 6))
+
             elif tool_name in ("browser_launch", "browser_navigate", "browser_auth"):
                 status = result.get("status", "done")
                 url = result.get("url", "")
@@ -2924,12 +2939,33 @@ The operator will review findings and /dismiss any false positives.
                 else:
                     cprint(("green", "  ✓ logged"))
             
-            elif tool_name == "log_potential_finding":
-                pending = result.get("pending_review", "?")
-                cprint(("yellow", f"  ⚠ logged"), f" ({pending} pending review)")
-            
-            elif tool_name == "report_vulnerability":
-                cprint(("red", "  🚨 VULN FILED"))
+            elif tool_name == "note_finding":
+                cprint(("yellow", "  ⚠ noted"),
+                       ("dim", f" {result.get('id', '')} — {params.get('suspected_class', '')}"
+                               f" @ {params.get('endpoint', '')[:40]}"))
+
+            elif tool_name == "verify_finding":
+                verdict = result.get("verdict", "?")
+                poc = result.get("poc", {}) or {}
+                if verdict == "confirmed":
+                    cprint(("red", "  🚨 CONFIRMED"))
+                else:
+                    cprint(("dim", f"  ○ {verdict}"))
+                    if result.get("reason"):
+                        cprint(("dim", f"    {result['reason'][:120]}"))
+                # PoC proof inline — the evidence, not just the verdict.
+                if poc.get("oracle") == "time":
+                    cprint(("dim", f"    time: baseline {poc.get('baseline_mean_s')}s vs exploit "
+                                   f"{poc.get('exploit_mean_s')}s (≥{poc.get('expected_delay_s')}s "
+                                   f"expected, n={poc.get('samples')})"))
+                elif poc:
+                    cprint(("dim", f"    diff: status {poc.get('baseline_status')}→"
+                                   f"{poc.get('exploit_status')}, body_changed="
+                                   f"{poc.get('body_changed')}, reproduced={poc.get('reproduced')}"))
+                excerpt = (poc.get("exploit_excerpt") or "").strip()
+                if excerpt and self._verbose:
+                    cprint(("dim", "    ─ exploit response ─"))
+                    self._print_body(excerpt)
             
             elif tool_name == "think":
                 # Show brief thinking output
@@ -3014,15 +3050,33 @@ The operator will review findings and /dismiss any false positives.
                 break
         
         self.show_status()
-        
+
+        # Interactive REPL → permission gates are live (headless leaves this False).
+        self._interactive = True
+
         # Create prompt session
         style = PTStyle.from_dict({
             'bottom-toolbar': 'bg:#333333 #aaaaaa',
         })
-        
+
+        # Claude-Code-style keys: Shift-Tab cycles permission mode, Esc interrupts
+        # a running agent. (Ctrl-C also interrupts, handled in the loop below.)
+        kb = KeyBindings()
+
+        @kb.add('s-tab')
+        def _(event):
+            self._cycle_mode()
+            event.app.invalidate()  # redraw toolbar with the new mode
+
+        @kb.add('escape')
+        def _(event):
+            if self._agent_running and self._agent_task:
+                self._agent_task.cancel()
+
         self._prompt_session = PromptSession(
             history=self._history,
             style=style,
+            key_bindings=kb,
         )
         
         # Main loop — no patch_stdout so text is selectable/copyable
@@ -3060,193 +3114,18 @@ The operator will review findings and /dismiss any false positives.
 
 def main():
     import argparse
-    
+
     parser = argparse.ArgumentParser(description="Vexor Async - AI Security Platform")
     parser.add_argument("--project", "-p", default="default", help="Project name")
-    parser.add_argument("--tui", action="store_true", help="JSON-line mode for Ink TUI")
-    
+
     args = parser.parse_args()
-    
+
     app = AsyncVexor(project=args.project)
-
-    if args.tui:
-        asyncio.run(_run_tui_mode(app))
-    else:
-        try:
-            asyncio.run(app.run())
-        except KeyboardInterrupt:
-            print("\nGoodbye!")
-
-
-async def _run_tui_mode(app: "AsyncVexor"):
-    """JSON-line bridge for the Ink TUI.
-
-    Protocol (newline-delimited JSON on stdout):
-      {"type":"log","segments":[{"style":"green","text":"..."}]}
-      {"type":"state","running":bool,"target":"...","phase":"...","findings":[...],"tests":[...],"budget":{...},"cost":{...},"agents":[...],"constitutions":[...]}
-      {"type":"error","message":"..."}
-
-    stdin: one JSON line per command
-      {"type":"input","text":"/target https://..."}
-    """
-    import sys
-    import select
-
-    def _emit(obj: dict):
-        print(json.dumps(obj), flush=True)
-
-    def _parts_to_segments(parts: tuple) -> list:
-        segs = []
-        for p in parts:
-            if isinstance(p, tuple) and len(p) == 2:
-                segs.append({"style": p[0], "text": str(p[1])})
-            else:
-                segs.append({"style": None, "text": str(p)})
-        return segs
-
-    # Wire cprint → JSON stdout
-    def listener(parts: tuple):
-        _emit({"type": "log", "segments": _parts_to_segments(parts), "ts": datetime.now().isoformat()})
-
-    set_output_listener(listener)
-
-    # Init session
     try:
-        if app.session_manager:
-            sessions = list(app.session_manager.list_sessions(limit=1))
-            if sessions:
-                app._session = app.session_manager.get_session(sessions[0].id)
-            if not app._session:
-                app._session = app.session_manager.create_session(title="TUI Session")
-            app._update_tool_registry()
-            saved = app._session.memory_read("target")
-            if saved:
-                app._target = saved
-    except Exception as e:
-        log.warning(f"Session init: {e}")
+        asyncio.run(app.run())
+    except KeyboardInterrupt:
+        print("\nGoodbye!")
 
-    _emit({"type": "log", "segments": [{"style": "green", "text": "Vexor ready."}], "ts": datetime.now().isoformat()})
-
-    # State push every second
-    async def push_state():
-        while True:
-            try:
-                state = _build_state(app)
-                _emit(state)
-            except Exception as e:
-                log.debug(f"State push error: {e}")
-            await asyncio.sleep(1)
-
-    state_task = asyncio.create_task(push_state())
-
-    # stdin reader
-    async def read_stdin():
-        loop = asyncio.get_event_loop()
-        reader = asyncio.StreamReader()
-        protocol = asyncio.StreamReaderProtocol(reader)
-        await loop.connect_read_pipe(lambda: protocol, sys.stdin)
-        while True:
-            try:
-                line = await reader.readline()
-                if not line:
-                    break
-                text = line.decode().strip()
-                if not text:
-                    continue
-                try:
-                    msg = json.loads(text)
-                except json.JSONDecodeError:
-                    msg = {"type": "input", "text": text}
-                if msg.get("type") == "input":
-                    cmd = msg.get("text", "").strip()
-                    if cmd:
-                        await app.handle_input(cmd)
-                elif msg.get("type") == "ping":
-                    _emit({"type": "pong"})
-            except Exception as e:
-                log.debug(f"stdin read error: {e}")
-                break
-
-    try:
-        await asyncio.gather(read_stdin(), push_state())
-    except (KeyboardInterrupt, SystemExit):
-        pass
-    finally:
-        state_task.cancel()
-        set_output_listener(None)
-
-
-def _build_state(app: "AsyncVexor") -> dict:
-    """Snapshot of all TUI-relevant state."""
-    findings = []
-    if app._finding_store:
-        for f in app._finding_store.list_by_status():
-            findings.append({
-                "id": f.id,
-                "title": f.title,
-                "severity": f.severity_estimate,
-                "endpoint": f.endpoint,
-                "vector": f.attack_vector,
-                "status": f.status.value,
-                "created_at": f.created_at,
-                "observable_difference": f.observable_difference,
-                "operator_reviewed": bool(f.assessor_recommendation and f.assessor_recommendation.startswith("APPROVED:")),
-            })
-
-    tests = []
-    if app._session:
-        try:
-            tests = app._session.memory_read("test_cases") or []
-        except Exception:
-            pass
-
-    budget = app._budget.summary if app._budget else {}
-    cost = app.llm.get_usage_stats() if app.llm else {}
-
-    agents = [{"name": "main", "status": "running" if app._agent_running else "idle", "findings": 0}]
-    reg = app._tool_registry
-    orch = getattr(reg, "subagent_orchestrator", None) if reg else None
-    if orch:
-        for w in orch.get_status().values():
-            agents.append({"name": w["name"], "status": w["status"], "findings": w["findings"]})
-
-    constitutions = []
-    if app._session and app._target:
-        try:
-            from .tools import _constitution_key
-            constitutions = app._session.memory_read(_constitution_key(app._target)) or []
-        except Exception:
-            pass
-
-    ctx = {}
-    if app.world:
-        sc = app.world
-        ctx = {
-            "target": sc.target,
-            "phase": sc.current_phase,
-            "facts_count": len(sc.facts),
-            "techniques_tested": len(sc.tested_techniques),
-            "failed_approaches": len(sc.failed_approaches),
-            "completed_tasks": sc.completed_tasks[-10:],
-        }
-
-    return {
-        "type": "state",
-        "running": app._agent_running,
-        "target": app._target or "",
-        "phase": (app.world.current_phase if app.world else "recon"),
-        "scope": list(app._scope_policy.allowed_hosts) if app._scope_policy else [],
-        "engagement_configured": bool(app._scope_policy),
-        "agents": agents,
-        "budget": budget,
-        "cost": cost,
-        "findings": findings,
-        "tests": tests,
-        "context": ctx,
-        "constitutions": constitutions,
-        "session_title": app._session.info.title if app._session else "",
-        "ts": datetime.now().isoformat(),
-    }
 
 
 if __name__ == "__main__":

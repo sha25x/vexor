@@ -267,41 +267,45 @@ class TestToolEventHook(unittest.TestCase):
         assert item.status == WorkStatus.DISPATCHED
         assert item.dispatch_count == 1
 
-    def test_finding_event_suspected_stays_validating(self):
+    def test_note_finding_moves_dispatched_to_validating(self):
         p = self._planner()
         p.on_tool_event("dispatch_testers",
                         {"raw_request": "GET /api/users/123 HTTP/1.1"},
                         {"mode": "dispatched", "testers_run": [{"type": "idor"}]})
-        p.on_tool_event("log_candidate_finding",
+        p.on_tool_event("note_finding",
                         {"endpoint": "https://app.test/api/users/123",
-                         "attack_vector": "idor"},
-                        {"logged": True, "status": "candidate",
-                         "evidence_verdict": "suspected"})
+                         "suspected_class": "idor"},
+                        {"noted": True, "state": "noticed"})
         item = p.registry.find_node("GET /api/users/123", "idor")
         assert item.status == WorkStatus.VALIDATING
 
-    def test_finding_event_confirmed_drives_filed(self):
+    def test_verify_confirmed_drives_filed(self):
         p = self._planner()
         p.on_tool_event("dispatch_testers",
                         {"raw_request": "GET /api/users/123 HTTP/1.1"},
                         {"mode": "dispatched", "testers_run": [{"type": "idor"}]})
-        p.on_tool_event("log_candidate_finding",
+        p.on_tool_event("note_finding",
                         {"endpoint": "https://app.test/api/users/123",
-                         "attack_vector": "idor"},
-                        {"logged": True, "status": "confirmed",
-                         "evidence_verdict": "confirmed"})
+                         "suspected_class": "idor"},
+                        {"noted": True, "state": "noticed"})
+        p.on_tool_event("verify_finding",
+                        {"endpoint": "https://app.test/api/users/123",
+                         "suspected_class": "idor"},
+                        {"verdict": "confirmed", "poc": {}})
         item = p.registry.find_node("GET /api/users/123", "idor")
         assert item.status == WorkStatus.FILED
 
-    def test_refuted_finding_marks_refuted(self):
+    def test_verify_refuted_marks_refuted(self):
         p = self._planner()
         p.on_tool_event("dispatch_testers",
                         {"raw_request": "GET /api/users/123 HTTP/1.1"},
                         {"mode": "dispatched", "testers_run": [{"type": "idor"}]})
-        p.on_tool_event("log_candidate_finding",
-                        {"endpoint": "/api/users/123", "attack_vector": "idor"},
-                        {"logged": True, "status": "dismissed",
-                         "evidence_verdict": "refuted"})
+        p.on_tool_event("note_finding",
+                        {"endpoint": "/api/users/123", "suspected_class": "idor"},
+                        {"noted": True, "state": "noticed"})
+        p.on_tool_event("verify_finding",
+                        {"endpoint": "/api/users/123", "suspected_class": "idor"},
+                        {"verdict": "refuted", "poc": {}})
         item = p.registry.find_node("/api/users/123", "idor")
         assert item.status == WorkStatus.REFUTED
         # And replanning works: tick must not raise on the refuted node
@@ -309,9 +313,9 @@ class TestToolEventHook(unittest.TestCase):
 
     def test_unplanned_finding_is_ignored_gracefully(self):
         p = self._planner()
-        p.on_tool_event("log_candidate_finding",
-                        {"endpoint": "https://app.test/zzz", "attack_vector": "xss"},
-                        {"logged": True, "status": "confirmed"})
+        p.on_tool_event("note_finding",
+                        {"endpoint": "https://app.test/zzz", "suspected_class": "xss"},
+                        {"noted": True, "state": "noticed"})
         assert len(p.registry) >= 1  # node not fabricated
 
     def test_invariants_hold_after_lifecycle(self):
@@ -320,9 +324,12 @@ class TestToolEventHook(unittest.TestCase):
                         {"raw_request": "GET /api/users/123 HTTP/1.1"},
                         {"mode": "dispatched", "testers_run": [{"type": "idor"}]})
         p.assert_invariants()
-        p.on_tool_event("log_candidate_finding",
-                        {"endpoint": "/api/users/123", "attack_vector": "idor"},
-                        {"logged": True, "status": "confirmed"})
+        p.on_tool_event("note_finding",
+                        {"endpoint": "/api/users/123", "suspected_class": "idor"},
+                        {"noted": True, "state": "noticed"})
+        p.on_tool_event("verify_finding",
+                        {"endpoint": "/api/users/123", "suspected_class": "idor"},
+                        {"verdict": "confirmed", "poc": {}})
         p.assert_invariants()
 
 

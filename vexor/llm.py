@@ -659,67 +659,6 @@ def create_http_request_tool(http_client: Any = None) -> Tool:
     )
 
 
-def create_report_vulnerability_tool(session: Any = None) -> Tool:
-    """Create vulnerability reporting tool."""
-    return Tool(
-        name="report_vulnerability",
-        description="""Report a confirmed vulnerability. Only use after:
-1. Establishing a baseline (normal behavior)
-2. Triggering the vulnerability (exploit attempt)
-3. Confirming the difference (vulnerability confirmed)
-
-Include all evidence in the report.""",
-        input_schema={
-            "type": "object",
-            "properties": {
-                "title": {
-                    "type": "string",
-                    "description": "Clear, descriptive title"
-                },
-                "severity": {
-                    "type": "string",
-                    "enum": ["critical", "high", "medium", "low", "info"],
-                    "description": "Severity rating"
-                },
-                "endpoint": {
-                    "type": "string",
-                    "description": "Affected endpoint (e.g., 'GET /api/users/{id}')"
-                },
-                "attack_vector": {
-                    "type": "string",
-                    "description": "Attack type (e.g., 'idor', 'sqli', 'xss')"
-                },
-                "description": {
-                    "type": "string",
-                    "description": "Detailed description of the vulnerability"
-                },
-                "steps_to_reproduce": {
-                    "type": "string",
-                    "description": "Step-by-step reproduction instructions"
-                },
-                "business_impact": {
-                    "type": "string",
-                    "description": "Business impact of exploitation"
-                },
-                "poc": {
-                    "type": "string",
-                    "description": "Proof of concept (curl command, request/response)"
-                },
-                "recommendation": {
-                    "type": "string",
-                    "description": "Remediation recommendation"
-                },
-                "cwe_id": {
-                    "type": "string",
-                    "description": "CWE identifier (e.g., 'CWE-89')"
-                }
-            },
-            "required": ["title", "severity", "description"]
-        },
-        handler=None  # Set by caller
-    )
-
-
 def create_search_skills_tool(skill_loader: Any = None) -> Tool:
     """Create skill search tool."""
     return Tool(
@@ -777,20 +716,6 @@ def create_get_session_context_tool(session: Any = None) -> Tool:
 def create_llm(config: Optional[LLMConfig] = None) -> BedrockLLM:
     """Create a Bedrock LLM instance."""
     return BedrockLLM(config or LLMConfig.from_env())
-
-
-def create_tools_for_session(session: Any, skill_loader: Any = None) -> List[Tool]:
-    """Create standard tools for a pentest session."""
-    tools = [
-        create_http_request_tool(),
-        create_report_vulnerability_tool(session),
-        create_get_session_context_tool(session),
-    ]
-    
-    if skill_loader:
-        tools.append(create_search_skills_tool(skill_loader))
-    
-    return tools
 
 
 # ============================================================================

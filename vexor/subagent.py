@@ -196,14 +196,14 @@ If auth_headers is missing, also try: memory_read key="auth_token"
 1. STAY FOCUSED - Only work on your assigned objective
 2. USE TOOLS - You have http_request and all testing tools. Execute commands, get real results.
 3. BE EFFICIENT - Complete your task in minimal iterations
-4. FILE IMMEDIATELY - When you find a vulnerability with evidence, call log_candidate_finding RIGHT AWAY. Do NOT batch or defer findings.
+4. DOCUMENT IMMEDIATELY - The moment you see something suspicious, call note_finding RIGHT AWAY. Do NOT batch or defer.
 5. TARGET ONLY - Only operate on {self.task.target}, no other domains
 
 ## FINDING WORKFLOW
 When you discover a vulnerability:
-1. Get baseline receipt (normal request)
-2. Get test receipt (exploit request showing different behavior)
-3. Call log_candidate_finding IMMEDIATELY with both receipts
+1. note_finding immediately (endpoint, suspected_class, why) — no proof needed yet
+2. Get baseline receipt (normal request) + test receipt (exploit request showing different behavior)
+3. Call verify_finding with baseline + exploit to CONFIRM it (passing the candidate_id from note_finding)
 4. Continue testing - don't wait or batch
 
 ## COMPLETION
@@ -457,11 +457,15 @@ START IMMEDIATELY. Use tools to accomplish your objective.
                         if len(output.split('\n')) > 3:
                             self._log(f"  ... ({len(output.split(chr(10)))} lines total)", "dim")
                 
-                # Track findings from vulnerability reports
-                if tool_name in ("report_vulnerability", "log_candidate_finding") and isinstance(result, dict):
-                    if result.get("logged") or result.get("status") == "accepted":
+                # Track findings from the graph tools: a confirmed verify_finding
+                # is a real finding; a note_finding is a documented suspicion.
+                if tool_name == "verify_finding" and isinstance(result, dict):
+                    if result.get("verdict") == "confirmed":
                         self.findings.append(result)
-                        self._log(f"🚨 FINDING: {result.get('title', 'Unknown')}", "red")
+                        self._log(f"🚨 CONFIRMED: {result.get('reason', '')[:60]}", "red")
+                elif tool_name == "note_finding" and isinstance(result, dict):
+                    if result.get("id"):
+                        self._log(f"⚠ noted: {result.get('id')}", "yellow")
                 
                 # Save to memory
                 if self.session and tool_name == "bash":

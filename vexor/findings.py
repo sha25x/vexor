@@ -114,8 +114,9 @@ class FindingStore:
             credential_id=params.get("credential_id"),
             assessor_recommendation=params.get("assessor_recommendation"),
         )
-        # ponytail: status stays CANDIDATE (the default) until evidence
-        # is checked by the tool handler — see tools.py log_candidate_finding.
+        # ponytail: status stays CANDIDATE (the default) until evidence is
+        # checked. Confirmation now lives in the world graph (verify_finding);
+        # FindingStore is retained only for the operator /assess review path.
         self._findings[finding.id] = finding
         return finding
 

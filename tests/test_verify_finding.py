@@ -17,8 +17,11 @@ def _reg_with_note(vclass="idor"):
 def test_diff_oracle_confirms_stable_differential():
     reg, cid = _reg_with_note("idor")
     def fake(method, url, headers=None, body=None, **k):
-        # baseline (id=1) vs exploit (id=2) return different, stable bodies
-        return {"status": 200, "body": "USER_B_DATA" if "2" in url else "USER_A_DATA"}
+        # baseline (own record, id=1) vs exploit (another user, id=2): a real
+        # IDOR exposes a different user's PII — substantially different bodies.
+        if "2" in url:
+            return {"status": 200, "body": '{"id":2,"name":"Bob Smith","email":"bob@corp.com","ssn":"999-88-7777"}'}
+        return {"status": 200, "body": '{"id":1,"name":"Alice Jones","email":"alice@home.net","ssn":"111-22-3333"}'}
     reg._send_request = fake
     out = reg.get_tool("verify_finding").handler({
         "candidate_id": cid, "oracle": "diff",
@@ -53,6 +56,44 @@ def test_time_oracle_confirms_delay():
                     "body": "{\"email\":\"' OR SLEEP(1)--\"}"}})
     assert out["verdict"] == "confirmed"
     assert out["poc"]["exploit_mean_s"] > out["poc"]["baseline_mean_s"]
+
+
+def test_diff_oracle_confirms_despite_per_request_nonce():
+    """The capture-gap bug: an auth bypass returns a DIFFERENT JWT each call.
+    Byte-identity refuted it; nonce-tolerant reproduction must CONFIRM it."""
+    reg, cid = _reg_with_note("sqli")
+    import itertools
+    counter = itertools.count()
+    def fake(method="GET", url="", headers=None, body=None, **k):
+        if body and "OR 1=1" in str(body):           # exploit → admin JWT (varies)
+            return {"status": 200, "body": '{"authentication":{"token":"JWT_%d"}}' % next(counter)}
+        return {"status": 401, "body": '{"error":"Invalid email or password"}'}  # baseline
+    reg._send_request = fake
+    out = reg.get_tool("verify_finding").handler({
+        "candidate_id": cid, "oracle": "diff",
+        "baseline": {"method": "POST", "url": "http://t/rest/user/login",
+                     "body": '{"email":"a@b.c","password":"x"}'},
+        "exploit": {"method": "POST", "url": "http://t/rest/user/login",
+                    "body": '{"email":"\' OR 1=1--","password":"x"}'}})
+    assert out["verdict"] == "confirmed", out
+    assert reg.world.candidates[cid].state == "confirmed"
+
+
+def test_diff_oracle_refutes_flaky_status():
+    """Unstable exploit status (200 then 500) must NOT confirm."""
+    reg, cid = _reg_with_note("sqli")
+    import itertools
+    c = itertools.count()
+    def fake(method="GET", url="", headers=None, body=None, **k):
+        if body and "OR 1=1" in str(body):
+            return {"status": 200 if next(c) % 2 == 0 else 500, "body": "x"}
+        return {"status": 401, "body": "no"}
+    reg._send_request = fake
+    out = reg.get_tool("verify_finding").handler({
+        "candidate_id": cid, "oracle": "diff",
+        "baseline": {"url": "http://t/l", "body": "{}"},
+        "exploit": {"url": "http://t/l", "body": "' OR 1=1--"}})
+    assert out["verdict"] == "refuted"
 
 
 def test_time_oracle_refutes_no_delay():

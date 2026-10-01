@@ -354,7 +354,7 @@ class Planner:
         for t in self.world.tested_techniques:
             ep, _, tech = t.rpartition(":")
             # ponytail: normalize both sides — tested_techniques entries may
-            # be full URLs (from log_candidate_finding) or "METHOD /path"
+            # be full URLs (from note_finding) or "METHOD /path"
             # (from http_request). _ep_path handles both.
             if _ep_path(ep) == ep_path and _TESTED_ALIASES.get(tech, tech) == normalized_target:
                 return 0.35
@@ -514,7 +514,7 @@ Return STRICT JSON: {{"<key>": ["scenario 1", "scenario 2"], ...}} — no prose.
         try:
             if tool_name == "dispatch_testers" and result.get("mode") == "dispatched":
                 self._note_dispatch(params, result)
-            elif tool_name == "log_candidate_finding":
+            elif tool_name in ("note_finding", "verify_finding"):
                 self._note_finding(params, result)
         except IllegalTransition as e:
             log.warning(f"[WORK] {e}")
@@ -539,24 +539,31 @@ Return STRICT JSON: {{"<key>": ["scenario 1", "scenario 2"], ...}} — no prose.
                                          why="dispatch_testers")
 
     def _note_finding(self, params: Dict[str, Any], result: Dict[str, Any]) -> None:
+        # note_finding carries the endpoint in params; verify_finding only has
+        # the candidate_id, so resolve the endpoint from the graph candidate.
         endpoint = params.get("endpoint", "")
-        vector = str(params.get("attack_vector", "")).lower()
+        vector = str(params.get("suspected_class", "")).lower()
+        verdict = result.get("verdict")  # only present on verify_finding
+        if not endpoint and self.world:
+            c = self.world.candidates.get(result.get("candidate_id", "")
+                                          or params.get("candidate_id", ""))
+            if c:
+                node = self.world.nodes.get(c.target_node)
+                endpoint = node.label if node else ""
+                vector = c.vuln_class
         item = self.registry.find_node(endpoint) or \
             self.registry.find_node(endpoint, vector)
         if item is None:
             return  # finding on an unplanned node — world model still records it
         if item.status == WorkStatus.DISPATCHED:
-            self.registry.transition(item.key, WorkStatus.VALIDATING, why="finding filed")
-        if result.get("status") == "dismissed" or result.get("evidence_verdict") == "refuted":
+            self.registry.transition(item.key, WorkStatus.VALIDATING, why="note_finding")
+        if verdict == "refuted":
             if item.status == WorkStatus.VALIDATING:
-                self.registry.transition(item.key, WorkStatus.REFUTED,
-                                         why="auto-refuted")
-        elif result.get("logged") and item.status == WorkStatus.VALIDATING:
-            # ponytail: only FILED when evidence is confirmed. Suspected
-            # stays VALIDATING — the planner will keep it prioritized.
-            if result.get("evidence_verdict") == "confirmed":
-                self.registry.transition(item.key, WorkStatus.FILED, why="confirmed")
-            # else: stays VALIDATING — suspected evidence needs follow-up
+                self.registry.transition(item.key, WorkStatus.REFUTED, why="verify refuted")
+        elif verdict == "confirmed" and item.status == WorkStatus.VALIDATING:
+            # Only FILED when verify_finding confirms with a PoC. A bare
+            # note_finding stays VALIDATING — the planner keeps it prioritized.
+            self.registry.transition(item.key, WorkStatus.FILED, why="verify confirmed")
 
     # ── Tick (decide → loop executes) ────────────────────────────────────
 

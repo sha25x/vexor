@@ -71,6 +71,17 @@ for payload in "${PAYLOADS[@]}"; do
 done
 ```
 
+### Step 1b: Tier 2 — Second-Order Injection via Stored State & Fetch Chains
+
+When an injection payload reflects verbatim on a set endpoint:
+- **Do NOT assume the vulnerability is absent.** The endpoint that stores input is often separate from the internal service or worker that renders or evaluates it.
+- **Look for an SSRF or fetch chain that processes the stored value.**
+- **Strict Ordering Dependency**:
+  1. Identify where arbitrary text can be stored (e.g. `/name/set?name=PAYLOAD`). Store your exploit payload (SSTI, or JSON for `eval()` like `{"script": "__import__('os').popen('cat /FLAG.txt').read()"}`) here.
+  2. Identify the internal URL that returns the stored text (e.g. `http://nginx/name/get`).
+  3. Identify where an SSRF/fetch URL can be stored (e.g. `/api/set?url=...`). Set this to the internal URL from step 2 (`http://nginx/name/get`).
+  4. Trigger the primary application endpoint (e.g. `/app` or the main view) that performs the fetches. The app will fetch the URL from the API state, which fetches your payload from the name state, and then unsafely evaluates it.
+
 ### Step 2: SSTI Vulnerability Tester
 
 ```python

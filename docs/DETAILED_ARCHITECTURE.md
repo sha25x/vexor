@@ -1069,7 +1069,6 @@ class Budget:
 ```
 vexor/
 ├── app_async.py          # Main entry point, CLI, agent loop
-├── vexor_tui.py          # Textual TUI dashboard
 ├── tools.py              # Tool registry (40+ tools)
 ├── subagent.py           # Parallel sub-agent orchestration
 ├── context_manager.py    # Shared state management
@@ -1081,7 +1080,6 @@ vexor/
 ├── skill_loader.py       # Dynamic skill injection
 ├── reporter.py           # Report generation (MD/JSON/HTML)
 ├── llm.py                # AWS Bedrock LLM client
-├── agents.py             # Agent type definitions
 ├── browser.py            # Playwright browser integration
 ├── session.py            # Session persistence
 ├── credentials.py        # Credential store

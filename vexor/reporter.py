@@ -629,6 +629,41 @@ The penetration test was conducted using the following methodology:
         return saved
 
 
+def _curl(req: dict) -> str:
+    """Render a captured request dict as a copy-paste curl command."""
+    if not req or not req.get("url"):
+        return "(no request captured)"
+    parts = [f"curl -i -X {req.get('method', 'GET')} '{req['url']}'"]
+    for k, v in (req.get("headers") or {}).items():
+        parts.append(f"  -H '{k}: {v}'")
+    if req.get("body"):
+        parts.append(f"  --data '{req['body']}'")
+    return " \\\n".join(parts)
+
+
+def _format_poc(poc: dict) -> List[str]:
+    """Reproduction steps + proof for a graph-confirmed finding."""
+    if not poc:
+        return []
+    lines = ["", "**Exploit (reproduce):**", "```bash", _curl(poc.get("exploit_request", {})), "```"]
+    if poc.get("baseline_request"):
+        lines += ["", "<details><summary>Negative control (benign baseline)</summary>",
+                  "", "```bash", _curl(poc.get("baseline_request", {})), "```", "</details>"]
+    if poc.get("oracle") == "time":
+        lines += ["", "**Proof (blind, time-based):** "
+                  f"baseline mean {poc.get('baseline_mean_s')}s vs injected mean "
+                  f"{poc.get('exploit_mean_s')}s over {poc.get('samples')} samples "
+                  f"(expected ≥{poc.get('expected_delay_s')}s)."]
+    elif poc.get("oracle") == "diff":
+        lines += ["", f"**Proof (differential):** status {poc.get('baseline_status')} → "
+                  f"{poc.get('exploit_status')}, body changed = {poc.get('body_changed')}, "
+                  f"reproduced = {poc.get('reproduced')}."]
+        if poc.get("exploit_excerpt"):
+            lines += ["", "Exploit response (evidence):", "```",
+                      (poc.get("exploit_excerpt") or "").strip()[:600], "```"]
+    return lines
+
+
 def format_findings_markdown(confirmed, candidates, dismissed):
     """Format findings into markdown sections.
 
@@ -650,6 +685,7 @@ def format_findings_markdown(confirmed, candidates, dismissed):
                 lines.append(f"- **Baseline Receipt:** {f['baseline_receipt_id']}")
             if f.get('test_receipt_id'):
                 lines.append(f"- **Test Receipt:** {f['test_receipt_id']}")
+            lines += _format_poc(f.get('poc'))
             lines.append("")
     if dismissed:
         lines.append("\n## Dismissed Findings\n")
@@ -660,8 +696,30 @@ def format_findings_markdown(confirmed, candidates, dismissed):
 
 
 # Tool function for use in Vexor
+def _graph_findings(world) -> List[Dict[str, Any]]:
+    """Confirmed candidates (state=='confirmed' with a PoC) straight from the
+    observation graph — the single source of truth for the report."""
+    if not world or not getattr(world, "candidates", None):
+        return []
+    out = []
+    for c in world.candidates.values():
+        if c.state != "confirmed":
+            continue
+        poc = (c.verification or {}).get("poc") or {}
+        node = world.nodes.get(c.target_node) if getattr(world, "nodes", None) else None
+        out.append({
+            "id": c.id, "title": c.claim or c.vuln_class,
+            "severity": c.severity_estimate or "info",
+            "endpoint": node.label if node else "",
+            "attack_vector": c.vuln_class,
+            "observable_difference": poc.get("reason", ""),
+            "poc": poc,
+        })
+    return out
+
+
 def generate_report_tool(session, target: str, formats: List[str] = None,
-                         finding_store=None, budget=None, credential_store=None,
+                         budget=None, credential_store=None,
                          structured_context=None, receipt_store=None) -> Dict[str, Any]:
     """Generate report from session data."""
     # ponytail: save to cwd so reports land where the user ran vexor
@@ -687,33 +745,18 @@ def generate_report_tool(session, target: str, formats: List[str] = None,
             pass
     log.info(f"[REPORT] recon_data keys: {list(recon_data.keys())}")
     
-    # Collect findings from FindingStore
-    confirmed_data = []
-    candidate_data = []  # kept empty — no candidate state anymore
+    # Collect findings. The observation graph is the single source of truth:
+    # verify_finding confirms into world.candidates (confirmed), and refuted/
+    # saturated candidates become the dismissed list.
+    confirmed_data = _graph_findings(structured_context)
+    candidate_data = []  # no intermediate candidate state surfaced in reports
     dismissed_data = []
-    if finding_store:
-        log.info(f"[REPORT] finding_store exists, checking for findings...")
-        try:
-            from findings import FindingStatus
-        except ImportError:
-            from vexor.findings import FindingStatus
-
-        for f in finding_store.list_by_status(FindingStatus.CONFIRMED):
-            confirmed_data.append({
-                "id": f.id, "title": f.title, "severity": f.severity_estimate,
-                "endpoint": f.endpoint, "attack_vector": f.attack_vector,
-                "observable_difference": f.observable_difference,
-                "baseline_receipt_id": f.baseline_receipt_id,
-                "test_receipt_id": f.test_receipt_id,
-            })
-        log.info(f"[REPORT] confirmed_data: {len(confirmed_data)} findings")
-        for f in finding_store.list_by_status(FindingStatus.DISMISSED):
-            dismissed_data.append({
-                "id": f.id, "title": f.title, "dismiss_reason": f.dismiss_reason,
-            })
-        log.info(f"[REPORT] dismissed_data: {len(dismissed_data)} findings")
-    else:
-        log.warning(f"[REPORT] finding_store is None - no findings will be included!")
+    if structured_context:
+        for c in structured_context.candidates.values():
+            if c.state in ("refuted", "saturated"):
+                dismissed_data.append({"id": c.id, "title": c.claim or c.vuln_class,
+                                       "dismiss_reason": c.dismiss_reason or c.state})
+    log.info(f"[REPORT] graph: {len(confirmed_data)} confirmed, {len(dismissed_data)} dismissed")
 
     # Create report
     report = generator.create_report(

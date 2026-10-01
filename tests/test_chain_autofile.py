@@ -92,24 +92,17 @@ def test_autofile_ssti_from_canary(server):
     reg.execute_tool("http_request",
                      {"method": "GET", "url": f"{server}/name/set?name=Cocomelon"})
 
-    confirmed = findings.list_by_status(FindingStatus.CONFIRMED)
-    assert confirmed, "canary prober did not auto-file a confirmed finding"
-    f = confirmed[0]
-    assert f.attack_vector == "ssti"
-    assert "Template Injection" in f.title
-    # Evidence receipts are real and resolvable
-    assert reg.receipt_store.get(f.baseline_receipt_id) is not None
-    assert reg.receipt_store.get(f.test_receipt_id) is not None
-
-    # A vulnerability fact is now in the world model (fuel for the planner)
-    vuln_facts = [k for k in world.facts if k.startswith("vulnerability:")]
-    assert vuln_facts, "no vulnerability fact recorded for the auto-filed finding"
-
-    # Slice (1): the prober classified the sink into a CORRECTLY-TYPED,
-    # confirmed candidate in the graph (template → ssti), and it's surfaced.
+    # The graph is the single source of truth. The canary prober classifies the
+    # sink into a CORRECTLY-TYPED, confirmed candidate (template → ssti) with the
+    # proving receipts attached — no legacy FindingStore auto-file step.
     confirmed = [c for c in world.candidates.values() if c.state == "confirmed"]
     assert confirmed, "no confirmed candidate produced by classify_sink"
-    assert any(c.vuln_class == "ssti" for c in confirmed)
+    f = confirmed[0]
+    assert f.vuln_class == "ssti"
+    # Evidence receipts are real and resolvable
+    assert f.evidence_refs, "confirmed candidate has no attached evidence receipts"
+    assert all(reg.receipt_store.get(rid) is not None
+               for rid in f.evidence_refs if rid.startswith("r-"))
     assert any(n.kind == "sink" and n.attrs.get("sink_type") == "template"
                for n in world.nodes.values())
     md = world.render_graph_md()

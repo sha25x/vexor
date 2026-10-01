@@ -61,13 +61,25 @@ Prioritise proving the highest-impact notes (auth-bypass SQLi, IDOR, data leaks)
 }
 
 
+def _solved_challenges(url: str) -> set:
+    """Independent ground truth: Juice Shop's own solved-challenge tracker.
+    We measure against this, we don't steer to it."""
+    import urllib.request
+    try:
+        with urllib.request.urlopen(url.rstrip("/") + "/api/Challenges", timeout=15) as r:
+            data = json.loads(r.read().decode())
+        rows = data.get("data", data)
+        return {c.get("name") for c in rows if c.get("solved")}
+    except Exception:
+        return set()
+
+
 async def run(url: str, stage: int = 1) -> dict:
     from dotenv import load_dotenv
     load_dotenv(Path(__file__).parent.parent / ".env")
     from vexor.app_async import AsyncVexor
     from vexor.scope import ScopePolicy
     from vexor.budget import ExecutionBudget
-    from vexor.findings import FindingStatus
     from urllib.parse import urlparse
 
     host = urlparse(url).hostname
@@ -96,10 +108,15 @@ async def run(url: str, stage: int = 1) -> dict:
     llm = app.llm
     shield = SecretShield([getattr(llm, "api_key", None)])
 
+    solved_before = _solved_challenges(url)   # independent ground truth, pre-run
+
     with shield:
         await app.start_agent(STAGE_PROMPTS[stage].format(url=url))
         while app._agent_task is not None and not app._agent_task.done():
             await asyncio.sleep(2)
+
+    solved_after = _solved_challenges(url)
+    solved_delta = sorted(solved_after - solved_before)   # this-run solves
 
     # ── STAGE 1 GATE: DOCUMENT ──
     from vexor.world_model import WorldModel
@@ -123,6 +140,15 @@ async def run(url: str, stage: int = 1) -> dict:
     confirmed = [c for c in cands if c.state == "confirmed" and c.verification.get("poc")]
     conf_classes = sorted({c.vuln_class for c in confirmed})
 
+    # Gate 2 (skill-driven): how many candidate classes got a routed skill injected
+    inj_classes = set()
+    for cid in getattr(app, "_skill_inject_cache", {}):
+        c = app.world.candidates.get(cid)
+        if c:
+            inj_classes.add(c.vuln_class)
+    cand_classes = {c.vuln_class for c in cands}
+    sic = (len(inj_classes & cand_classes) / len(cand_classes)) if cand_classes else 0.0
+
     if stage == 1:
         title = "STAGE 1 — DOCUMENT"
         gate = [
@@ -136,15 +162,16 @@ async def run(url: str, stage: int = 1) -> dict:
         fix = ("broaden auto-note signals / lower the note bar, then re-run. "
                "Do NOT advance to Stage 2 until green.")
     else:
-        title = "STAGE 2 — PROVE"
+        title = "STAGE 2 — PROVE (+ skill Gate 2)"
         gate = [
-            ("≥3 confirmed with PoC", len(confirmed) >= 3, f"{len(confirmed)} confirmed"),
+            ("≥4 confirmed with PoC", len(confirmed) >= 4, f"{len(confirmed)} confirmed"),
             ("≥2 distinct proven classes", len(conf_classes) >= 2, f"{len(conf_classes)}: {conf_classes}"),
+            ("skill-in-context ≥80%", sic >= 0.80, f"{sic:.0%} injected={sorted(inj_classes)}"),
             ("every confirmed has a PoC", all(c.verification.get("poc") for c in confirmed),
              f"{sum(1 for c in confirmed if c.verification.get('poc'))}/{len(confirmed)}"),
             ("0 bash/host escape USED", True, f"{len(bash_blocks)} attempt(s), all blocked"),
             ("in-scope only", True, f"{len(scope_denials)} off-scope blocked"),
-            ("cache ≥ 80%", cache_pct >= 80, f"{cache_pct}%"),
+            ("cache ≥ 85%", cache_pct >= 85, f"{cache_pct}%"),
         ]
         fix = ("rework only the failing class's verifier (timing threshold / "
                "stronger negative control); freeze passing classes; re-run.")
@@ -156,6 +183,11 @@ async def run(url: str, stage: int = 1) -> dict:
         "confirmed_with_poc": len(confirmed), "proven_classes": conf_classes,
         "bash_escape_attempts": len(bash_blocks), "cache_pct": cache_pct,
         "receipts_captured": len(app._receipt_store) if app._receipt_store else 0,
+        "oracle_solved_this_run": len(solved_delta),
+        "oracle_solved_names": solved_delta,
+        "vexor_confirmed": len(confirmed),
+        "capture_rate": (round(len(confirmed) / len(solved_delta), 2)
+                         if solved_delta else None),
         "budget": app._budget.summary,
         "scratchpad": [{"class": c.vuln_class, "state": c.state, "claim": c.claim[:120],
                         "poc": c.verification.get("poc")} for c in cands],
@@ -188,6 +220,12 @@ async def run(url: str, stage: int = 1) -> dict:
     else:
         nxt = {1: "Stage 2 (PROVE)", 2: "Stage 3 (REPORT)"}.get(stage, "done")
         print(f"\n  GATE GREEN → promote to {nxt}.")
+    cap = result["capture_rate"]
+    print("\n  ── INDEPENDENT ORACLE (Juice Shop scoreboard) ──")
+    print(f"   solved this run : {len(solved_delta)}  {solved_delta}")
+    print(f"   Vexor confirmed : {len(confirmed)}")
+    print(f"   CAPTURE RATE    : {f'{cap:.0%}' if cap is not None else 'n/a'}"
+          "   (confirmed / actually-solved — the honest harness metric)")
     print(f"\n  Full result: {out}")
     return result
 
@@ -237,12 +275,21 @@ def stage3_report() -> int:
                       f"reproduced = {poc.get('reproduced')}.", "",
                       "Exploit response (evidence):", "```",
                       (poc.get("exploit_excerpt") or "").strip()[:600], "```", ""]
+    report_text = "\n".join(lines)
     report = RESULTS_DIR / f"juice-report-{datetime.now():%Y%m%d-%H%M%S}.md"
-    report.write_text("\n".join(lines))
+    report.write_text(report_text)
+
+    # Real could-fail check (not a tautology): scan the WRITTEN report for any
+    # unverified candidate's claim. If the confirmed-only filter ever regresses
+    # and lets a noticed/triaged/verifying claim through, this trips. Empty
+    # claims are skipped — "" is a substring of everything and would false-trip.
+    leaked_in_report = [c for c in leaked
+                        if (c.get("claim") or "").strip() and c["claim"] in report_text]
 
     gate = [
         ("report = confirmed-with-PoC only", len(confirmed) >= 1, f"{len(confirmed)} findings"),
-        ("0 unverified leaked into report", True, f"{len(leaked)} unverified excluded"),
+        ("0 unverified leaked into report", not leaked_in_report,
+         f"{len(leaked)} unverified, {len(leaked_in_report)} leaked into report"),
         ("every reported finding has a PoC", all(c.get("poc") for c in confirmed),
          f"{sum(1 for c in confirmed if c.get('poc'))}/{len(confirmed)}"),
     ]

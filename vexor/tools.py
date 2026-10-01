@@ -4,7 +4,7 @@ Vexor Tool System - Claude Tool Use Protocol Implementation
 
 Implements the full tool system for the Vexor security agent:
 - Tool dataclass with Bedrock Messages API format conversion
-- Built-in security testing tools (bash, http_request, report_vulnerability, etc.)
+- Built-in security testing tools (bash, http_request, note_finding, verify_finding, etc.)
 - Tool registry and execution framework
 
 Based on Vexor TypeScript implementation, adapted for Python/Bedrock.
@@ -40,14 +40,6 @@ try:
     from .scope import ScopePolicy
 except ImportError:
     from scope import ScopePolicy
-
-try:
-    from .findings import FindingStore, CandidateFinding, FindingStatus
-except ImportError:
-    try:
-        from findings import FindingStore, CandidateFinding, FindingStatus
-    except ImportError:
-        FindingStore = None
 
 try:
     from .credentials import CredentialStore, redact_dict
@@ -329,86 +321,6 @@ def _constitution_key(target: str) -> str:
     return f"constitutions_{hashlib.sha256(target.encode()).hexdigest()[:8]}"
 
 
-def _update_constitutions(session, finding_store, world, llm) -> None:
-    """Rebuild attack constitutions from all confirmed findings and save.
-
-    Called immediately after every confirmed finding so the current session
-    benefits, not just the next one. Runs in a best-effort fire-and-forget
-    thread so it doesn't block the tool response.
-    ponytail: O(n) over confirmed findings each call — acceptable at <100
-    findings per session; upgrade path is incremental diff if it shows up slow.
-    """
-    import threading
-    threading.Thread(
-        target=_build_and_save_constitutions,
-        args=(session, finding_store, world, llm),
-        daemon=True,
-    ).start()
-
-
-def _build_and_save_constitutions(session, finding_store, world, llm) -> None:
-    """Blocking worker — runs in background thread."""
-    try:
-        from .findings import FindingStatus
-    except ImportError:
-        from findings import FindingStatus
-
-    confirmed = finding_store.list_by_status(FindingStatus.CONFIRMED) if finding_store else []
-    if not confirmed:
-        return
-
-    target = (world.target if world else None) or \
-             session.memory_read("target") or "unknown"
-
-    # Build a compact findings summary for the LLM
-    lines = []
-    for f in confirmed[:30]:  # cap to avoid giant prompts
-        lines.append(f"- [{f.severity_estimate}] {f.title} | endpoint: {f.endpoint} "
-                     f"| vector: {f.attack_vector} | diff: {f.observable_difference[:100]}")
-    findings_text = "\n".join(lines)
-
-    prompt = f"""You are a senior pentester. Below are confirmed vulnerabilities found on {target}.
-
-{findings_text}
-
-Derive 5-10 short, actionable attack heuristics for future testing of this same target.
-Each rule should say WHAT to test and WHY it is likely to work here, based on the patterns above.
-Be specific to this app — not generic OWASP advice.
-
-Examples of good rules:
-- "All /app-api/{{system_id}}/* endpoints lack ownership checks — IDOR-test every new numeric ID path first"
-- "Admin endpoints at /api/admin/* return 403 but /api/admin/app-settings is misconfigured — always probe siblings"
-
-Return a JSON array of strings, nothing else. Max 10 rules, max 120 chars each."""
-
-    try:
-        response = llm._invoke(
-            messages=[{"role": "user", "content": prompt}],
-            system="Output only a JSON array of strings. No prose.",
-            max_tokens=512,
-        )
-        content = response.get("content", [])
-        text = next((b.get("text", "") for b in content
-                     if isinstance(b, dict) and b.get("type") == "text"), "")
-        import re, json as _json
-        m = re.search(r'\[.*\]', text, re.DOTALL)
-        if not m:
-            return
-        rules = _json.loads(m.group(0))
-        if not isinstance(rules, list):
-            return
-        rules = [r for r in rules if isinstance(r, str)][:10]
-    except Exception:
-        return  # best-effort, never crash the agent
-
-    key = _constitution_key(target)
-    existing = session.memory_read(key) or []
-    # Merge: keep old rules that aren't superseded, add new ones
-    merged = list({r: None for r in existing + rules}.keys())[:15]
-    session.memory_write(key, merged)
-    log.info(f"[constitution] {len(merged)} rules saved for {target}")
-
-
 # ============================================================================
 # Tool Descriptions (from Vexor .txt files)
 # ============================================================================
@@ -584,7 +496,7 @@ Returns the last 30 vulnerabilities by default. Use this to:
 - Check existing findings before reporting a new vulnerability (avoid duplicates)
 - Review current session findings by severity or status
 
-Always call this (or web_get_session_context) before calling report_vulnerability."""
+Always call this (or web_get_session_context) before noting a new finding to avoid duplicates."""
 
 WEB_GET_VULN_DETAIL_DESCRIPTION = """Get full details for one or more reported vulnerabilities by ID.
 
@@ -639,7 +551,9 @@ class ToolRegistry:
         self.config = config or {}
         self.scope_policy = scope_policy  # ScopePolicy instance, None = no enforcement
         self.budget = budget  # ExecutionBudget instance, None = no enforcement
-        self.finding_store = finding_store  # FindingStore instance, None = legacy mode
+        # ponytail: findings now live in the world graph (note_finding/verify_finding).
+        # The kwarg is still accepted so existing callers/tests construct, but unused.
+        self.finding_store = finding_store
         self.credential_store = credential_store  # CredentialStore instance, None = no redaction
         self.receipt_store = receipt_store  # ReceiptStore instance, None = no capture
         # WorldModel instance, None = no state accumulation. structured_context /
@@ -1118,46 +1032,6 @@ class ToolRegistry:
         except Exception:
             return ""
 
-    def _autofile_canary(self, *, endpoint: str, attack_vector: str, title: str,
-                         severity: str, baseline_rid: str, test_rid: str,
-                         baseline_excerpt: str, test_excerpt: str,
-                         observable_difference: str, replay_request: dict):
-        """Fix #1: turn a harness-DETECTED canary chain into a filed, confirmed
-        finding — without waiting on the model to run the 3-gate ceremony.
-
-        Best-effort: needs a finding store and two captured receipts. Deterministic
-        proof (a canary that evaluated) files straight to CONFIRMED, which seeds
-        the vulnerability fact the planner's chain proposer reads (fix #3)."""
-        if not self.finding_store or not baseline_rid or not test_rid:
-            return None
-        try:
-            finding = self.finding_store.log_candidate({
-                "title": title,
-                "severity_estimate": severity,
-                "endpoint": endpoint,
-                "attack_vector": attack_vector,
-                "baseline_receipt_id": baseline_rid,
-                "test_receipt_id": test_rid,
-                "baseline_excerpt": (baseline_excerpt[:500] or "(empty baseline)"),
-                "test_excerpt": (test_excerpt[:500] or "(empty test)"),
-                "observable_difference": observable_difference,
-                "replay_request": replay_request or {},
-                "task_id": "canary_prober",
-            })
-            finding.status = FindingStatus.CONFIRMED
-            if self.world:
-                self.world.add_fact(
-                    "vulnerability", finding.id,
-                    f"[{severity}] {title} @ {endpoint}",
-                    confidence=0.9, source_tool="canary_prober")
-                self.world.tested_techniques.add(f"{endpoint}:{attack_vector}")
-                self.world.mark_task_done(f"Auto-filed {attack_vector} on {endpoint}")
-            log.info(f"[CANARY] auto-filed CONFIRMED finding {finding.id}: {title}")
-            return finding
-        except Exception as e:
-            log.debug(f"Canary auto-file failed: {e}")
-            return None
-
     def _check_scope(self, url: str, operation: str) -> Optional[Dict[str, Any]]:
         """Check URL against scope policy. Returns error dict if blocked, None if allowed."""
         if not self.scope_policy:
@@ -1276,16 +1150,6 @@ class ToolRegistry:
                 cmd = tool_input.get("command", "")[:50]
                 self.world.set_last_action(f"bash: {cmd}")
                 
-            elif tool_name in ("log_candidate_finding", "report_vulnerability"):
-                if result.get("logged") or result.get("recorded"):
-                    vuln = {
-                        "endpoint": tool_input.get("endpoint", ""),
-                        "type": tool_input.get("attack_vector", tool_input.get("cwe_id", "unknown")),
-                        "title": tool_input.get("title", ""),
-                        "severity": tool_input.get("severity_estimate", tool_input.get("severity", "")),
-                    }
-                    self.world.add_vuln(vuln, source="tool")
-                    
             elif tool_name == "webfetch":
                 url = tool_input.get("url", "")
                 self.world.add_endpoint(f"webfetch {url}", source="tool")
@@ -1455,15 +1319,6 @@ class ToolRegistry:
                     self.world.classify_sink(endpoint, param_name, "template",
                         proof="{{7*7}} rendered to 49 in read-back", confirmed=True,
                         receipt_id=rb_rid, source="canary_prober")
-                    self._autofile_canary(
-                        endpoint=endpoint_url, attack_vector="ssti",
-                        title=f"Server-Side Template Injection via '{param_name}'",
-                        severity="high", baseline_rid=baseline_rid, test_rid=rb_rid,
-                        baseline_excerpt=baseline_body, test_excerpt=rb_body,
-                        observable_difference=(
-                            f"Read-back rendered '{_SSTI_EVAL}' after setting "
-                            f"{param_name}={_SSTI_CANARY}; benign baseline did not."),
-                        replay_request=_replay)
                     return
                 if _SSTI_CANARY in rb_body:
                     log.info(f"[CANARY] Template reflection: {endpoint} param={param_name}")
@@ -1506,15 +1361,6 @@ class ToolRegistry:
                     self.world.classify_sink(endpoint, param_name, "sql",
                         proof="single-quote triggered a SQL error", confirmed=True,
                         receipt_id=test_rid, source="canary_prober")
-                    self._autofile_canary(
-                        endpoint=endpoint_url, attack_vector="sqli",
-                        title=f"SQL Injection (error-based) via '{param_name}'",
-                        severity="high", baseline_rid=baseline_rid, test_rid=test_rid,
-                        baseline_excerpt=baseline_body, test_excerpt=test_excerpt,
-                        observable_difference=(
-                            f"Single-quote in {param_name} triggered a SQL error "
-                            "not present in the benign baseline."),
-                        replay_request=_replay)
                     return
             except Exception:
                 pass
@@ -1541,17 +1387,6 @@ class ToolRegistry:
                             proof="echo canary executed in response", confirmed=True,
                             receipt_id=(rb_rid if _in_rb else wr_rid),
                             source="canary_prober")
-                        self._autofile_canary(
-                            endpoint=endpoint_url, attack_vector="cmdi",
-                            title=f"Command Injection via '{param_name}'",
-                            severity="critical", baseline_rid=baseline_rid,
-                            test_rid=(rb_rid if _in_rb else wr_rid),
-                            baseline_excerpt=baseline_body,
-                            test_excerpt=(rb_body if _in_rb else wr_body),
-                            observable_difference=(
-                                "echo canary executed and appeared in the response; "
-                                "benign baseline did not contain it."),
-                            replay_request=_replay)
                         return
                 except Exception:
                     continue
@@ -1585,11 +1420,10 @@ class ToolRegistry:
         # Core tools
         tools["bash"] = self._build_bash_tool()
         tools["http_request"] = self._build_http_request_tool()
-        # If FindingStore is wired, use evidence-backed finding tool instead of direct vuln reporting
-        if self.finding_store:
-            tools["log_candidate_finding"] = self._build_log_candidate_finding_tool()
-        else:
-            tools["report_vulnerability"] = self._build_report_vulnerability_tool()
+        # Findings live in the world graph as candidates. Document → Prove:
+        # note_finding (document) + verify_finding (prove). The legacy filing
+        # tools (log_candidate_finding/report_vulnerability/log_potential_finding)
+        # are removed — the graph is the single source of truth.
         # Stage 1: cheap "document it now, prove it later" scratchpad note.
         tools["note_finding"] = self._build_note_finding_tool()
         # Stage 2: prove a note with a class-appropriate, measured PoC.
@@ -1643,11 +1477,7 @@ class ToolRegistry:
         
         # Report generation tool
         tools["generate_report"] = self._build_generate_report_tool()
-        
-        # Log potential finding for Assessor review (legacy path when no FindingStore)
-        if not self.finding_store:
-            tools["log_potential_finding"] = self._build_log_potential_finding_tool()
-        
+
         # Log test case for tracking
         tools["log_test_case"] = self._build_log_test_case_tool()
         
@@ -1729,7 +1559,7 @@ class ToolRegistry:
             rid = params.get("receipt_id")
             if rid:
                 self.world.attach_evidence(cid, rid)
-            return {"noted": True, "id": cid, "state": "noticed",
+            return {"noted": True, "id": cid, "candidate_id": cid, "state": "noticed",
                     "message": (f"Documented {vclass} @ {endpoint}. It is on your "
                                 "scratchpad and shown every turn — prove it later "
                                 "with a class-appropriate PoC.")}
@@ -1824,19 +1654,38 @@ class ToolRegistry:
                 bb = ((rb or {}).get("body") or (rb or {}).get("content") or "")[:4000]
                 tb = (rt.get("body") or rt.get("content") or "")[:4000]
                 rt2 = _send(exploit)  # reproduction
+                st2 = rt2.get("status") if isinstance(rt2, dict) else None
                 tb2 = (rt2.get("body") or rt2.get("content") or "")[:4000] if isinstance(rt2, dict) else ""
-                differs = (sb != st) or (bb != tb)
-                reproduces = isinstance(rt2, dict) and rt2.get("status") == st and tb2 == tb
+
+                def _differs_from_baseline(status, body):
+                    """Nonce-tolerant: a real exploit differs from the benign
+                    baseline by STATUS or a SUBSTANTIAL body change — NOT by
+                    byte-identity. Responses carry per-request JWTs / timestamps
+                    / generated ids, so byte-equality falsely refutes real
+                    findings (the capture-gap bug)."""
+                    if status != sb:
+                        return True
+                    if bool(body) != bool(bb):
+                        return True
+                    import difflib
+                    ratio = difflib.SequenceMatcher(None, body[:1000], bb[:1000]).ratio()
+                    return ratio < 0.9  # <90% similar to baseline = substantial
+
+                differs = _differs_from_baseline(st, tb)
+                # Reproduction = the differential persists on a second exploit
+                # (status stable + still differs from baseline), tolerating
+                # nonce-level body changes between the two exploit responses.
+                reproduces = (st2 == st) and _differs_from_baseline(st2, tb2)
                 poc.update({"baseline_status": sb, "exploit_status": st,
-                            "body_changed": bb != tb, "reproduced": bool(reproduces),
+                            "body_changed": bool(differs), "reproduced": bool(reproduces),
                             "baseline_excerpt": bb[:400], "exploit_excerpt": tb[:600]})
                 if differs and reproduces:
                     verdict = "confirmed"
-                    reason = (f"differential holds (status {sb}->{st}, "
-                              f"body_changed={bb != tb}) and reproduces")
+                    reason = (f"exploit differs from baseline (status {sb}->{st}) and "
+                              "the differential reproduces (nonce-tolerant)")
                 else:
                     verdict = "refuted"
-                    reason = "no stable, reproducible differential vs negative control"
+                    reason = "no stable differential vs negative control"
 
             # Lifecycle + PoC attach
             if self.world and cid and cid in self.world.candidates:
@@ -1853,7 +1702,7 @@ class ToolRegistry:
                         pass
                 c.verification["poc"] = poc
                 c.verification["reason"] = reason
-            return {"verdict": verdict, "reason": reason, "poc": poc}
+            return {"verdict": verdict, "reason": reason, "poc": poc, "candidate_id": cid}
 
         return Tool(
             name="verify_finding",
@@ -2127,269 +1976,6 @@ class ToolRegistry:
     
     # ========================================================================
     # Report Vulnerability Tool
-    # ========================================================================
-    
-    def _build_report_vulnerability_tool(self) -> Tool:
-        """Build the vulnerability reporting tool with 3-gate protocol."""
-        
-        def handler(params: Dict[str, Any]) -> Dict[str, Any]:
-            if not self.session:
-                return {"error": "No active session"}
-            
-            # Validate required fields
-            if not params.get("title"):
-                return {"error": "Title is required"}
-            if not params.get("severity"):
-                return {"error": "Severity is required"}
-            if not params.get("description"):
-                return {"error": "Description is required"}
-            
-            # Add vulnerability (with dedup)
-            result = self.session.add_vulnerability({
-                "severity": params.get("severity"),
-                "title": params.get("title"),
-                "description": params.get("description"),
-                "cwe_id": params.get("cwe_id"),
-                "endpoint": params.get("endpoint"),
-                "attack_vector": params.get("attack_vector"),
-                "file": params.get("file"),
-                "line_start": params.get("line_start"),
-                "line_end": params.get("line_end"),
-                "steps_to_reproduce": params.get("steps_to_reproduce"),
-                "business_impact": params.get("business_impact"),
-                "recommendation": params.get("recommendation"),
-                "poc": params.get("poc"),
-                "status": params.get("status", "open")
-            })
-            
-            if result.get("duplicate"):
-                return {
-                    "duplicate": True,
-                    "message": f"Duplicate detected: this finding already exists as {result.get('existing_id')}. Not recorded again.",
-                    "existing_id": result.get("existing_id")
-                }
-            
-            return {
-                "recorded": True,
-                "id": result.get("id"),
-                "severity": result.get("severity"),
-                "title": result.get("title"),
-                "message": f"Vulnerability recorded: [{result.get('severity').upper()}] {result.get('title')}"
-            }
-        
-        return Tool(
-            name="report_vulnerability",
-            description=REPORT_VULNERABILITY_DESCRIPTION,
-            input_schema={
-                "type": "object",
-                "properties": {
-                    "severity": {
-                        "type": "string",
-                        "enum": ["critical", "high", "medium", "low", "info"],
-                        "description": "Severity rating based on real impact"
-                    },
-                    "title": {
-                        "type": "string",
-                        "description": "Short, specific title including affected endpoint"
-                    },
-                    "description": {
-                        "type": "string",
-                        "description": "Detailed description of the vulnerability"
-                    },
-                    "cwe_id": {
-                        "type": "string",
-                        "description": "CWE ID if applicable (e.g., CWE-89)"
-                    },
-                    "endpoint": {
-                        "type": "string",
-                        "description": "Normalized endpoint path (e.g., GET /api/users/{id})"
-                    },
-                    "attack_vector": {
-                        "type": "string",
-                        "enum": ["path_parameter", "query_param", "request_body", "header", "cookie", "other"],
-                        "description": "Where in the request the vulnerability was exploited"
-                    },
-                    "file": {
-                        "type": "string",
-                        "description": "Path to the affected file (for code vulns)"
-                    },
-                    "line_start": {
-                        "type": "integer",
-                        "description": "Start line number"
-                    },
-                    "line_end": {
-                        "type": "integer",
-                        "description": "End line number"
-                    },
-                    "steps_to_reproduce": {
-                        "type": "string",
-                        "description": "Numbered steps to reproduce"
-                    },
-                    "business_impact": {
-                        "type": "string",
-                        "description": "Real impact on the business"
-                    },
-                    "recommendation": {
-                        "type": "string",
-                        "description": "Specific fix recommendation"
-                    },
-                    "poc": {
-                        "type": "string",
-                        "description": "Proof of concept: (1) baseline request/response, (2) exploit request/response, (3) diff"
-                    },
-                    "status": {
-                        "type": "string",
-                        "enum": ["open", "fixed", "ignored"],
-                        "description": "Status (default: open)"
-                    }
-                },
-                "required": ["severity", "title", "description"]
-            },
-            handler=handler
-        )
-    
-    # ========================================================================
-    # Candidate Finding Tool (MVP Gate 3)
-    # ========================================================================
-    
-    def _build_log_candidate_finding_tool(self) -> Tool:
-        """Build the evidence-backed finding tool.
-
-        Findings are filed directly. The operator dismisses false positives.
-        """
-
-        LOG_CANDIDATE_DESC = """Log a security finding with evidence.
-
-You MUST provide:
-- title, severity_estimate, endpoint, attack_vector
-- baseline_receipt_id: ID of the normal/baseline HTTP receipt
-- test_receipt_id: ID of the exploit/test HTTP receipt
-- baseline_excerpt: relevant part of baseline response
-- test_excerpt: relevant part of test response
-- observable_difference: what changed between baseline and test
-- replay_request: dict with method, url, headers, body for replay
-- credential_id: reference ID (NOT the secret itself)
-
-The finding is filed immediately. The operator can /dismiss false positives.
-"""
-        
-        def handler(params: Dict[str, Any]) -> Dict[str, Any]:
-            if not self.finding_store:
-                return {"error": "FindingStore not configured"}
-            # Programmatic guard: block re-logging a previously refuted payload
-            if self.world:
-                ep = params.get("endpoint", "")
-                av = params.get("attack_vector", "")
-                if ep and av and self.world.was_tried(ep, av):
-                    return {"error": f"Already refuted: {av} on {ep}. Try a different payload."}
-            try:
-                finding = self.finding_store.log_candidate(params)
-                
-                # Auto-verify: run evidence discipline on the receipts immediately.
-                # No replay_fn here (no live HTTP in a tool handler) — just check
-                # differential quality. If refuted, auto-dismiss so the agent
-                # gets instant feedback instead of logging junk.
-                verdict_info = {}
-                if self.receipt_store is not None:
-                    try:
-                        from .evidence import check_evidence_discipline
-                    except ImportError:
-                        from evidence import check_evidence_discipline
-                    baseline = self.receipt_store.get(finding.baseline_receipt_id)
-                    test_rcpt = self.receipt_store.get(finding.test_receipt_id)
-                    if baseline and test_rcpt:
-                        verdict = check_evidence_discipline(baseline, test_rcpt)
-                        verdict_info = {"evidence_verdict": verdict.status,
-                                        "evidence_reason": verdict.reason}
-                        # ponytail: set finding status from evidence verdict
-                        if verdict.status == "confirmed":
-                            finding.status = FindingStatus.CONFIRMED
-                        elif verdict.status == "refuted":
-                            self.finding_store.dismiss(finding.id, f"auto-refuted: {verdict.reason}")
-                            # Wire mark_failed so agent doesn't retry this payload
-                            if self.world:
-                                self.world.mark_failed(
-                                    finding.endpoint, finding.attack_vector,
-                                    f"refuted: {verdict.reason[:60]}")
-                        # else: stays CANDIDATE (suspected evidence)
-                
-                # Record in the world model
-                if self.world:
-                    conf = 0.7 if verdict_info.get("evidence_verdict") != "refuted" else 0.2
-                    self.world.add_fact(
-                        "vulnerability", finding.id,
-                        f"[{finding.severity_estimate}] {finding.title} @ {finding.endpoint}"
-                        + (f" (REFUTED: {verdict_info.get('evidence_reason', '')})"
-                           if verdict_info.get("evidence_verdict") == "refuted" else ""),
-                        confidence=conf, source_tool="log_candidate_finding",
-                    )
-                    self.world.mark_task_done(
-                        f"Tested {finding.attack_vector} on {finding.endpoint}")
-                    # Auto-track so coverage gap knows this was tested
-                    self.world.tested_techniques.add(
-                        f"{finding.endpoint}:{finding.attack_vector}")
-                
-                result = {
-                    "logged": True,
-                    "id": finding.id,
-                    "status": finding.status.value,
-                    "title": finding.title,
-                }
-                result.update(verdict_info)
-                if finding.status.value == "dismissed":
-                    result["message"] = (f"REFUTED: {verdict_info.get('evidence_reason', '')}. "
-                                         f"Your evidence did not hold up. Try a different payload or "
-                                         f"check that baseline and test responses actually differ.")
-                else:
-                    result["message"] = (f"Candidate logged: [{finding.severity_estimate}] {finding.title}. "
-                                         f"Evidence: {verdict_info.get('evidence_verdict', 'unknown')}. "
-                                         f"Awaiting operator review.")
-                    # Update attack constitutions immediately so current session benefits
-                    if self.session and finding.status.value != "dismissed":
-                        _update_constitutions(
-                            self.session, self.finding_store,
-                            self.world, self.llm
-                        )
-                return result
-            except ValueError as e:
-                return {"error": f"Candidate rejected: {e}"}
-        
-        return Tool(
-            name="log_candidate_finding",
-            description=LOG_CANDIDATE_DESC,
-            input_schema={
-                "type": "object",
-                "properties": {
-                    "title": {"type": "string", "description": "Short, specific title"},
-                    "severity_estimate": {
-                        "type": "string",
-                        "enum": ["critical", "high", "medium", "low", "info"],
-                        "description": "Estimated severity"
-                    },
-                    "endpoint": {"type": "string", "description": "Affected endpoint"},
-                    "attack_vector": {"type": "string", "description": "Attack vector used"},
-                    "baseline_receipt_id": {"type": "string", "description": "Receipt ID of baseline request"},
-                    "test_receipt_id": {"type": "string", "description": "Receipt ID of test/exploit request"},
-                    "baseline_excerpt": {"type": "string", "description": "Relevant excerpt from baseline response"},
-                    "test_excerpt": {"type": "string", "description": "Relevant excerpt from test response"},
-                    "observable_difference": {"type": "string", "description": "What changed between baseline and test"},
-                    "replay_request": {
-                        "type": "object",
-                        "description": "Replay data: {method, url, headers, body}. Use credential_id, NOT secret values."
-                    },
-                    "credential_id": {"type": "string", "description": "Credential reference ID (not the secret)"},
-                    "task_id": {"type": "string", "description": "Task/subtask ID"}
-                },
-                "required": ["title", "severity_estimate", "endpoint", "attack_vector",
-                             "baseline_receipt_id", "test_receipt_id",
-                             "baseline_excerpt", "test_excerpt", "observable_difference",
-                             "replay_request"]
-            },
-            handler=handler
-        )
-    
-    # ========================================================================
-    # Web Session Context Tool
     # ========================================================================
     
     def _build_session_context_tool(self) -> Tool:
@@ -3510,7 +3096,7 @@ Think like a senior pentester who has seen this exact pattern before. Respond wi
 
 Analyzes the request, selects applicable attack types, and spawns a focused sub-agent
 for each. Each sub-agent gets a dynamic prompt assembled from the skill corpus, a narrow
-tool surface (http_request, log_candidate_finding, skill, think), and runs through the
+tool surface (http_request, note_finding, verify_finding, skill, think), and runs through the
 MVP's trust boundaries (scope, budget, Burp routing, receipt capture).
 
 Auto-selects testers based on request patterns (IDs → idor, POST → injection, JWT → authn,
@@ -3520,7 +3106,7 @@ prompt and skills are assembled dynamically from the skill corpus.
         
         # ponytail: narrow tool surface for vuln testers — only what they need.
         # memory_read lets testers pull auth tokens the primary agent stored at login.
-        _VULN_TOOLS = ["http_request", "log_candidate_finding", "skill", "think", "memory_read"]
+        _VULN_TOOLS = ["http_request", "note_finding", "verify_finding", "skill", "think", "memory_read"]
 
         def _build_agent_prompt(attack_type: str, reason: str) -> str:
             """Build a sub-agent prompt from specialist prompts + embedded skills.
@@ -4792,158 +4378,12 @@ Results from all agents are saved to session memory and aggregated in the respon
     # Log Potential Finding Tool - For Assessor Review
     # ========================================================================
     
-    def _build_log_potential_finding_tool(self) -> Tool:
-        """Build tool to log potential findings for Assessor review."""
-        
-        LOG_FINDING_DESCRIPTION = """Log a potential security finding for Assessor review.
-
-DO NOT use report_vulnerability for unconfirmed findings. Use THIS tool instead.
-
-The Assessor agent will review your findings and decide:
-- FILE: Confirmed vulnerability → report it
-- DISMISS: False positive → archive it
-- INVESTIGATE: Need more evidence → sends probe back to you
-
-WHEN TO USE:
-- Found something suspicious but not 100% certain it's exploitable
-- Found hardcoded secrets but haven't verified they're valid
-- Discovered interesting behavior that needs deeper investigation
-- Any potential vulnerability BEFORE the 3-gate evidence protocol
-
-PARAMETERS:
-- type: Category (hardcoded_secret, sqli, xss, idor, ssrf, auth_bypass, info_disclosure, etc.)
-- summary: Brief description (1-2 sentences)
-- evidence: Raw evidence (file content, response snippet, etc.)
-- source: Where found (file path, endpoint, URL)
-- severity_guess: Your initial severity estimate (optional)
-- context: Additional context as key-value pairs (optional)
-
-The Assessor runs periodically to review accumulated findings.
-"""
-        
-        def handler(params: Dict[str, Any]) -> Dict[str, Any]:
-            finding_type = params.get("type", "unknown")
-            summary = params.get("summary", "")
-            evidence = params.get("evidence", "")
-            source = params.get("source", "")
-            severity_guess = params.get("severity_guess")
-            context = params.get("context")
-            
-            if not summary:
-                return {"error": "summary is required"}
-            if not evidence:
-                return {"error": "evidence is required - include what you found"}
-            if not source:
-                return {"error": "source is required - where did you find this?"}
-            
-            # Generate finding ID
-            finding_id = f"finding_{datetime.now().strftime('%Y%m%d_%H%M%S')}_{finding_type[:10]}"
-            
-            # Build finding object
-            finding = {
-                "id": finding_id,
-                "type": finding_type,
-                "summary": summary,
-                "evidence": evidence[:5000],  # Truncate very long evidence
-                "source": source,
-                "iteration": getattr(self, '_current_iteration', 0),
-                "timestamp": datetime.now().isoformat(),
-                "severity_guess": severity_guess,
-                "context": context,
-                "verdict": None,  # Assessor will fill this
-                "verdict_reason": None,
-                "probe_id": None
-            }
-            
-            # Store in session memory
-            if self.session:
-                # Get existing findings
-                findings = self.session.memory_read("potential_findings") or []
-                
-                # Check for duplicate (same source + type within last 10 findings)
-                for existing in findings[-10:]:
-                    if existing.get("source") == source and existing.get("type") == finding_type:
-                        if existing.get("summary", "")[:50] == summary[:50]:
-                            return {
-                                "logged": False,
-                                "duplicate": True,
-                                "existing_id": existing.get("id"),
-                                "message": "Similar finding already logged. Assessor will review."
-                            }
-                
-                # Add new finding
-                findings.append(finding)
-                self.session.memory_write("potential_findings", findings)
-                
-                # Count pending findings
-                pending_count = sum(1 for f in findings if not f.get("verdict"))
-                
-                return {
-                    "logged": True,
-                    "id": finding_id,
-                    "type": finding_type,
-                    "pending_review": pending_count,
-                    "message": f"Finding logged for Assessor review. {pending_count} findings pending."
-                }
-            
-            # No session - store in tool memory (non-persistent)
-            if not hasattr(self, '_pending_findings'):
-                self._pending_findings = []
-            self._pending_findings.append(finding)
-            
-            return {
-                "logged": True,
-                "id": finding_id,
-                "warning": "No session - finding stored in memory only (not persistent)"
-            }
-        
-        return Tool(
-            name="log_potential_finding",
-            description=LOG_FINDING_DESCRIPTION,
-            input_schema={
-                "type": "object",
-                "properties": {
-                    "type": {
-                        "type": "string",
-                        "description": "Finding category (hardcoded_secret, sqli, xss, idor, ssrf, auth_bypass, info_disclosure, rce, etc.)"
-                    },
-                    "summary": {
-                        "type": "string",
-                        "description": "Brief description of the potential finding"
-                    },
-                    "evidence": {
-                        "type": "string",
-                        "description": "Raw evidence (file content, response, command output)"
-                    },
-                    "source": {
-                        "type": "string",
-                        "description": "Where this was found (file path, endpoint, URL)"
-                    },
-                    "severity_guess": {
-                        "type": "string",
-                        "enum": ["critical", "high", "medium", "low", "info"],
-                        "description": "Your initial severity estimate"
-                    },
-                    "context": {
-                        "type": "object",
-                        "description": "Additional context as key-value pairs"
-                    }
-                },
-                "required": ["type", "summary", "evidence", "source"]
-            },
-            handler=handler
-        )
-
-    # ========================================================================
-    # Log Test Case Tool - For Test Tracking
-    # ========================================================================
-    
     def _build_log_test_case_tool(self) -> Tool:
         """Build tool to log test cases for tracking."""
         
         LOG_TEST_DESCRIPTION = """Log a test case with its execution status.
 
-Failed tests should be followed up with log_candidate_finding with the evidence.
+Failed tests should be followed up with note_finding with the evidence.
 
 NAME FORMAT — descriptive, human-readable, specific to the endpoint and technique:
   GOOD: "Unauthenticated access to GET /api/v1/users"
@@ -4971,7 +4411,7 @@ WORKFLOW:
 1. Log as 'running' when you start
 2. http_request → note receipt_id
 3. Update to 'pass' or 'fail' WITH receipt_id
-4. If 'fail' → log_candidate_finding
+4. If 'fail' → note_finding
 """
         
         def handler(params: Dict[str, Any]) -> Dict[str, Any]:
@@ -5176,7 +4616,6 @@ WHEN TO USE:
                     session=self.session,
                     target=target,
                     formats=formats,
-                    finding_store=self.finding_store,
                     budget=self.budget,
                     credential_store=self.credential_store,
                     structured_context=self.world,
