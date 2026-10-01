@@ -422,6 +422,55 @@ class AsyncVexor:
         cprint(("dim", "Input is ALWAYS available - even during agent execution."))
         cprint("")
     
+    _STATUS_GLYPH = {
+        "running": ("yellow", "● "),
+        "idle": ("dim", "○ "),
+        "done": ("green", "✓ "),
+        "stopped": ("red", "■ "),
+    }
+
+    def _show_sessions(self):
+        """Dashboard for the current project — reads the indexed catalog
+        (no directory walk) and overlays the loaded session's live finding
+        count. This is the onboarding/parallel-session surface."""
+        if not self.session_manager:
+            cprint(("dim", "No session manager active."))
+            return
+        cat = getattr(self.session_manager, "catalog", None)
+        rows = (cat.list_sessions(self.project, limit=20) if cat
+                else [{"id": s.id, "title": s.title, "status": "idle",
+                       "target": None, "findings_count": 0}
+                      for s in self.session_manager.list_sessions(limit=20)])
+        if not rows:
+            cprint(("dim", f"No sessions in project '{self.project}'. "),
+                   ("cyan", "/new "), ("dim", "to start one."))
+            return
+        cur = self._session.info.id if self._session else None
+        # Keep the loaded session's catalog count honest while we're here.
+        live = None
+        if cur and self._finding_store:
+            try:
+                live = len(self._finding_store.list_by_status(FindingStatus.CONFIRMED))
+                if cat:
+                    cat.set_findings(cur, live)
+            except Exception:
+                live = None
+        cprint(("bold", f"Sessions — project '{self.project}':"))
+        for r in rows:
+            focused = (r["id"] == cur)
+            glyph = ("cyan", "➤ ") if focused else ("dim", "  ")
+            status = r.get("status") or "idle"
+            sglyph = self._STATUS_GLYPH.get(status, ("dim", "? "))
+            n = live if (focused and live is not None) else (r.get("findings_count") or 0)
+            tgt = r.get("target") or "—"
+            if len(tgt) > 32:
+                tgt = tgt[:29] + "…"
+            cprint(glyph, sglyph,
+                   f"{r['id'][:22]:<22} ",
+                   ("dim", f"{tgt:<34} "),
+                   (("green" if n else "dim"), f"{n} findings  "),
+                   ("dim", (r.get("title") or "")[:30]))
+
     def _verify_finding(self, args: str):
         """Verify a candidate finding via VERDICT-style evidence discipline.
         
@@ -590,14 +639,8 @@ class AsyncVexor:
                 cprint(("green", "Created session: "), self._session.info.id)
         
         elif command == 'sessions':
-            if self.session_manager:
-                sessions = list(self.session_manager.list_sessions(limit=10))
-                for s in sessions:
-                    if self._session and self._session.info.id == s.id:
-                        cprint("  ", ("green", "● "), f"{s.id[:20]} - {s.title}")
-                    else:
-                        cprint("  ", ("dim", "○ "), f"{s.id[:20]} - {s.title}")
-        
+            self._show_sessions()
+
         elif command == 'load':
             if args and self.session_manager:
                 session_id = args.strip()
@@ -1021,7 +1064,7 @@ GO NOW."""
         cprint("")
         cprint(("bold", "Session:"))
         cprint("  /new [title]      Create new session (clears previous)")
-        cprint("  /sessions         List sessions for current project")
+        cprint("  /sessions         Dashboard: sessions, status, target, findings")
         cprint("  /load <id>        Load a specific session by ID")
         cprint("  /session clear <findings|memory|credentials|all [--yes]>")
         cprint("  /session delete <id>      Delete a session (not the loaded one)")
