@@ -73,6 +73,12 @@ try:
 except ImportError:
     from vexor.safe_session import SafeSessionWriter
 
+# Indexed session/project catalog (replaces the O(n) directory walk)
+try:
+    from catalog import Catalog
+except ImportError:
+    from vexor.catalog import Catalog
+
 # Secret redaction
 try:
     from credentials import redact_dict
@@ -1265,7 +1271,18 @@ class SessionManager:
         
         # Ensure base directories exist
         (self.palace_path / "sessions").mkdir(parents=True, exist_ok=True)
-    
+
+        # Indexed catalog. One-shot migrate on first build (db absent) so the
+        # catalog reflects any sessions created before it existed; after that
+        # it's kept in sync by create/remove, so startup is never an O(n) walk.
+        catalog_path = self.palace_path / "catalog.db"
+        fresh = not catalog_path.exists()
+        self.catalog = Catalog(catalog_path)
+        self.catalog.upsert_project(self.project)
+        self.catalog.touch_project(self.project)
+        if fresh:
+            self.catalog.migrate_from_dir(self.palace_path / "sessions")
+
     def create_session(self, title: Optional[str] = None,
                        parent_id: Optional[str] = None,
                        directory: Optional[str] = None) -> Session:
@@ -1292,72 +1309,71 @@ class SessionManager:
         
         writer = SafeSessionWriter(str(session_dir / "info.json"))
         writer.write(asdict(info))
-        
+
+        # Index it so listing never has to discover it by walking the dir.
+        self.catalog.upsert_session(
+            session_id=info.id,
+            project_id=info.project_id,
+            title=info.title,
+            dir=str(session_dir),
+            created_at=info.time_created,
+            updated_at=info.time_updated,
+        )
+
         return Session(info, self.palace_path, self._collection)
-    
-    def get_session(self, session_id: str) -> Optional[Session]:
-        """Get an existing session by ID."""
-        session_dir = self.palace_path / "sessions" / session_id
-        info_file = session_dir / "info.json"
-        
+
+    def _read_info(self, session_id: str) -> Optional[SessionInfo]:
+        """Load SessionInfo from the blob (the source of truth)."""
+        info_file = self.palace_path / "sessions" / session_id / "info.json"
         if not info_file.exists():
             return None
-        
         try:
             with open(info_file) as f:
-                data = json.load(f)
-                info = SessionInfo(**data)
-                return Session(info, self.palace_path, self._collection)
+                return SessionInfo(**json.load(f))
         except Exception:
             return None
-    
-    def list_sessions(self, limit: int = 100, 
+
+    def get_session(self, session_id: str) -> Optional[Session]:
+        """Get an existing session by ID."""
+        info = self._read_info(session_id)
+        if info is None:
+            return None
+        return Session(info, self.palace_path, self._collection)
+
+    def list_sessions(self, limit: int = 100,
                       archived: bool = False) -> Generator[SessionInfo, None, None]:
-        """List sessions."""
-        sessions_dir = self.palace_path / "sessions"
-        if not sessions_dir.exists():
-            return
-        
-        sessions = []
-        for session_dir in sessions_dir.iterdir():
-            if not session_dir.is_dir():
+        """List sessions for the current project, newest first.
+
+        The catalog returns the project-scoped, update-ordered id set via an
+        indexed query (no cross-project directory walk). Each yielded row is
+        then hydrated from its blob — the source of truth — so the archived
+        flag reflects Session.archive() even if the catalog is stale.
+        """
+        # ponytail: fetch cap 10k rows from the index; a project with more
+        # sessions than that would truncate the oldest. Upgrade = keyset page.
+        count = 0
+        for row in self.catalog.list_sessions(self.project, limit=10000,
+                                               include_archived=True):
+            info = self._read_info(row["id"])
+            if info is None:
                 continue
-            
-            info_file = session_dir / "info.json"
-            if not info_file.exists():
+            if not archived and info.time_archived:
                 continue
-            
-            try:
-                with open(info_file) as f:
-                    data = json.load(f)
-                    info = SessionInfo(**data)
-                    
-                    # Filter by project
-                    if info.project_id != self.project:
-                        continue
-                    
-                    # Filter archived
-                    if not archived and info.time_archived:
-                        continue
-                    
-                    sessions.append(info)
-            except Exception:
-                continue
-        
-        # Sort by updated time (newest first)
-        sessions.sort(key=lambda s: s.time_updated, reverse=True)
-        
-        for info in sessions[:limit]:
             yield info
-    
+            count += 1
+            if count >= limit:
+                return
+
     def remove_session(self, session_id: str) -> bool:
         """Remove a session and all its data."""
         import shutil
         session_dir = self.palace_path / "sessions" / session_id
         if not session_dir.exists():
+            self.catalog.delete(session_id)  # drop any stale index row too
             return False
         log.warning(f"Deleting session: {session_id}")
         shutil.rmtree(session_dir)
+        self.catalog.delete(session_id)
         return True
     
     def fork_session(self, session_id: str, 
