@@ -1,8 +1,8 @@
 """
 Shared HTTP client using requests.
 
-ponytail: replaces 4x copy-pasted urllib boilerplate in tools.py
-and 2x in agents.py with one shared module.
+ponytail: replaces copy-pasted urllib boilerplate in tools.py
+with one shared module.
 """
 
 import json

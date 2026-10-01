@@ -43,8 +43,11 @@ Usage:
 
 import json
 import hashlib
+import logging
 import uuid
 from datetime import datetime
+
+log = logging.getLogger("vexor.session")
 from pathlib import Path
 from typing import Optional, List, Dict, Any, Union, Generator
 from dataclasses import dataclass, asdict, field
@@ -999,6 +1002,69 @@ Description: {vuln.description[:500] if vuln.description else 'N/A'}
         except Exception:
             return False
     
+    def memory_delete(self, key: str) -> bool:
+        """Delete a memory key and persist. Returns True if it existed."""
+        if not hasattr(self, '_memory'):
+            self._load_memory()
+        if key not in self._memory:
+            return False
+        del self._memory[key]
+        memory_file = self.palace_path / "sessions" / self.info.id / "memory.json"
+        try:
+            writer = self._writer_for(str(memory_file))
+            writer.write(self._memory)
+            return True
+        except Exception:
+            return False
+
+    def memory_delete_prefix(self, prefix: str) -> int:
+        """Delete every key starting with prefix. Returns count."""
+        if not hasattr(self, '_memory'):
+            self._load_memory()
+        doomed = [k for k in self._memory if k.startswith(prefix)]
+        for k in doomed:
+            del self._memory[k]
+        if doomed:
+            memory_file = self.palace_path / "sessions" / self.info.id / "memory.json"
+            try:
+                self._writer_for(str(memory_file)).write(self._memory)
+            except Exception:
+                pass
+        return len(doomed)
+
+    # ── Scoped clearing ──────────────────────────────────────────────────
+    # Manifest of which memory keys belong to which subsystem. The answer to
+    # "what does clearing X touch" lives HERE, not at write sites.
+    SESSION_STATE_KEYS = {
+        "world":       {"exact": ["world_model", "world_model_v1", "world_model_v2",
+                                  "world_model_v3", "endpoints_archive"], "prefix": []},
+        "findings":    {"exact": ["_finding_store"], "prefix": ["constitutions_"]},
+        "tests":       {"exact": ["test_cases"], "prefix": []},
+        "agent_rx":    {"exact": [], "prefix": ["tool_result_", "subagent_"]},
+        "credentials": {"exact": ["auth_headers", "auth_token", "auth_headers_user2",
+                                  "credentials"], "prefix": []},
+        "legacy":      {"exact": ["_structured_context", "structured_state",
+                                  "compaction_summary"], "prefix": []},
+    }
+
+    def clear(self, scopes: List[str]) -> int:
+        """Clear memory keys for the given scopes. Returns keys deleted."""
+        n = 0
+        for scope in scopes:
+            spec = self.SESSION_STATE_KEYS.get(scope)
+            if not spec:
+                continue
+            for key in spec["exact"]:
+                n += 1 if self.memory_delete(key) else 0
+            for prefix in spec["prefix"]:
+                n += self.memory_delete_prefix(prefix)
+        return n
+
+    def clear_credentials_safe(self) -> int:
+        """ponytail: credential keys are secrets — deleting them is a security
+        fix, not data loss. No backup kept on purpose."""
+        return self.clear(["credentials"])
+
     def memory_read(self, key: str) -> Optional[Any]:
         """
         Read a value from session memory.
@@ -1284,12 +1350,15 @@ class SessionManager:
         for info in sessions[:limit]:
             yield info
     
-    def remove_session(self, session_id: str):
+    def remove_session(self, session_id: str) -> bool:
         """Remove a session and all its data."""
         import shutil
         session_dir = self.palace_path / "sessions" / session_id
-        if session_dir.exists():
-            shutil.rmtree(session_dir)
+        if not session_dir.exists():
+            return False
+        log.warning(f"Deleting session: {session_id}")
+        shutil.rmtree(session_dir)
+        return True
     
     def fork_session(self, session_id: str, 
                      up_to_message_id: Optional[str] = None) -> Optional[Session]:
@@ -1325,6 +1394,21 @@ class SessionManager:
                 model_id=msg.model_id,
                 provider_id=msg.provider_id
             )
+        
+        # Copy assessment state — otherwise a fork is just chat history.
+        # Copy world/findings/tests; NEVER credentials (secrets don't travel)
+        # or agent_rx scratch (per-run junk).
+        _FORK_SCOPES = ("world", "findings", "tests")
+        for scope in _FORK_SCOPES:
+            spec = Session.SESSION_STATE_KEYS[scope]
+            for key in spec["exact"]:
+                val = original.memory_read(key)
+                if val is not None:
+                    new_session.memory_write(key, val)
+            for prefix in spec["prefix"]:
+                for key in original.memory_list():
+                    if key.startswith(prefix):
+                        new_session.memory_write(key, original.memory_read(key))
         
         return new_session
     

@@ -16,3 +16,16 @@ Qwen*
 
 vexor-tui/node_modules/
 vexor-tui/dist/
+
+# Local scratch / one-off artifacts — never push
+.codesight/
+agent_responses_*.txt
+payload.txt
+jsfuck.js
+jsfuck_payload.txt
+*_pentest_report.md
+
+# Benchmark data: keep the runner scripts, drop the heavy results + target repos
+benchmarks/results/
+benchmarks/xbow-validation-benchmarks/
+benchmarks/**/__pycache__/

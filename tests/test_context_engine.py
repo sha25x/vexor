@@ -129,80 +129,87 @@ def test_interesting_http_not_marked_failed():
     assert leads and "stack" in leads[0].value or "signals=" in leads[0].value
 
 
-# ── 1B: state splice + window prune ───────────────────────────────────────
+# ── Phase 1: append-only compose + walking cache breakpoint ───────────────
 
-def test_state_message_single_instance():
+def _app_with_world():
     app = AsyncVexor()
     app.world = WorldModel("http://t")
     app.world.add_fact("endpoint", "GET /x", "status=200")
-    msgs = [{"role": "user", "content": "task"}]
-    msgs = app._replace_state_message(msgs, 1)
-    msgs = app._replace_state_message(msgs, 2)
-    state_msgs = [m for m in msgs if
-                  (isinstance(m.get("content"), str) and
-                   m["content"].startswith("[STATE iter="))
-                  or (isinstance(m.get("content"), list) and any(
-                      b.get("type") == "text" and
-                      str(b.get("text", "")).startswith("[STATE iter=")
-                      for b in m["content"]))]
-    assert len(state_msgs) == 1
-    assert "iter=2" in json.dumps(state_msgs[0])   # the fresh one won
+    return app
 
 
-def test_prune_window_keeps_pairs_atomic():
-    app = AsyncVexor()
+def test_compose_appends_state_ephemerally():
+    app = _app_with_world()
     msgs = [{"role": "user", "content": "task"}]
-    for i in range(12):
+    api = app._compose_api_messages(msgs, 1)
+    # persistent list unchanged in length; api has one extra trailing turn
+    assert len(msgs) == 1
+    assert len(api) == 2
+    assert api[-1]["role"] == "user"
+    assert api[-1]["content"][0]["text"].startswith("[STATE iter=1")
+
+
+def test_compose_does_not_mutate_persistent():
+    """The append-only invariant: composing must never touch the stored msgs,
+    or the prompt-cache prefix breaks on the next turn."""
+    app = _app_with_world()
+    msgs = [{"role": "user", "content": [{"type": "text", "text": "task"}]}]
+    import copy
+    snapshot = copy.deepcopy(msgs)
+    app._compose_api_messages(msgs, 1)
+    app._compose_api_messages(msgs, 2)
+    assert msgs == snapshot  # byte-identical after two composes
+
+
+def test_compose_places_cache_breakpoint_on_last_persistent():
+    app = _app_with_world()
+    msgs = [{"role": "user", "content": [{"type": "text", "text": "task"}]}]
+    api = app._compose_api_messages(msgs, 1)
+    # api[-2] is the last persistent message (copy) carrying the breakpoint;
+    # api[-1] is the volatile state turn (uncached)
+    assert api[-2]["content"][-1].get("cache_control") == {"type": "ephemeral"}
+    assert "cache_control" not in api[-1]["content"][-1]
+    # original persistent message must NOT have gained a breakpoint
+    assert "cache_control" not in msgs[-1]["content"][-1]
+
+
+def test_compose_breakpoint_respects_breaker():
+    app = _app_with_world()
+    app._cache_broken = True
+    msgs = [{"role": "user", "content": [{"type": "text", "text": "task"}]}]
+    api = app._compose_api_messages(msgs, 1)
+    for m in api:
+        for b in (m["content"] if isinstance(m["content"], list) else []):
+            assert "cache_control" not in b
+
+
+def test_compose_preserves_tool_pairing():
+    app = _app_with_world()
+    msgs = [{"role": "user", "content": "task"}]
+    for i in range(3):
         msgs.append({"role": "assistant",
                      "content": [{"type": "tool_use", "id": f"tu{i}",
                                   "name": "bash", "input": {}}]})
         msgs.append({"role": "user",
                      "content": [{"type": "tool_result",
                                   "tool_use_id": f"tu{i}", "content": "ok"}]})
-    out = app._prune_window(msgs.copy())
-    assert out[0]["content"] == "task"             # task stays pinned
-    # no orphaned tool_use without its result, and vice versa
-    use_ids, result_ids = set(), set()
-    for m in out:
-        for b in m.get("content") if isinstance(m.get("content"), list) else []:
-            if b.get("type") == "tool_use":
-                use_ids.add(b["id"])
-            if b.get("type") == "tool_result":
-                result_ids.add(b["tool_use_id"])
-    assert use_ids == result_ids
-    # kept the LAST 5 exchanges → oldest ids dropped
-    assert "tu0" not in use_ids and "tu11" in use_ids
-
-
-def test_prune_window_parallel_calls_never_split():
-    """One assistant message → 3 tool_uses → ONE user msg with 3 results.
-    Cutting after that assistant but before its user results would 400."""
-    app = AsyncVexor()
-    msgs = [{"role": "user", "content": "task"}]
-    for i in range(8):
-        msgs.append({"role": "assistant",
-                     "content": [{"type": "tool_use", "id": f"a{i}1",
-                                  "name": "a", "input": {}},
-                                 {"type": "tool_use", "id": f"a{i}2",
-                                  "name": "b", "input": {}},
-                                 {"type": "tool_use", "id": f"a{i}3",
-                                  "name": "c", "input": {}}]})
-        msgs.append({"role": "user",
-                     "content": [{"type": "tool_result",
-                                  "tool_use_id": f"a{i}1", "content": "1"},
-                                 {"type": "tool_result",
-                                  "tool_use_id": f"a{i}2", "content": "2"},
-                                 {"type": "tool_result",
-                                  "tool_use_id": f"a{i}3", "content": "3"}]})
-    out = app._prune_window(msgs.copy())
+    api = app._compose_api_messages(msgs, 1)
     uses, results = set(), set()
-    for m in out:
-        for b in m.get("content") if isinstance(m.get("content"), list) else []:
+    for m in api:
+        for b in (m["content"] if isinstance(m["content"], list) else []):
             if b.get("type") == "tool_use":
                 uses.add(b["id"])
             elif b.get("type") == "tool_result":
                 results.add(b["tool_use_id"])
-    assert uses == results
+    assert uses == results  # nothing dropped, no orphans
+
+
+def test_sanitize_preserves_cache_control():
+    app = AsyncVexor()
+    msgs = [{"role": "user", "content": [
+        {"type": "text", "text": "hi", "cache_control": {"type": "ephemeral"}}]}]
+    out = app._sanitize_messages(msgs)
+    assert out[0]["content"][0]["cache_control"] == {"type": "ephemeral"}
 
 
 # ── 1E: cache-control fallback breaker ────────────────────────────────────
@@ -223,20 +230,29 @@ def test_invoke_llm_retries_without_cache_control():
             @staticmethod
             def invoke_model(**kw):
                 FakeLLM.client.calls.append(kw)
-                if len(FakeLLM.client.calls) == 1:
-                    raise Exception("validation: cache_control unsupported")
+                body = json.loads(kw["body"])
+                # Reject while ANY beta field is present: first context
+                # management (stage 1), then cache_control (stage 2).
+                if "context_management" in body or isinstance(body["system"], list):
+                    raise Exception("validation: unsupported field")
                 import io
                 return {"body": io.BytesIO(b'{"stop_reason":"end_turn",'
                                            b'"content":[{"type":"text",'
                                            b'"text":"ok"}]}')}
 
     app._llm = FakeLLM()
-    resp = app._invoke_llm([{"role": "user", "content": "hi"}], "sys text", [])
+    # message carries a walking cache breakpoint (Phase 1)
+    msgs = [{"role": "user", "content": [
+        {"type": "text", "text": "hi", "cache_control": {"type": "ephemeral"}}]}]
+    resp = app._invoke_llm(msgs, "sys text", [])
     assert resp["stop_reason"] == "end_turn"
     assert app._cache_broken is True
-    # second call must NOT use cache_control
-    body2 = json.loads(FakeLLM.client.calls[1]["body"])
-    assert isinstance(body2["system"], str)
+    # final call must NOT use cache_control on system OR messages
+    body_final = json.loads(FakeLLM.client.calls[-1]["body"])
+    assert isinstance(body_final["system"], str)
+    for m in body_final["messages"]:
+        for b in (m["content"] if isinstance(m["content"], list) else []):
+            assert "cache_control" not in b
 
 
 def test_state_block_includes_planner_render():
@@ -250,3 +266,80 @@ def test_state_block_includes_planner_render():
     app._planner = Planner(w)
     block = app._build_state_block(3)
     assert "[STATE iter=3" in block
+
+
+# ── Phase 2: server-side context management (context editing + compaction) ─
+
+def test_apply_context_management_adds_edits_and_betas():
+    app = AsyncVexor()
+    body = {"messages": [], "system": "x"}
+    app._apply_context_management(body)
+    types = [e["type"] for e in body["context_management"]["edits"]]
+    assert "clear_tool_uses_20250919" in types      # context editing
+    assert "compact_20260112" in types               # compaction
+    assert "context-management-2025-06-27" in body["anthropic_beta"]
+    assert "compact-2026-01-12" in body["anthropic_beta"]
+
+
+def test_context_management_breaker_skips():
+    app = AsyncVexor()
+    app._ctx_mgmt_broken = True
+    body = {"messages": [], "system": "x"}
+    app._apply_context_management(body)
+    assert "context_management" not in body
+    assert "anthropic_beta" not in body
+
+
+def test_strip_context_management_keeps_other_betas():
+    app = AsyncVexor()
+    body = {"anthropic_beta": ["context-management-2025-06-27", "other-beta"],
+            "context_management": {"edits": []}}
+    app._strip_context_management(body)
+    assert "context_management" not in body
+    assert body["anthropic_beta"] == ["other-beta"]
+
+
+def test_sanitize_preserves_server_blocks():
+    """Compaction (and other server-managed) blocks must survive sanitize."""
+    app = AsyncVexor()
+    msgs = [{"role": "assistant", "content": [
+        {"type": "compaction", "id": "c1", "data": "summary..."}]}]
+    out = app._sanitize_messages(msgs)
+    assert out[0]["content"][0]["type"] == "compaction"
+    assert out[0]["content"][0]["data"] == "summary..."
+
+
+def test_invoke_llm_ctx_mgmt_fallback_preserves_caching():
+    """A context-management rejection drops ONLY that — caching survives."""
+    app = AsyncVexor()
+
+    class FakeLLM:
+        use_api_key = False
+
+        class config:
+            model_id = "test-model"
+
+        class client:
+            calls = []
+
+            @staticmethod
+            def invoke_model(**kw):
+                FakeLLM.client.calls.append(kw)
+                body = json.loads(kw["body"])
+                # First call carries context_management → reject it.
+                if "context_management" in body:
+                    raise Exception("validation: context_management unsupported")
+                import io
+                return {"body": io.BytesIO(b'{"stop_reason":"end_turn",'
+                                           b'"content":[{"type":"text","text":"ok"}]}')}
+
+    app._llm = FakeLLM()
+    msgs = [{"role": "user", "content": [
+        {"type": "text", "text": "hi", "cache_control": {"type": "ephemeral"}}]}]
+    resp = app._invoke_llm(msgs, "sys text", [])
+    assert resp["stop_reason"] == "end_turn"
+    assert app._ctx_mgmt_broken is True
+    assert getattr(app, "_cache_broken", False) is False   # caching preserved
+    body2 = json.loads(FakeLLM.client.calls[1]["body"])
+    assert "context_management" not in body2
+    assert isinstance(body2["system"], list)                # system cache intact

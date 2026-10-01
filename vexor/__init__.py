@@ -22,23 +22,6 @@ __all__ = [
 ]
 
 # Lazy imports for optional components
-def get_agents():
-    """Get agent classes (requires boto3)."""
-    from .agents import (
-        PentestAgent,
-        WebProxyOrchestrator,
-        VulnTesterAgent,
-        AgentType,
-        create_pentest_agent,
-    )
-    return {
-        "PentestAgent": PentestAgent,
-        "WebProxyOrchestrator": WebProxyOrchestrator,
-        "VulnTesterAgent": VulnTesterAgent,
-        "AgentType": AgentType,
-        "create_pentest_agent": create_pentest_agent,
-    }
-
 def get_llm():
     """Get LLM classes (requires boto3)."""
     from .llm import BedrockLLM, LLMConfig, Tool, create_llm

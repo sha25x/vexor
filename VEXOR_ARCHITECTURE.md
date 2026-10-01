@@ -230,19 +230,29 @@ When Burp proxy is available:
 
 ```
 vexor/
-├── app_async.py        # Main entry, CLI, agent loop
-├── vexor_tui.py        # Textual TUI dashboard
-├── tools.py            # Tool registry (40+ tools)
+├── app_async.py        # Main entry, CLI, agent loop, JSON-line TUI bridge
+├── tools.py            # Tool registry (~50 tools)
 ├── subagent.py         # Parallel sub-agent orchestration
 ├── context_manager.py  # Shared state management
+├── context.py          # StructuredContext — facts, techniques, tasks
 ├── findings.py         # Evidence-backed finding store
 ├── evidence.py         # HTTP receipt capture/replay
 ├── scope.py            # URL allowlist enforcement
 ├── budget.py           # Resource limit tracking
 ├── skill_loader.py     # Dynamic skill injection
 ├── reporter.py         # Report generation
-├── llm.py              # Bedrock LLM client
-└── agents.py           # Agent prompts and types
+├── llm.py              # Bedrock LLM client with prompt caching
+├── credentials.py      # Env-var credential store with redaction
+├── assessor.py         # Devil's advocate triage agent
+├── browser.py          # Playwright integration (DPoP, OAuth, DOM XSS)
+├── burp_mcp.py         # Burp Suite MCP integration
+└── models.py           # LLM model/token definitions
+
+vexor-tui/
+├── src/renderer.ts     # Raw ANSI screen buffer, clamp(), palette
+├── src/tui.ts          # Layout, draw functions, word-wrap, input
+├── src/types.ts        # LogEvent, StateEvent, Finding, TestCase types
+└── src/index.tsx       # Entry — spawns Python subprocess, pipes events
 
 vexor-prompts/
 ├── vexor.txt           # Primary agent system prompt
@@ -255,8 +265,58 @@ vexor-prompts/
 
 .vexor-skills/
 └── skill/
-    ├── WEB/            # OWASP WSTG
-    ├── mitre_attack/   # ATT&CK framework
-    ├── CIS_benchmarks/ # CIS controls
-    └── NIST/           # NIST guidelines
+    ├── CIS_benchmarks/ # Cloud providers, OS, server software
+    └── NIST/           # SP800-171, SSDF, CSF v2.0
 ```
+
+## Context & Cost Engineering (append-only loop)
+
+The primary agent loop is **append-only**: persistent message history is never
+rewritten or front-pruned, so the Bedrock prompt-cache prefix keeps hitting.
+
+- `_compose_api_messages` (app_async.py) adds one *ephemeral* trailing state
+  block per turn and places a **walking cache breakpoint** on the last stable
+  message — the whole stable history is served from cache (~0.1x input cost,
+  measured ~90% hit rate), only the small volatile state is uncached.
+- **Server-side context management** (beta, Bedrock `anthropic_beta` body field):
+  `clear_tool_uses_20250919` (clears stale tool results, keeps reasoning) +
+  `compact_20260112` (summarizes near the window limit). Two independent
+  breakers: a context-mgmt rejection is dropped first so it never costs caching.
+
+## Centralized Representation: Observation Graph + Candidate Ledger
+
+`world_model.py` is a **typed graph** — the single store of record. `FindingStore`
+is an export view over it.
+
+- **Nodes** — endpoint · input · sink · artifact · observation · technology · identity
+- **Edges** — has_input · flows_to · controls · exploits · enables · evidences · tested
+- **Candidates** — the always-visible scratchpad; a candidate in state
+  `confirmed` IS a finding. Lifecycle `noticed→triaged→verifying→confirmed/refuted`
+  under the same guarded state machine as the planner's `DispatchRegistry`.
+- Chaining is a **graph traversal** (`find_chains`), not a dedicated module.
+
+### Document → Prove → Report
+1. **Document** — `note_finding` (model) + harness auto-note on any suspicious
+   response → a cheap `noticed` candidate. Promotion is **classifier-gated**
+   (`classify_sink`): the sink's proven behavior sets the class (reflection
+   never auto-becomes SSTI).
+2. **Prove** — `verify_finding` runs a class-appropriate, harness-measured PoC:
+   `diff` oracle (negative control → exploit → reproduction) or `time` oracle
+   (sampled delay, blind SQLi). The exploit request + payload + response
+   evidence are persisted into the PoC.
+3. **Report** — only `confirmed`-with-PoC candidates export; unverified never leak.
+
+Plan + promotion gates: `docs/SCRATCHPAD_PLAN.md`.
+
+## Integrity: bash scope guard
+
+`bash` is scope-guarded alongside `http_request`: container/host-runtime binaries
+(`docker`, `docker-compose`, `kubectl`, `podman`, `nsenter`, …) and the docker
+socket are blocked and audit-logged (exit 126). This closes the escape where an
+agent reads the flag from the host/container instead of exploiting the target.
+
+## Provable Demo
+
+`benchmarks/juice_runner.py --stage {1,2,3}` runs Document/Prove/Report against
+OWASP Juice Shop (black-box, scope-guarded) with gated ✓/✗ verdicts. Confirmed:
+4 findings with reproducible PoCs, 0 escape attempts, ~86% cache.

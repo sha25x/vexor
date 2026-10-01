@@ -1230,8 +1230,12 @@ GO NOW."""
                         cprint(("yellow", f"BUDGET EXHAUSTED: {be}"))
                         break
                 
-                # Token estimation and compaction check
-                if self.world:
+                # Token estimation and compaction check.
+                # Phase 2: server-side compaction owns the window when available.
+                # Only fall back to client-side reset if the deployment rejected
+                # context management (breaker tripped) — else the two fight and
+                # the reset would nuke the server's compaction blocks.
+                if self.world and getattr(self, "_ctx_mgmt_broken", False):
                     estimated = self.world.estimate_tokens(system, messages, tools)
                     if self.world.should_compact(estimated):
                         cprint(("yellow", f"Compacting context ({estimated} tokens)..."))
@@ -1258,29 +1262,30 @@ GO NOW."""
                     cprint(("magenta", "📨 STEERING APPLIED — LLM will see this:"))
                     cprint(("yellow", f"   {steering_text[:200]}{'...' if len(steering_text) > 200 else ''}"))
                     cprint(("magenta", "═" * 50))
-                    
-                    if messages[-1]["role"] == "assistant":
-                        messages.append({
-                            "role": "user",
-                            "content": f"[USER STEERING - MANDATORY - STOP AND READ]\n{steering_text}\n\nYou MUST adjust your approach based on this guidance. Acknowledge the steering before continuing."
-                        })
-                    else:
-                        messages[-1]["content"] += f"\n\n[USER STEERING - MANDATORY - STOP AND READ]\n{steering_text}"
-                
-                # 1B: fresh state block injected every turn (replacing stitch digest).
-                # Replaces the old "every 3rd turn" pattern — the state text
-                # sits in its own user message so it swaps cleanly without
-                # disturbing tool_use/tool_result pairing in the window.
-                messages = self._replace_state_message(messages, iteration)
-                # 1B sliding window: cap history at last N exchanges, pairs atomic.
-                messages = self._prune_window(messages)
+                    # Append-only: steering is a real user turn. NEVER mutate an
+                    # existing message — persistent history must stay byte-stable
+                    # so the prompt-cache prefix keeps hitting (Phase 1).
+                    messages.append({
+                        "role": "user",
+                        "content": f"[USER STEERING - MANDATORY - STOP AND READ]\n{steering_text}\n\nYou MUST adjust your approach based on this guidance. Acknowledge the steering before continuing."
+                    })
+
+                # Phase 1: append-only history + one ephemeral trailing state turn.
+                # `messages` is never mutated or front-pruned, so the cached prefix
+                # keeps growing and keeps hitting (cache reads ~0.1x input cost).
+                # The volatile per-turn state rides a throwaway trailing message
+                # built here; a walking cache breakpoint sits on the last
+                # persistent message so all stable history is served from cache.
+                api_messages = self._compose_api_messages(messages, iteration)
 
                 # Call LLM (in thread to not block)
                 cprint(("dim", f"Iteration {iteration}..."))
 
                 response = await asyncio.to_thread(
-                    self._invoke_llm, messages, system, tools
+                    self._invoke_llm, api_messages, system, tools
                 )
+                # Phase 1 instrumentation: surface cache efficiency per turn.
+                self._log_cache_usage(response, iteration)
                 
                 # Parse response
                 if "stop_reason" in response:
@@ -1567,29 +1572,37 @@ GO NOW."""
                             text_val = block.get("text", "")
                             if not isinstance(text_val, str):
                                 text_val = str(text_val)
-                            valid_blocks.append({
-                                "type": "text",
-                                "text": text_val
-                            })
+                            nb = {"type": "text", "text": text_val}
+                            # Phase 1: preserve cache_control so the walking cache
+                            # breakpoint survives sanitization.
+                            if isinstance(block.get("cache_control"), dict):
+                                nb["cache_control"] = block["cache_control"]
+                            valid_blocks.append(nb)
                         # Handle tool_use blocks
                         elif block_type == "tool_use":
-                            valid_blocks.append({
+                            nb = {
                                 "type": "tool_use",
                                 "id": str(block.get("id", "")),
                                 "name": str(block.get("name", "")),
                                 "input": block.get("input", {})
-                            })
+                            }
+                            if isinstance(block.get("cache_control"), dict):
+                                nb["cache_control"] = block["cache_control"]
+                            valid_blocks.append(nb)
                         # Handle tool_result blocks
                         elif block_type == "tool_result":
                             # Ensure content is string
                             result_content = block.get("content", "")
                             if not isinstance(result_content, str):
                                 result_content = json.dumps(result_content, default=str)
-                            valid_blocks.append({
+                            nb = {
                                 "type": "tool_result",
                                 "tool_use_id": str(block.get("tool_use_id", "")),
                                 "content": result_content
-                            })
+                            }
+                            if isinstance(block.get("cache_control"), dict):
+                                nb["cache_control"] = block["cache_control"]
+                            valid_blocks.append(nb)
                         # Handle toolUse format from API response (camelCase)
                         elif "toolUse" in block:
                             tu = block.get("toolUse", {})
@@ -1599,9 +1612,13 @@ GO NOW."""
                                 "name": str(tu.get("name", "")),
                                 "input": tu.get("input", {})
                             })
-                        # Handle unknown dict with no type - convert to text if has content
+                        # Server-managed blocks (e.g. compaction) — preserve
+                        # verbatim. Phase 2: dropping them breaks server-side
+                        # compaction, which needs its blocks echoed back.
+                        elif isinstance(block_type, str):
+                            valid_blocks.append(block)
+                        # Unknown/typeless dict - convert to text if it has content
                         else:
-                            # Try to extract something useful
                             if "content" in block:
                                 valid_blocks.append({
                                     "type": "text",
@@ -1631,74 +1648,114 @@ GO NOW."""
         
         return sanitized
     
-    def _invoke_llm(self, messages: list, system: str, tools: list) -> dict:
-        """Invoke LLM (blocking, run in thread)."""
-        # Sanitize messages before sending
-        clean_messages = self._sanitize_messages(messages)
+    # Phase 2: Bedrock takes Anthropic betas via `anthropic_beta` in the request
+    # body (InvokeModel passthrough). Context editing clears stale tool results;
+    # compaction summarizes near the window limit. Both are beta.
+    _CTX_MGMT_BETAS = ["context-management-2025-06-27", "compact-2026-01-12"]
 
-        # System prompt is built once per run (start_agent) and never mutated
-        # during it — byte-identical across turns, so it's safe to cache-point.
-        # ponytail: if the model id rejects cache_control, flip once and never
-        # retry — caching must never break the loop.
+    def _apply_context_management(self, body: dict) -> None:
+        """Attach server-side context editing + compaction to the body unless a
+        prior call in this session disabled it. This is the tested 'don't lose
+        context' path: clear_tool_uses drops old tool RESULTS (keeps reasoning),
+        compact summarizes when near the limit — neither drops whole turns."""
+        if getattr(self, "_ctx_mgmt_broken", False):
+            return
+        body["context_management"] = {"edits": [
+            {"type": "clear_tool_uses_20250919"},
+            {"type": "compact_20260112"},
+        ]}
+        betas = list(body.get("anthropic_beta", []))
+        for b in self._CTX_MGMT_BETAS:
+            if b not in betas:
+                betas.append(b)
+        body["anthropic_beta"] = betas
+
+    @staticmethod
+    def _strip_cache_control(body: dict) -> None:
+        if isinstance(body.get("system"), list):
+            body["system"] = body["system"][0]["text"]
+        for m in body.get("messages", []):
+            c = m.get("content")
+            if isinstance(c, list):
+                for b in c:
+                    if isinstance(b, dict):
+                        b.pop("cache_control", None)
+
+    def _strip_context_management(self, body: dict) -> None:
+        body.pop("context_management", None)
+        betas = [b for b in body.get("anthropic_beta", [])
+                 if b not in self._CTX_MGMT_BETAS]
+        if betas:
+            body["anthropic_beta"] = betas
+        else:
+            body.pop("anthropic_beta", None)
+
+    def _send_body(self, body: dict) -> dict:
+        """Post one request body to the LLM transport (API key or Bedrock)."""
+        if hasattr(self.llm, '_http_invoke') and self.llm.use_api_key:
+            return self.llm._http_invoke(body)
+        if hasattr(self.llm, 'client') and self.llm.client:
+            response = self.llm.client.invoke_model(
+                modelId=self.llm.config.model_id,
+                body=json.dumps(body),
+                contentType="application/json",
+                accept="application/json",
+            )
+            result = json.loads(response["body"].read())
+            # ponytail: raw invoke_model bypasses llm._invoke — track here
+            if hasattr(self.llm, '_track_usage'):
+                self.llm._track_usage(result.get("usage", {}))
+                self.llm.call_count += 1
+            return result
+        raise RuntimeError("No LLM client")
+
+    def _invoke_llm(self, messages: list, system: str, tools: list) -> dict:
+        """Invoke LLM (blocking, run in thread).
+
+        Two independent breakers degrade gracefully on a deployment that rejects
+        a beta: context management is dropped FIRST (so a rejection there never
+        costs us prompt caching, the bigger money win), caching only after.
+        """
+        clean_messages = self._sanitize_messages(messages)
+        # System prompt is byte-identical across a run — safe to cache-point.
         if getattr(self, "_cache_broken", False):
             system_body = system
         else:
-            system_body = [{
-                "type": "text",
-                "text": system,
-                "cache_control": {"type": "ephemeral"},
-            }]
+            system_body = [{"type": "text", "text": system,
+                            "cache_control": {"type": "ephemeral"}}]
 
         body = {
             "anthropic_version": "bedrock-2023-05-31",
             "messages": clean_messages,
             "max_tokens": 8192,
             "system": system_body,
-            "tools": tools
+            "tools": tools,
         }
-        
+        self._apply_context_management(body)
+
         try:
-            if hasattr(self.llm, '_http_invoke') and self.llm.use_api_key:
-                return self.llm._http_invoke(body)
-            elif hasattr(self.llm, 'client') and self.llm.client:
-                response = self.llm.client.invoke_model(
-                    modelId=self.llm.config.model_id,
-                    body=json.dumps(body),
-                    contentType="application/json",
-                    accept="application/json"
-                )
-                result = json.loads(response["body"].read())
-                # ponytail: raw invoke_model bypasses llm._invoke — track here
-                if hasattr(self.llm, '_track_usage'):
-                    self.llm._track_usage(result.get("usage", {}))
-                    self.llm.call_count += 1
-                return result
-            else:
-                raise RuntimeError("No LLM client")
+            return self._send_body(body)
         except Exception as e:
-            # Cache-control fallback: some Bedrock models reject the field.
-            # Flip the breaker once, then retry with a plain string system.
+            # Stage 1: drop ONLY context management (keep caching) and retry.
+            if body.get("context_management") and not getattr(self, "_ctx_mgmt_broken", False):
+                self._ctx_mgmt_broken = True
+                log.warning("Bedrock rejected context_management — disabling for "
+                            f"this session (was: {type(e).__name__})")
+                self._strip_context_management(body)
+                try:
+                    return self._send_body(body)
+                except Exception as e2:
+                    e = e2  # fall through to the cache-control breaker
+            # Stage 2: cache-control fallback.
             if (not getattr(self, "_cache_broken", False)
                     and isinstance(body.get("system"), list)):
                 self._cache_broken = True
                 log.warning("Bedrock rejected cache_control — disabling for "
                             f"this session (was: {type(e).__name__})")
-                body["system"] = body["system"][0]["text"]
-                if hasattr(self.llm, '_http_invoke') and self.llm.use_api_key:
-                    return self.llm._http_invoke(body)
-                response = self.llm.client.invoke_model(
-                    modelId=self.llm.config.model_id,
-                    body=json.dumps(body),
-                    contentType="application/json",
-                    accept="application/json"
-                )
-                result = json.loads(response["body"].read())
-                if hasattr(self.llm, '_track_usage'):
-                    self.llm._track_usage(result.get("usage", {}))
-                    self.llm.call_count += 1
-                return result
+                self._strip_cache_control(body)
+                return self._send_body(body)
             raise
-    
+
     def _load_conversation_history(self, limit: int = 5) -> list:
         """Load recent conversation history from session for multi-turn continuity."""
         if not self._session:
@@ -1717,47 +1774,67 @@ GO NOW."""
             log.warning(f"Failed to load conversation history: {e}")
             return []
     
-    # ── 1B: dual-buffer state injection ──────────────────────────────────
+    # ── Phase 1: append-only messages + prompt-cache-friendly composition ─
     _STATE_SENTINEL = "[STATE iter="
 
-    def _replace_state_message(self, messages: list, iteration: int) -> list:
-        """Swap the pinned state block for a fresh one every turn.
+    def _compose_api_messages(self, messages: list, iteration: int) -> list:
+        """Build the per-call message list WITHOUT mutating persistent history.
 
-        The state text rides inside the trailing user message (same pattern
-        the old stitch digest used) so tool_use/tool_result alternation stays
-        legal. Old state blocks are found by sentinel and removed wherever
-        they sit; state-only user messages that go empty are dropped.
+        Returns `messages` (append-only, byte-stable) plus a single ephemeral
+        trailing user turn that carries the fresh per-turn state block. A
+        'walking' cache breakpoint is placed on the last persistent message so
+        the entire stable history prefix is served from cache (~0.1x input
+        cost); only the small volatile state turn is uncached. Persistent
+        `messages` is never touched — that byte-stability is what keeps the
+        cache prefix valid turn after turn.
         """
+        api = list(messages)  # shallow copy of the list; elements not mutated
+        if api and not getattr(self, "_cache_broken", False):
+            api[-1] = self._with_cache_breakpoint(api[-1])
         state_text = self._build_state_block(iteration)
-        if not state_text:
-            return messages
+        if state_text:
+            # Volatile state rides its own trailing user turn (never persisted).
+            # Legal after a tool_result user turn — the API merges adjacent
+            # user turns, and tool_use/tool_result pairs stay intact upstream.
+            api.append({"role": "user",
+                        "content": [{"type": "text", "text": state_text}]})
+        return api
 
-        for msg in messages:
-            if msg.get("role") != "user":
-                continue
-            content = msg.get("content")
-            if isinstance(content, list):
-                msg["content"] = [
-                    b for b in content
-                    if not (isinstance(b, dict) and b.get("type") == "text"
-                            and str(b.get("text", "")).startswith(self._STATE_SENTINEL))
-                ]
-        messages = [m for m in messages
-                    if not (m.get("role") == "user"
-                            and isinstance(m.get("content"), list)
-                            and not m["content"])]
-
-        block = {"type": "text", "text": state_text}
-        last = messages[-1] if messages else None
-        if last is None or last.get("role") != "user":
-            messages.append({"role": "user", "content": [block]})
+    @staticmethod
+    def _with_cache_breakpoint(msg: dict) -> dict:
+        """Return a COPY of msg with cache_control on its last content block.
+        Never mutates the original — persistent history must stay byte-stable."""
+        content = msg.get("content")
+        if isinstance(content, str):
+            new_content = [{"type": "text", "text": content,
+                            "cache_control": {"type": "ephemeral"}}]
+        elif isinstance(content, list) and content:
+            new_content = [dict(b) if isinstance(b, dict) else b for b in content]
+            if isinstance(new_content[-1], dict):
+                new_content[-1]["cache_control"] = {"type": "ephemeral"}
         else:
-            content = last.get("content")
-            if isinstance(content, str):
-                last["content"] = [{"type": "text", "text": content}, block]
-            else:
-                content.append(block)
-        return messages
+            return msg
+        out = dict(msg)
+        out["content"] = new_content
+        return out
+
+    def _log_cache_usage(self, response: dict, iteration: int) -> None:
+        """Phase 1 instrumentation: surface prompt-cache efficiency per turn so
+        the cost drop is visible in the run log and trajectory."""
+        try:
+            usage = (response.get("usage") or {}) if isinstance(response, dict) else {}
+            read = usage.get("cache_read_input_tokens", 0) or 0
+            write = usage.get("cache_creation_input_tokens", 0) or 0
+            fresh = usage.get("input_tokens", 0) or 0
+            total_in = read + write + fresh
+            if total_in:
+                pct = 100.0 * read / total_in
+                cprint(("dim", f"  cache: {read} read / {write} write / {fresh} fresh "
+                               f"({pct:.0f}% cached)"))
+                log.info(f"[CACHE iter={iteration}] read={read} write={write} "
+                         f"fresh={fresh} cached_pct={pct:.0f}")
+        except Exception:
+            pass
 
     def _build_state_block(self, iteration: int) -> str:
         """Render the per-turn pinned state: world digest + planner lane +
@@ -1768,7 +1845,13 @@ GO NOW."""
         """
         if not self.world:
             return ""
-        parts = [self.world.render(max_chars=1200)]
+        # Graph projection first (most actionable): confirmed findings,
+        # candidates to verify, and chains the agent can assemble.
+        parts = []
+        graph_md = self.world.render_graph_md(max_chars=1800)
+        if graph_md:
+            parts.append(graph_md)
+        parts.append(self.world.render(max_chars=1200))
         phase = self.world.current_phase
         gap = ""
         if phase == "exploit" and self._planner:
@@ -1798,27 +1881,6 @@ GO NOW."""
         if not body:
             return ""
         return f"{self._STATE_SENTINEL}{iteration} — current]\n{body}"
-
-    def _prune_window(self, messages: list, keep_exchanges: int = 5) -> list:
-        """Sliding window: keep the task message + last N exchanges.
-
-        Cuts only at assistant-message boundaries — an assistant message and
-        its tool_results always travel together, so the pruned history can
-        never hold an orphaned tool_use/tool_result pair (Bedrock 400s on
-        those). State blocks and steering notes inside dropped regions are
-        discarded by design; live state re-injects every turn.
-        """
-        assistant_seen = 0
-        cut = None
-        for i in range(len(messages) - 1, 0, -1):
-            if messages[i].get("role") == "assistant":
-                assistant_seen += 1
-                if assistant_seen == keep_exchanges:
-                    cut = i
-                    break
-        if cut is None or cut <= 1:
-            return messages
-        return [messages[0]] + messages[cut:]
 
     # ── Phase 2: harness-driven lead exploitation ─────────────────────────
 
@@ -1984,9 +2046,9 @@ Add them to every http_request.
 {skill_content or f"Test {sig_type} on {endpoint} using standard methodology."}
 
 ## RULES
-1. STAY ON {endpoint} — do not wander
-2. Try escalating payloads from the playbook
-3. When you have proof (different response for malicious vs benign), call log_candidate_finding IMMEDIATELY
+1. FOCUS ON {endpoint} — test inputs here and explore any related setter/getter endpoints, render triggers, or SSRF/fetch chains that evaluate values stored here
+2. Try escalating payloads from the playbook (if a payload reflects verbatim on a set/input endpoint, check if an SSRF/fetch chain renders it elsewhere)
+3. When you have proof (different response for malicious vs benign, or code execution output), call log_candidate_finding IMMEDIATELY
 4. If the signal is a false positive after exhausting the playbook, say so and stop
 5. You have 6 iterations — be efficient
 """
@@ -2248,6 +2310,7 @@ Authorization: CONFIRMED
             "- Forms HYPOTHESES about what might be vulnerable and WHY",
             "- Goes DEEP into promising leads instead of surface-level scanning",
             "- After EVERY write request (POST/PUT), immediately GET the render path and check if your value appears — reflection is the first signal for SSTI/XSS",
+            "- If an SSTI or injection payload (e.g. {{7*7}}) reflects verbatim on the set/getter endpoint, do NOT dismiss it! Look for an SSRF/fetch chain or backend service that renders the stored value through a template engine (ordering: set payload FIRST, configure fetch URL to rendering service, then trigger fetch)",
             "- Uses the `think` tool to analyze findings and decide next steps",
             "- Loads SKILLS for specific vulnerability types you're investigating",
             "",
@@ -2263,6 +2326,7 @@ Authorization: CONFIRMED
             "   - IDOR + info disclosure → leak other users' data",
             "   - CSRF + privilege escalation → force admin actions",
             "   - SSRF + metadata endpoint → cloud credential theft",
+            "   - SSRF + SSTI → point internal fetch/proxy URL to service that renders stored template payloads",
             "",
             "3. TEST WHAT OTHERS MISS. Standard checks everyone does:",
             "   - DON'T just test /api/users → test /api/users?fields=password",

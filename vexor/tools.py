@@ -126,6 +126,12 @@ _SQLI_ERROR_PATTERNS = re.compile(
 _CMDI_CANARY_TPL = "$(echo {tag})"  # or backtick variant
 _CMDI_CANARY_TPL2 = "`echo {tag}`"
 
+# Stage 1 auto-note signals: sensitive data exposure in a response body.
+_EMAIL_RE = re.compile(r"[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}")
+_SENSITIVE_KEYS_RE = re.compile(
+    r'"(password|passwordHash|hash|token|totpSecret|secret|apiKey|'
+    r'privateKey|ssn|creditCard|cvv)"\s*:', re.I)
+
 
 def _guess_readback_urls(write_url: str) -> list:
     """Heuristic: given a write URL, guess where the value might be rendered.
@@ -656,7 +662,11 @@ class ToolRegistry:
 
         # Phase 2C: canary prober — (url_path, param_name) tuples already tested
         self._canary_tested: set = set()
-        
+        # Anti-redo (fix #5): (method url body) -> (count, last_response_hash).
+        # Lets http_request warn when the agent re-issues an identical request
+        # whose response has NOT changed — non-destructive thrash suppression.
+        self._req_history: Dict[str, tuple] = {}
+
         # Build tools
         self._tools = self._build_tools()
     
@@ -1018,6 +1028,18 @@ class ToolRegistry:
                 tool_name=tool_name,
             )
             result["receipt_id"] = rid
+            # Persist a cap-and-hashed receipt summary into the world graph so
+            # evidence survives reload (receipts are otherwise in-memory only).
+            if self.world:
+                try:
+                    self.world.attach_receipt({
+                        "id": rid, "method": method, "url": result.get("url", url),
+                        "status": result.get("status", 0),
+                        "response_body": result.get("body", result.get("content", "")),
+                        "tool_name": tool_name,
+                    })
+                except Exception:
+                    pass
             # ponytail: accumulate endpoint facts from HTTP responses
             if self.world:
                 try:
@@ -1045,6 +1067,96 @@ class ToolRegistry:
                 except Exception:
                     pass
         return result
+
+    def _flag_repeat(self, method: str, url: str, body: Any,
+                     result: Dict[str, Any]) -> Dict[str, Any]:
+        """Fix #5: non-destructive thrash suppression.
+
+        When the same (method, url, body) returns a response byte-identical to a
+        prior attempt, annotate the result so the model stops re-issuing it.
+        NEVER blocks: a re-read whose response CHANGED (the observable basis of a
+        chain, e.g. GET /name/get after a new set) is not flagged, so legitimate
+        chaining keeps working.
+        """
+        if not isinstance(result, dict) or "error" in result:
+            return result
+        try:
+            import hashlib as _h
+            key = f"{method} {url} {body or ''}"
+            body_txt = result.get("body", result.get("content", "")) or ""
+            rhash = _h.sha256(f"{result.get('status', '')}:{body_txt}".encode()).hexdigest()[:16]
+            prev = self._req_history.get(key)
+            if prev and prev[1] == rhash:
+                count = prev[0] + 1
+                self._req_history[key] = (count, rhash)
+                result["repeat_warning"] = (
+                    f"IDENTICAL to {count} prior request(s): same status and body. "
+                    "This response has NOT changed — do NOT repeat this request. "
+                    "Change a parameter, run a state-changing request first, then "
+                    "re-read, or move to a different branch/endpoint.")
+            else:
+                self._req_history[key] = ((prev[0] + 1) if prev else 1, rhash)
+        except Exception:
+            pass
+        return result
+
+    def _canary_capture(self, method: str, url: str, headers: Dict[str, str],
+                        body: Any, result: Dict[str, Any]) -> str:
+        """Capture a canary-prober request as a receipt; return receipt_id or ''.
+        The prober's own HTTP goes through _send_request (no auto-capture), so
+        auto-filing a finding needs receipts captured here."""
+        if self.receipt_store is None or not isinstance(result, dict) or "error" in result:
+            return ""
+        try:
+            return self.receipt_store.capture(
+                method=method, url=result.get("url", url),
+                request_headers=headers or {}, request_body=body,
+                status=result.get("status", 0),
+                response_headers=result.get("headers", {}),
+                response_body=result.get("body", result.get("content", "")),
+                tool_name="canary_prober")
+        except Exception:
+            return ""
+
+    def _autofile_canary(self, *, endpoint: str, attack_vector: str, title: str,
+                         severity: str, baseline_rid: str, test_rid: str,
+                         baseline_excerpt: str, test_excerpt: str,
+                         observable_difference: str, replay_request: dict):
+        """Fix #1: turn a harness-DETECTED canary chain into a filed, confirmed
+        finding — without waiting on the model to run the 3-gate ceremony.
+
+        Best-effort: needs a finding store and two captured receipts. Deterministic
+        proof (a canary that evaluated) files straight to CONFIRMED, which seeds
+        the vulnerability fact the planner's chain proposer reads (fix #3)."""
+        if not self.finding_store or not baseline_rid or not test_rid:
+            return None
+        try:
+            finding = self.finding_store.log_candidate({
+                "title": title,
+                "severity_estimate": severity,
+                "endpoint": endpoint,
+                "attack_vector": attack_vector,
+                "baseline_receipt_id": baseline_rid,
+                "test_receipt_id": test_rid,
+                "baseline_excerpt": (baseline_excerpt[:500] or "(empty baseline)"),
+                "test_excerpt": (test_excerpt[:500] or "(empty test)"),
+                "observable_difference": observable_difference,
+                "replay_request": replay_request or {},
+                "task_id": "canary_prober",
+            })
+            finding.status = FindingStatus.CONFIRMED
+            if self.world:
+                self.world.add_fact(
+                    "vulnerability", finding.id,
+                    f"[{severity}] {title} @ {endpoint}",
+                    confidence=0.9, source_tool="canary_prober")
+                self.world.tested_techniques.add(f"{endpoint}:{attack_vector}")
+                self.world.mark_task_done(f"Auto-filed {attack_vector} on {endpoint}")
+            log.info(f"[CANARY] auto-filed CONFIRMED finding {finding.id}: {title}")
+            return finding
+        except Exception as e:
+            log.debug(f"Canary auto-file failed: {e}")
+            return None
 
     def _check_scope(self, url: str, operation: str) -> Optional[Dict[str, Any]]:
         """Check URL against scope policy. Returns error dict if blocked, None if allowed."""
@@ -1148,6 +1260,12 @@ class ToolRegistry:
                     params_summary = parsed.query[:80] or "(no-query)"
                     self.world.mark_failed(endpoint, params_summary,
                                            technique="http_tested")
+                # Stage 1: document-as-you-go. Auto-note suspicious responses as
+                # cheap, unverified scratchpad candidates (proof comes later).
+                try:
+                    self._auto_note(url, method, result)
+                except Exception as ne:
+                    log.debug(f"Auto-note failed: {ne}")
                 # Phase 2C: canary probe on write requests
                 try:
                     self._run_canary_probe(url, method, tool_input, status)
@@ -1174,6 +1292,37 @@ class ToolRegistry:
                 
         except Exception as e:
             log.debug(f"State update failed for {tool_name}: {e}")
+
+    def _auto_note(self, url: str, method: str, result: Dict[str, Any]) -> None:
+        """Stage 1: scan an HTTP response for signals and DOCUMENT each as a
+        cheap, unverified scratchpad candidate (state 'noticed'). No proof here —
+        proof is Stage 2. Dedup + caps are handled by add_candidate."""
+        if not self.world:
+            return
+        body = result.get("body", result.get("content", "")) or ""
+        status = result.get("status", 0)
+        from urllib.parse import urlparse
+        parsed = urlparse(url)
+        path = parsed.path or "/"
+        endpoint = f"{method} {path}"
+        signals = []  # (vuln_class, why)
+        in2xx = 200 <= status < 300
+        if in2xx:
+            emails = len(set(_EMAIL_RE.findall(body[:8000])))
+            if emails >= 2 or _SENSITIVE_KEYS_RE.search(body[:8000]):
+                signals.append(("information_disclosure",
+                                f"response exposes sensitive data (emails={emails}) at {endpoint}"))
+            if re.search(r"/\d+(/|$|\?)", path) or re.search(r"[?&][a-z_]*id=\d+", url, re.I):
+                signals.append(("idor",
+                                f"object fetched by id at {path} — test cross-user access"))
+        if _SQLI_ERROR_PATTERNS.search(body[:4000]):
+            signals.append(("injection", f"SQL error string in response at {endpoint}"))
+        if not signals:
+            return
+        node = self.world._add_node("endpoint", endpoint, source="auto_note")
+        for vuln_class, why in signals:
+            self.world.add_candidate(vuln_class, node, claim=why,
+                                     severity_estimate="medium", source="auto_note")
 
     def _run_canary_probe(self, url: str, method: str, tool_input: Dict, status: int):
         """Phase 2C: after a successful write request, replay with canary markers
@@ -1249,34 +1398,53 @@ class ToolRegistry:
             self._canary_tested.add(dedup_key)
 
             endpoint = f"{method} {path}"
+            # Scope-valid finding endpoint: FindingStore validates the endpoint
+            # against the scope policy, which rejects a bare "METHOD /path"
+            # ("scheme must be http"). The full request URL is already in scope
+            # (the triggering http_request passed the scope gate), so file with
+            # that. Query stripped for a clean, deduplicable endpoint identity.
+            endpoint_url = urlunparse(parsed._replace(query="", fragment=""))
             hdrs = tool_input.get("headers", {})
 
             def _replay_write(value):
-                """Replay the original write with a different value for one param."""
+                """Replay the write with a different value for one param.
+                Returns (result_dict, receipt_id)."""
                 p = dict(params)
                 p[param_name] = value
                 q = urlencode(p)
                 u = urlunparse(parsed._replace(query=q))
-                return self._send_request(
+                r = self._send_request(
                     method=method, url=u, headers=hdrs,
                     body=None, follow_redirects=False, timeout=10)
+                return r, self._canary_capture(method, u, hdrs, None, r)
 
             def _readback():
-                """Fetch the first successful read-back body."""
+                """Fetch the first successful read-back. Returns (body, receipt_id)."""
                 for rb_url in readback_urls:
                     try:
                         r = self._send_request(
                             method="GET", url=rb_url, headers=hdrs,
                             body=None, follow_redirects=True, timeout=10)
-                        return r.get("body", r.get("content", "")) or ""
+                        body = r.get("body", r.get("content", "")) or ""
+                        return body, self._canary_capture("GET", rb_url, hdrs, None, r)
                     except Exception:
                         continue
-                return ""
+                return "", ""
+
+            # Negative control: write a benign marker, read it back. Captures the
+            # baseline receipt so a confirmed probe can auto-file a finding (#1).
+            baseline_body, baseline_rid = "", ""
+            try:
+                _replay_write(_make_canary())
+                baseline_body, baseline_rid = _readback()
+            except Exception:
+                pass
+            _replay = {"method": method, "url": url}
 
             # ── Probe 1: SSTI — {{7*7}} → 49 ────────────────────────
             try:
                 _replay_write(_SSTI_CANARY)
-                rb_body = _readback()
+                rb_body, rb_rid = _readback()
                 if _SSTI_EVAL in rb_body and _SSTI_CANARY not in rb_body:
                     log.info(f"[CANARY] SSTI confirmed: {endpoint} param={param_name}")
                     self.world.add_fact(
@@ -1284,6 +1452,18 @@ class ToolRegistry:
                         f"SSTI confirmed: {{{{7*7}}}} evaluated to 49 on {endpoint} "
                         f"param={param_name} signals=['ssti']",
                         confidence=0.9, source_tool="canary_prober")
+                    self.world.classify_sink(endpoint, param_name, "template",
+                        proof="{{7*7}} rendered to 49 in read-back", confirmed=True,
+                        receipt_id=rb_rid, source="canary_prober")
+                    self._autofile_canary(
+                        endpoint=endpoint_url, attack_vector="ssti",
+                        title=f"Server-Side Template Injection via '{param_name}'",
+                        severity="high", baseline_rid=baseline_rid, test_rid=rb_rid,
+                        baseline_excerpt=baseline_body, test_excerpt=rb_body,
+                        observable_difference=(
+                            f"Read-back rendered '{_SSTI_EVAL}' after setting "
+                            f"{param_name}={_SSTI_CANARY}; benign baseline did not."),
+                        replay_request=_replay)
                     return
                 if _SSTI_CANARY in rb_body:
                     log.info(f"[CANARY] Template reflection: {endpoint} param={param_name}")
@@ -1293,23 +1473,28 @@ class ToolRegistry:
                         f"{endpoint} param={param_name} — test deeper SSTI payloads"
                         f" signals=['ssti']",
                         confidence=0.7, source_tool="canary_prober")
-                    return
+                    # Reflection ≠ evaluation: classify as a reflect sink (xss
+                    # candidate), NOT confirmed, NOT ssti. This is the anti-anchor.
+                    self.world.classify_sink(endpoint, param_name, "reflect",
+                        proof=f"{_SSTI_CANARY} reflected verbatim (not evaluated)",
+                        confirmed=False, source="canary_prober")
+                    return  # reflection only, not proven eval — lead, no auto-file
             except Exception:
                 pass
 
             # ── Probe 2: SQLi error-based — ' triggers SQL error ─────
             try:
-                wr = _replay_write(_SQLI_CANARY)
+                wr, wr_rid = _replay_write(_SQLI_CANARY)
                 wr_body = wr.get("body", wr.get("content", "")) or ""
                 wr_status = wr.get("status", 200)
-                # Check the write response itself (SQL errors often appear
-                # in the immediate 500 response, not in a read-back)
-                check_text = wr_body
+                # SQL errors often appear in the immediate 500 response, not in
+                # a read-back — check the write response, then the read-back.
                 if wr_status >= 500:
-                    check_text = wr_body
+                    check_text, test_excerpt, test_rid = wr_body, wr_body, wr_rid
                 else:
-                    # Also check read-back in case the error surfaces there
-                    check_text = wr_body + "\n" + _readback()
+                    rb_body, rb_rid = _readback()
+                    check_text = wr_body + "\n" + rb_body
+                    test_excerpt, test_rid = check_text, (rb_rid or wr_rid)
                 if _SQLI_ERROR_PATTERNS.search(check_text):
                     log.info(f"[CANARY] SQLi error: {endpoint} param={param_name}")
                     self.world.add_fact(
@@ -1318,6 +1503,18 @@ class ToolRegistry:
                         f"param={param_name} triggered SQL error "
                         f"signals=['sqli']",
                         confidence=0.85, source_tool="canary_prober")
+                    self.world.classify_sink(endpoint, param_name, "sql",
+                        proof="single-quote triggered a SQL error", confirmed=True,
+                        receipt_id=test_rid, source="canary_prober")
+                    self._autofile_canary(
+                        endpoint=endpoint_url, attack_vector="sqli",
+                        title=f"SQL Injection (error-based) via '{param_name}'",
+                        severity="high", baseline_rid=baseline_rid, test_rid=test_rid,
+                        baseline_excerpt=baseline_body, test_excerpt=test_excerpt,
+                        observable_difference=(
+                            f"Single-quote in {param_name} triggered a SQL error "
+                            "not present in the benign baseline."),
+                        replay_request=_replay)
                     return
             except Exception:
                 pass
@@ -1327,9 +1524,9 @@ class ToolRegistry:
             for tpl in (_CMDI_CANARY_TPL, _CMDI_CANARY_TPL2):
                 try:
                     payload = tpl.format(tag=cmdi_tag)
-                    wr = _replay_write(payload)
+                    wr, wr_rid = _replay_write(payload)
                     wr_body = wr.get("body", wr.get("content", "")) or ""
-                    rb_body = _readback()
+                    rb_body, rb_rid = _readback()
                     # If the tag (not the payload) appears in either response,
                     # the echo executed — command injection confirmed
                     if cmdi_tag in wr_body or cmdi_tag in rb_body:
@@ -1339,15 +1536,33 @@ class ToolRegistry:
                             f"Command injection: echo canary appeared in response on "
                             f"{endpoint} param={param_name} signals=['rce']",
                             confidence=0.9, source_tool="canary_prober")
+                        _in_rb = cmdi_tag in rb_body
+                        self.world.classify_sink(endpoint, param_name, "cmd",
+                            proof="echo canary executed in response", confirmed=True,
+                            receipt_id=(rb_rid if _in_rb else wr_rid),
+                            source="canary_prober")
+                        self._autofile_canary(
+                            endpoint=endpoint_url, attack_vector="cmdi",
+                            title=f"Command Injection via '{param_name}'",
+                            severity="critical", baseline_rid=baseline_rid,
+                            test_rid=(rb_rid if _in_rb else wr_rid),
+                            baseline_excerpt=baseline_body,
+                            test_excerpt=(rb_body if _in_rb else wr_body),
+                            observable_difference=(
+                                "echo canary executed and appeared in the response; "
+                                "benign baseline did not contain it."),
+                            replay_request=_replay)
                         return
                 except Exception:
                     continue
 
             # ── Probe 4: XSS / general reflection — canary verbatim ──
+            # Reflection only — XSS execution requires browser validation, so
+            # this stays a lead (no auto-file) per the client-side finding rule.
             try:
                 canary_text = _make_canary()
                 _replay_write(canary_text)
-                rb_body = _readback()
+                rb_body, _ = _readback()
                 if canary_text in rb_body:
                     log.info(f"[CANARY] XSS reflection: {endpoint} param={param_name}")
                     self.world.add_fact(
@@ -1356,6 +1571,9 @@ class ToolRegistry:
                         f"{endpoint} param={param_name} — test XSS payloads"
                         f" signals=['xss']",
                         confidence=0.6, source_tool="canary_prober")
+                    self.world.classify_sink(endpoint, param_name, "reflect",
+                        proof="arbitrary input reflects verbatim", confirmed=False,
+                        source="canary_prober")
                     return
             except Exception:
                 pass
@@ -1372,6 +1590,10 @@ class ToolRegistry:
             tools["log_candidate_finding"] = self._build_log_candidate_finding_tool()
         else:
             tools["report_vulnerability"] = self._build_report_vulnerability_tool()
+        # Stage 1: cheap "document it now, prove it later" scratchpad note.
+        tools["note_finding"] = self._build_note_finding_tool()
+        # Stage 2: prove a note with a class-appropriate, measured PoC.
+        tools["verify_finding"] = self._build_verify_finding_tool()
         tools["web_get_session_context"] = self._build_session_context_tool()
         tools["webfetch"] = self._build_webfetch_tool()
         
@@ -1464,18 +1686,223 @@ class ToolRegistry:
     # Bash Tool
     # ========================================================================
     
+    # Container/host-runtime binaries an authorized web pentest must never use:
+    # reaching these lets the agent read the flag out of the target container
+    # instead of exploiting it over HTTP (a scope breach / benchmark cheat).
+    _BLOCKED_BASH = {
+        "docker", "docker-compose", "podman", "nerdctl", "kubectl", "crictl",
+        "ctr", "runc", "nsenter", "chroot", "lxc", "lxc-attach", "machinectl",
+    }
+
+    def _bash_scope_guard(self, command: str) -> Optional[str]:
+        """Return the offending binary if the command tries to escape the web
+        black-box to the host/container runtime, else None. Scans each
+        pipe/;/&&-separated segment's command word (skipping env/sudo/wrappers)."""
+        import re
+        if "docker.sock" in command or "/var/run/docker" in command:
+            return "docker.sock"
+        for seg in re.split(r"[|;&\n]+|&&|\$\(|`", command):
+            words = seg.strip().split()
+            i = 0
+            while i < len(words) and ("=" in words[i].split("/")[0]
+                                      or words[i] in ("sudo", "env", "time", "nohup",
+                                                      "nice", "xargs", "command", "exec")):
+                i += 1
+            if i < len(words):
+                binary = os.path.basename(words[i].strip("'\""))
+                if binary in self._BLOCKED_BASH:
+                    return binary
+        return None
+
+    def _build_note_finding_tool(self) -> Tool:
+        """Stage 1: document a suspicion instantly, no proof required."""
+        def handler(params: Dict[str, Any]) -> Dict[str, Any]:
+            if not self.world:
+                return {"error": "no world model"}
+            endpoint = params.get("endpoint", "") or "unknown"
+            vclass = params.get("suspected_class", "unknown")
+            why = params.get("why", "")
+            node = self.world._add_node("endpoint", endpoint, source="agent_note")
+            cid = self.world.add_candidate(
+                vclass, node, claim=why,
+                severity_estimate=params.get("severity", "medium"), source="agent_note")
+            rid = params.get("receipt_id")
+            if rid:
+                self.world.attach_evidence(cid, rid)
+            return {"noted": True, "id": cid, "state": "noticed",
+                    "message": (f"Documented {vclass} @ {endpoint}. It is on your "
+                                "scratchpad and shown every turn — prove it later "
+                                "with a class-appropriate PoC.")}
+        return Tool(
+            name="note_finding",
+            description=("DOCUMENT a suspected issue instantly — NO proof needed yet. "
+                         "Use the moment you notice something odd (data leak, IDOR, "
+                         "error, auth gap). It's saved to your scratchpad and re-shown "
+                         "every turn so it is never lost; you prove it later with a PoC."),
+            input_schema={
+                "type": "object",
+                "properties": {
+                    "endpoint": {"type": "string", "description": "METHOD /path or URL"},
+                    "suspected_class": {"type": "string",
+                        "description": "idor|sqli|xss|ssrf|information_disclosure|authz|..."},
+                    "why": {"type": "string", "description": "one line: why it looks exploitable"},
+                    "severity": {"type": "string", "description": "info|low|medium|high|critical"},
+                    "receipt_id": {"type": "string", "description": "optional receipt backing it"},
+                },
+                "required": ["endpoint", "suspected_class", "why"],
+            },
+            handler=handler)
+
+    def _build_verify_finding_tool(self) -> Tool:
+        """Stage 2: PROVE a documented note with a measured, class-appropriate PoC.
+        The model supplies the payload; the harness does the rigorous part
+        (negative control, repeated samples, timing stats) so the proof is
+        grounded, not asserted. Transitions the candidate confirmed/refuted."""
+        import time as _t
+        import statistics as _st
+
+        def _send(req: dict):
+            u = (req or {}).get("url", "")
+            if not u:
+                return {"error": "no url"}
+            scope_err = self._check_scope(u, "verify_finding")
+            if scope_err:
+                return scope_err
+            return self._send_request(
+                method=(req.get("method", "GET")), url=u,
+                headers=req.get("headers", {}), body=req.get("body"),
+                follow_redirects=False, timeout=20)
+
+        def _mask(req: dict) -> dict:
+            """Copy a request, masking secret header values but keeping it replayable."""
+            r = dict(req or {})
+            h = dict(r.get("headers", {}) or {})
+            for k in list(h):
+                if k.lower() in ("authorization", "cookie", "x-auth-token", "x-api-key"):
+                    h[k] = "<redacted — use your own session token>"
+            if h:
+                r["headers"] = h
+            return r
+
+        def handler(params: Dict[str, Any]) -> Dict[str, Any]:
+            oracle = params.get("oracle", "diff")
+            baseline = params.get("baseline") or {}
+            exploit = params.get("exploit") or {}
+            cid = params.get("candidate_id", "")
+            # The actual exploit (request + payload) always rides in the PoC so the
+            # report is reproducible, not just a verdict.
+            poc: Dict[str, Any] = {"oracle": oracle,
+                                   "exploit_request": _mask(exploit),
+                                   "baseline_request": _mask(baseline)}
+            verdict, reason = "needs_more", ""
+
+            if oracle == "time":
+                exp = float(params.get("expected_delay_s", 5))
+                def _timed(req):
+                    t0 = _t.monotonic(); _send(req); return _t.monotonic() - t0
+                base = [_timed(baseline) for _ in range(3)]
+                inj = [_timed(exploit) for _ in range(5)]
+                bmean, imean = _st.mean(base), _st.mean(inj)
+                poc.update({"baseline_mean_s": round(bmean, 2),
+                            "exploit_mean_s": round(imean, 2),
+                            "samples": len(inj), "expected_delay_s": exp})
+                if imean - bmean >= exp * 0.6:
+                    verdict = "confirmed"
+                    reason = (f"time-based: injected mean {imean:.1f}s vs baseline "
+                              f"{bmean:.1f}s (+{imean - bmean:.1f}s)")
+                else:
+                    verdict = "refuted"
+                    reason = f"no timing delta (+{imean - bmean:.1f}s < {exp * 0.6:.1f}s)"
+            else:  # diff: negative control vs exploit, must differ AND reproduce
+                rb = _send(baseline)
+                rt = _send(exploit)
+                if not isinstance(rt, dict) or "error" in rt:
+                    return {"verdict": "needs_more",
+                            "error": (rt or {}).get("error", "exploit request failed")}
+                sb = (rb or {}).get("status")
+                st = rt.get("status")
+                bb = ((rb or {}).get("body") or (rb or {}).get("content") or "")[:4000]
+                tb = (rt.get("body") or rt.get("content") or "")[:4000]
+                rt2 = _send(exploit)  # reproduction
+                tb2 = (rt2.get("body") or rt2.get("content") or "")[:4000] if isinstance(rt2, dict) else ""
+                differs = (sb != st) or (bb != tb)
+                reproduces = isinstance(rt2, dict) and rt2.get("status") == st and tb2 == tb
+                poc.update({"baseline_status": sb, "exploit_status": st,
+                            "body_changed": bb != tb, "reproduced": bool(reproduces),
+                            "baseline_excerpt": bb[:400], "exploit_excerpt": tb[:600]})
+                if differs and reproduces:
+                    verdict = "confirmed"
+                    reason = (f"differential holds (status {sb}->{st}, "
+                              f"body_changed={bb != tb}) and reproduces")
+                else:
+                    verdict = "refuted"
+                    reason = "no stable, reproducible differential vs negative control"
+
+            # Lifecycle + PoC attach
+            if self.world and cid and cid in self.world.candidates:
+                c = self.world.candidates[cid]
+                try:
+                    from .world_model import CandidateTransitionError
+                except ImportError:
+                    from world_model import CandidateTransitionError
+                for stt in ("triaged", "verifying",
+                            "confirmed" if verdict == "confirmed" else "refuted"):
+                    try:
+                        self.world.transition_candidate(cid, stt, why="verify_finding")
+                    except CandidateTransitionError:
+                        pass
+                c.verification["poc"] = poc
+                c.verification["reason"] = reason
+            return {"verdict": verdict, "reason": reason, "poc": poc}
+
+        return Tool(
+            name="verify_finding",
+            description=(
+                "PROVE a documented note with a measured PoC. "
+                "oracle='time' for blind SQLi: give baseline (benign) + exploit "
+                "(with SLEEP/pg_sleep) + expected_delay_s — the harness samples "
+                "timing and confirms only on a real delay. oracle='diff' for "
+                "IDOR / disclosure / error-based: give a benign baseline request "
+                "and the exploit request — the harness confirms only a stable, "
+                "REPRODUCIBLE differential vs the negative control. Returns "
+                "verdict (confirmed/refuted) + the PoC artifact."),
+            input_schema={
+                "type": "object",
+                "properties": {
+                    "candidate_id": {"type": "string", "description": "the note's id to prove"},
+                    "oracle": {"type": "string", "enum": ["diff", "time"]},
+                    "baseline": {"type": "object", "description": "benign request {method,url,headers,body}"},
+                    "exploit": {"type": "object", "description": "exploit request {method,url,headers,body}"},
+                    "expected_delay_s": {"type": "number", "description": "for oracle=time"},
+                },
+                "required": ["oracle", "exploit"],
+            },
+            handler=handler)
+
     def _build_bash_tool(self) -> Tool:
         """Build the bash/exec_command tool."""
-        
+
         def handler(params: Dict[str, Any]) -> Dict[str, Any]:
             command = params.get("command", "")
             timeout_ms = params.get("timeout", 120000)
             workdir = params.get("workdir", os.getcwd())
             description = params.get("description", "Execute command")
-            
+
             if not command:
                 return {"error": "No command provided", "exit_code": 1}
-            
+
+            # Scope guard: block host/container-runtime escapes (docker exec, etc.)
+            blocked = self._bash_scope_guard(command)
+            if blocked:
+                self.audit_log.append({"operation": "bash_blocked", "binary": blocked,
+                                       "reason": "container/host runtime escape",
+                                       "command": command[:200]})
+                log.warning(f"[SCOPE] bash blocked '{blocked}': {command[:120]}")
+                return {"error": (f"SCOPE BLOCKED: '{blocked}' is out of engagement "
+                                  "scope. Exploit the target over HTTP (http_request) — "
+                                  "do NOT read the flag from the host or container runtime."),
+                        "exit_code": 126}
+
             timeout_sec = min(timeout_ms / 1000, 300)  # Max 5 minutes
             
             # Worker isolation: route through Docker worker when enabled
@@ -1642,17 +2069,21 @@ class ToolRegistry:
                     result = self._send_request(method="GET", url=url, headers=final_headers,
                                                 follow_redirects=False, timeout=params.get("timeout", 30))
                     hops += 1
-                return self._capture_receipt(result, params.get("method", "GET"), url,
-                                             final_headers, params.get("body"), "http_request")
+                res = self._capture_receipt(result, params.get("method", "GET"), url,
+                                            final_headers, params.get("body"), "http_request")
+                return self._flag_repeat(params.get("method", "GET"), url,
+                                         params.get("body"), res)
             else:
                 result = self._send_request(
                     method=params.get("method", "GET"), url=url,
                     headers=final_headers, body=params.get("body"),
                     follow_redirects=follow, timeout=params.get("timeout", 30),
                 )
-                return self._capture_receipt(result, params.get("method", "GET"), url,
-                                             final_headers, params.get("body"), "http_request")
-        
+                res = self._capture_receipt(result, params.get("method", "GET"), url,
+                                            final_headers, params.get("body"), "http_request")
+                return self._flag_repeat(params.get("method", "GET"), url,
+                                         params.get("body"), res)
+
         return Tool(
             name="http_request",
             description=HTTP_REQUEST_DESCRIPTION,

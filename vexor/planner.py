@@ -89,6 +89,8 @@ _EDGE_CASE_CATALOG = {
     ],
     "injection": [
         "Second-order: inject into a stored field, trigger render/admin-review path later",
+        "When SSTI reflects verbatim on set endpoint, look for an SSRF/fetch chain that renders the stored value through a template engine on a different service",
+        "SSTI ordering: set template payload FIRST on state endpoint, point internal fetch/API URL to rendering service, then trigger fetch",
         "Blind boolean + time-based oracles (n>=5 samples, mean+stddev) when no body diff",
         "Type pollution: send the param as JSON array/object instead of scalar",
         "WAF-aware variants: encoding layers, unicode confusables, comment tricks",
@@ -101,11 +103,13 @@ _EDGE_CASE_CATALOG = {
     ],
     "ssrf": [
         "Cloud metadata (169.254.169.254) incl. IMDSv1 fallbacks behind redirect",
+        "SSRF-to-SSTI chain: point internal fetch/proxy URL to service rendering stored template payloads",
         "URL-parser confusion: user@trusted-host, #fragment, decimal/octal IP forms",
         "Blind SSRF via error/timing or DNS callback (OOB) when no body returns",
     ],
     "xss": [
         "Stored fields that later render in an admin/staff panel (viewer!=author)",
+        "Alphanumeric blacklist bypass: use JSFuck / non-alphanumeric syntax ([], (), +, !, ~) when letters and digits are blocked inside <script>",
         "DOM flow: fragment/referrer into known sinks; mutation-XSS past sanitizers",
         "CSP-bypass via allowlisted JSONP/CDN endpoints",
     ],
@@ -456,8 +460,11 @@ class Planner:
 
     def _llm_propose(self, branches: List[WorkItem]) -> Dict[str, List[str]]:
         tech = ", ".join(self.world.technologies[:8]) or "unknown"
-        findings = [f.value for fk, f in list(self.world.facts.items())[:10]
-                    if fk.startswith("vulnerability:")]
+        # Filter FIRST, then cap — facts are inserted endpoint-first, so a
+        # slice-then-filter (the old bug) almost always yielded zero findings
+        # because vulnerability facts sit far past index 10.
+        findings = [f.value for fk, f in self.world.facts.items()
+                    if fk.startswith("vulnerability:")][:10]
         constitutions = self._constitutions_fn()[:5]
         branch_lines = "\n".join(
             f'- key="{b.key}" endpoint="{b.endpoint}" category="{b.category}"'
