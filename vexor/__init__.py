@@ -4,21 +4,20 @@ Vexor - AI-Powered Security Testing Platform
 NLP pentest pipeline with:
 - Hierarchical agent orchestration
 - 7600+ security testing skills
-- ***REMOVED*** session persistence
+- JSON session persistence indexed by a SQLite catalog
 - AWS Bedrock LLM integration
 """
 
 from .session import Session, SessionManager
 from .skill_loader import SkillLoader, Skill
-from .memory import ***REMOVED***, create_memory
+from .catalog import Catalog
 
 __all__ = [
     "Session",
-    "SessionManager", 
+    "SessionManager",
     "SkillLoader",
     "Skill",
-    "***REMOVED***",
-    "create_memory",
+    "Catalog",
 ]
 
 # Lazy imports for optional components

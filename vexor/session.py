@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """
-Session Management - Full pentest session tracking with ***REMOVED*** backend
+Session Management - Full pentest session tracking.
 
-Uses ***REMOVED*** for storage instead of SQLite/Drizzle ORM.
+Sessions are JSON blobs on disk (atomic writes via SafeSessionWriter), indexed
+by a thin SQLite catalog (vexor/catalog.py) so listing is an indexed query
+rather than a directory walk.
 
 This is the central orchestration point for:
 - Session lifecycle (create, fork, archive, share)
@@ -16,7 +18,7 @@ Usage:
     from session import Session, SessionManager
     
     # Create a session manager
-    manager = SessionManager(palace_path="~/.***REMOVED***/pentest", project="target-app")
+    manager = SessionManager(palace_path="~/.vexor/pentest", project="target-app")
     
     # Create a new session
     session = manager.create_session(title="API Security Assessment")
@@ -57,15 +59,6 @@ try:
     from .models import CWE_MAP, Severity, Vulnerability, VulnerabilityPoC, severity_key
 except ImportError:
     from models import CWE_MAP, Severity, Vulnerability, VulnerabilityPoC, severity_key
-
-# ***REMOVED*** imports
-try:
-    from ***REMOVED*** import get_collection
-    from ***REMOVED*** import add_drawer
-    from ***REMOVED*** import search_memories
-    ***REMOVED*** = True
-except ImportError:
-    ***REMOVED*** = False
 
 # Atomic writes
 try:
@@ -271,10 +264,9 @@ class Session:
             Session._writers[path] = SafeSessionWriter(path)
         return Session._writers[path]
     
-    def __init__(self, info: SessionInfo, palace_path: Path, collection=None):
+    def __init__(self, info: SessionInfo, palace_path: Path):
         self.info = info
         self.palace_path = palace_path
-        self._collection = collection
         self._credential_store = None
         
         # In-memory state
@@ -393,23 +385,6 @@ class Session:
         timestamp = int(datetime.now().timestamp() * 1000)
         return f"{prefix}_{timestamp}_{self._counters[prefix]:04d}"
     
-    def _index_in_***REMOVED***(self, room: str, item_id: str, content: str):
-        """Index item in ***REMOVED*** for semantic search."""
-        if not ***REMOVED*** or not self._collection:
-            return
-        try:
-            add_drawer(
-                collection=self._collection,
-                wing=self.info.project_id,
-                room=f"session_{self.info.id}_{room}",
-                content=content,
-                source_file=f"{room}/{item_id}.txt",
-                chunk_index=0,
-                agent="pentest-session"
-            )
-        except Exception:
-            pass
-    
     # ========================================================================
     # Message Management
     # ========================================================================
@@ -481,11 +456,7 @@ class Session:
         self.requests[req_id] = req
         self._save_room("requests")
         self._touch()
-        
-        # Index for search
-        content = f"REQUEST: {req.method} {req.normalized_path}\nCredential: {req.credential_id or 'N/A'}"
-        self._index_in_***REMOVED***("requests", req_id, content)
-        
+
         return req
     
     def request_exists(self, method: str, normalized_path: str, 
@@ -651,10 +622,7 @@ class Session:
         self.credentials[cred_id] = cred
         self._save_room("credentials")
         self._touch()
-        
-        content = f"CREDENTIAL: {cred.label}\nHeaders: {', '.join(cred.headers.keys())}"
-        self._index_in_***REMOVED***("credentials", cred_id, content)
-        
+
         return cred
     
     def get_credential(self, credential_id: str) -> Optional[Credential]:
@@ -882,16 +850,7 @@ class Session:
         self.vulnerabilities[vuln_id] = vuln
         self._save_room("vulnerabilities")
         self._touch()
-        
-        # Index for search
-        content = f"""VULNERABILITY: {vuln.title}
-Severity: {vuln.severity}
-Endpoint: {vuln.endpoint or 'N/A'}
-CWE: {vuln.cwe_id or 'N/A'}
-Description: {vuln.description[:500] if vuln.description else 'N/A'}
-"""
-        self._index_in_***REMOVED***("vulnerabilities", vuln_id, content)
-        
+
         return {'duplicate': False, 'id': vuln_id, **vuln.to_dict()}
     
     def get_vulnerabilities(self, severity: Optional[str] = None,
@@ -1256,19 +1215,7 @@ class SessionManager:
     def __init__(self, palace_path: Union[str, Path], project: str = "default"):
         self.palace_path = Path(palace_path).expanduser()
         self.project = project
-        
-        # Initialize ***REMOVED***
-        self._collection = None
-        if ***REMOVED***:
-            try:
-                self._collection = get_collection(
-                    str(self.palace_path),
-                    collection_name="pentest_sessions",
-                    create=True
-                )
-            except Exception as e:
-                print(f"Warning: Could not initialize ***REMOVED***: {e}")
-        
+
         # Ensure base directories exist
         (self.palace_path / "sessions").mkdir(parents=True, exist_ok=True)
 
@@ -1320,7 +1267,7 @@ class SessionManager:
             updated_at=info.time_updated,
         )
 
-        return Session(info, self.palace_path, self._collection)
+        return Session(info, self.palace_path)
 
     def _read_info(self, session_id: str) -> Optional[SessionInfo]:
         """Load SessionInfo from the blob (the source of truth)."""
@@ -1338,7 +1285,7 @@ class SessionManager:
         info = self._read_info(session_id)
         if info is None:
             return None
-        return Session(info, self.palace_path, self._collection)
+        return Session(info, self.palace_path)
 
     def list_sessions(self, limit: int = 100,
                       archived: bool = False) -> Generator[SessionInfo, None, None]:
@@ -1462,10 +1409,9 @@ class SessionManager:
 if __name__ == "__main__":
     import sys
     
-    palace_path = Path.home() / ".***REMOVED***" / "pentest-security"
+    palace_path = Path.home() / ".vexor" / "pentest-security"
     manager = SessionManager(palace_path, project="test-app")
-    
-    print(f"***REMOVED*** available: {***REMOVED***}")
+
     print(f"Palace path: {palace_path}")
     print(f"Project: {manager.project}")
     

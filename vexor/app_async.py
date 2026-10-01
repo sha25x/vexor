@@ -162,7 +162,6 @@ try:
     from .credentials import CredentialStore, CredentialRef
     from .evidence import ReceiptStore
     from .world_model import WorldModel
-    from .memory import ***REMOVED***
     TOOLS_AVAILABLE = ASSESSOR_AVAILABLE = True
 except ImportError:
     try:
@@ -177,14 +176,13 @@ except ImportError:
         from credentials import CredentialStore, CredentialRef
         from evidence import ReceiptStore
         from world_model import WorldModel
-        from memory import ***REMOVED***
         TOOLS_AVAILABLE = ASSESSOR_AVAILABLE = True
     except ImportError:
         ToolRegistry = SessionManager = Session = SkillLoader = BedrockLLM = None
         is_refusal = VulnerabilityAssessor = run_assessment = ExecutionBudget = None
         BudgetExhausted = Exception
         ScopePolicy = FindingStore = FindingStatus = CredentialStore = CredentialRef = None
-        ReceiptStore = WorldModel = ***REMOVED*** = None
+        ReceiptStore = WorldModel = None
         TOOLS_AVAILABLE = ASSESSOR_AVAILABLE = False
 
 
@@ -200,8 +198,13 @@ class AsyncVexor:
     def __init__(self, project: str = "default"):
         self.project = project
         
-        # State
-        self.palace_path = Path.home() / ".***REMOVED***" / "vexor"
+        # State. Data now lives under ~/.vexor; fall back to the old
+        # ~/.***REMOVED***/vexor for one release so existing sessions still load.
+        # ponytail: delete the legacy fallback next release (upgrade = drop it).
+        self.palace_path = Path.home() / ".vexor"
+        _legacy = Path.home() / ".***REMOVED***" / "vexor"
+        if not self.palace_path.exists() and _legacy.exists():
+            self.palace_path = _legacy
         self.skill_path = Path(__file__).parent.parent / ".vexor-skills" / "skill"
         
         self._session_manager = None
@@ -228,9 +231,6 @@ class AsyncVexor:
         # Phase 2: harness-driven lead exploitation
         self._spawned_leads: set = set()  # (endpoint, signal) tuples already acted on
         self._lead_task: Optional[asyncio.Task] = None  # at most 1 active lead sub-agent
-
-        # Semantic memory for context retrieval (ChromaDB via ***REMOVED***)
-        self._memory = ***REMOVED***(self.palace_path, project=project) if ***REMOVED*** else None
 
         # Explicit planner — ranks test branches and proposes niche scenarios
         self._planner = None  # Created when session + tools are available
@@ -2093,26 +2093,6 @@ Add them to every http_request.
         # Fallback: simple truncation
         return result[:max_len] + f"\n[truncated, {len(result)} total chars]"
     
-    def _semantic_search_context(self, query: str, limit: int = 5) -> str:
-        """Search ***REMOVED*** for relevant past findings/requests."""
-        if not self._memory:
-            return ""
-        try:
-            results = self._memory.search(query, n_results=limit)
-            if not results:
-                return ""
-            lines = ["\n### Relevant Past Context (semantic search):"]
-            for r in results:
-                relevance = r.get("relevance", 0)
-                if relevance < 0.3:
-                    continue
-                content = r.get("content", "")[:200]
-                lines.append(f"- [{r.get('type', '?')}] {content}")
-            return "\n".join(lines) if len(lines) > 1 else ""
-        except Exception as e:
-            log.debug(f"Semantic search failed: {e}")
-            return ""
-    
     def _known_state_brief(self) -> str:
         """Compact anti-redo context: what's already filed and already tested.
 
@@ -2158,10 +2138,7 @@ Add them to every http_request.
             "continue testing", "keep testing", "continue the assessment",
         )
         if not is_continuation:
-            suffix = "\n".join(p for p in (
-                self._semantic_search_context(user_message, limit=3),
-                self._known_state_brief(),
-            ) if p)
+            suffix = self._known_state_brief()
             return f"{user_message}\n{suffix}" if suffix else user_message
 
         parts = [user_message]
@@ -2214,12 +2191,6 @@ Add them to every http_request.
                 parts.append("DO NOT repeat these tests.")
         except Exception:
             pass
-
-        # 4. Semantic search for relevant past findings
-        if self._target:
-            semantic_ctx = self._semantic_search_context(self._target, limit=5)
-            if semantic_ctx:
-                parts.append(semantic_ctx)
 
         # 5. Instructions
         parts.append("\n### YOUR TASK NOW:")
