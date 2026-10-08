@@ -1301,6 +1301,11 @@ GO NOW."""
                     param_summary = self._summarize_params(tool_name, tool_input)
                     cprint("")
                     cprint(("cyan", f"▶ {tool_name}"), ("dim", f" {param_summary}"))
+                    # Claude-Code-style: show the full input the agent is sending,
+                    # not just the one-line summary. _print_body caps at 15 lines
+                    # (unlimited with /verbose) so large bodies stay readable.
+                    if tool_input:
+                        self._print_body(tool_input)
 
                     # Permission gate (Claude-Code-style). No-op when headless.
                     if not await self._check_permission(tool_name, tool_input):
@@ -1772,13 +1777,18 @@ GO NOW."""
             read = usage.get("cache_read_input_tokens", 0) or 0
             write = usage.get("cache_creation_input_tokens", 0) or 0
             fresh = usage.get("input_tokens", 0) or 0
+            out = usage.get("output_tokens", 0) or 0
             total_in = read + write + fresh
-            if total_in:
-                pct = 100.0 * read / total_in
-                cprint(("dim", f"  cache: {read} read / {write} write / {fresh} fresh "
-                               f"({pct:.0f}% cached)"))
+            if total_in or out:
+                pct = 100.0 * read / total_in if total_in else 0.0
+                # Claude-Code-style footer: tokens in/out, cache hit rate, and the
+                # running session cost (cumulative total tracked by the LLM client).
+                cost = getattr(self.llm, "total_cost", None)
+                cost_str = f" · ${cost:.4f} total" if cost is not None else ""
+                cprint(("dim", f"  tokens: {total_in} in / {out} out · cache "
+                               f"{read}r/{write}w/{fresh}f ({pct:.0f}% cached){cost_str}"))
                 log.info(f"[CACHE iter={iteration}] read={read} write={write} "
-                         f"fresh={fresh} cached_pct={pct:.0f}")
+                         f"fresh={fresh} out={out} cached_pct={pct:.0f} cost={cost}")
         except Exception:
             pass
 
@@ -2895,7 +2905,7 @@ The operator will review the confirmed findings in the report.
         except Exception:
             pass  # not JSON — show as-is
         lines = text.split('\n')
-        cap = limit if limit is not None else (len(lines) if self._verbose else 15)
+        cap = limit if limit is not None else (len(lines) if self._verbose else 40)
         width = 200 if self._verbose else 100
         for line in lines[:cap]:
             cprint(("dim", f"  │ {line[:width]}"))
@@ -2921,8 +2931,8 @@ The operator will review the confirmed findings in the report.
                 cprint("  ", status)
                 if output.strip():
                     lines = output.strip().split('\n')
-                    cap = len(lines) if self._verbose else 8
-                    width = 200 if self._verbose else 70
+                    cap = len(lines) if self._verbose else 30
+                    width = 200 if self._verbose else 120
                     for line in lines[:cap]:
                         cprint(("dim", f"  │ {line[:width]}"))
                     if len(lines) > cap:
@@ -2948,7 +2958,7 @@ The operator will review the confirmed findings in the report.
                 cprint("  ", (color, f"✓ {status}"), f" ({size} bytes)")
                 # Response body: inline when verbose, or always on an error status.
                 if body and (self._verbose or status >= 400):
-                    self._print_body(body, limit=(None if self._verbose else 6))
+                    self._print_body(body, limit=(None if self._verbose else 20))
 
             elif tool_name in ("browser_launch", "browser_navigate", "browser_auth"):
                 status = result.get("status", "done")

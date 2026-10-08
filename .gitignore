@@ -25,7 +25,20 @@ jsfuck.js
 jsfuck_payload.txt
 *_pentest_report.md
 
+# Internal planning docs / reports — not for public repo
+CONTEXT.md
+LINKEDIN_POST.md
+MVP_PLAN.md
+PLAN_*.md
+PONYTAIL_REVIEW.md
+poc/
+docs/CONTEXT_MANAGEMENT_PLAN.md
+docs/SCRATCHPAD_PLAN.md
+docs/NORTH_STAR.md
+docs/attack_tree.png
+
 # Benchmark data: keep the runner scripts, drop the heavy results + target repos
 benchmarks/results/
 benchmarks/xbow-validation-benchmarks/
+benchmarks/SCOREBOARD.md
 benchmarks/**/__pycache__/

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Vexor launcher — ./vxr (TUI) or ./vxr --cli (headless)"""
+"""Vexor launcher — ./vxr runs the main TUI (vexor.app_async)."""
 import sys, os
 
 if sys.version_info < (3, 9):
@@ -8,10 +8,5 @@ if sys.version_info < (3, 9):
 # Ensure the repo root is on sys.path so `import vexor` works
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-if "--cli" in sys.argv:
-    sys.argv.remove("--cli")
-    from vexor.app_async import main
-    main()
-else:
-    from vexor.vexor_tui import VexorTUI
-    VexorTUI().run()
+from vexor.app_async import main
+main()
