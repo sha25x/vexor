@@ -27,9 +27,9 @@ import logging
 log = logging.getLogger("vexor.reporter")
 
 try:
-    from .models import CWE_MAP, Severity, Vulnerability
+    from .models import CWE_MAP, Severity, Vulnerability, VulnerabilityPoC
 except ImportError:
-    from models import CWE_MAP, Severity, Vulnerability
+    from models import CWE_MAP, Severity, Vulnerability, VulnerabilityPoC
 
 
 @dataclass
@@ -74,6 +74,9 @@ class PentestReport:
     
     # Agent details
     agents_used: List[Dict[str, Any]] = field(default_factory=list)
+
+    # Dismissed findings (from observation graph)
+    dismissed: List[Dict[str, Any]] = field(default_factory=list)
     
     def get_severity_counts(self) -> Dict[str, int]:
         """Get count of vulnerabilities by severity."""
@@ -431,6 +434,14 @@ A penetration test was conducted against **{report.target}** to identify securit
             
             md.append("---")
             md.append("")
+
+        # Dismissed findings (from observation graph)
+        if report.dismissed:
+            md.append("## Dismissed Findings")
+            md.append("")
+            for d in report.dismissed:
+                md.append(f"- ~~{d['title']}~~ — {d.get('dismiss_reason', 'no reason')}")
+            md.append("")
         
         # Reconnaissance Data
         md.append("## Reconnaissance Data")
@@ -718,6 +729,54 @@ def _graph_findings(world) -> List[Dict[str, Any]]:
     return out
 
 
+def _graph_to_vulnerability(gf: Dict[str, Any], target: str) -> Vulnerability:
+    """Convert a graph-confirmed finding dict into a Vulnerability for the
+    report skeleton so counts, risk score, and executive summary are correct."""
+    poc_data = gf.get("poc") or {}
+    curl_exploit = _curl(poc_data.get("exploit_request", {}))
+    curl_baseline = _curl(poc_data.get("baseline_request", {}))
+    no_capture = "(no request captured)"
+
+    # Build proof description from oracle data
+    proof = ""
+    if poc_data.get("oracle") == "diff":
+        proof = (f"Differential: status {poc_data.get('baseline_status')} → "
+                 f"{poc_data.get('exploit_status')}, body changed = {poc_data.get('body_changed')}, "
+                 f"reproduced = {poc_data.get('reproduced')}.")
+    elif poc_data.get("oracle") == "time":
+        proof = (f"Time-based: baseline {poc_data.get('baseline_mean_s')}s vs "
+                 f"injected {poc_data.get('exploit_mean_s')}s.")
+
+    try:
+        sev = Severity(gf.get("severity", "info").lower())
+    except ValueError:
+        sev = Severity.INFO
+
+    has_exploit = curl_exploit != no_capture
+    has_baseline = curl_baseline != no_capture
+
+    return Vulnerability(
+        id=gf["id"],
+        session_id="",
+        title=gf["title"],
+        severity=sev,
+        description=gf.get("observable_difference") or gf["title"],
+        target=target,
+        endpoint=gf.get("endpoint"),
+        attack_vector=gf.get("attack_vector"),
+        exploit_request=curl_exploit if has_exploit else None,
+        baseline_request=curl_baseline if has_baseline else None,
+        exploit_response=(poc_data.get("exploit_excerpt") or "")[:1000] or None,
+        impact=proof or None,
+        poc=VulnerabilityPoC(
+            description="Reproduced by Vexor evidence pipeline",
+            request=curl_exploit if has_exploit else "",
+            curl_command=curl_exploit if has_exploit else None,
+        ) if has_exploit else None,
+        verified=True,
+    )
+
+
 def generate_report_tool(session, target: str, formats: List[str] = None,
                          budget=None, credential_store=None,
                          structured_context=None, receipt_store=None) -> Dict[str, Any]:
@@ -758,22 +817,22 @@ def generate_report_tool(session, target: str, formats: List[str] = None,
                                        "dismiss_reason": c.dismiss_reason or c.state})
     log.info(f"[REPORT] graph: {len(confirmed_data)} confirmed, {len(dismissed_data)} dismissed")
 
+    # ponytail: merge graph-confirmed findings into the vulnerability list so
+    # the report skeleton (summary, counts, risk score) sees them instead of
+    # only the empty legacy session store.
+    for gf in confirmed_data:
+        vulnerabilities.append(_graph_to_vulnerability(gf, target))
+
     # Create report
     report = generator.create_report(
         target=target,
         vulnerabilities=vulnerabilities,
         recon_data=recon_data
     )
+    report.dismissed = dismissed_data
     
     # Save report
     saved = generator.save_report(report, formats or ["md", "json", "html"])
-
-    # Append findings section to markdown report if present
-    if (confirmed_data or candidate_data or dismissed_data) and "md" in saved:
-        md_path = Path(saved["md"])
-        md_path.write_text(
-            md_path.read_text() + format_findings_markdown(confirmed_data, candidate_data, dismissed_data)
-        )
 
     # Redact secrets from report content
     if credential_store:
