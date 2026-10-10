@@ -394,6 +394,11 @@ class AsyncVexor:
     def show_status(self):
         """Show current status."""
         cprint("Project: ", ("green", self.project))
+        if self.llm:
+            provider = getattr(self.llm.config, "provider", "bedrock")
+            cprint("LLM:     ", ("green", f"{provider} ({self.llm.config.model_id})"))
+        else:
+            cprint("LLM:     ", ("yellow", "not connected (type /auth to setup)"))
         if self._session:
             cprint("Session: ", ("cyan", self._session.info.title))
         if self._target:
@@ -581,6 +586,9 @@ class AsyncVexor:
         
         elif command in ('quit', 'q', 'exit'):
             raise SystemExit(0)
+
+        elif command == 'auth':
+            await self._handle_auth_command(args)
 
         elif command == 'token':
             # Set Bedrock token at runtime — useful in TUI mode
@@ -943,6 +951,263 @@ GO NOW."""
         else:
             cprint(("dim", "Usage: /session clear <scope> | delete <id> | archive [id] | fork [id]"))
 
+    @staticmethod
+    def _save_env_var(key: str, value: str, filepath: str = ".env"):
+        """Update or append an environment variable in .env file."""
+        try:
+            lines = []
+            found = False
+            if os.path.exists(filepath):
+                with open(filepath, "r", encoding="utf-8") as f:
+                    for line in f:
+                        if line.strip().startswith(f"{key}="):
+                            lines.append(f"{key}={value}\n")
+                            found = True
+                        else:
+                            lines.append(line)
+            if not found:
+                lines.append(f"{key}={value}\n")
+            with open(filepath, "w", encoding="utf-8") as f:
+                f.writelines(lines)
+        except Exception as e:
+            log.warning(f"Failed to persist {key} to {filepath}: {e}")
+
+    async def _handle_auth_command(self, args: str):
+        """Interactive or direct authentication flow for OpenRouter and Bedrock."""
+        args = args.strip()
+        vendor = None
+        key = None
+
+        if args:
+            parts = args.split(maxsplit=1)
+            sub = parts[0].lower()
+            if sub in ("status", "info"):
+                provider = os.environ.get("LLM_PROVIDER") or (self.llm.config.provider if self.llm else "bedrock")
+                cprint(("bold", "LLM Provider: "), ("cyan", provider.upper()))
+                if self.llm:
+                    cprint(("dim", f"  Model:     {self.llm.config.model_id}"))
+                    cprint(("dim", f"  Auth mode: {'API Key' if self.llm.use_api_key else 'AWS Credentials / IAM'}"))
+                else:
+                    cprint(("yellow", "  LLM client is not connected"))
+                return
+            elif sub in ("1", "openrouter", "or"):
+                vendor = "openrouter"
+                if len(parts) > 1:
+                    key = parts[1].strip()
+            elif sub in ("2", "nvidia", "nim"):
+                vendor = "nvidia"
+                if len(parts) > 1:
+                    key = parts[1].strip()
+            elif sub in ("3", "bedrock", "aws"):
+                vendor = "bedrock"
+                if len(parts) > 1:
+                    key = parts[1].strip()
+            else:
+                cprint(("yellow", f"Unknown vendor: '{sub}'. Type /auth to select OpenRouter, NVIDIA NIM, or Bedrock."))
+                return
+
+        # Interactive vendor selection if not supplied in args
+        if not vendor:
+            cprint(("bold", "\nSelect LLM Provider:"))
+            cprint(("cyan", "  [1] OpenRouter (openrouter.ai)"))
+            cprint(("cyan", "  [2] NVIDIA NIM (integrate.api.nvidia.com)"))
+            cprint(("cyan", "  [3] AWS Bedrock (Bedrock bearer token / AWS credentials)"))
+            try:
+                if hasattr(self, "_prompt_session") and self._prompt_session:
+                    choice = await self._prompt_session.prompt_async("Select provider [1/2/3]: ")
+                else:
+                    choice = input("Select provider [1/2/3]: ")
+                choice = choice.strip().lower()
+            except (KeyboardInterrupt, EOFError):
+                cprint(("dim", "\nCancelled."))
+                return
+
+            if choice in ("1", "openrouter", "or"):
+                vendor = "openrouter"
+            elif choice in ("2", "nvidia", "nim"):
+                vendor = "nvidia"
+            elif choice in ("3", "bedrock", "aws"):
+                vendor = "bedrock"
+            else:
+                cprint(("yellow", "Invalid selection. Aborted."))
+                return
+
+        # OpenRouter Flow
+        if vendor == "openrouter":
+            if not key:
+                try:
+                    prompt_text = "Enter OpenRouter API Key (sk-or-...): "
+                    if hasattr(self, "_prompt_session") and self._prompt_session:
+                        key = await self._prompt_session.prompt_async(prompt_text, is_password=True)
+                    else:
+                        key = input(prompt_text)
+                    key = key.strip()
+                except (KeyboardInterrupt, EOFError):
+                    cprint(("dim", "\nCancelled."))
+                    return
+
+            if not key:
+                cprint(("yellow", "No API key provided."))
+                return
+
+            if key.lower().startswith("bearer "):
+                key = key[7:].strip()
+
+            cprint(("dim", "Verifying OpenRouter API key..."))
+            from .llm import verify_openrouter_key
+            valid, msg, key_data = verify_openrouter_key(key)
+            if not valid:
+                cprint(("red", f"✗ OpenRouter authentication failed: {msg}"))
+                return
+
+            cprint(("bold", "\nSelect Model for OpenRouter:"))
+            cprint(("cyan", "  [1] NVIDIA Nemotron 3 Ultra (Free: nvidia/nemotron-3-ultra-550b-a55b)"))
+            cprint(("cyan", "  [2] Claude 3.7 Sonnet (anthropic/claude-3.7-sonnet)"))
+            cprint(("cyan", "  [3] Custom Model ID"))
+            try:
+                if hasattr(self, "_prompt_session") and self._prompt_session:
+                    m_choice = await self._prompt_session.prompt_async("Select model [1/2/3] (default 1): ")
+                else:
+                    m_choice = input("Select model [1/2/3] (default 1): ")
+                m_choice = m_choice.strip()
+            except (KeyboardInterrupt, EOFError):
+                m_choice = "1"
+
+            if m_choice == "2":
+                selected_model = "anthropic/claude-3.7-sonnet"
+            elif m_choice == "3":
+                try:
+                    if hasattr(self, "_prompt_session") and self._prompt_session:
+                        selected_model = (await self._prompt_session.prompt_async("Enter model ID: ")).strip()
+                    else:
+                        selected_model = input("Enter model ID: ").strip()
+                except (KeyboardInterrupt, EOFError):
+                    selected_model = "nvidia/nemotron-3-ultra-550b-a55b"
+                if not selected_model:
+                    selected_model = "nvidia/nemotron-3-ultra-550b-a55b"
+            else:
+                selected_model = "nvidia/nemotron-3-ultra-550b-a55b"
+
+            os.environ["LLM_PROVIDER"] = "openrouter"
+            os.environ["OPENROUTER_API_KEY"] = key
+            os.environ["OPENROUTER_MODEL_ID"] = selected_model
+            os.environ["LLM_MODEL"] = selected_model
+
+            self._save_env_var("LLM_PROVIDER", "openrouter")
+            self._save_env_var("OPENROUTER_API_KEY", key)
+            self._save_env_var("OPENROUTER_MODEL_ID", selected_model)
+
+            self._llm = None  # Force re-init
+
+            label = key_data.get("label") or "OpenRouter Key"
+            limit_rem = key_data.get("limit_remaining")
+            credit_str = f" | Credits remaining: ${limit_rem:.2f}" if isinstance(limit_rem, (int, float)) else ""
+            cprint(("green", f"✓ Authenticated with OpenRouter! ({label}{credit_str})"))
+            if self.llm:
+                cprint(("dim", f"  Model: {self.llm.config.model_id}"))
+
+        # NVIDIA NIM Flow
+        elif vendor == "nvidia":
+            if not key:
+                try:
+                    prompt_text = "Enter NVIDIA NIM API Key (nvapi-...): "
+                    if hasattr(self, "_prompt_session") and self._prompt_session:
+                        key = await self._prompt_session.prompt_async(prompt_text, is_password=True)
+                    else:
+                        key = input(prompt_text)
+                    key = key.strip()
+                except (KeyboardInterrupt, EOFError):
+                    cprint(("dim", "\nCancelled."))
+                    return
+
+            if not key:
+                cprint(("yellow", "No API key provided."))
+                return
+
+            if key.lower().startswith("bearer "):
+                key = key[7:].strip()
+
+            cprint(("dim", "Verifying NVIDIA NIM API key..."))
+            from .llm import verify_nvidia_key
+            valid, msg, _ = verify_nvidia_key(key)
+            if not valid:
+                cprint(("red", f"✗ NVIDIA authentication failed: {msg}"))
+                return
+
+            cprint(("bold", "\nSelect Model for NVIDIA NIM:"))
+            cprint(("cyan", "  [1] Nemotron 4 340B Instruct (nvidia/nemotron-4-340b-instruct)"))
+            cprint(("cyan", "  [2] Llama 3.1 Nemotron 70B (nvidia/llama-3.1-nemotron-70b-instruct)"))
+            cprint(("cyan", "  [3] Nemotron 3 Ultra 550B (nvidia/nemotron-3-ultra-550b-a55b)"))
+            cprint(("cyan", "  [4] Custom Model ID"))
+            try:
+                if hasattr(self, "_prompt_session") and self._prompt_session:
+                    m_choice = await self._prompt_session.prompt_async("Select model [1/2/3/4] (default 1): ")
+                else:
+                    m_choice = input("Select model [1/2/3/4] (default 1): ")
+                m_choice = m_choice.strip()
+            except (KeyboardInterrupt, EOFError):
+                m_choice = "1"
+
+            if m_choice == "2":
+                selected_model = "nvidia/llama-3.1-nemotron-70b-instruct"
+            elif m_choice == "3":
+                selected_model = "nvidia/nemotron-3-ultra-550b-a55b"
+            elif m_choice == "4":
+                try:
+                    if hasattr(self, "_prompt_session") and self._prompt_session:
+                        selected_model = (await self._prompt_session.prompt_async("Enter model ID: ")).strip()
+                    else:
+                        selected_model = input("Enter model ID: ").strip()
+                except (KeyboardInterrupt, EOFError):
+                    selected_model = "nvidia/nemotron-4-340b-instruct"
+                if not selected_model:
+                    selected_model = "nvidia/nemotron-4-340b-instruct"
+            else:
+                selected_model = "nvidia/nemotron-4-340b-instruct"
+
+            os.environ["LLM_PROVIDER"] = "nvidia"
+            os.environ["NVIDIA_API_KEY"] = key
+            os.environ["NVIDIA_MODEL_ID"] = selected_model
+            os.environ["LLM_MODEL"] = selected_model
+
+            self._save_env_var("LLM_PROVIDER", "nvidia")
+            self._save_env_var("NVIDIA_API_KEY", key)
+            self._save_env_var("NVIDIA_MODEL_ID", selected_model)
+
+            self._llm = None  # Force re-init
+
+            cprint(("green", "✓ Authenticated with NVIDIA NIM!"))
+            if self.llm:
+                cprint(("dim", f"  Model: {self.llm.config.model_id}"))
+
+        # Bedrock Flow
+        elif vendor == "bedrock":
+            if not key:
+                try:
+                    prompt_text = "Enter Bedrock Bearer Token [or press Enter for AWS credentials]: "
+                    if hasattr(self, "_prompt_session") and self._prompt_session:
+                        key = await self._prompt_session.prompt_async(prompt_text, is_password=True)
+                    else:
+                        key = input(prompt_text)
+                    key = key.strip()
+                except (KeyboardInterrupt, EOFError):
+                    cprint(("dim", "\nCancelled."))
+                    return
+
+            if key.lower().startswith("bearer "):
+                key = key[7:].strip()
+
+            os.environ["LLM_PROVIDER"] = "bedrock"
+            self._save_env_var("LLM_PROVIDER", "bedrock")
+            if key:
+                os.environ["AWS_BEARER_TOKEN_BEDROCK"] = key
+                self._save_env_var("AWS_BEARER_TOKEN_BEDROCK", key)
+
+            self._llm = None  # Force re-init
+            cprint(("green", "✓ Bedrock provider configured."))
+            if self.llm:
+                cprint(("dim", f"  Model: {self.llm.config.model_id}"))
+
     def show_help(self):
         """Show help."""
         cprint("")
@@ -977,6 +1242,7 @@ GO NOW."""
         cprint("  /mode [name]      Permission mode: default|auto|plan|bypass (Shift-Tab cycles)")
         cprint("  /verbose          Toggle full request/response bodies in the transcript")
         cprint("  /stop             Stop running agent")
+        cprint("  /auth             Select LLM vendor (OpenRouter, NVIDIA NIM, or Bedrock) and set API key")
         cprint("  /token <tok>      Set Bedrock API token at runtime")
         cprint("  /clear            Clear screen")
         cprint("  /quit             Exit")
@@ -1268,15 +1534,6 @@ GO NOW."""
                         text_content.strip(),
                     )
                 
-                # If no tools, done
-                if stop_reason != "tool_use" or not tool_uses:
-                    if text_content and self._session:
-                        self._session.add_message("assistant", text_content)
-                    cprint("")
-                    budget_info = f" | {self._budget.summary}" if self._budget else ""
-                    cprint(("dim", f"─── Agent {completion_state} ({iteration} iterations{budget_info}) ───"))
-                    break
-                
                 # Ensure content_blocks is properly formatted for the API
                 formatted_content = []
                 for block in content_blocks:
@@ -1284,6 +1541,19 @@ GO NOW."""
                         formatted_content.append(block)
                     elif isinstance(block, str):
                         formatted_content.append({"type": "text", "text": block})
+
+                # If no tools, done
+                if stop_reason != "tool_use" or not tool_uses:
+                    if text_content and self._session:
+                        self._session.add_message("assistant", text_content)
+                    elif not text_content:
+                        cprint(("dim", "ℹ Model concluded turn with no actions or text response."))
+                    if formatted_content:
+                        messages.append({"role": "assistant", "content": formatted_content})
+                    cprint("")
+                    budget_info = f" | {self._budget.summary}" if self._budget else ""
+                    cprint(("dim", f"─── Agent {completion_state} ({iteration} iterations{budget_info}) ───"))
+                    break
                 
                 messages.append({"role": "assistant", "content": formatted_content})
                 
@@ -3051,9 +3321,10 @@ The operator will review the confirmed findings in the report.
         # Initialize
         cprint(("dim", "Initializing..."))
         if self.llm:
-            cprint(("green", "✓ LLM: "), self.llm.config.model_id)
+            provider = getattr(self.llm.config, "provider", "bedrock")
+            cprint(("green", f"✓ LLM ({provider}): "), self.llm.config.model_id)
         else:
-            cprint(("yellow", "✗ LLM not connected"))
+            cprint(("yellow", "✗ LLM not connected (type /auth to setup OpenRouter or Bedrock)"))
         
         # Load most recent session for this project, or create new if none exists
         if self.session_manager:

@@ -41,6 +41,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Optional, List, Dict, Any, Generator, Callable, Union
 from pathlib import Path
+import time
 
 # AWS SDK (optional - can use API key instead)
 try:
@@ -49,6 +50,13 @@ try:
     BOTO3_AVAILABLE = True
 except ImportError:
     BOTO3_AVAILABLE = False
+
+# OpenAI SDK (optional - for OpenRouter and Nvidia NIM providers)
+try:
+    import openai as _openai_mod
+    OPENAI_SDK_AVAILABLE = True
+except ImportError:
+    OPENAI_SDK_AVAILABLE = False
 
 logger = logging.getLogger(__name__)
 
@@ -94,8 +102,17 @@ def is_refusal(text: str) -> bool:
 class LLMConfig:
     """LLM configuration with sensible defaults for security testing."""
     
-    # Model selection - Claude Sonnet 4.6 (use BEDROCK_MODEL_ID env var to override)
+    # Provider: "bedrock", "openrouter", "nvidia" (NIM), or "openai"
+    provider: str = "bedrock"
+    
+    # Model selection (use BEDROCK_MODEL_ID, OPENROUTER_MODEL_ID, NVIDIA_MODEL_ID, or LLM_MODEL)
     model_id: str = "us.anthropic.claude-sonnet-4-6"
+    
+    # API key override
+    api_key: Optional[str] = None
+
+    # Base URL override for OpenAI-compatible endpoints
+    base_url: Optional[str] = None
     
     # Inference parameters
     max_tokens: int = 8192
@@ -117,12 +134,44 @@ class LLMConfig:
     @classmethod
     def from_env(cls) -> "LLMConfig":
         """Create config from environment variables."""
+        provider = (
+            os.getenv("LLM_PROVIDER")
+            or os.getenv("VEXOR_LLM_PROVIDER")
+            or ("nvidia" if (os.getenv("NVIDIA_API_KEY") or os.getenv("NIM_API_KEY")) and not os.getenv("OPENROUTER_API_KEY") and not os.getenv("AWS_BEARER_TOKEN_BEDROCK")
+                else "openrouter" if os.getenv("OPENROUTER_API_KEY") and not os.getenv("AWS_BEARER_TOKEN_BEDROCK")
+                else "bedrock")
+        ).lower()
+        if provider in ("nim", "nvidia_nim"):
+            provider = "nvidia"
+
+        if provider == "nvidia":
+            default_model = os.getenv("NVIDIA_MODEL_ID") or os.getenv("NIM_MODEL_ID", "nvidia/nemotron-4-340b-instruct")
+            api_key = os.getenv("NVIDIA_API_KEY") or os.getenv("NIM_API_KEY")
+            base_url = os.getenv("NVIDIA_BASE_URL") or os.getenv("NIM_BASE_URL", "https://integrate.api.nvidia.com/v1")
+        elif provider == "openrouter":
+            default_model = os.getenv("OPENROUTER_MODEL_ID", "nvidia/nemotron-3-ultra-550b-a55b")
+            api_key = os.getenv("OPENROUTER_API_KEY")
+            base_url = os.getenv("OPENROUTER_BASE_URL", "https://openrouter.ai/api/v1")
+        elif provider == "openai":
+            default_model = os.getenv("OPENAI_MODEL_ID", "gpt-4o")
+            api_key = os.getenv("OPENAI_API_KEY")
+            base_url = os.getenv("OPENAI_BASE_URL", "https://api.openai.com/v1")
+        else:
+            default_model = os.getenv("BEDROCK_MODEL_ID", "us.anthropic.claude-sonnet-4-6")
+            api_key = os.getenv("AWS_BEARER_TOKEN_BEDROCK") or os.getenv("BEDROCK_API")
+            base_url = None
+
+        model_id = os.getenv("LLM_MODEL") or default_model
+
         return cls(
-            model_id=os.getenv("BEDROCK_MODEL_ID", cls.model_id),
+            provider=provider,
+            model_id=model_id,
+            api_key=api_key,
+            base_url=base_url,
             region=os.getenv("AWS_REGION", os.getenv("AWS_DEFAULT_REGION", cls.region)),
             profile=os.getenv("AWS_PROFILE"),
-            max_tokens=int(os.getenv("BEDROCK_MAX_TOKENS", cls.max_tokens)),
-            temperature=float(os.getenv("BEDROCK_TEMPERATURE", cls.temperature)),
+            max_tokens=int(os.getenv("BEDROCK_MAX_TOKENS", os.getenv("LLM_MAX_TOKENS", cls.max_tokens))),
+            temperature=float(os.getenv("BEDROCK_TEMPERATURE", os.getenv("LLM_TEMPERATURE", cls.temperature))),
         )
 
 
@@ -148,26 +197,277 @@ class Tool:
 
 
 # ============================================================================
-# Bedrock LLM Client
+# OpenRouter Key Verification Helper
+# ============================================================================
+
+def verify_openrouter_key(api_key: str) -> tuple[bool, str, dict]:
+    """Verify an OpenRouter API key via GET https://openrouter.ai/api/v1/key.
+    
+    Returns (success, message, key_data).
+    """
+    if not api_key:
+        return False, "API key cannot be empty", {}
+    
+    endpoint = "https://openrouter.ai/api/v1/key"
+    req = urllib.request.Request(endpoint, method="GET")
+    req.add_header("Authorization", f"Bearer {api_key.strip()}")
+    req.add_header("HTTP-Referer", "https://github.com/Shaunak-Chatterjee/vexor")
+    req.add_header("X-Title", "Vexor")
+    
+    ctx = ssl.create_default_context()
+    try:
+        with urllib.request.urlopen(req, timeout=10, context=ctx) as resp:
+            data = json.loads(resp.read().decode("utf-8", errors="ignore"))
+            return True, "Key is valid", data.get("data", {})
+    except urllib.error.HTTPError as e:
+        err_body = e.read().decode("utf-8", errors="ignore")
+        try:
+            err_json = json.loads(err_body)
+            msg = err_json.get("error", {}).get("message", f"HTTP {e.code}")
+        except Exception:
+            msg = f"HTTP {e.code}: {err_body[:100]}"
+        return False, msg, {}
+    except Exception as e:
+        return False, str(e), {}
+
+
+def verify_nvidia_key(api_key: str, base_url: str = "https://integrate.api.nvidia.com/v1") -> tuple[bool, str, dict]:
+    """Verify an NVIDIA NIM API key via a test request.
+    
+    Returns (success, message, key_data).
+    """
+    if not api_key:
+        return False, "API key cannot be empty", {}
+
+    if "localhost" in base_url or "127.0.0.1" in base_url:
+        return True, "Local NIM endpoint configured", {}
+
+    endpoint = f"{base_url.rstrip('/')}/chat/completions"
+    data = json.dumps({
+        "model": "nvidia/nemotron-4-340b-instruct",
+        "messages": [{"role": "user", "content": "hi"}],
+        "max_tokens": 1
+    }).encode("utf-8")
+    req = urllib.request.Request(endpoint, data=data, method="POST")
+    req.add_header("Authorization", f"Bearer {api_key.strip()}")
+    req.add_header("Content-Type", "application/json")
+    
+    ctx = ssl.create_default_context()
+    try:
+        with urllib.request.urlopen(req, timeout=10, context=ctx) as resp:
+            return True, "Key is valid", {}
+    except urllib.error.HTTPError as e:
+        err_body = e.read().decode("utf-8", errors="ignore")
+        if e.code in (401, 403):
+            return False, "Invalid NVIDIA API key (Authentication failed)", {}
+        elif e.code in (400, 429):
+            # Model parameter error or rate limit still proves authentication succeeded
+            return True, "Key is valid", {}
+        try:
+            err_json = json.loads(err_body)
+            msg = err_json.get("error", {}).get("message") or err_json.get("detail", f"HTTP {e.code}")
+        except Exception:
+            msg = f"HTTP {e.code}: {err_body[:100]}"
+        return False, msg, {}
+    except Exception as e:
+        return False, str(e), {}
+
+
+# ============================================================================
+# OpenAI Chat Completions Format Adapters (for OpenRouter & Nvidia NIM)
+# ============================================================================
+
+def _anthropic_to_openai_chat_request(body: Dict[str, Any], model_id: str) -> Dict[str, Any]:
+    """Convert Anthropic-style Messages request body to OpenAI chat/completions format."""
+    openai_messages = []
+    
+    # 1. System prompt
+    system = body.get("system")
+    if system:
+        if isinstance(system, str):
+            sys_text = system
+        elif isinstance(system, list):
+            sys_text = "".join(b.get("text", "") for b in system if isinstance(b, dict))
+        else:
+            sys_text = str(system)
+        if sys_text.strip():
+            openai_messages.append({"role": "system", "content": sys_text})
+            
+    # 2. Conversation messages
+    for msg in body.get("messages", []):
+        role = msg.get("role", "user")
+        content = msg.get("content", "")
+        
+        if isinstance(content, str):
+            openai_messages.append({"role": role, "content": content})
+        elif isinstance(content, list):
+            text_parts = []
+            tool_calls = []
+            tool_results = []
+            
+            for block in content:
+                if isinstance(block, str):
+                    text_parts.append(block)
+                elif isinstance(block, dict):
+                    btype = block.get("type")
+                    if btype == "text" or "text" in block:
+                        text_parts.append(block.get("text", ""))
+                    elif btype == "tool_use" or "toolUse" in block:
+                        tu = block.get("toolUse") or block
+                        t_id = tu.get("id") or tu.get("toolUseId") or f"call_{len(tool_calls)}"
+                        t_name = tu.get("name", "")
+                        t_input = tu.get("input", {})
+                        tool_calls.append({
+                            "id": t_id,
+                            "type": "function",
+                            "function": {
+                                "name": t_name,
+                                "arguments": json.dumps(t_input) if isinstance(t_input, dict) else str(t_input)
+                            }
+                        })
+                    elif btype == "tool_result" or "toolResult" in block:
+                        tr = block.get("toolResult") or block
+                        t_id = tr.get("tool_use_id") or tr.get("toolUseId") or ""
+                        tr_content = tr.get("content", "")
+                        if isinstance(tr_content, list):
+                            tr_text = "".join(b.get("text", "") for b in tr_content if isinstance(b, dict))
+                        else:
+                            tr_text = str(tr_content)
+                        tool_results.append({
+                            "role": "tool",
+                            "tool_call_id": t_id,
+                            "content": tr_text
+                        })
+            
+            if role == "assistant":
+                m = {"role": "assistant", "content": "".join(text_parts) or None}
+                if tool_calls:
+                    m["tool_calls"] = tool_calls
+                openai_messages.append(m)
+            elif role == "user":
+                if tool_results:
+                    for tr in tool_results:
+                        openai_messages.append(tr)
+                    if text_parts:
+                        openai_messages.append({"role": "user", "content": "".join(text_parts)})
+                else:
+                    openai_messages.append({"role": "user", "content": "".join(text_parts)})
+
+    out: Dict[str, Any] = {
+        "model": model_id,
+        "messages": openai_messages,
+    }
+    
+    if "max_tokens" in body:
+        out["max_tokens"] = body["max_tokens"]
+    if "temperature" in body:
+        out["temperature"] = body["temperature"]
+        
+    # 3. Tools
+    tools = body.get("tools")
+    if tools:
+        openai_tools = []
+        for t in tools:
+            if "function" in t:
+                openai_tools.append(t)
+            else:
+                openai_tools.append({
+                    "type": "function",
+                    "function": {
+                        "name": t.get("name", ""),
+                        "description": t.get("description", ""),
+                        "parameters": t.get("input_schema", {})
+                    }
+                })
+        out["tools"] = openai_tools
+
+    return out
+
+
+def _openai_chat_response_to_anthropic(res: Dict[str, Any]) -> Dict[str, Any]:
+    """Normalize OpenAI chat/completions response to Anthropic format expected by Vexor."""
+    if isinstance(res, dict) and "error" in res:
+        err = res["error"]
+        err_msg = err.get("message", str(err)) if isinstance(err, dict) else str(err)
+        err_code = err.get("code", 500) if isinstance(err, dict) else 500
+        raise RuntimeError(f"OpenRouter API error {err_code}: {err_msg}")
+
+    choices = res.get("choices", [])
+    if not choices:
+        return {"content": [], "stop_reason": "end_turn", "usage": {}}
+    
+    choice = choices[0]
+    message = choice.get("message", {})
+    finish_reason = choice.get("finish_reason", "stop")
+    
+    content_blocks = []
+    text_content = message.get("content")
+    if not text_content and not message.get("tool_calls"):
+        # Fall back to reasoning if content is absent (common in reasoning models)
+        text_content = message.get("reasoning")
+    if text_content:
+        content_blocks.append({"type": "text", "text": text_content})
+        
+    for tc in message.get("tool_calls", []):
+        fn = tc.get("function", {})
+        t_id = tc.get("id") or "call_unknown"
+        t_name = fn.get("name", "")
+        args_str = fn.get("arguments", "{}")
+        try:
+            t_input = json.loads(args_str)
+        except Exception:
+            t_input = {"raw": args_str}
+        content_blocks.append({
+            "type": "tool_use",
+            "id": t_id,
+            "name": t_name,
+            "input": t_input
+        })
+        
+    stop_reason = "tool_use" if (finish_reason in ("tool_calls", "function_call") or message.get("tool_calls")) else "end_turn"
+    if finish_reason == "length":
+        stop_reason = "max_tokens"
+        
+    usage = res.get("usage", {})
+    return {
+        "content": content_blocks,
+        "stop_reason": stop_reason,
+        "usage": {
+            "input_tokens": usage.get("prompt_tokens", 0),
+            "output_tokens": usage.get("completion_tokens", 0),
+            "cost": usage.get("cost")
+        }
+    }
+
+
+# ============================================================================
+# Bedrock / OpenRouter LLM Client
 # ============================================================================
 
 class BedrockLLM:
     """
-    AWS Bedrock Claude client with tool use and streaming support.
-    
-    Supports two authentication methods:
-    1. Bedrock API Key (from .env or AWS_BEARER_TOKEN_BEDROCK env var)
-    2. Standard AWS credentials (boto3)
-    
-    Features:
-    - ReAct-style reasoning with tool calls
-    - Automatic tool execution loop
-    - Cost tracking
-    - Error recovery
+    LLM client with tool use and streaming support.
+    Supports AWS Bedrock and OpenRouter.
     """
     
-    # Pricing per 1M tokens (approximate, check AWS for current)
+    # Pricing per 1M tokens (approximate)
     PRICING = {
+        # NVIDIA NIM models
+        "nvidia/nemotron-4-340b-instruct": {"input": 0.0, "output": 0.0},
+        "nvidia/nemotron-3-ultra-550b-a55b": {"input": 0.0, "output": 0.0},
+        "nvidia/llama-3.1-nemotron-70b-instruct": {"input": 0.0, "output": 0.0},
+        "meta/llama-3.1-70b-instruct": {"input": 0.0, "output": 0.0},
+        "meta/llama-3.3-70b-instruct": {"input": 0.0, "output": 0.0},
+        # OpenRouter models
+        "anthropic/claude-3.7-sonnet": {"input": 3.0, "output": 15.0},
+        "anthropic/claude-3.5-sonnet": {"input": 3.0, "output": 15.0},
+        "anthropic/claude-3.5-haiku": {"input": 0.8, "output": 4.0},
+        "anthropic/claude-3-opus": {"input": 15.0, "output": 75.0},
+        "openai/gpt-4o": {"input": 2.5, "output": 10.0},
+        "openai/gpt-4o-mini": {"input": 0.15, "output": 0.6},
+        "deepseek/deepseek-chat": {"input": 0.14, "output": 0.28},
+        "deepseek/deepseek-r1": {"input": 0.55, "output": 2.19},
+        # Bedrock models
         "us.anthropic.claude-opus-4-8": {"input": 15.0, "output": 75.0},
         "anthropic.claude-opus-4-8": {"input": 15.0, "output": 75.0},
         "us.anthropic.claude-opus-4-6-v1": {"input": 15.0, "output": 75.0},
@@ -183,14 +483,37 @@ class BedrockLLM:
     def __init__(self, config: Optional[LLMConfig] = None):
         self.config = config or LLMConfig.from_env()
         
-        # Try to get API key from .env or environment
-        self.api_key = self._load_api_key()
+        # Try to get API key from config, .env or environment
+        self.api_key = self.config.api_key or self._load_api_key()
         self.use_api_key = self.api_key is not None
         
-        if self.use_api_key:
-            # Use direct HTTP with API key
+        # Initialize OpenAI SDK client for OpenAI-compatible providers
+        self._openai_client = None
+        if self.config.provider in ("openrouter", "nvidia", "openai"):
+            if OPENAI_SDK_AVAILABLE:
+                base_url = self.config.base_url or (
+                    "https://integrate.api.nvidia.com/v1" if self.config.provider == "nvidia"
+                    else "https://openrouter.ai/api/v1" if self.config.provider == "openrouter"
+                    else "https://api.openai.com/v1"
+                )
+                headers = {}
+                if self.config.provider == "openrouter":
+                    headers = {
+                        "HTTP-Referer": "https://github.com/Shaunak-Chatterjee/vexor",
+                        "X-Title": "Vexor",
+                    }
+                self._openai_client = _openai_mod.OpenAI(
+                    api_key=self.api_key or "no-key",
+                    base_url=base_url,
+                    timeout=self.config.timeout,
+                    max_retries=self.config.max_retries,
+                    default_headers=headers if headers else None,
+                )
             self.client = None
-        elif BOTO3_AVAILABLE:
+        elif self.use_api_key:
+            # Bedrock direct HTTP with API key
+            self.client = None
+        elif self.config.provider == "bedrock" and BOTO3_AVAILABLE:
             # Fall back to boto3
             boto_config = Config(
                 retries={"max_attempts": self.config.max_retries, "mode": "adaptive"},
@@ -209,7 +532,13 @@ class BedrockLLM:
                 config=boto_config
             )
         else:
-            raise RuntimeError("No authentication method available. Need API key or boto3.")
+            req_auth = (
+                "NVIDIA_API_KEY" if self.config.provider == "nvidia"
+                else "OPENROUTER_API_KEY" if self.config.provider == "openrouter"
+                else "OPENAI_API_KEY" if self.config.provider == "openai"
+                else "AWS_BEARER_TOKEN_BEDROCK or boto3 credentials"
+            )
+            raise RuntimeError(f"No authentication method available for provider '{self.config.provider}'. Need {req_auth}.")
         
         # Cost tracking (includes prompt caching)
         self.total_input_tokens = 0
@@ -220,38 +549,129 @@ class BedrockLLM:
         self.call_count = 0
     
     def _load_api_key(self) -> Optional[str]:
-        """Load API key from environment. Expects load_dotenv() called at startup."""
-        # ponytail: app_async.py calls load_dotenv() before we're imported,
-        # so .env vars are already in os.environ. No custom parsing needed.
+        """Load API key from environment."""
+        if self.config.provider == "nvidia":
+            return os.getenv("NVIDIA_API_KEY") or os.getenv("NIM_API_KEY")
+        if self.config.provider == "openrouter":
+            return os.getenv("OPENROUTER_API_KEY")
+        if self.config.provider == "openai":
+            return os.getenv("OPENAI_API_KEY")
         return os.getenv('AWS_BEARER_TOKEN_BEDROCK') or os.getenv('BEDROCK_API')
     
     def _http_invoke(
         self,
         body: Dict[str, Any],
     ) -> Dict[str, Any]:
-        """Invoke model using direct HTTP with API key."""
-        endpoint = f"https://bedrock-runtime.{self.config.region}.amazonaws.com/model/{self.config.model_id}/invoke"
-        
-        ctx = ssl.create_default_context()
-        data = json.dumps(body).encode()
-        
-        req = urllib.request.Request(endpoint, data=data, method='POST')
-        req.add_header('Content-Type', 'application/json')
-        req.add_header('Authorization', f'Bearer {self.api_key}')
-        
-        try:
-            with urllib.request.urlopen(req, timeout=self.config.timeout, context=ctx) as resp:
-                result = json.loads(resp.read())
-                
+        """Invoke model using OpenAI SDK or direct HTTP with API key."""
+        req_body = dict(body)
+        provider_name = (
+            "Nvidia NIM" if self.config.provider == "nvidia"
+            else "OpenRouter" if self.config.provider == "openrouter"
+            else "OpenAI" if self.config.provider == "openai"
+            else "Bedrock"
+        )
+
+        # 1. Use OpenAI SDK if initialized
+        if self._openai_client is not None and self.config.provider in ("openrouter", "nvidia", "openai"):
+            openai_body = _anthropic_to_openai_chat_request(req_body, self.config.model_id)
+            create_kwargs: Dict[str, Any] = {
+                "model": openai_body["model"],
+                "messages": openai_body["messages"],
+            }
+            if "tools" in openai_body and openai_body["tools"]:
+                create_kwargs["tools"] = openai_body["tools"]
+            if "max_tokens" in openai_body:
+                create_kwargs["max_tokens"] = openai_body["max_tokens"]
+            if "temperature" in openai_body:
+                create_kwargs["temperature"] = openai_body["temperature"]
+
+            try:
+                resp = self._openai_client.chat.completions.create(**create_kwargs)
+                result_dict = resp.model_dump()
+                result = _openai_chat_response_to_anthropic(result_dict)
+
                 # Track usage
                 usage = result.get('usage', {})
                 self._track_usage(usage)
                 self.call_count += 1
-                
                 return result
-        except urllib.error.HTTPError as e:
-            error_body = e.read().decode('utf-8', errors='ignore')
-            raise RuntimeError(f"Bedrock API error {e.code}: {error_body}")
+            except _openai_mod.APIError as e:
+                status_code = getattr(e, "status_code", None) or getattr(e, "code", 500)
+                raise RuntimeError(f"{provider_name} API error {status_code}: {e.message}")
+
+        # 2. Fallback to urllib
+        ctx = ssl.create_default_context()
+        if self.config.provider in ("openrouter", "nvidia", "openai"):
+            base = self.config.base_url or (
+                "https://integrate.api.nvidia.com/v1" if self.config.provider == "nvidia"
+                else "https://openrouter.ai/api/v1" if self.config.provider == "openrouter"
+                else "https://api.openai.com/v1"
+            )
+            endpoint = f"{base.rstrip('/')}/chat/completions"
+            openai_body = _anthropic_to_openai_chat_request(req_body, self.config.model_id)
+            data = json.dumps(openai_body).encode()
+            req = urllib.request.Request(endpoint, data=data, method='POST')
+            req.add_header('Content-Type', 'application/json')
+            req.add_header('Authorization', f'Bearer {self.api_key}')
+            if self.config.provider == "openrouter":
+                req.add_header('HTTP-Referer', 'https://github.com/Shaunak-Chatterjee/vexor')
+                req.add_header('X-Title', 'Vexor')
+        else:
+            endpoint = f"https://bedrock-runtime.{self.config.region}.amazonaws.com/model/{self.config.model_id}/invoke"
+            data = json.dumps(req_body).encode()
+            req = urllib.request.Request(endpoint, data=data, method='POST')
+            req.add_header('Content-Type', 'application/json')
+            req.add_header('Authorization', f'Bearer {self.api_key}')
+        
+        for attempt in range(self.config.max_retries + 1):
+            try:
+                with urllib.request.urlopen(req, timeout=self.config.timeout, context=ctx) as resp:
+                    result = json.loads(resp.read())
+                    
+                    if isinstance(result, dict) and "error" in result:
+                        err = result["error"]
+                        err_msg = err.get("message", str(err)) if isinstance(err, dict) else str(err)
+                        err_code = err.get("code", 500) if isinstance(err, dict) else 500
+                        meta = str(err.get("metadata", "")) if isinstance(err, dict) else ""
+                        is_retryable = (
+                            err_code in (429, 502, 503, 504)
+                            or "overload" in err_msg.lower()
+                            or "overload" in meta.lower()
+                            or "rate limit" in err_msg.lower()
+                        )
+                        if is_retryable and attempt < self.config.max_retries:
+                            time.sleep(2 * (attempt + 1))
+                            continue
+                        raise RuntimeError(f"{provider_name} API error {err_code}: {err_msg}")
+
+                    if self.config.provider in ("openrouter", "nvidia", "openai"):
+                        result = _openai_chat_response_to_anthropic(result)
+                    
+                    # Track usage
+                    usage = result.get('usage', {})
+                    self._track_usage(usage)
+                    self.call_count += 1
+                    
+                    return result
+            except urllib.error.HTTPError as e:
+                error_body = e.read().decode('utf-8', errors='ignore')
+                is_retryable = (
+                    e.code in (429, 502, 503, 504)
+                    or "overload" in error_body.lower()
+                    or "rate limit" in error_body.lower()
+                )
+                if is_retryable and attempt < self.config.max_retries:
+                    retry_after = 2 * (attempt + 1)
+                    try:
+                        err_json = json.loads(error_body)
+                        ra = err_json.get("metadata", {}).get("headers", {}).get("Retry-After")
+                        if ra:
+                            retry_after = max(retry_after, int(ra))
+                    except Exception:
+                        pass
+                    time.sleep(retry_after)
+                    continue
+                raise RuntimeError(f"{provider_name} API error {e.code}: {error_body}")
     
     def complete(
         self,
@@ -326,18 +746,23 @@ class BedrockLLM:
             )
             
             # Check for tool use
-            stop_reason = response.get("stopReason", "end_turn")
-            content_blocks = response.get("output", {}).get("message", {}).get("content", [])
+            stop_reason = response.get("stop_reason") or response.get("stopReason", "end_turn")
+            content_blocks = response.get("content") or response.get("output", {}).get("message", {}).get("content", [])
             
             # Extract text and tool calls
             text_content = ""
             tool_uses = []
             
             for block in content_blocks:
-                if "text" in block:
-                    text_content += block["text"]
-                elif "toolUse" in block:
-                    tool_uses.append(block["toolUse"])
+                if block.get("type") == "text" or "text" in block:
+                    text_content += block.get("text", "")
+                elif block.get("type") == "tool_use" or "toolUse" in block:
+                    tu = block.get("toolUse") or block
+                    tool_uses.append({
+                        "name": tu.get("name"),
+                        "input": tu.get("input", {}),
+                        "id": tu.get("toolUseId") or tu.get("id")
+                    })
             
             # If no tool use, we're done
             if stop_reason != "tool_use" or not tool_uses:
@@ -360,7 +785,7 @@ class BedrockLLM:
             for tool_use in tool_uses:
                 tool_name = tool_use["name"]
                 tool_input = tool_use["input"]
-                tool_id = tool_use["toolUseId"]
+                tool_id = tool_use.get("id") or tool_use.get("toolUseId")
                 
                 all_tool_calls.append({
                     "name": tool_name,
@@ -714,8 +1139,11 @@ def create_get_session_context_tool(session: Any = None) -> Tool:
 # ============================================================================
 
 def create_llm(config: Optional[LLMConfig] = None) -> BedrockLLM:
-    """Create a Bedrock LLM instance."""
+    """Create an LLM instance (Bedrock or OpenRouter based on config/env)."""
     return BedrockLLM(config or LLMConfig.from_env())
+
+
+OpenRouterLLM = BedrockLLM
 
 
 # ============================================================================

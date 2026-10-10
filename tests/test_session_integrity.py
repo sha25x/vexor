@@ -89,14 +89,11 @@ class TestSessionIntegrity(unittest.TestCase):
         original = {"status": "ok", "version": 1}
         writer.write(original)
 
-        # Make the directory read-only so mkstemp fails
-        os.chmod(self.tmpdir, stat.S_IRUSR | stat.S_IXUSR)
+        from unittest.mock import patch
+        with patch('vexor.safe_session.tempfile.mkstemp', side_effect=OSError("Disk full")):
+            with self.assertRaises(OSError):
+                writer.write({"status": "corrupted"})
 
-        with self.assertRaises(OSError):
-            writer.write({"status": "corrupted"})
-
-        # Restore so we can read
-        os.chmod(self.tmpdir, stat.S_IRWXU)
         result = writer.read()
         self.assertEqual(result, original)
 

@@ -88,12 +88,23 @@ pip install -r requirements.txt
 
 ### 2. Configure Credentials
 
-Set your AWS Bedrock bearer token or API key in your environment or `.env`:
+You can configure authentication interactively inside Vexor using `/auth`, or by setting environment variables in your `.env`:
 
+**Option A — OpenRouter:**
+```bash
+export OPENROUTER_API_KEY="sk-or-v1-..."
+export LLM_PROVIDER="openrouter"
+# Optional model override (defaults to anthropic/claude-3.7-sonnet):
+# export OPENROUTER_MODEL_ID="anthropic/claude-3.7-sonnet"
+```
+
+**Option B — AWS Bedrock:**
 ```bash
 export AWS_BEARER_TOKEN_BEDROCK="your-bedrock-token"
 # or BEDROCK_API="your-token"
 ```
+
+You can also launch `./vxr` and type `/auth` to interactively choose between OpenRouter and AWS Bedrock.
 
 ### 3. Launch Vexor
 
@@ -139,6 +150,7 @@ The operator interface provides an interactive, Claude-Code inspired terminal ex
 | `/status` | | Display current phase, budget usage, and findings tally |
 | `/stop` | | Halt current running agent loop |
 | `/verbose` | | Toggle full HTTP request/response bodies in transcript |
+| `/auth` | | Select LLM vendor (OpenRouter or Bedrock) and set API key |
 | `/token <tok>` | | Update Bedrock API token at runtime |
 | `/help` | `/h`, `/?` | Show command reference |
 | `/quit` | `/q`, `/exit` | Exit Vexor |

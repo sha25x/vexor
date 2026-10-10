@@ -100,7 +100,7 @@ class TestMigrateFromDir(unittest.TestCase):
             s1 = cat.get_session_row("s1")
             assert s1["findings_count"] == 2
             assert s1["target"] == "http://t"
-            assert s1["dir"].endswith("/s1")
+            assert s1["dir"].replace("\\", "/").endswith("/s1")
             # archived blob is filtered out of the default listing
             assert len(cat.list_sessions()) == 1
             cat.close()

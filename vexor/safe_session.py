@@ -31,7 +31,7 @@ class SafeSessionWriter:
             os.fsync(fd)
             os.close(fd)
             fd = None
-            os.rename(tmp_path, self.path)
+            os.replace(tmp_path, self.path)
             tmp_path = None  # rename succeeded, nothing to clean up
         except BaseException:
             if fd is not None:
