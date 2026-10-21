@@ -361,6 +361,11 @@ class AsyncVexor:
                     llm=self.llm,
                     categorize=self._categorize_endpoint,
                     constitutions_fn=self._engagement_constitutions,
+                    web_search=next(
+                        (tool.handler for tool in self._tool_registry.get_tools()
+                         if tool.name == "web_search" and tool.handler),
+                        None,
+                    ) if self._tool_registry else None,
                 )
                 # Planner receives tool events through the registry seam —
                 # one hook, no scattered lifecycle writes.

@@ -128,6 +128,44 @@ class TestScenarios(unittest.TestCase):
             assert b.scenarios
             assert set(b.scenarios) <= set(_EDGE_CASE_CATALOG[b.category.lower()])
 
+    def test_scenarios_are_normalized_unique_within_each_branch(self):
+        """Each branch should contain scenarios with unique normalized text."""
+        p = Planner(_world_with_endpoint())
+        plan = p.build_plan()
+        p.propose_scenarios(plan)
+
+        for branch in plan:
+            normalized = [p._normalize_scenario(s) for s in branch.scenarios]
+            assert len(normalized) == len(set(normalized)), branch.key
+
+    def test_llm_duplicate_scenarios_are_removed(self):
+        w = _world_with_endpoint()
+        response = {
+            "GET /api/users/123|idor": [
+                "Check ID ownership",
+                "Check_ID_ownership",
+            ]
+        }
+        p = Planner(w, llm=MockLLM(json.dumps(response)))
+        plan = p.build_plan()
+        p.propose_scenarios(plan)
+
+        branch = next(b for b in plan if b.category == "idor")
+        matching = [s for s in branch.scenarios if "ownership" in s.lower()]
+        assert matching == ["Check ID ownership"]
+
+    def test_evidence_aware_selection(self):
+        """Known lead evidence must not prevent the planner proposing scenarios."""
+        w = _world_with_endpoint()
+        w.add_fact("lead", "/api/orders/123", "confirmed: order_id param accepts UUIDs")
+        p = Planner(w)
+        plan = p.build_plan()
+        p.allocate_turns(plan, 0)
+        p.propose_scenarios(plan)
+
+        for b in plan:
+            assert b.scenarios, f"Branch {b.key} should have scenarios even with evidence"
+
     def test_llm_scenarios_win_over_catalog(self):
         w = _world_with_endpoint()
         w.add_fact("vulnerability", "f1", "IDOR at /api/orders confirmed")

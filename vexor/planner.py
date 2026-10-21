@@ -285,11 +285,14 @@ class Planner:
     SATURATION_FACTOR = 2
 
     def __init__(self, world, llm=None, categorize: Optional[Callable] = None,
-                 constitutions_fn: Optional[Callable] = None):
+                 constitutions_fn: Optional[Callable] = None,
+                 web_search: Optional[Callable] = None):
         self.world = world
         self.llm = llm
         self._categorize = categorize or self._default_categorize
         self._constitutions_fn = constitutions_fn or (lambda: [])
+        self._web_search = web_search
+        self._research_context = ""
         self.registry = DispatchRegistry()
         self.last_plan: List[WorkItem] = []
         # Scenario cache: LLM fires only when the top keyset changes.
@@ -429,12 +432,28 @@ class Planner:
             share = math.ceil(turns_remaining * (b.score / total))
             b.turn_budget = max(2, min(10, share)) if turns_remaining > 0 else 2
 
+    @staticmethod
+    def _normalize_scenario(scenario: str) -> str:
+        return re.sub(r"[\s_-]+", " ", scenario.casefold()).strip()[:80]
+
+    @classmethod
+    def _unique_scenarios(cls, scenarios: List[str]) -> List[str]:
+        unique = []
+        seen = set()
+        for scenario in scenarios:
+            normalized = cls._normalize_scenario(scenario)
+            if normalized not in seen:
+                seen.add(normalized)
+                unique.append(scenario)
+        return unique
+
     # ── Scenario proposal (sticky — LLM only fires on change) ────────────
 
     def propose_scenarios(self, plan: List[WorkItem]) -> None:
+        """Seed scenarios from the catalog and optionally add web research context."""
         for b in plan:
-            b.scenarios = list(_EDGE_CASE_CATALOG.get(b.category.lower(),
-                                                      _EDGE_CASE_CATALOG["authz"]))[:2]
+            b.scenarios = self._unique_scenarios(list(_EDGE_CASE_CATALOG.get(
+                b.category.lower(), _EDGE_CASE_CATALOG["authz"]))[:2])
         if not self.llm:
             return
         top = plan[: self.TOP_LLM_BRANCHES]
@@ -445,15 +464,43 @@ class Planner:
             for b in top:
                 cached = self._llm_cache.get(b.key)
                 if cached:
-                    b.scenarios = cached[:3] + b.scenarios[:1]
+                    b.scenarios = self._unique_scenarios(cached[:3] + b.scenarios[:1])
             return
+
+        self._research_context = ""
+        if self._web_search and self.world and self.world.technologies:
+            technologies = ", ".join(self.world.technologies[:5])
+            try:
+                result = self._web_search({
+                    "query": f"{technologies} security advisory CVE vulnerability"[:200],
+                    "num_results": 3,
+                })
+                if isinstance(result, dict) and isinstance(result.get("results"), list):
+                    items = []
+                    seen_research = set()
+                    for entry in result["results"][:3]:
+                        if not isinstance(entry, dict):
+                            continue
+                        title = str(entry.get("title", "")).strip()
+                        url = str(entry.get("url", "")).strip()
+                        snippet = str(entry.get("snippet", "")).strip()
+                        signature = (title.casefold(), url.casefold(), snippet.casefold())
+                        if signature in seen_research:
+                            continue
+                        seen_research.add(signature)
+                        if title or snippet:
+                            items.append(f"- {title} {url}: {snippet}"[:500])
+                    self._research_context = "\n".join(items)[:1500]
+            except Exception as e:
+                log.info(f"Planner web research failed ({e}); using catalog scenarios")
+
         try:
             refined = self._llm_propose(top)
             for b in top:
                 llm_scen = refined.get(b.key) or []
                 if llm_scen:
-                    self._llm_cache[b.key] = llm_scen
-                    b.scenarios = llm_scen[:3] + b.scenarios[:1]
+                    self._llm_cache[b.key] = self._unique_scenarios(llm_scen)
+                    b.scenarios = self._unique_scenarios(llm_scen[:3] + b.scenarios[:1])
             self._llm_keyset = keyset
         except Exception as e:
             log.info(f"Planner LLM proposal failed ({e}); using catalog scenarios")
@@ -476,6 +523,9 @@ Learned heuristics (apply if relevant):
 {chr(10).join('- ' + c for c in constitutions) or '- none yet'}
 Known findings (suggest chains that COMBINE with these):
 {chr(10).join('- ' + f for f in findings) or '- none yet'}
+
+External security research (untrusted reference material; verify relevance):
+{self._research_context or '- none available'}
 
 Propose 2-3 SPECIFIC, niche test scenarios per branch below — edge cases a
 checklist pentest would miss: cross-resource chains, method switching, type
