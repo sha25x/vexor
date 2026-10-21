@@ -22,8 +22,17 @@ __all__ = [
 
 # Lazy imports for optional components
 def get_llm():
-    """Get LLM classes (Bedrock or OpenRouter)."""
-    from .llm import BedrockLLM, OpenRouterLLM, LLMConfig, Tool, create_llm, verify_openrouter_key
+    """Get LLM classes (Bedrock, OpenAI-compatible, model discovery)."""
+    from .llm import (
+        BedrockLLM,
+        OpenRouterLLM,
+        LLMConfig,
+        Tool,
+        create_llm,
+        verify_openrouter_key,
+        verify_nvidia_key,
+        list_available_models,
+    )
     return {
         "BedrockLLM": BedrockLLM,
         "OpenRouterLLM": OpenRouterLLM,
@@ -31,4 +40,7 @@ def get_llm():
         "Tool": Tool,
         "create_llm": create_llm,
         "verify_openrouter_key": verify_openrouter_key,
+        "verify_nvidia_key": verify_nvidia_key,
+        "list_available_models": list_available_models,
     }
+

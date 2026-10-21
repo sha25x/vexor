@@ -130,6 +130,11 @@ class LLMConfig:
     
     # Cost tracking (includes prompt caching)
     track_costs: bool = True
+
+    @property
+    def is_openai_compatible(self) -> bool:
+        """True if the configured provider uses the OpenAI chat completions wire protocol."""
+        return self.provider in ("openai", "openrouter", "nvidia", "nim", "nvidia_nim")
     
     @classmethod
     def from_env(cls) -> "LLMConfig":
@@ -139,6 +144,7 @@ class LLMConfig:
             or os.getenv("VEXOR_LLM_PROVIDER")
             or ("nvidia" if (os.getenv("NVIDIA_API_KEY") or os.getenv("NIM_API_KEY")) and not os.getenv("OPENROUTER_API_KEY") and not os.getenv("AWS_BEARER_TOKEN_BEDROCK")
                 else "openrouter" if os.getenv("OPENROUTER_API_KEY") and not os.getenv("AWS_BEARER_TOKEN_BEDROCK")
+                else "openai" if os.getenv("OPENAI_API_KEY") and not os.getenv("AWS_BEARER_TOKEN_BEDROCK")
                 else "bedrock")
         ).lower()
         if provider in ("nim", "nvidia_nim"):
@@ -146,15 +152,15 @@ class LLMConfig:
 
         if provider == "nvidia":
             default_model = os.getenv("NVIDIA_MODEL_ID") or os.getenv("NIM_MODEL_ID", "nvidia/nemotron-4-340b-instruct")
-            api_key = os.getenv("NVIDIA_API_KEY") or os.getenv("NIM_API_KEY")
-            base_url = os.getenv("NVIDIA_BASE_URL") or os.getenv("NIM_BASE_URL", "https://integrate.api.nvidia.com/v1")
+            api_key = os.getenv("NVIDIA_API_KEY") or os.getenv("NIM_API_KEY") or os.getenv("OPENAI_API_KEY")
+            base_url = os.getenv("NVIDIA_BASE_URL") or os.getenv("NIM_BASE_URL") or os.getenv("OPENAI_BASE_URL", "https://integrate.api.nvidia.com/v1")
         elif provider == "openrouter":
             default_model = os.getenv("OPENROUTER_MODEL_ID", "nvidia/nemotron-3-ultra-550b-a55b")
-            api_key = os.getenv("OPENROUTER_API_KEY")
-            base_url = os.getenv("OPENROUTER_BASE_URL", "https://openrouter.ai/api/v1")
+            api_key = os.getenv("OPENROUTER_API_KEY") or os.getenv("OPENAI_API_KEY")
+            base_url = os.getenv("OPENROUTER_BASE_URL") or os.getenv("OPENAI_BASE_URL", "https://openrouter.ai/api/v1")
         elif provider == "openai":
             default_model = os.getenv("OPENAI_MODEL_ID", "gpt-4o")
-            api_key = os.getenv("OPENAI_API_KEY")
+            api_key = os.getenv("OPENAI_API_KEY") or os.getenv("OPENROUTER_API_KEY") or os.getenv("NVIDIA_API_KEY")
             base_url = os.getenv("OPENAI_BASE_URL", "https://api.openai.com/v1")
         else:
             default_model = os.getenv("BEDROCK_MODEL_ID", "us.anthropic.claude-sonnet-4-6")
@@ -274,7 +280,225 @@ def verify_nvidia_key(api_key: str, base_url: str = "https://integrate.api.nvidi
 
 
 # ============================================================================
-# OpenAI Chat Completions Format Adapters (for OpenRouter & Nvidia NIM)
+# Dynamic Model Discovery & Inspection
+# ============================================================================
+
+def _fallback_openrouter_models() -> List[Dict[str, Any]]:
+    return [
+        {"id": "nvidia/nemotron-3-ultra-550b-a55b", "name": "Nemotron 3 Ultra 550B", "provider": "openrouter", "free": True, "free_note": "Free", "context_length": 1000000, "pricing": {"input": 0.0, "output": 0.0}},
+        {"id": "meta-llama/llama-3.3-70b-instruct:free", "name": "Llama 3.3 70B Instruct (free)", "provider": "openrouter", "free": True, "free_note": "Free", "context_length": 131072, "pricing": {"input": 0.0, "output": 0.0}},
+        {"id": "anthropic/claude-3.7-sonnet", "name": "Claude 3.7 Sonnet", "provider": "openrouter", "free": False, "free_note": None, "context_length": 200000, "pricing": {"input": 3.0, "output": 15.0}},
+        {"id": "anthropic/claude-3.5-haiku", "name": "Claude 3.5 Haiku", "provider": "openrouter", "free": False, "free_note": None, "context_length": 200000, "pricing": {"input": 0.8, "output": 4.0}},
+        {"id": "deepseek/deepseek-chat", "name": "DeepSeek V3", "provider": "openrouter", "free": False, "free_note": None, "context_length": 64000, "pricing": {"input": 0.14, "output": 0.28}},
+        {"id": "openai/gpt-4o", "name": "GPT-4o", "provider": "openrouter", "free": False, "free_note": None, "context_length": 128000, "pricing": {"input": 2.5, "output": 10.0}},
+    ]
+
+def _fallback_nvidia_models() -> List[Dict[str, Any]]:
+    return [
+        {"id": "nvidia/nemotron-3-super-120b-a12b", "name": "Nemotron 3 Super 120B", "provider": "nvidia", "free": True, "free_note": "Dev Credits", "context_length": None, "pricing": {"input": 0.0, "output": 0.0}},
+        {"id": "nvidia/nemotron-4-340b-instruct", "name": "Nemotron 4 340B Instruct", "provider": "nvidia", "free": True, "free_note": "Dev Credits", "context_length": None, "pricing": {"input": 0.0, "output": 0.0}},
+        {"id": "nvidia/nemotron-3-ultra-550b-a55b", "name": "Nemotron 3 Ultra 550B", "provider": "nvidia", "free": True, "free_note": "Dev Credits", "context_length": None, "pricing": {"input": 0.0, "output": 0.0}},
+        {"id": "meta/llama-3.2-11b-vision-instruct", "name": "Llama 3.2 11B Vision", "provider": "nvidia", "free": True, "free_note": "Dev Credits", "context_length": None, "pricing": {"input": 0.0, "output": 0.0}},
+        {"id": "openai/gpt-oss-20b", "name": "GPT-OSS 20B", "provider": "nvidia", "free": True, "free_note": "Dev Credits", "context_length": None, "pricing": {"input": 0.0, "output": 0.0}},
+    ]
+
+def _fallback_bedrock_models() -> List[Dict[str, Any]]:
+    return [
+        {"id": "us.anthropic.claude-sonnet-4-6", "name": "Claude Sonnet 4.6", "provider": "bedrock", "free": False, "free_note": None, "context_length": 200000, "pricing": {"input": 3.3, "output": 16.5}},
+        {"id": "us.anthropic.claude-opus-4-8", "name": "Claude Opus 4.8", "provider": "bedrock", "free": False, "free_note": None, "context_length": 200000, "pricing": {"input": 15.0, "output": 75.0}},
+        {"id": "us.anthropic.claude-opus-4-6-v1", "name": "Claude Opus 4.6", "provider": "bedrock", "free": False, "free_note": None, "context_length": 200000, "pricing": {"input": 15.0, "output": 75.0}},
+        {"id": "us.anthropic.claude-sonnet-4-20250514-v1:0", "name": "Claude Sonnet 4 (Legacy)", "provider": "bedrock", "free": False, "free_note": None, "context_length": 200000, "pricing": {"input": 3.3, "output": 16.5}},
+    ]
+
+def _list_openai_compatible_models(config: LLMConfig) -> List[Dict[str, Any]]:
+    """Fetch and filter models from an OpenAI-compatible /models endpoint."""
+    base_url = (config.base_url or "").rstrip("/")
+    if not base_url:
+        if config.provider == "openrouter":
+            base_url = "https://openrouter.ai/api/v1"
+        elif config.provider in ("nvidia", "nim"):
+            base_url = "https://integrate.api.nvidia.com/v1"
+        else:
+            base_url = "https://api.openai.com/v1"
+
+    ctx = ssl.create_default_context()
+
+    # 1. OpenRouter Specialization
+    if "openrouter.ai" in base_url or config.provider == "openrouter":
+        endpoint = f"{base_url}/models?supported_parameters=tools"
+        req = urllib.request.Request(endpoint, method="GET")
+        req.add_header("User-Agent", "Vexor")
+        req.add_header("HTTP-Referer", "https://github.com/Shaunak-Chatterjee/vexor")
+        req.add_header("X-Title", "Vexor")
+        if config.api_key:
+            req.add_header("Authorization", f"Bearer {config.api_key.strip()}")
+
+        try:
+            with urllib.request.urlopen(req, timeout=5, context=ctx) as resp:
+                data = json.loads(resp.read().decode("utf-8", errors="ignore"))
+                raw_models = data.get("data", [])
+                models = []
+                for m in raw_models:
+                    mid = m.get("id", "")
+                    if not mid or ":batch" in mid:
+                        continue
+                    arch = m.get("architecture") or {}
+                    out_mods = arch.get("output_modalities") or ["text"]
+                    if "text" not in out_mods:
+                        continue
+
+                    pricing = m.get("pricing") or {}
+                    prompt_p = pricing.get("prompt", "0")
+                    compl_p = pricing.get("completion", "0")
+                    is_free = (str(prompt_p) == "0" and str(compl_p) == "0") or mid.endswith(":free")
+
+                    try:
+                        in_cost = float(prompt_p or 0) * 1_000_000
+                        out_cost = float(compl_p or 0) * 1_000_000
+                        p_dict = {"input": in_cost, "output": out_cost}
+                    except (ValueError, TypeError):
+                        p_dict = None
+
+                    models.append({
+                        "id": mid,
+                        "name": m.get("name") or mid,
+                        "provider": "openrouter",
+                        "free": is_free,
+                        "free_note": "Free" if is_free else None,
+                        "context_length": m.get("context_length"),
+                        "pricing": p_dict,
+                    })
+
+                models.sort(key=lambda x: (
+                    0 if x["free"] else 1,
+                    (x["pricing"]["input"] + x["pricing"]["output"]) if x.get("pricing") else 9999.0,
+                    x["id"]
+                ))
+                return models if models else _fallback_openrouter_models()
+        except Exception as e:
+            logger.debug(f"OpenRouter models fetch failed ({e}), using fallback")
+            return _fallback_openrouter_models()
+
+    # 2. NVIDIA NIM Specialization
+    if "nvidia.com" in base_url or config.provider in ("nvidia", "nim"):
+        endpoint = f"{base_url}/models"
+        req = urllib.request.Request(endpoint, method="GET")
+        if config.api_key:
+            req.add_header("Authorization", f"Bearer {config.api_key.strip()}")
+        
+        NIM_EXCLUDED = (
+            "embed", "rerank", "clip", "deplot", "fuyu", "neva",
+            "starcoder", "arctic", "vila", "kosmos", "diffusion",
+            "detector", "parse", "recurrentgemma"
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=5, context=ctx) as resp:
+                data = json.loads(resp.read().decode("utf-8", errors="ignore"))
+                raw_models = data.get("data", [])
+                models = []
+                for m in raw_models:
+                    mid = m.get("id", "")
+                    if not mid:
+                        continue
+                    mid_lower = mid.lower()
+                    if any(ex in mid_lower for ex in NIM_EXCLUDED):
+                        continue
+                    models.append({
+                        "id": mid,
+                        "name": mid,
+                        "provider": "nvidia",
+                        "free": True,
+                        "free_note": "Dev Credits",
+                        "context_length": None,
+                        "pricing": {"input": 0.0, "output": 0.0},
+                    })
+                models.sort(key=lambda x: x["id"])
+                return models if models else _fallback_nvidia_models()
+        except Exception as e:
+            logger.debug(f"NVIDIA models fetch failed ({e}), using fallback")
+            return _fallback_nvidia_models()
+
+    # 3. Standard OpenAI / Local vLLM / Ollama
+    endpoint = f"{base_url}/models"
+    req = urllib.request.Request(endpoint, method="GET")
+    if config.api_key:
+        req.add_header("Authorization", f"Bearer {config.api_key.strip()}")
+    OAI_EXCLUDED = ("whisper", "tts", "embedding", "dall-e", "audio", "realtime")
+    try:
+        with urllib.request.urlopen(req, timeout=5, context=ctx) as resp:
+            data = json.loads(resp.read().decode("utf-8", errors="ignore"))
+            raw_models = data.get("data", [])
+            models = []
+            for m in raw_models:
+                mid = m.get("id", "")
+                if not mid or any(ex in mid.lower() for ex in OAI_EXCLUDED):
+                    continue
+                p_dict = BedrockLLM.PRICING.get(mid)
+                models.append({
+                    "id": mid,
+                    "name": mid,
+                    "provider": "openai",
+                    "free": False,
+                    "free_note": None,
+                    "context_length": None,
+                    "pricing": p_dict,
+                })
+            models.sort(key=lambda x: x["id"])
+            return models
+    except Exception as e:
+        logger.debug(f"OpenAI models fetch failed ({e})")
+        return [
+            {"id": "gpt-4o", "name": "GPT-4o", "provider": "openai", "free": False, "free_note": None, "context_length": 128000, "pricing": {"input": 2.5, "output": 10.0}},
+            {"id": "gpt-4o-mini", "name": "GPT-4o Mini", "provider": "openai", "free": False, "free_note": None, "context_length": 128000, "pricing": {"input": 0.15, "output": 0.60}},
+        ]
+
+def _list_bedrock_models(config: LLMConfig) -> List[Dict[str, Any]]:
+    """List available foundation models from AWS Bedrock."""
+    if not BOTO3_AVAILABLE:
+        return _fallback_bedrock_models()
+    try:
+        session_kwargs = {}
+        if config.profile:
+            session_kwargs["profile_name"] = config.profile
+        session = boto3.Session(**session_kwargs)
+        client = session.client("bedrock", region_name=config.region)
+        res = client.list_foundation_models(byOutputModality="TEXT")
+        models = []
+        for m in res.get("modelSummaries", []):
+            if m.get("modelLifecycle", {}).get("status") != "ACTIVE":
+                continue
+            if "TEXT" not in m.get("outputModalities", ["TEXT"]):
+                continue
+            mid = m.get("modelId", "")
+            p_dict = BedrockLLM.PRICING.get(mid)
+            models.append({
+                "id": mid,
+                "name": m.get("modelName") or mid,
+                "provider": "bedrock",
+                "free": False,
+                "free_note": None,
+                "context_length": None,
+                "pricing": p_dict,
+            })
+        return models if models else _fallback_bedrock_models()
+    except Exception as e:
+        logger.debug(f"Bedrock models fetch failed ({e}), using fallback")
+        return _fallback_bedrock_models()
+
+def list_available_models(config: Optional[LLMConfig] = None) -> List[Dict[str, Any]]:
+    """Dynamically fetch compatible models for the active LLM provider.
+    
+    Returns a list of dicts:
+      id, name, provider, free, free_note, context_length, pricing
+    """
+    cfg = config or LLMConfig.from_env()
+    if cfg.is_openai_compatible:
+        return _list_openai_compatible_models(cfg)
+    return _list_bedrock_models(cfg)
+
+
+# ============================================================================
+# OpenAI Chat Completions Format Adapters (for OpenAI-compatible providers)
 # ============================================================================
 
 def _anthropic_to_openai_chat_request(body: Dict[str, Any], model_id: str) -> Dict[str, Any]:
@@ -489,7 +713,7 @@ class BedrockLLM:
         
         # Initialize OpenAI SDK client for OpenAI-compatible providers
         self._openai_client = None
-        if self.config.provider in ("openrouter", "nvidia", "openai"):
+        if self.config.is_openai_compatible:
             if OPENAI_SDK_AVAILABLE:
                 base_url = self.config.base_url or (
                     "https://integrate.api.nvidia.com/v1" if self.config.provider == "nvidia"
@@ -497,7 +721,7 @@ class BedrockLLM:
                     else "https://api.openai.com/v1"
                 )
                 headers = {}
-                if self.config.provider == "openrouter":
+                if "openrouter.ai" in (base_url or "") or self.config.provider == "openrouter":
                     headers = {
                         "HTTP-Referer": "https://github.com/Shaunak-Chatterjee/vexor",
                         "X-Title": "Vexor",
@@ -533,9 +757,7 @@ class BedrockLLM:
             )
         else:
             req_auth = (
-                "NVIDIA_API_KEY" if self.config.provider == "nvidia"
-                else "OPENROUTER_API_KEY" if self.config.provider == "openrouter"
-                else "OPENAI_API_KEY" if self.config.provider == "openai"
+                "OPENAI_API_KEY, OPENROUTER_API_KEY, or NIM_API_KEY" if self.config.is_openai_compatible
                 else "AWS_BEARER_TOKEN_BEDROCK or boto3 credentials"
             )
             raise RuntimeError(f"No authentication method available for provider '{self.config.provider}'. Need {req_auth}.")
@@ -550,12 +772,13 @@ class BedrockLLM:
     
     def _load_api_key(self) -> Optional[str]:
         """Load API key from environment."""
-        if self.config.provider == "nvidia":
-            return os.getenv("NVIDIA_API_KEY") or os.getenv("NIM_API_KEY")
-        if self.config.provider == "openrouter":
-            return os.getenv("OPENROUTER_API_KEY")
-        if self.config.provider == "openai":
-            return os.getenv("OPENAI_API_KEY")
+        if self.config.is_openai_compatible:
+            return (
+                os.getenv("OPENAI_API_KEY")
+                or os.getenv("OPENROUTER_API_KEY")
+                or os.getenv("NVIDIA_API_KEY")
+                or os.getenv("NIM_API_KEY")
+            )
         return os.getenv('AWS_BEARER_TOKEN_BEDROCK') or os.getenv('BEDROCK_API')
     
     def _http_invoke(
@@ -572,7 +795,7 @@ class BedrockLLM:
         )
 
         # 1. Use OpenAI SDK if initialized
-        if self._openai_client is not None and self.config.provider in ("openrouter", "nvidia", "openai"):
+        if self._openai_client is not None and self.config.is_openai_compatible:
             openai_body = _anthropic_to_openai_chat_request(req_body, self.config.model_id)
             create_kwargs: Dict[str, Any] = {
                 "model": openai_body["model"],
@@ -601,7 +824,7 @@ class BedrockLLM:
 
         # 2. Fallback to urllib
         ctx = ssl.create_default_context()
-        if self.config.provider in ("openrouter", "nvidia", "openai"):
+        if self.config.is_openai_compatible:
             base = self.config.base_url or (
                 "https://integrate.api.nvidia.com/v1" if self.config.provider == "nvidia"
                 else "https://openrouter.ai/api/v1" if self.config.provider == "openrouter"
@@ -613,7 +836,7 @@ class BedrockLLM:
             req = urllib.request.Request(endpoint, data=data, method='POST')
             req.add_header('Content-Type', 'application/json')
             req.add_header('Authorization', f'Bearer {self.api_key}')
-            if self.config.provider == "openrouter":
+            if "openrouter.ai" in base or self.config.provider == "openrouter":
                 req.add_header('HTTP-Referer', 'https://github.com/Shaunak-Chatterjee/vexor')
                 req.add_header('X-Title', 'Vexor')
         else:
@@ -644,7 +867,7 @@ class BedrockLLM:
                             continue
                         raise RuntimeError(f"{provider_name} API error {err_code}: {err_msg}")
 
-                    if self.config.provider in ("openrouter", "nvidia", "openai"):
+                    if self.config.is_openai_compatible:
                         result = _openai_chat_response_to_anthropic(result)
                     
                     # Track usage

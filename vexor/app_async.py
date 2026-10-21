@@ -251,6 +251,7 @@ class AsyncVexor:
         self._always_allow: set = set()     # tool names the operator chose "always allow"
         self._pending_approval: Optional[asyncio.Future] = None
         self._approval_lock_obj: Optional[asyncio.Lock] = None  # lazy; see property
+        self._last_model_map: dict = {}     # Cached numbered model choices for /model
 
     # Py3.9: asyncio.Queue/Lock bind to the current loop at construction. The app
     # is built in main() BEFORE asyncio.run(app.run()), so building them in
@@ -775,28 +776,116 @@ GO NOW."""
                 cprint(("dim", "No findings yet."))
         
         elif command == 'model':
-            # Switch or show model with interactive selection
-            models = {
-                "1": ("opus-4.8", "us.anthropic.claude-opus-4-8"),
-                "2": ("opus-4.6", "us.anthropic.claude-opus-4-6-v1"),
-                "3": ("sonnet-5", "us.anthropic.claude-sonnet-4-20250514-v1:0"),
-            }
-            if args and args.strip() in models:
-                _, new_model = models[args.strip()]
+            # Dynamic provider-aware model listing and switching
+            args_clean = (args or "").strip()
+
+            # 1. Fast number selection from last cached map
+            if args_clean and hasattr(self, "_last_model_map") and args_clean in self._last_model_map:
+                chosen = self._last_model_map[args_clean]
+                new_model = chosen["id"]
                 if self.llm:
                     self.llm.config.model_id = new_model
-                    cprint(("green", "Switched to: "), new_model)
-            else:
+                    if chosen.get("pricing"):
+                        self.llm.PRICING[new_model] = chosen["pricing"]
+                provider = (self.llm.config.provider if self.llm else "bedrock").lower()
+                os.environ["LLM_MODEL"] = new_model
+                self._save_env_var("LLM_MODEL", new_model)
+                self._save_env_var(f"{provider.upper()}_MODEL_ID", new_model)
+                cprint(("green", "Switched to: "), f"{new_model} (saved to .env)")
+                return
+
+            try:
+                from .llm import list_available_models
+            except ImportError:
+                from llm import list_available_models
+
+            config = self.llm.config if self.llm else None
+            all_models = list_available_models(config)
+
+            # 2. Direct string ID or substring switch if requested with non-digit
+            if args_clean and not args_clean.isdigit() and args_clean.lower() != "all":
+                # Check for exact match
+                matched = next((m for m in all_models if m["id"].lower() == args_clean.lower()), None)
+                if not matched:
+                    # Check for partial match
+                    matches = [m for m in all_models if args_clean.lower() in m["id"].lower()]
+                    if len(matches) == 1:
+                        matched = matches[0]
+
+                new_model = matched["id"] if matched else args_clean
+                if self.llm:
+                    self.llm.config.model_id = new_model
+                    if matched and matched.get("pricing"):
+                        self.llm.PRICING[new_model] = matched["pricing"]
+                provider = (self.llm.config.provider if self.llm else "bedrock").lower()
+                os.environ["LLM_MODEL"] = new_model
+                self._save_env_var("LLM_MODEL", new_model)
+                self._save_env_var(f"{provider.upper()}_MODEL_ID", new_model)
+                cprint(("green", "Switched to: "), f"{new_model} (saved to .env)")
+                return
+
+            # 3. Render dynamic listing
+            provider_display = (self.llm.config.provider if self.llm else "bedrock").upper()
+            current_model = self.llm.config.model_id if self.llm else ""
+
+            show_all = (args_clean.lower() == "all")
+            display_limit = 25 if not show_all else len(all_models)
+            models_to_show = all_models[:display_limit]
+
+            # Re-seed _last_model_map
+            self._last_model_map = {}
+            for idx, m in enumerate(models_to_show, 1):
+                self._last_model_map[str(idx)] = m
+
+            cprint("")
+            cprint(("bold", f"Available models for {provider_display}:"), ("dim", f" ({len(all_models)} compatible)"))
+            cprint(("dim", "Current model: "), ("cyan", f"{current_model} ← current"))
+            cprint("")
+
+            free_models = [m for m in models_to_show if m.get("free")]
+            paid_models = [m for m in models_to_show if not m.get("free")]
+
+            def _format_model_row(idx_str: str, m: dict):
+                mid = m["id"]
+                ctx_str = f" ({m['context_length']//1000}K ctx)" if m.get("context_length") else ""
+                tag_color = "green" if m.get("free") else "dim"
+                free_tag = f"[{m.get('free_note') or 'FREE'}] " if m.get("free") else ""
+                
+                price_str = ""
+                if m.get("pricing"):
+                    p_in = m["pricing"].get("input", 0.0)
+                    p_out = m["pricing"].get("output", 0.0)
+                    if p_in > 0 or p_out > 0:
+                        price_str = f" | ${p_in:.2f}/${p_out:.2f} per 1M"
+
+                is_curr = (mid == current_model)
+                prefix = f"  {idx_str:>2}. "
+                curr_marker = " ← current" if is_curr else ""
+
+                if is_curr:
+                    cprint(prefix, (tag_color, free_tag), ("green", f"{mid}{ctx_str}{price_str}{curr_marker}"))
+                else:
+                    cprint(prefix, (tag_color, free_tag), f"{mid}", ("dim", f"{ctx_str}{price_str}"))
+
+            if free_models:
+                cprint(("bold", "FREE MODELS:"))
+                for idx_str, m in self._last_model_map.items():
+                    if m.get("free"):
+                        _format_model_row(idx_str, m)
                 cprint("")
-                cprint(("cyan", "Select model:"))
-                current = self.llm.config.model_id if self.llm else ""
-                for key, (name, model_id) in models.items():
-                    if model_id == current:
-                        cprint(f"  {key}. ", ("green", f"{name} ← current"))
-                    else:
-                        cprint(f"  {key}. {name}")
+
+            if paid_models:
+                cprint(("bold", "PAID / STANDARD MODELS:" if free_models else "MODELS:"))
+                for idx_str, m in self._last_model_map.items():
+                    if not m.get("free"):
+                        _format_model_row(idx_str, m)
                 cprint("")
-                cprint(("dim", "Usage: /model <number>"))
+
+            if len(all_models) > display_limit and not show_all:
+                cprint(("dim", f"  ... showing {display_limit} of {len(all_models)} models. Type /model all to see all."))
+                cprint("")
+
+            cprint(("dim", "Usage: /model <number> or /model <id>"))
         
         elif command == 'tests':
             # Show test case summary with verification status
