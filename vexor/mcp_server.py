@@ -216,19 +216,20 @@ def init_engagement(target: str, title: str = "Assessment",
     priors = _seed_priors(target, skills_dir)
 
     # Full ToolRegistry — scope enforcement, budget, and everything the
-    # REPL has, bridged into MCP. LLM env for sub-agents uses local Ollama
-    # unless caller passes model/base_url.
+    # REPL has, bridged into MCP. Sub-agent LLM comes from env (OpenRouter
+    # preferred, OpenAI-compatible next). NEVER default to a local Ollama
+    # model for sub-agents — they're too weak for agentic tool-calling.
+    # If the user wants dispatch_testers(mode="local_llm"), they must have
+    # a real API key set.
     try:
         from vexor.tools import ToolRegistry
         from vexor.scope import ScopePolicy
         from vexor.budget import ExecutionBudget
         from vexor.evidence import ReceiptStore
 
-        if subagent_model or not os.environ.get("LLM_MODEL"):
-            os.environ["LLM_MODEL"] = subagent_model or os.environ.get("LLM_MODEL", "qwen3:14b")
-            os.environ.setdefault("LLM_PROVIDER", "openai")
-            os.environ.setdefault("OPENAI_BASE_URL", "http://localhost:11434/v1")
-            os.environ["OPENAI_API_KEY"] = os.environ.get("OPENAI_API_KEY", "ollama")
+        if subagent_model:
+            # Explicit override — user wants a specific model for sub-agents
+            os.environ["LLM_MODEL"] = subagent_model
 
         # Build scope policy from engagement scope (allowed hosts only)
         allowed = list(scope or [])
@@ -722,18 +723,19 @@ def browser_close() -> str:
 # ── Full-registry bridge tools (the REPL's real power, over MCP) ──────────
 
 @mcp.tool(name="vexor_dispatch_testers", description=(
-    "Spawn parallel specialist sub-agents to attack a request. The registry's "
-    "dispatch_testers implementation: heuristic picks attack types (idor/injection/ssrf/"
-    "jwt/graphql/etc), builds specialist prompts from the skill corpus, runs N LLM sub-agents "
-    "in parallel (max 4 concurrent) against the target, aggregates confirmed findings into "
-    "the world graph + TestLedger. Sub-agents use the local Ollama model (unlimited) unless "
-    "subagent_model was set at vexor_init. THIS is the multi-agent parallelism — use it on "
-    "any promising endpoint."))
+    "Plan or execute parallel specialist sub-agents against a request. "
+    "mode='plan' (DEFAULT — no LLM needed): returns SubAgentTask specs with specialist "
+    "system prompts; the HOST starts them via its own subagent system (***REMOVED*** run_subagent, "
+    "Claude Code Task tool, etc.), and they call back here via vexor_tool. "
+    "mode='local_llm': spawns actual SubAgents in-process using OPENROUTER_API_KEY or "
+    "OPENAI_API_KEY (set at env or passed via subagent_model at init). "
+    "NEVER silently falls back to a weak local model — errors loudly instead."))
 def dispatch_testers(raw_request: str, response: str = "",
-                     credential_id: str = "", testers: list[str] | None = None) -> str:
+                     credential_id: str = "", testers: list[str] | None = None,
+                     mode: str = "plan") -> str:
     if not _registry:
         return json.dumps({"error": "ToolRegistry not initialized — call vexor_init first"})
-    params: Dict[str, Any] = {"raw_request": raw_request}
+    params: Dict[str, Any] = {"raw_request": raw_request, "mode": mode}
     if response:
         params["response"] = response
     if credential_id:

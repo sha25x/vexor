@@ -219,6 +219,58 @@ class TestRegistryBridge(unittest.TestCase):
         assert "dispatch_testers" in cat
         assert "input_schema" in cat["dispatch_testers"]
 
+    def test_dispatch_testers_plan_mode_no_llm(self):
+        """mode='plan' returns task specs without any LLM call."""
+        self._init_with_tmp_root()
+        raw = "GET /api/users/123 HTTP/1.1\r\nHost: test.local\r\n\r\n"
+        out = json.loads(ms.dispatch_testers(raw_request=raw, mode="plan"))
+        assert out.get("mode") == "plan", f"unexpected: {out}"
+        assert out["tasks"], "plan mode must return tasks"
+        first = out["tasks"][0]
+        for key in ("id", "name", "target", "objective", "system_prompt"):
+            assert key in first, f"missing: {key}"
+        assert first["system_prompt"], "plan mode must carry the specialist prompt"
+
+    def test_dispatch_testers_local_llm_requires_real_key(self):
+        """mode='local_llm' errors loudly if no real API key is configured."""
+        import os
+        self._init_with_tmp_root()
+        old = {k: os.environ.pop(k, None) for k in
+               ("OPENROUTER_API_KEY", "OPENAI_API_KEY", "VEXOR_LLM_PROVIDER",
+                "VEXOR_LLM_BASE_URL", "OPENAI_BASE_URL", "LLM_MODEL",
+                "VEXOR_ALLOW_LOCAL_SUBAGENTS")}
+        try:
+            raw = "GET /api/users/1 HTTP/1.1\r\nHost: test.local\r\n\r\n"
+            out = json.loads(ms.dispatch_testers(raw_request=raw, mode="local_llm"))
+            # No provider key set → must error, never silently use a local model
+            assert "error" in out, f"should error without key: {out}"
+            assert "OPENROUTER_API_KEY" in out["error"] or "OPENAI_API_KEY" in out["error"]
+        finally:
+            for k, v in old.items():
+                if v is not None:
+                    os.environ[k] = v
+
+    def test_dispatch_testers_local_llm_blocks_ollama_by_default(self):
+        """local_llm refuses when the env points at an Ollama local endpoint."""
+        import os
+        self._init_with_tmp_root()
+        olds = {k: os.environ.pop(k, None) for k in ("VEXOR_ALLOW_LOCAL_SUBAGENTS",)}
+        os.environ["VEXOR_LLM_BASE_URL"] = "http://localhost:11434/v1"
+        os.environ["OPENAI_API_KEY"] = "ollama"
+        try:
+            # "idor" on a numeric-ID path triggers the heuristic, so we reach
+            # the local-LLM gate (a request with no applicable testers exits early).
+            raw = "GET /api/users/123 HTTP/1.1\r\nHost: test.local\r\n\r\n"
+            out = json.loads(ms.dispatch_testers(raw_request=raw, mode="local_llm"))
+            assert "error" in out
+            assert "Local models" in out["error"] or "Ollama" in out["error"]
+        finally:
+            os.environ.pop("VEXOR_LLM_BASE_URL", None)
+            os.environ.pop("OPENAI_API_KEY", None)
+            for k, v in olds.items():
+                if v is not None:
+                    os.environ[k] = v
+
 
 from unittest.mock import patch as _patch
 

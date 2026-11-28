@@ -322,7 +322,7 @@ def _constitution_key(target: str) -> str:
 
 
 # ============================================================================
-# Tool Descriptions (from Vexor .txt files)
+# Tool Descriptions (from Vexor .md prompt files)
 # ============================================================================
 
 BASH_DESCRIPTION = """Execute a shell command on the system.
@@ -3191,34 +3191,35 @@ prompt and skills are assembled dynamically from the skill corpus.
                                        "vexor-prompts", "vuln")
             common = ""
             try:
-                with open(os.path.join(_prompt_dir, "common-prompt.txt")) as f:
+                with open(os.path.join(_prompt_dir, "common-prompt.md"),
+                          encoding="utf-8", errors="replace") as f:
                     common = f.read()
             except FileNotFoundError:
                 pass
             
             # Specialist prompt: detailed methodology for this attack type
-            # Map attack_type to filename (e.g., "sql injection" → "injection.txt")
+            # Map attack_type to filename (e.g., "sql injection" → "injection.md")
             type_to_file = {
-                "idor": "idor.txt",
-                "idors": "idor.txt",
-                "injection": "injection.txt",
-                "sql injection": "injection.txt",
-                "sqli": "injection.txt",
-                "xss": "injection.txt",
-                "ssrf": "ssrf.txt",
-                "authz": "authz.txt",
-                "authorization": "authz.txt",
-                "broken access control": "authz.txt",
-                "authn": "authn.txt",
-                "authentication": "authn.txt",
-                "business logic": "business-logic.txt",
-                "mass assignment": "mass-assignment.txt",
-                "file upload": "file-attacks.txt",
-                "file attacks": "file-attacks.txt",
-                "jwt": "jwt.txt",
-                "graphql": "graphql.txt",
-                "race condition": "race-condition.txt",
-                "race_condition": "race-condition.txt",
+                "idor": "idor.md",
+                "idors": "idor.md",
+                "injection": "injection.md",
+                "sql injection": "injection.md",
+                "sqli": "injection.md",
+                "xss": "injection.md",
+                "ssrf": "ssrf.md",
+                "authz": "authz.md",
+                "authorization": "authz.md",
+                "broken access control": "authz.md",
+                "authn": "authn.md",
+                "authentication": "authn.md",
+                "business logic": "business-logic.md",
+                "mass assignment": "mass-assignment.md",
+                "file upload": "file-attacks.md",
+                "file attacks": "file-attacks.md",
+                "jwt": "jwt.md",
+                "graphql": "graphql.md",
+                "race condition": "race-condition.md",
+                "race_condition": "race-condition.md",
             }
             
             specialist = ""
@@ -3226,7 +3227,7 @@ prompt and skills are assembled dynamically from the skill corpus.
             attack_key = attack_type.lower().replace("-", " ").replace("_", " ")
             filename = type_to_file.get(attack_key)
             
-            # Fallback: try direct filename match (e.g., "injection" → "injection.txt")
+            # Fallback: try direct filename match (e.g., "injection" → "injection.md")
             if not filename:
                 for key, val in type_to_file.items():
                     if key in attack_key or attack_key in key:
@@ -3235,7 +3236,8 @@ prompt and skills are assembled dynamically from the skill corpus.
             
             if filename:
                 try:
-                    with open(os.path.join(_prompt_dir, filename)) as f:
+                    with open(os.path.join(_prompt_dir, filename),
+                              encoding="utf-8", errors="replace") as f:
                         specialist = f.read()
                 except FileNotFoundError:
                     pass
@@ -3381,6 +3383,48 @@ skills below as your methodology reference. Follow the confirmation protocol str
 
             if not tasks:
                 return analysis
+
+            # mode="plan" (default): return task specs so the HOST harness
+            # (***REMOVED*** / Claude Code) can spawn sub-agents with its own capable
+            # model — no internal LLM call. mode="local_llm": in-process LLM
+            # loop; requires a real API key (OpenRouter/OpenAI), never a local
+            # model unless VEXOR_ALLOW_LOCAL_SUBAGENTS=1.
+            mode = params.get("mode", "plan")
+            if mode == "plan":
+                return {
+                    "mode": "plan",
+                    "tasks": [
+                        {
+                            "id": t.id, "name": t.name, "target": t.target,
+                            "objective": t.objective, "system_prompt": t.system_prompt,
+                            "tool_names": t.tool_names, "max_iterations": t.max_iterations,
+                        }
+                        for t in tasks
+                    ],
+                    "analysis": analysis,
+                    "instruction": (
+                        "Spawn each task as a sub-agent in the host harness with the "
+                        "given system_prompt + objective + tool_names. Sub-agents call "
+                        "back into vexor via vexor_tool so findings land in the shared "
+                        "world model."
+                    ),
+                }
+
+            if mode == "local_llm":
+                provider = (os.environ.get("VEXOR_LLM_PROVIDER") or
+                            os.environ.get("LLM_PROVIDER") or "").lower()
+                base = (os.environ.get("VEXOR_LLM_BASE_URL") or
+                        os.environ.get("OPENAI_BASE_URL") or "")
+                key = os.environ.get("OPENROUTER_API_KEY") or os.environ.get("OPENAI_API_KEY")
+                is_local = ("ollama" in base or "localhost" in base or "127.0.0.1" in base or
+                            provider == "ollama")
+                allow_local = os.environ.get("VEXOR_ALLOW_LOCAL_SUBAGENTS") == "1"
+                if not key:
+                    return {"error": "mode='local_llm' needs OPENROUTER_API_KEY or OPENAI_API_KEY. "
+                                     "Use mode='plan' to let the harness spawn sub-agents instead."}
+                if is_local and not allow_local:
+                    return {"error": "Local models (Ollama) can't run reliable sub-agent loops. "
+                                     "Use mode='plan', or set VEXOR_ALLOW_LOCAL_SUBAGENTS=1 to force."}
 
             # Step 3: spawn in parallel through MVP trust boundaries
             try:
