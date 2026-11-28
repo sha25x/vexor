@@ -374,16 +374,13 @@ def get_methodology() -> str:
 # ── Entry point ───────────────────────────────────────────────────────────
 
 def main():
-    import asyncio
     if "--http" in sys.argv:
         port = int(os.environ.get("VEXOR_MCP_PORT", "8100"))
         print(f"[vexor-mcp] HTTP server on http://localhost:{port}", file=sys.stderr)
-        app = mcp.streamable_http_app()
-        import uvicorn
-        uvicorn.run(app, host="0.0.0.0", port=port)
+        mcp.run(transport="streamable-http", host="0.0.0.0", port=port)
     else:
         print("[vexor-mcp] Running on stdio", file=sys.stderr)
-        asyncio.run(mcp.run(transport="stdio"))
+        mcp.run(transport="stdio")
 
 
 if __name__ == "__main__":
