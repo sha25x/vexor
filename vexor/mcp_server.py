@@ -69,9 +69,70 @@ _DEFAULT_UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
 
 _session = None  # persistent session for cookie continuity (bot managers need this)
 _last_request_at = 0.0
-# Min seconds between requests to the same host. 0 = no throttle. Set via env
-# VEXOR_MIN_REQUEST_INTERVAL (e.g. 2.0 for bug-bounty targets behind bot managers).
+# Min seconds between requests. 0 = no throttle. Auto-set on WAF fingerprint;
+# override with VEXOR_MIN_REQUEST_INTERVAL.
 _MIN_REQUEST_INTERVAL = float(os.environ.get("VEXOR_MIN_REQUEST_INTERVAL", "0"))
+_consecutive_blocks = 0     # ledger-driven backoff counter
+_waf_fingerprinted = False  # one-shot: fingerprint once per session
+_FINGERPRINTED_HOSTS: set = set()
+
+# WAF/bot-manager fingerprints: (detector_name, header_or_cookie, needle)
+_WAF_SIGNATURES = [
+    ("akamai-botmanager", "server", "akamaighost"),
+    ("akamai-botmanager", "set-cookie", "ak_bmsc"),
+    ("cloudflare", "server", "cloudflare"),
+    ("cloudflare", "set-cookie", "cf_clearance"),
+    ("datadome", "set-cookie", "datadome"),
+    ("imperva", "set-cookie", "incap_ses"),
+    ("sucuri", "server", "sucuri"),
+    ("f5-bigip", "set-cookie", "bigipserver"),
+]
+
+
+def _is_waf_block(status: int, headers: dict) -> bool:
+    """403/406 from a known WAF edge, or redirect-to-bot-wall."""
+    if status not in (401, 403, 406, 429):
+        return False
+    server = (headers.get("server") or "").lower()
+    return any(w in server for w in ("akamai", "cloudflare", "sucuri", "incapsula"))
+
+
+def _fingerprint_and_enforce(status: int, headers: dict, host: str):
+    """OPSEC: fingerprint WAF once, auto-fact it, auto-throttle, escalate on blocks.
+
+    The transport layer protects the engagement even if the LLM keeps firing.
+    """
+    global _MIN_REQUEST_INTERVAL, _consecutive_blocks, _waf_fingerprinted
+    if not _waf_fingerprinted and host not in _FINGERPRINTED_HOSTS and _world:
+        detected = []
+        for name, where, needle in _WAF_SIGNATURES:
+            hay = " | ".join(str(v) for k, v in headers.items() if k.lower() == where).lower()
+            if needle in hay:
+                detected.append(name)
+        if detected:
+            _FINGERPRINTED_HOSTS.add(host)
+            _waf_fingerprinted = True
+            primaries = sorted(set(detected))
+            _world.add_fact(
+                "control_model", f"waf_edge_{host}",
+                json.dumps({"vendors": primaries,
+                            "detected_via": "headers/cookies",
+                            "policy": "auto-throttle engaged; escalate pace only after warmup"}),
+                confidence=0.9)
+            # Auto-throttle on WAF discovery — 2s floor unless user set higher
+            if _MIN_REQUEST_INTERVAL < 2.0:
+                _MIN_REQUEST_INTERVAL = 2.0
+            log.info(f"[OPSEC] WAF fingerprinted on {host}: {primaries} — throttle engaged")
+
+    # Ledger-driven backoff: 3+ consecutive WAF blocks → double interval each time
+    if _is_waf_block(status, headers):
+        _consecutive_blocks += 1
+        if _consecutive_blocks >= 3 and _MIN_REQUEST_INTERVAL < 30.0:
+            _MIN_REQUEST_INTERVAL = min(30.0, max(2.0, _MIN_REQUEST_INTERVAL * 2))
+            log.info(f"[OPSEC] {_consecutive_blocks} consecutive likely-WAF blocks — "
+                     f"backing off to {_MIN_REQUEST_INTERVAL:.0f}s interval")
+    elif status and status < 400:
+        _consecutive_blocks = 0
 
 
 def _get_session():
@@ -113,9 +174,11 @@ def _http_send(method: str, url: str, headers: dict = None, body: Any = None,
                 data=body.encode() if body else None,
                 timeout=timeout, allow_redirects=follow_redirects, verify=True)
         _last_request_at = time.monotonic()
+        resp_headers = dict(resp.headers)
+        _fingerprint_and_enforce(resp.status_code, resp_headers, urlparse(url).netloc)
         return {
             "status": resp.status_code,
-            "headers": dict(resp.headers),
+            "headers": resp_headers,
             "body": resp.text[:8000],
             "url": str(resp.url),
         }
@@ -146,13 +209,53 @@ def init_engagement(target: str, title: str = "Assessment",
         _skill_loader = SkillLoader(str(skills_dir))
         _skill_loader.build_index()
 
+    # Prior-seeding: fingerprint target stack, match LEARNED skills to this target
+    priors = _seed_priors(target, skills_dir)
+
     _save_state()
     return json.dumps({
         "engagement_id": _engagement.info.id,
         "target": target,
         "status": "ready",
         "skills_loaded": len(_skill_loader._skills) if _skill_loader else 0,
+        "priors_seeded": priors,
     })
+
+
+def _seed_priors(target: str, skills_dir: Path) -> list:
+    """Hint the planner from cross-engagement knowledge BEFORE first probe.
+
+    Reads promoted LEARNED skills (not .pending/) whose fingerprint tags
+    overlap with the target's detected stack, and seeds control_model facts.
+    Returns list of seeded prior names.
+    """
+    if not _world:
+        return []
+    learned_root = skills_dir / "skill" / "LEARNED"
+    if not learned_root.exists():
+        return []
+    # Cheap stack fingerprint from the target URL (no traffic yet — passive)
+    host = urlparse(f"https://{target}" if "://" not in target else target).netloc.lower()
+    seeded = []
+    for skill_file in learned_root.rglob("SKILL.md"):
+        if ".pending" in skill_file.parts:
+            continue
+        try:
+            text = skill_file.read_text(encoding="utf-8", errors="ignore")[:3000]
+        except Exception:
+            continue
+        # Read the generalize fingerprint tags if present
+        fp_match = re.search(r"fingerprint_tags:\s*\[([^\]]*)\]", text)
+        tags = [t.strip().strip("'\"") for t in fp_match.group(1).split(",")] if fp_match else []
+        relevant = any(tag and (tag in host or host.endswith(tag)) for tag in tags)
+        if relevant or not tags:
+            slug = skill_file.parent.name
+            cls = skill_file.parent.parent.name
+            seeded.append(f"learned:{cls}:{slug}")
+            _world.add_fact("prior", f"learned_{cls}_{slug}",
+                            f"LEARNED skill {cls}/{slug} applies to {host}",
+                            confidence=0.6)
+    return seeded
 
 
 @mcp.tool(name="vexor_http_request", description=(
@@ -409,13 +512,151 @@ def get_state() -> str:
     }, default=str)
 
 
+_PLAYBOOK = """VEXOR ENGAGEMENT PLAYBOOK — follow this order. Do not skip ahead.
+
+Phase 0 — PASSIVE RECON (no attack traffic):
+1. GET / and capture response headers. Note server header + set-cookie names.
+   If ak_bmsc/cf_clearance/datadome present → WAF/bot-manager active → pace >= 2s.
+2. Source maps: fetch the largest JS bundle path + ".map". If 200, you have full source.
+3. robots.txt + sitemap.xml — collect every Disallow entry (they hide the good stuff).
+4. .well-known/ — security.txt, openid-configuration, assetlinks.json.
+5. JS bundle bottoming: fetch index/main bundles, extract API paths + internal hostnames.
+   PREFER vexor_browser_* tools for SPAs — regex on minified bundles is a last resort.
+Only after Phase 0 yields 2+ candidate endpoints may you proceed.
+
+Phase 1 — AUTH SURFACE:
+- Document the auth flow type (OAuth2 implicit=weak, code grant=better; note redirect_uri,
+  state/nonce handling, client_id exposure).
+- Test method confusion (PUT/PATCH/DELETE on GET-protected endpoints) — cheap, often bypasses.
+- Test the login callback handler for open redirects via state/redirect params.
+
+Phase 2 — ATTACK CLASSES (in planner-prior order for the observed surface):
+idor → injection → authn/authz → business_logic → mass_assignment → xss → ssrf → file_upload
+Use vexor_get_plan between iterations. STOP when a branch yields nothing in its turn budget.
+
+Phase 3 — VERIFICATION:
+Every suspected finding: note_finding FIRST (cheap), verify_finding with a benign baseline
+and exploit variant. No "I think it's vulnerable" findings without oracle confirmation.
+
+HARD RULES:
+- If 3+ consecutive responses are 403/406 from a CDN edge, you are blocked. STOP firing.
+  Report the block. Ask the operator before proceeding.
+- Never test paths discovered from robots.txt Disallow before Phase 0 completes.
+- One request per turn when pacing is active (the transport enforces this anyway).
+- Findings without verify_finding proof are 'noted', not 'confirmed'."""
+
+
 @mcp.resource("vexor://methodology", name="pentest_methodology",
-              description="Security testing methodology — state block injected into every turn",
+              description="Security testing methodology — ordered playbook + hard OPSEC rules",
               mime_type="text/plain")
 def get_methodology() -> str:
     if not _world:
         return "Initialize an engagement first with vexor_init."
-    return _world.render(6000)
+    parts = [_PLAYBOOK]
+    waf_detected = sorted({f.key for k, f in _world.facts.items()
+                           if f.category == "control_model"})
+    if waf_detected:
+        parts.append(f"\nDETECTED CONTROLS on this target: {', '.join(waf_detected)}")
+    if _MIN_REQUEST_INTERVAL > 0:
+        parts.append(f"CURRENT PACE: min {_MIN_REQUEST_INTERVAL:.0f}s between requests (auto-throttled)")
+    return "\n".join(parts)
+
+
+# ── Browser tools (wrap vexor.browser BrowserManager) ─────────────────────
+
+@mcp.tool(name="vexor_browser_launch", description=(
+    "Launch a Playwright browser (persistent context, survives across calls). "
+    "Use for SPAs, SSO flows, DPoP testing, anti-bot targets. "
+    "headless=true for automation; headless=false when manual login is needed."))
+def browser_launch(headless: bool = False, proxy: str = "") -> str:
+    try:
+        from vexor.browser import get_browser, run_browser_async
+        b = get_browser()
+        b.headless = headless
+        result = run_browser_async(b.launch(proxy=proxy or None))
+        return json.dumps(result, default=str)
+    except Exception as e:
+        return json.dumps({"error": str(e)})
+
+
+@mcp.tool(name="vexor_browser_navigate", description=(
+    "Navigate browser to URL. Captures all network requests the page makes — "
+    "the API surface comes from here for SPAs, NOT from parsing minified JS. "
+    "wait_for: load | domcontentloaded | networkidle (default)."))
+def browser_navigate(url: str, wait_for: str = "networkidle") -> str:
+    try:
+        from vexor.browser import get_browser, run_browser_async
+        b = get_browser()
+        result = run_browser_async(b.navigate(url,wait_for=wait_for))
+        return json.dumps(result, default=str)
+    except Exception as e:
+        return json.dumps({"error": str(e)})
+
+
+@mcp.tool(name="vexor_browser_auth", description=(
+    "Wait for the user to manually authenticate in the browser window. "
+    "Polls until login indicators appear (cookies set, URL changes). "
+    "Use after navigating to a login page in headless=false mode."))
+def browser_auth(timeout_s: int = 120, indicator_url: str = "") -> str:
+    try:
+        from vexor.browser import get_browser, run_browser_async
+        b = get_browser()
+        result = run_browser_async(
+            b.wait_for_auth(timeout_seconds=timeout_s, indicator_url=indicator_url or None))
+        return json.dumps(result, default=str)
+    except Exception as e:
+        return json.dumps({"error": str(e)})
+
+
+@mcp.tool(name="vexor_browser_execute", description=(
+    "Execute JavaScript in the browser page. Use for: extracting API calls made by the app, "
+    "reading localStorage/sessionStorage, triggering actions that require DOM interaction."))
+def browser_execute(script: str) -> str:
+    try:
+        from vexor.browser import get_browser, run_browser_async
+        b = get_browser()
+        result = run_browser_async(b.execute_js(script))
+        return json.dumps(result, default=str)
+    except Exception as e:
+        return json.dumps({"error": str(e)})
+
+
+@mcp.tool(name="vexor_browser_requests", description=(
+    "Get network requests intercepted by the browser — the REAL API surface for SPAs. "
+    "Returns method, URL, status for every request the page made."))
+def browser_requests(filter_pattern: str = "") -> str:
+    try:
+        from vexor.browser import get_browser, run_browser_async
+        b = get_browser()
+        pattern = f".*{filter_pattern}.*" if filter_pattern else None
+        result = run_browser_async(b.get_intercepted_requests(pattern))
+        return json.dumps(result, default=str)
+    except Exception as e:
+        return json.dumps({"error": str(e)})
+
+
+@mcp.tool(name="vexor_browser_cookies", description=(
+    "Read browser cookies (optionally filtered by domain). "
+    "Extract auth tokens, session IDs, CSRF tokens for use in http_request."))
+def browser_cookies(domain: str = "") -> str:
+    try:
+        from vexor.browser import get_browser, run_browser_async
+        b = get_browser()
+        result = run_browser_async(b.get_cookies(domain or None))
+        return json.dumps(result, default=str)
+    except Exception as e:
+        return json.dumps({"error": str(e)})
+
+
+@mcp.tool(name="vexor_browser_close", description="Close the browser and clean up resources.")
+def browser_close() -> str:
+    try:
+        from vexor.browser import get_browser, run_browser_async
+        b = get_browser()
+        result = run_browser_async(b.close())
+        return json.dumps(result, default=str)
+    except Exception as e:
+        return json.dumps({"error": str(e)})
 
 
 # ── Entry point ───────────────────────────────────────────────────────────
