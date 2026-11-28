@@ -970,6 +970,16 @@ class ToolRegistry:
                     # ponytail: auto-track that this endpoint was tested,
                     # so coverage gap works without LLM calling log_test_case
                     self.world.tested_techniques.add(f"{method} {path}:http_tested")
+                    # TestLedger: record WAF/error responses
+                    if status and status >= 400:
+                        _outcome = "blocked_waf" if status == 403 or status == 406 else "error" if status >= 500 else "no_signal"
+                        self.world.add_test_record(
+                            asset=f"{method} {path}",
+                            technique="http_tested",
+                            outcome=_outcome,
+                            insight=f"status={status}",
+                            receipt_id=rid,
+                            worker="master")
                     # High-value: record server header as technology fact
                     resp_headers = result.get("headers", {})
                     server = resp_headers.get("Server") or resp_headers.get("server", "")
@@ -1319,6 +1329,11 @@ class ToolRegistry:
                     self.world.classify_sink(endpoint, param_name, "template",
                         proof="{{7*7}} rendered to 49 in read-back", confirmed=True,
                         receipt_id=rb_rid, source="canary_prober")
+                    self.world.add_test_record(
+                        asset=endpoint, technique="ssti",
+                        outcome="confirmed",
+                        insight=f"canary probe confirmed on param={param_name}",
+                        receipt_id=rb_rid, worker="canary_prober")
                     return
                 if _SSTI_CANARY in rb_body:
                     log.info(f"[CANARY] Template reflection: {endpoint} param={param_name}")
@@ -1333,6 +1348,11 @@ class ToolRegistry:
                     self.world.classify_sink(endpoint, param_name, "reflect",
                         proof=f"{_SSTI_CANARY} reflected verbatim (not evaluated)",
                         confirmed=False, source="canary_prober")
+                    self.world.add_test_record(
+                        asset=endpoint, technique="xss",
+                        outcome="partial_signal",
+                        insight=f"reflection detected on param={param_name}, not evaluated",
+                        receipt_id="", worker="canary_prober")
                     return  # reflection only, not proven eval — lead, no auto-file
             except Exception:
                 pass
@@ -1361,6 +1381,11 @@ class ToolRegistry:
                     self.world.classify_sink(endpoint, param_name, "sql",
                         proof="single-quote triggered a SQL error", confirmed=True,
                         receipt_id=test_rid, source="canary_prober")
+                    self.world.add_test_record(
+                        asset=endpoint, technique="sqli",
+                        outcome="confirmed",
+                        insight=f"canary probe confirmed on param={param_name}",
+                        receipt_id=test_rid, worker="canary_prober")
                     return
             except Exception:
                 pass
@@ -1387,6 +1412,12 @@ class ToolRegistry:
                             proof="echo canary executed in response", confirmed=True,
                             receipt_id=(rb_rid if _in_rb else wr_rid),
                             source="canary_prober")
+                        self.world.add_test_record(
+                            asset=endpoint, technique="rce",
+                            outcome="confirmed",
+                            insight=f"canary probe confirmed on param={param_name}",
+                            receipt_id=(rb_rid if _in_rb else wr_rid),
+                            worker="canary_prober")
                         return
                 except Exception:
                     continue
@@ -1409,6 +1440,11 @@ class ToolRegistry:
                     self.world.classify_sink(endpoint, param_name, "reflect",
                         proof="arbitrary input reflects verbatim", confirmed=False,
                         source="canary_prober")
+                    self.world.add_test_record(
+                        asset=endpoint, technique="xss",
+                        outcome="partial_signal",
+                        insight=f"reflection detected on param={param_name}, not evaluated",
+                        receipt_id="", worker="canary_prober")
                     return
             except Exception:
                 pass
@@ -1559,6 +1595,12 @@ class ToolRegistry:
             rid = params.get("receipt_id")
             if rid:
                 self.world.attach_evidence(cid, rid)
+            if self.world:
+                self.world.add_test_record(
+                    asset=endpoint, technique=vclass,
+                    outcome="partial_signal",
+                    insight=why[:200] if why else "",
+                    receipt_id=rid or "", worker="master")
             return {"noted": True, "id": cid, "candidate_id": cid, "state": "noticed",
                     "message": (f"Documented {vclass} @ {endpoint}. It is on your "
                                 "scratchpad and shown every turn — prove it later "
@@ -1702,6 +1744,32 @@ class ToolRegistry:
                         pass
                 c.verification["poc"] = poc
                 c.verification["reason"] = reason
+            # TestLedger write
+            if self.world:
+                endpoint = (exploit.get("url") or baseline.get("url") or "")
+                if endpoint:
+                    from urllib.parse import urlparse as _urlparse
+                    _vf_path = _urlparse(endpoint).path or "/"
+                    _vf_method = exploit.get("method", "GET")
+                    _vf_asset = f"{_vf_method} {_vf_path}"
+                    _vf_technique = ""
+                    if cid and cid in self.world.candidates:
+                        _vf_technique = self.world.candidates[cid].vuln_class
+                    self.world.add_test_record(
+                        asset=_vf_asset,
+                        technique=_vf_technique or "unknown",
+                        outcome="confirmed" if verdict == "confirmed" else "no_signal",
+                        insight=reason[:200] if reason else "",
+                        receipt_id=poc.get("exploit_request", {}).get("receipt_id", ""),
+                        worker="master")
+            # Cross-engagement learning: write confirmed findings as learned skills
+            if verdict == "confirmed" and self.world and cid and cid in self.world.candidates:
+                try:
+                    from .learned_skill_writer import maybe_write as _learn
+                    _learn(self.world.candidates[cid],
+                           engagement_id=getattr(self.world, 'session_id', ''))
+                except Exception:
+                    pass  # learning must never break the engagement
             return {"verdict": verdict, "reason": reason, "poc": poc, "candidate_id": cid}
 
         return Tool(
@@ -3147,6 +3215,10 @@ prompt and skills are assembled dynamically from the skill corpus.
                 "mass assignment": "mass-assignment.txt",
                 "file upload": "file-attacks.txt",
                 "file attacks": "file-attacks.txt",
+                "jwt": "jwt.txt",
+                "graphql": "graphql.txt",
+                "race condition": "race-condition.txt",
+                "race_condition": "race-condition.txt",
             }
             
             specialist = ""
@@ -3171,15 +3243,18 @@ prompt and skills are assembled dynamically from the skill corpus.
             # Dynamic: search skills for this attack type (supplementary)
             skill_block = ""
             if self.skill_loader:
-                from app_async import AsyncVexor
+                try:
+                    from .skill_loader import strip_yaml_frontmatter, strip_defensive_sections
+                except ImportError:
+                    from skill_loader import strip_yaml_frontmatter, strip_defensive_sections
                 results = self.skill_loader.search(attack_type, limit=3)
                 blocks = []
                 for skill in results:
                     loaded = self.skill_loader.load(skill.name)
                     if not loaded or not loaded.content:
                         continue
-                    raw = AsyncVexor._strip_yaml_frontmatter(loaded.content)
-                    raw = AsyncVexor._strip_defensive_sections(raw)
+                    raw = strip_yaml_frontmatter(loaded.content)
+                    raw = strip_defensive_sections(raw)
                     if raw:
                         blocks.append(f'<skill name="{skill.name}">\n{raw}\n</skill>')
                 if blocks:
@@ -3456,6 +3531,22 @@ skills below as your methodology reference. Follow the confirmation protocol str
         if has_file_upload:
             recommended.append("file_attacks")
             reasons.append("File upload detected")
+        
+        # JWT detection
+        if has_jwt or 'jwt' in headers_lower:
+            recommended.append("jwt")
+            reasons.append("JWT token detected")
+        
+        # GraphQL detection
+        if '/graphql' in path_lower or '__schema' in path_lower or 'query' in body_lower[:50]:
+            recommended.append("graphql")
+            reasons.append("GraphQL endpoint detected")
+        
+        # Race condition detection (state-changing + non-destructive)
+        _race_patterns = {'coupon', 'discount', 'vote', 'like', 'inventory', 'stock', 'quantity', 'redeem'}
+        if method in ['POST', 'PUT', 'PATCH'] and any(p in path_lower or p in body_lower for p in _race_patterns):
+            recommended.append("race_condition")
+            reasons.append("State-changing endpoint suitable for race testing")
         
         return {
             "mode": "auto",
@@ -4480,6 +4571,15 @@ WORKFLOW:
                     self.world.tested_techniques.add(f"{endpoint}:{category}")
                     self.world.mark_failed(
                         endpoint, name, category)
+                _outcome = "no_signal"
+                if status == "pass" and verified:
+                    _outcome = "confirmed"
+                self.world.add_test_record(
+                    asset=endpoint, technique=category,
+                    outcome=_outcome,
+                    insight=notes[:200] if notes else "",
+                    receipt_id=receipt_id or "",
+                    worker="dispatch_tester")
             
             if self.session:
                 test_cases = self.session.memory_read("test_cases") or []
@@ -5173,7 +5273,7 @@ EXAMPLE:
             result = run_browser_async(browser.close())
             
             # Reset the global instance
-            import browser as browser_module
+            from . import browser as browser_module
             browser_module._browser_instance = None
             
             return result

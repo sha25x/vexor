@@ -19,27 +19,23 @@ from dataclasses import dataclass, field
 from enum import Enum
 
 try:
-    from budget import BudgetExhausted
+    from .budget import BudgetExhausted
 except ImportError:
     BudgetExhausted = type("BudgetExhausted", (Exception,), {})
 
 # Import cprint for live output
-sys.path.insert(0, str(Path(__file__).parent))
 try:
-    from .app_async import cprint
+    from .output import cprint
 except ImportError:
-    try:
-        from app_async import cprint
-    except ImportError:
-        def cprint(*parts):
-            """Fallback cprint."""
-            text = ""
-            for part in parts:
-                if isinstance(part, tuple):
-                    text += str(part[1])
-                else:
-                    text += str(part)
-            print(text)
+    def cprint(*parts):
+        """Fallback cprint."""
+        text = ""
+        for part in parts:
+            if isinstance(part, tuple):
+                text += str(part[1])
+            else:
+                text += str(part)
+        print(text)
 
 log = logging.getLogger("vexor.subagent")
 
@@ -319,7 +315,7 @@ START IMMEDIATELY. Use tools to accomplish your objective.
                 
                 # Refusal observability
                 try:
-                    from llm import is_refusal
+                    from .llm import is_refusal
                     if text_content and is_refusal(text_content):
                         self._log("REFUSAL DETECTED — model declined the task", "bold")
                         logging.getLogger("vexor.refusal").warning(
@@ -480,7 +476,7 @@ START IMMEDIATELY. Use tools to accomplish your objective.
                 try:
                     from .tools import filter_tool_output
                 except ImportError:
-                    from tools import filter_tool_output
+                    from vexor.tools import filter_tool_output
                 if isinstance(result, dict):
                     content_for_history = filter_tool_output(tool_name, result)
                 else:
@@ -568,27 +564,13 @@ START IMMEDIATELY. Use tools to accomplish your objective.
     def _invoke_llm(self, messages: list, system: str, tools: list) -> dict:
         """Invoke LLM (blocking)."""
         clean_messages = self._sanitize_messages(messages)
-        
         body = {
-            "anthropic_version": "bedrock-2023-05-31",
             "messages": clean_messages,
             "max_tokens": 4096,
             "system": system,
             "tools": tools,
         }
-        
-        if hasattr(self.llm, '_http_invoke') and self.llm.use_api_key:
-            return self.llm._http_invoke(body)
-        elif hasattr(self.llm, 'client') and self.llm.client:
-            response = self.llm.client.invoke_model(
-                modelId=self.llm.config.model_id,
-                body=json.dumps(body),
-                contentType="application/json",
-                accept="application/json"
-            )
-            return json.loads(response["body"].read())
-        else:
-            raise RuntimeError("No LLM client")
+        return self.llm._http_invoke(body)
     
     def cancel(self):
         """Cancel this sub-agent."""

@@ -32,98 +32,13 @@ from prompt_toolkit.history import FileHistory
 from prompt_toolkit.styles import Style as PTStyle
 from prompt_toolkit.key_binding import KeyBindings
 
-# Rich for markdown rendering and copyable output
-try:
-    from rich.console import Console
-    from rich.markdown import Markdown
-    from rich.theme import Theme
-    _console = Console(theme=Theme({
-        "info": "cyan", "warning": "yellow", "error": "red bold",
-        "success": "green", "dim": "dim", "bold": "bold",
-    }))
-    RICH_AVAILABLE = True
-except ImportError:
-    _console = None
-    RICH_AVAILABLE = False
-
-
-import contextvars as _cv
-
-# ponytail: per-instance listener via contextvars so concurrent AsyncVexor
-# agents don't clobber each other's output. Each asyncio task sets this
-# before entering the agent loop.
-_active_vexor_instance: _cv.ContextVar = _cv.ContextVar('_active_vexor_instance', default=None)
-
-_output_listener: Optional[Callable[[tuple], None]] = None
-
-
-def set_output_listener(listener: Optional[Callable[[tuple], None]]):
-    """Global fallback listener — used for single-instance CLI mode.
-    Multi-project web mode uses AsyncVexor._listener per instance instead.
-    """
-    global _output_listener
-    _output_listener = listener
-
-
-def _escape_markup(text: str) -> str:
-    """Escape Rich markup characters in text to prevent MarkupError."""
-    # Rich uses [ ] for markup; escape them so literal brackets render correctly
-    return str(text).replace("[", r"\[").replace("]", r"\]")
-
-
-def cprint(*parts):
-    """Print colored output using rich (copyable text) or fallback to plain print."""
-    # Per-instance listener takes priority (multi-project web mode)
-    # Import here to avoid circular — AsyncVexor sets _active_instance on its loop
-    _inst = _active_vexor_instance.get()
-    if _inst is not None and _inst._listener:
-        _inst._listener(parts)
-        return
-    if _output_listener:
-        _output_listener(parts)
-        return
-    
-    if RICH_AVAILABLE and _console:
-        # Convert parts to rich markup
-        text_parts = []
-        for part in parts:
-            if isinstance(part, tuple) and len(part) == 2:
-                color, text = part
-                style_map = {
-                    'red': 'red', 'green': 'green', 'yellow': 'yellow',
-                    'blue': 'blue', 'magenta': 'magenta', 'cyan': 'cyan',
-                    'dim': 'dim', 'gray': 'dim', 'bold': 'bold', 'white': 'white',
-                }
-                style = style_map.get(color, color)
-                # Escape text to prevent MarkupError from literal [ ] in content
-                escaped = _escape_markup(text)
-                text_parts.append(f"[{style}]{escaped}[/{style}]")
-            else:
-                text_parts.append(_escape_markup(str(part)))
-        _console.print("".join(text_parts), highlight=False)
-    else:
-        # Fallback: plain print (always copyable)
-        text = "".join(str(p[1]) if isinstance(p, tuple) else str(p) for p in parts)
-        print(text)
-
-
-def mprint(markdown_text: str):
-    """Print markdown content with proper rendering. Fully copyable."""
-    # ponytail: route through listener for TUI compatibility.
-    # Per-instance listener first, same seam as cprint — agent response text
-    # (where findings/flags get announced) must not bypass per-instance capture.
-    _inst = _active_vexor_instance.get()
-    if _inst is not None and _inst._listener:
-        _inst._listener((("cyan", markdown_text),))
-        return
-    if _output_listener:
-        # Send as cyan text block for TUI
-        _output_listener((("cyan", markdown_text),))
-        return
-    if RICH_AVAILABLE and _console:
-        _console.print(Markdown(markdown_text))
-    else:
-        print(markdown_text)
+# Output helpers (cprint, mprint) and their wiring live in output.py to
+# break the circular import subagent → app_async.
+from .output import (
+    cprint, mprint, set_output_listener,
+    _active_vexor_instance, _output_listener,
+    RICH_AVAILABLE, _console,
+)
 
 
 # Setup
@@ -148,13 +63,11 @@ try:
 except:
     pass
 
-sys.path.insert(0, str(Path(__file__).parent))
-
 # Import Vexor components
 try:
     from .tools import ToolRegistry
     from .session import SessionManager, Session
-    from .skill_loader import SkillLoader
+    from .skill_loader import SkillLoader, strip_yaml_frontmatter, strip_defensive_sections
     from .llm import BedrockLLM, is_refusal
     from .budget import ExecutionBudget, BudgetExhausted
     from .scope import ScopePolicy
@@ -163,24 +76,12 @@ try:
     from .world_model import WorldModel
     TOOLS_AVAILABLE = True
 except ImportError:
-    try:
-        from tools import ToolRegistry
-        from session import SessionManager, Session
-        from skill_loader import SkillLoader
-        from llm import BedrockLLM, is_refusal
-        from budget import ExecutionBudget, BudgetExhausted
-        from scope import ScopePolicy
-        from credentials import CredentialStore, CredentialRef
-        from evidence import ReceiptStore
-        from world_model import WorldModel
-        TOOLS_AVAILABLE = True
-    except ImportError:
-        ToolRegistry = SessionManager = Session = SkillLoader = BedrockLLM = None
-        is_refusal = ExecutionBudget = None
-        BudgetExhausted = Exception
-        ScopePolicy = CredentialStore = CredentialRef = None
-        ReceiptStore = WorldModel = None
-        TOOLS_AVAILABLE = False
+    ToolRegistry = SessionManager = Session = SkillLoader = BedrockLLM = None
+    is_refusal = ExecutionBudget = None
+    BudgetExhausted = Exception
+    ScopePolicy = CredentialStore = CredentialRef = None
+    ReceiptStore = WorldModel = None
+    TOOLS_AVAILABLE = False
 
 
 class AsyncVexor:
@@ -359,7 +260,6 @@ class AsyncVexor:
                 self._planner = Planner(
                     world=self.world,
                     llm=self.llm,
-                    categorize=self._categorize_endpoint,
                     constitutions_fn=self._engagement_constitutions,
                     web_search=next(
                         (tool.handler for tool in self._tool_registry.get_tools()
@@ -802,7 +702,7 @@ GO NOW."""
             try:
                 from .llm import list_available_models
             except ImportError:
-                from llm import list_available_models
+                from vexor.llm import list_available_models
 
             config = self.llm.config if self.llm else None
             all_models = list_available_models(config)
@@ -1067,240 +967,14 @@ GO NOW."""
             log.warning(f"Failed to persist {key} to {filepath}: {e}")
 
     async def _handle_auth_command(self, args: str):
-        """Interactive or direct authentication flow for OpenRouter and Bedrock."""
-        args = args.strip()
-        vendor = None
-        key = None
-
-        if args:
-            parts = args.split(maxsplit=1)
-            sub = parts[0].lower()
-            if sub in ("status", "info"):
-                provider = os.environ.get("LLM_PROVIDER") or (self.llm.config.provider if self.llm else "bedrock")
-                cprint(("bold", "LLM Provider: "), ("cyan", provider.upper()))
-                if self.llm:
-                    cprint(("dim", f"  Model:     {self.llm.config.model_id}"))
-                    cprint(("dim", f"  Auth mode: {'API Key' if self.llm.use_api_key else 'AWS Credentials / IAM'}"))
-                else:
-                    cprint(("yellow", "  LLM client is not connected"))
-                return
-            elif sub in ("1", "openrouter", "or"):
-                vendor = "openrouter"
-                if len(parts) > 1:
-                    key = parts[1].strip()
-            elif sub in ("2", "nvidia", "nim"):
-                vendor = "nvidia"
-                if len(parts) > 1:
-                    key = parts[1].strip()
-            elif sub in ("3", "bedrock", "aws"):
-                vendor = "bedrock"
-                if len(parts) > 1:
-                    key = parts[1].strip()
-            else:
-                cprint(("yellow", f"Unknown vendor: '{sub}'. Type /auth to select OpenRouter, NVIDIA NIM, or Bedrock."))
-                return
-
-        # Interactive vendor selection if not supplied in args
-        if not vendor:
-            cprint(("bold", "\nSelect LLM Provider:"))
-            cprint(("cyan", "  [1] OpenRouter (openrouter.ai)"))
-            cprint(("cyan", "  [2] NVIDIA NIM (integrate.api.nvidia.com)"))
-            cprint(("cyan", "  [3] AWS Bedrock (Bedrock bearer token / AWS credentials)"))
-            try:
-                if hasattr(self, "_prompt_session") and self._prompt_session:
-                    choice = await self._prompt_session.prompt_async("Select provider [1/2/3]: ")
-                else:
-                    choice = input("Select provider [1/2/3]: ")
-                choice = choice.strip().lower()
-            except (KeyboardInterrupt, EOFError):
-                cprint(("dim", "\nCancelled."))
-                return
-
-            if choice in ("1", "openrouter", "or"):
-                vendor = "openrouter"
-            elif choice in ("2", "nvidia", "nim"):
-                vendor = "nvidia"
-            elif choice in ("3", "bedrock", "aws"):
-                vendor = "bedrock"
-            else:
-                cprint(("yellow", "Invalid selection. Aborted."))
-                return
-
-        # OpenRouter Flow
-        if vendor == "openrouter":
-            if not key:
-                try:
-                    prompt_text = "Enter OpenRouter API Key (sk-or-...): "
-                    if hasattr(self, "_prompt_session") and self._prompt_session:
-                        key = await self._prompt_session.prompt_async(prompt_text, is_password=True)
-                    else:
-                        key = input(prompt_text)
-                    key = key.strip()
-                except (KeyboardInterrupt, EOFError):
-                    cprint(("dim", "\nCancelled."))
-                    return
-
-            if not key:
-                cprint(("yellow", "No API key provided."))
-                return
-
-            if key.lower().startswith("bearer "):
-                key = key[7:].strip()
-
-            cprint(("dim", "Verifying OpenRouter API key..."))
-            from .llm import verify_openrouter_key
-            valid, msg, key_data = verify_openrouter_key(key)
-            if not valid:
-                cprint(("red", f"✗ OpenRouter authentication failed: {msg}"))
-                return
-
-            cprint(("bold", "\nSelect Model for OpenRouter:"))
-            cprint(("cyan", "  [1] NVIDIA Nemotron 3 Ultra (Free: nvidia/nemotron-3-ultra-550b-a55b)"))
-            cprint(("cyan", "  [2] Claude 3.7 Sonnet (anthropic/claude-3.7-sonnet)"))
-            cprint(("cyan", "  [3] Custom Model ID"))
-            try:
-                if hasattr(self, "_prompt_session") and self._prompt_session:
-                    m_choice = await self._prompt_session.prompt_async("Select model [1/2/3] (default 1): ")
-                else:
-                    m_choice = input("Select model [1/2/3] (default 1): ")
-                m_choice = m_choice.strip()
-            except (KeyboardInterrupt, EOFError):
-                m_choice = "1"
-
-            if m_choice == "2":
-                selected_model = "anthropic/claude-3.7-sonnet"
-            elif m_choice == "3":
-                try:
-                    if hasattr(self, "_prompt_session") and self._prompt_session:
-                        selected_model = (await self._prompt_session.prompt_async("Enter model ID: ")).strip()
-                    else:
-                        selected_model = input("Enter model ID: ").strip()
-                except (KeyboardInterrupt, EOFError):
-                    selected_model = "nvidia/nemotron-3-ultra-550b-a55b"
-                if not selected_model:
-                    selected_model = "nvidia/nemotron-3-ultra-550b-a55b"
-            else:
-                selected_model = "nvidia/nemotron-3-ultra-550b-a55b"
-
-            os.environ["LLM_PROVIDER"] = "openrouter"
-            os.environ["OPENROUTER_API_KEY"] = key
-            os.environ["OPENROUTER_MODEL_ID"] = selected_model
-            os.environ["LLM_MODEL"] = selected_model
-
-            self._save_env_var("LLM_PROVIDER", "openrouter")
-            self._save_env_var("OPENROUTER_API_KEY", key)
-            self._save_env_var("OPENROUTER_MODEL_ID", selected_model)
-
-            self._llm = None  # Force re-init
-
-            label = key_data.get("label") or "OpenRouter Key"
-            limit_rem = key_data.get("limit_remaining")
-            credit_str = f" | Credits remaining: ${limit_rem:.2f}" if isinstance(limit_rem, (int, float)) else ""
-            cprint(("green", f"✓ Authenticated with OpenRouter! ({label}{credit_str})"))
-            if self.llm:
-                cprint(("dim", f"  Model: {self.llm.config.model_id}"))
-
-        # NVIDIA NIM Flow
-        elif vendor == "nvidia":
-            if not key:
-                try:
-                    prompt_text = "Enter NVIDIA NIM API Key (nvapi-...): "
-                    if hasattr(self, "_prompt_session") and self._prompt_session:
-                        key = await self._prompt_session.prompt_async(prompt_text, is_password=True)
-                    else:
-                        key = input(prompt_text)
-                    key = key.strip()
-                except (KeyboardInterrupt, EOFError):
-                    cprint(("dim", "\nCancelled."))
-                    return
-
-            if not key:
-                cprint(("yellow", "No API key provided."))
-                return
-
-            if key.lower().startswith("bearer "):
-                key = key[7:].strip()
-
-            cprint(("dim", "Verifying NVIDIA NIM API key..."))
-            from .llm import verify_nvidia_key
-            valid, msg, _ = verify_nvidia_key(key)
-            if not valid:
-                cprint(("red", f"✗ NVIDIA authentication failed: {msg}"))
-                return
-
-            cprint(("bold", "\nSelect Model for NVIDIA NIM:"))
-            cprint(("cyan", "  [1] Nemotron 4 340B Instruct (nvidia/nemotron-4-340b-instruct)"))
-            cprint(("cyan", "  [2] Llama 3.1 Nemotron 70B (nvidia/llama-3.1-nemotron-70b-instruct)"))
-            cprint(("cyan", "  [3] Nemotron 3 Ultra 550B (nvidia/nemotron-3-ultra-550b-a55b)"))
-            cprint(("cyan", "  [4] Custom Model ID"))
-            try:
-                if hasattr(self, "_prompt_session") and self._prompt_session:
-                    m_choice = await self._prompt_session.prompt_async("Select model [1/2/3/4] (default 1): ")
-                else:
-                    m_choice = input("Select model [1/2/3/4] (default 1): ")
-                m_choice = m_choice.strip()
-            except (KeyboardInterrupt, EOFError):
-                m_choice = "1"
-
-            if m_choice == "2":
-                selected_model = "nvidia/llama-3.1-nemotron-70b-instruct"
-            elif m_choice == "3":
-                selected_model = "nvidia/nemotron-3-ultra-550b-a55b"
-            elif m_choice == "4":
-                try:
-                    if hasattr(self, "_prompt_session") and self._prompt_session:
-                        selected_model = (await self._prompt_session.prompt_async("Enter model ID: ")).strip()
-                    else:
-                        selected_model = input("Enter model ID: ").strip()
-                except (KeyboardInterrupt, EOFError):
-                    selected_model = "nvidia/nemotron-4-340b-instruct"
-                if not selected_model:
-                    selected_model = "nvidia/nemotron-4-340b-instruct"
-            else:
-                selected_model = "nvidia/nemotron-4-340b-instruct"
-
-            os.environ["LLM_PROVIDER"] = "nvidia"
-            os.environ["NVIDIA_API_KEY"] = key
-            os.environ["NVIDIA_MODEL_ID"] = selected_model
-            os.environ["LLM_MODEL"] = selected_model
-
-            self._save_env_var("LLM_PROVIDER", "nvidia")
-            self._save_env_var("NVIDIA_API_KEY", key)
-            self._save_env_var("NVIDIA_MODEL_ID", selected_model)
-
-            self._llm = None  # Force re-init
-
-            cprint(("green", "✓ Authenticated with NVIDIA NIM!"))
-            if self.llm:
-                cprint(("dim", f"  Model: {self.llm.config.model_id}"))
-
-        # Bedrock Flow
-        elif vendor == "bedrock":
-            if not key:
-                try:
-                    prompt_text = "Enter Bedrock Bearer Token [or press Enter for AWS credentials]: "
-                    if hasattr(self, "_prompt_session") and self._prompt_session:
-                        key = await self._prompt_session.prompt_async(prompt_text, is_password=True)
-                    else:
-                        key = input(prompt_text)
-                    key = key.strip()
-                except (KeyboardInterrupt, EOFError):
-                    cprint(("dim", "\nCancelled."))
-                    return
-
-            if key.lower().startswith("bearer "):
-                key = key[7:].strip()
-
-            os.environ["LLM_PROVIDER"] = "bedrock"
-            self._save_env_var("LLM_PROVIDER", "bedrock")
-            if key:
-                os.environ["AWS_BEARER_TOKEN_BEDROCK"] = key
-                self._save_env_var("AWS_BEARER_TOKEN_BEDROCK", key)
-
-            self._llm = None  # Force re-init
-            cprint(("green", "✓ Bedrock provider configured."))
-            if self.llm:
-                cprint(("dim", f"  Model: {self.llm.config.model_id}"))
+        """Show LLM status. Provider is configured via .env."""
+        if self.llm:
+            cprint(("bold", "LLM Provider: "), ("cyan", self.llm.config.provider.upper()))
+            cprint(("dim", f"  Model:    {self.llm.config.model_id}"))
+            cprint(("dim", f"  Base URL: {self.llm.config.base_url}"))
+        else:
+            cprint(("yellow", "  LLM client is not connected"))
+        cprint(("dim", "  Configure via .env: LLM_PROVIDER, OPENAI_BASE_URL, LLM_MODEL"))
 
     def show_help(self):
         """Show help."""
@@ -1530,19 +1204,11 @@ GO NOW."""
                         break
                 
                 # Token estimation and compaction check.
-                # Phase 2: server-side compaction owns the window when available.
-                # Only fall back to client-side reset if the deployment rejected
-                # context management (breaker tripped) — else the two fight and
-                # the reset would nuke the server's compaction blocks.
-                if self.world and getattr(self, "_ctx_mgmt_broken", False):
+                if self.world:
                     estimated = self.world.estimate_tokens(system, messages, tools)
                     if self.world.should_compact(estimated):
                         cprint(("yellow", f"Compacting context ({estimated} tokens)..."))
-                        # compact() persists summary + full world state atomically —
-                        # tested_techniques/failed_approaches survive the message reset,
-                        # which is what stops the agent re-testing the same endpoints.
                         await self.world.compact(self.llm, messages)
-                        # Reset to minimal history after compaction
                         state_ctx = self.world.build_context_for_llm()
                         messages = [{"role": "user", "content": f"{state_ctx}\n\n{user_message}"}]
                 
@@ -1963,113 +1629,16 @@ GO NOW."""
         
         return sanitized
     
-    # Phase 2: Bedrock takes Anthropic betas via `anthropic_beta` in the request
-    # body (InvokeModel passthrough). Context editing clears stale tool results;
-    # compaction summarizes near the window limit. Both are beta.
-    _CTX_MGMT_BETAS = ["context-management-2025-06-27", "compact-2026-01-12"]
-
-    def _apply_context_management(self, body: dict) -> None:
-        """Attach server-side context editing + compaction to the body unless a
-        prior call in this session disabled it. This is the tested 'don't lose
-        context' path: clear_tool_uses drops old tool RESULTS (keeps reasoning),
-        compact summarizes when near the limit — neither drops whole turns."""
-        if getattr(self, "_ctx_mgmt_broken", False):
-            return
-        body["context_management"] = {"edits": [
-            {"type": "clear_tool_uses_20250919"},
-            {"type": "compact_20260112"},
-        ]}
-        betas = list(body.get("anthropic_beta", []))
-        for b in self._CTX_MGMT_BETAS:
-            if b not in betas:
-                betas.append(b)
-        body["anthropic_beta"] = betas
-
-    @staticmethod
-    def _strip_cache_control(body: dict) -> None:
-        if isinstance(body.get("system"), list):
-            body["system"] = body["system"][0]["text"]
-        for m in body.get("messages", []):
-            c = m.get("content")
-            if isinstance(c, list):
-                for b in c:
-                    if isinstance(b, dict):
-                        b.pop("cache_control", None)
-
-    def _strip_context_management(self, body: dict) -> None:
-        body.pop("context_management", None)
-        betas = [b for b in body.get("anthropic_beta", [])
-                 if b not in self._CTX_MGMT_BETAS]
-        if betas:
-            body["anthropic_beta"] = betas
-        else:
-            body.pop("anthropic_beta", None)
-
-    def _send_body(self, body: dict) -> dict:
-        """Post one request body to the LLM transport (API key or Bedrock)."""
-        if hasattr(self.llm, '_http_invoke') and self.llm.use_api_key:
-            return self.llm._http_invoke(body)
-        if hasattr(self.llm, 'client') and self.llm.client:
-            response = self.llm.client.invoke_model(
-                modelId=self.llm.config.model_id,
-                body=json.dumps(body),
-                contentType="application/json",
-                accept="application/json",
-            )
-            result = json.loads(response["body"].read())
-            # ponytail: raw invoke_model bypasses llm._invoke — track here
-            if hasattr(self.llm, '_track_usage'):
-                self.llm._track_usage(result.get("usage", {}))
-                self.llm.call_count += 1
-            return result
-        raise RuntimeError("No LLM client")
-
     def _invoke_llm(self, messages: list, system: str, tools: list) -> dict:
-        """Invoke LLM (blocking, run in thread).
-
-        Two independent breakers degrade gracefully on a deployment that rejects
-        a beta: context management is dropped FIRST (so a rejection there never
-        costs us prompt caching, the bigger money win), caching only after.
-        """
+        """Invoke LLM (blocking, run in thread)."""
         clean_messages = self._sanitize_messages(messages)
-        # System prompt is byte-identical across a run — safe to cache-point.
-        if getattr(self, "_cache_broken", False):
-            system_body = system
-        else:
-            system_body = [{"type": "text", "text": system,
-                            "cache_control": {"type": "ephemeral"}}]
-
         body = {
-            "anthropic_version": "bedrock-2023-05-31",
             "messages": clean_messages,
             "max_tokens": 8192,
-            "system": system_body,
+            "system": system,
             "tools": tools,
         }
-        self._apply_context_management(body)
-
-        try:
-            return self._send_body(body)
-        except Exception as e:
-            # Stage 1: drop ONLY context management (keep caching) and retry.
-            if body.get("context_management") and not getattr(self, "_ctx_mgmt_broken", False):
-                self._ctx_mgmt_broken = True
-                log.warning("Bedrock rejected context_management — disabling for "
-                            f"this session (was: {type(e).__name__})")
-                self._strip_context_management(body)
-                try:
-                    return self._send_body(body)
-                except Exception as e2:
-                    e = e2  # fall through to the cache-control breaker
-            # Stage 2: cache-control fallback.
-            if (not getattr(self, "_cache_broken", False)
-                    and isinstance(body.get("system"), list)):
-                self._cache_broken = True
-                log.warning("Bedrock rejected cache_control — disabling for "
-                            f"this session (was: {type(e).__name__})")
-                self._strip_cache_control(body)
-                return self._send_body(body)
-            raise
+        return self.llm._http_invoke(body)
 
     def _load_conversation_history(self, limit: int = 5) -> list:
         """Load recent conversation history from session for multi-turn continuity."""
@@ -2104,7 +1673,7 @@ GO NOW."""
         cache prefix valid turn after turn.
         """
         api = list(messages)  # shallow copy of the list; elements not mutated
-        if api and not getattr(self, "_cache_broken", False):
+        if api:
             api[-1] = self._with_cache_breakpoint(api[-1])
         state_text = self._build_state_block(iteration)
         if state_text:
@@ -2188,7 +1757,7 @@ GO NOW."""
             skill = skills[0]
             loaded = loader.load(skill.name) if loader else None
             raw = getattr(loaded, "content", "") or ""
-            raw = self._strip_defensive_sections(self._strip_yaml_frontmatter(raw))
+            raw = strip_defensive_sections(strip_yaml_frontmatter(raw))
             content = raw[:1200]
             if not content:
                 continue
@@ -2388,8 +1957,8 @@ GO NOW."""
             if self._skill_loader:
                 loaded = self._skill_loader.load(name)
                 if loaded and loaded.content:
-                    raw = self._strip_yaml_frontmatter(loaded.content)
-                    raw = self._strip_defensive_sections(raw)
+                    raw = strip_yaml_frontmatter(loaded.content)
+                    raw = strip_defensive_sections(raw)
                     if raw:
                         blocks.append(f'<skill name="{name}">\n{raw[:4000]}\n</skill>')
         return "\n\n".join(blocks)
@@ -2971,64 +2540,6 @@ The operator will review the confirmed findings in the report.
         self._category_skill_cache[category] = names
         return names
 
-    @staticmethod
-    def _strip_yaml_frontmatter(content: str) -> str:
-        if not content.startswith("---"):
-            return content
-        end = content.find("---", 3)
-        return content[end + 3:].strip() if end != -1 else content
-
-    @staticmethod
-    def _strip_defensive_sections(content: str) -> str:
-        """Strip Remediation/References/etc. — keep offensive methodology only."""
-        import re as _re
-        for heading in ("Remediation", "Risk Assessment", "CWE Categories", "References", "Checklist"):
-            content = _re.sub(
-                rf'(^|\n)## {_re.escape(heading)}[\s\S]*?(?=\n## (?!{_re.escape(heading)})|$)',
-                "", content)
-        return content.strip()
-
-    @staticmethod
-    def _categorize_endpoint(endpoint: str) -> list:
-        """Heuristic: pick attack categories for an endpoint string.
-
-        Mirrors Vexor _select_testers but works on endpoint strings
-        like 'GET /api/Users' instead of full raw HTTP requests.
-        """
-        parts = endpoint.split()
-        method = parts[0] if parts else "GET"
-        path = parts[-1] if parts else "/"
-        path_lower = path.lower()
-
-        cats = []
-        # IDs in path → IDOR
-        if re.search(r'/\d+', path) or re.search(r'/[a-f0-9-]{36}', path_lower):
-            cats.append("idor")
-        # Input endpoints → injection
-        if method in ("POST", "PUT", "PATCH") or "?" in path or \
-           any(p in path_lower for p in ("search", "q=", "filter", "query")):
-            cats.append("injection")
-        # Auth endpoints → authn
-        if any(p in path_lower for p in ("/login", "/auth", "/token", "/register", "/password", "/reset")):
-            cats.append("authn")
-        # URL params → SSRF
-        if any(p in path_lower for p in ("url=", "redirect", "callback", "webhook")):
-            cats.append("ssrf")
-        # POST/PUT with likely body → mass assignment
-        if method in ("POST", "PUT", "PATCH"):
-            cats.append("mass_assignment")
-        # Financial-looking → business logic
-        if any(p in path_lower for p in ("order", "basket", "cart", "payment", "coupon",
-                                          "wallet", "price", "amount", "balance", "deluxe")):
-            cats.append("business_logic")
-        # File paths → file attacks
-        if any(p in path_lower for p in ("/upload", "/file", "/ftp", "multipart")):
-            cats.append("file_attacks")
-        # Everything with auth context → authz (default for most API endpoints)
-        if any(p in path_lower for p in ("/api/", "/rest/", "/user", "/admin", "/profile")):
-            cats.append("authz")
-        return cats
-
     def _build_skill_block(self, skill_names: list) -> str:
         """Load skills by name, strip defensive content, return embeddable text."""
         loader = getattr(self._tool_registry, 'skill_loader', None)
@@ -3039,8 +2550,8 @@ The operator will review the confirmed findings in the report.
             skill = loader.load(name)
             if not skill or not skill.content:
                 continue
-            raw = self._strip_yaml_frontmatter(skill.content)
-            offensive = self._strip_defensive_sections(raw)
+            raw = strip_yaml_frontmatter(skill.content)
+            offensive = strip_defensive_sections(raw)
             if offensive:
                 blocks.append(f'<skill name="{name}">\n{offensive}\n</skill>')
                 self._injected_skills.add(name)
@@ -3074,7 +2585,7 @@ The operator will review the confirmed findings in the report.
         # For each endpoint: which categories should be tested but haven't been?
         ep_gaps = {}  # endpoint → list of untested categories
         for ep in endpoints:
-            needed_cats = self._categorize_endpoint(ep)
+            needed_cats = self._planner._categorize(ep) if self._planner else []
             done = tested.get(ep, set())
             # ponytail: fuzzy match — "sqli" counts as "injection", "xss" counts too
             _ALIASES = {"sqli": "injection", "xss": "injection", "nosqli": "injection",
@@ -3144,7 +2655,7 @@ The operator will review the confirmed findings in the report.
             try:
                 from .tools import _constitution_key
             except ImportError:
-                from tools import _constitution_key
+                from vexor.tools import _constitution_key
             return self._session.memory_read(_constitution_key(self._target)) or []
         except Exception:
             return []

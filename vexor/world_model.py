@@ -99,6 +99,21 @@ class Candidate:
 
 CANDIDATE_STATES = ("noticed", "triaged", "verifying", "confirmed", "refuted", "saturated")
 
+VALID_OUTCOMES = frozenset({"confirmed", "blocked_waf", "no_signal", "partial_signal", "error"})
+
+
+@dataclass
+class TestRecord:
+    """A harness-measured test outcome. outcome and insight MUST come from
+    harness code, not LLM assertions (the harness-asserts rule)."""
+    asset: str           # endpoint key, e.g. "GET /api/users/123"
+    technique: str       # sqli, idor, xss, ssti, ssrf, authz, ...
+    outcome: str         # one of VALID_OUTCOMES
+    insight: str         # harness-derived: "WAF page signature", "timing 50ms delta"
+    receipt_id: str      # link into ReceiptStore for rehydration
+    worker: str          # "master" | "subagent:idor:0" | "lead:sqli"
+    timestamp: str = field(default_factory=_now)
+
 # Lifecycle aligned 1:1 with planner.WorkStatus. confirmed is terminal;
 # refuted/saturated can re-plan back to triaged with a new angle.
 _CANDIDATE_LEGAL = {
@@ -118,6 +133,12 @@ _SINK_TO_VULN = {
     "render": "ssti", "redirect": "ssrf", "file": "lfi", "parse": "injection",
     "reflect": "xss",   # reflection alone → xss candidate (needs browser oracle)
 }
+
+
+_DEFAULT_TAXONOMY = frozenset({
+    "idor", "authz", "injection", "authn", "ssrf",
+    "mass_assignment", "business_logic", "file_upload", "xss", "csrf",
+})
 
 
 class CandidateTransitionError(RuntimeError):
@@ -171,6 +192,7 @@ class WorldModel:
         self.failed_approaches: Set[str] = set()   # sha256 hashes of endpoint:payload
         self.failed_attempts: List[str] = []       # human-readable failures
         self.tested_techniques: Set[str] = set()   # "endpoint:technique" pairs
+        self.test_ledger: List[TestRecord] = []
         self.completed_tasks: List[str] = []
 
         # Sub-agent coordination
@@ -254,6 +276,133 @@ class WorldModel:
                 self.completed_tasks.append(task)
                 if len(self.completed_tasks) > self._max_completed:
                     self.completed_tasks = self.completed_tasks[-self._max_completed:]
+
+    # ── TestLedger — structured test memory ──────────────────────────────
+
+    def add_test_record(self, asset: str, technique: str, outcome: str,
+                        insight: str = "", receipt_id: str = "",
+                        worker: str = "master") -> TestRecord:
+        """Record a harness-measured test outcome. Validates outcome strictly."""
+        if outcome not in VALID_OUTCOMES:
+            raise ValueError(f"Invalid outcome {outcome!r}, must be one of {VALID_OUTCOMES}")
+        with self._lock:
+            rec = TestRecord(asset=asset, technique=technique, outcome=outcome,
+                             insight=insight, receipt_id=receipt_id, worker=worker)
+            self.test_ledger.append(rec)
+            # Backward compat: also populate the flat set (other code reads it)
+            self.tested_techniques.add(f"{asset}:{technique}")
+            return rec
+
+    def stagnant_directions(self) -> List[str]:
+        """Technique/endpoint pairs attempted >=3 times with no confirmed."""
+        from collections import Counter
+        tried, won = Counter(), set()
+        for r in self.test_ledger:
+            fp = f"{r.asset}:{r.technique}"
+            tried[fp] += 1
+            if r.outcome == "confirmed":
+                won.add(fp)
+        return [fp for fp, n in tried.items() if n >= 3 and fp not in won]
+
+    def render_test_coverage(self, taxonomy: set = None, max_chars: int = 800) -> str:
+        """Render ledger as compressed coverage block for LLM injection.
+
+        Rules:
+        - Coverage tails: "12 of 12 tested (33 untested)" — never bare universal claims
+        - Confirmed evicts: insights derive ONLY from non-confirmed records;
+          confirmed shown as EXCEPTION
+        - UNTESTED explicit for taxonomy items with 0 records
+        """
+        taxonomy = taxonomy or _DEFAULT_TAXONOMY
+        if not self.test_ledger:
+            untested = sorted(taxonomy)
+            if untested:
+                return "## Test Coverage (0 endpoints)\nUNTESTED: " + ", ".join(untested)
+            return ""
+
+        total_endpoints = max(len(self.endpoints), len({r.asset for r in self.test_ledger}))
+        tested_assets = {r.asset for r in self.test_ledger}
+
+        # Group by technique
+        by_tech: Dict[str, List[TestRecord]] = {}
+        for r in self.test_ledger:
+            by_tech.setdefault(r.technique, []).append(r)
+
+        lines = [f"## Test Coverage ({len(tested_assets)}/{total_endpoints} endpoints)"]
+
+        for tech in sorted(by_tech):
+            records = by_tech[tech]
+            confirmed = [r for r in records if r.outcome == "confirmed"]
+            non_confirmed = [r for r in records if r.outcome != "confirmed"]
+            tested_count = len({r.asset for r in records})
+            untested_count = total_endpoints - tested_count
+
+            # Build insight from non-confirmed records only (confirmed eviction rule)
+            insights = [r.insight for r in non_confirmed if r.insight]
+            seen: Set[str] = set()
+            unique_insights: List[str] = []
+            for ins in insights:
+                if ins not in seen:
+                    seen.add(ins)
+                    unique_insights.append(ins)
+
+            parts = [f"- {tech}: {tested_count}/{total_endpoints}."]
+            if unique_insights:
+                parts.append(f"{tested_count} of {tested_count} tested: {'; '.join(unique_insights[:3])}")
+                if untested_count > 0:
+                    parts.append(f"({untested_count} untested)")
+
+            for c in confirmed:
+                parts.append(f"EXCEPTION: {c.asset} ({c.receipt_id} CONFIRMED)")
+
+            lines.append(" ".join(parts))
+
+        # UNTESTED classes
+        tested_techs = set(by_tech.keys())
+        for cls in sorted(taxonomy - tested_techs):
+            lines.append(f"- {cls}: 0/{total_endpoints} UNTESTED")
+
+        return "\n".join(lines)
+
+    def _detect_patterns(self) -> List[str]:
+        """Detect attack surface patterns from the ledger. ~30 lines."""
+        patterns = []
+        import re as _re
+
+        # Numeric ID endpoints → IDOR surface
+        numeric_eps = [ep for ep in self.endpoints if _re.search(r'/\d+', ep)]
+        if len(numeric_eps) >= 3:
+            patterns.append(f"IDOR enumeration surface: {len(numeric_eps)} endpoints with numeric IDs")
+
+        # User-data endpoints → access control surface
+        _user_kw = {"user", "account", "profile", "admin", "org", "tenant"}
+        user_eps = [ep for ep in self.endpoints if any(k in ep.lower() for k in _user_kw)]
+        if len(user_eps) >= 2:
+            patterns.append(f"Access control surface: {len(user_eps)} user-data endpoints")
+
+        # WAF blocks across endpoints
+        waf_records = [r for r in self.test_ledger if r.outcome == "blocked_waf"]
+        if len(waf_records) >= 3:
+            waf_eps = {r.asset for r in waf_records}
+            patterns.append(f"WAF present on {len(waf_eps)} endpoints — adapt payloads, don't retry")
+
+        # Hunt-the-exception: uniform no_signal + <50% coverage
+        by_tech_insight: Dict[str, List[TestRecord]] = {}
+        for r in self.test_ledger:
+            if r.outcome == "no_signal" and r.insight:
+                by_tech_insight.setdefault(f"{r.technique}:{r.insight}", []).append(r)
+        total = max(len(self.endpoints), 1)
+        for key, recs in by_tech_insight.items():
+            if len(recs) >= 5 and len(recs) / total < 0.5:
+                tested_assets = {r.asset for r in recs}
+                untested = [ep for ep in self.endpoints if ep not in tested_assets]
+                if untested:
+                    tech = key.split(":")[0]
+                    patterns.append(
+                        f"Uniform {tech} enforcement on {len(recs)}/{total} tested — "
+                        f"hunt the exception: {', '.join(untested[:5])}")
+
+        return patterns
 
     # ── Shared state writes (ex-ContextManager) ──────────────────────────
 
@@ -697,17 +846,19 @@ class WorldModel:
                     sections.append(block)
                     budget -= len(block)
 
-            if self.tested_techniques:
-                by_endpoint: Dict[str, List[str]] = {}
-                for t in self.tested_techniques:
-                    ep, _, tech = t.rpartition(":")
-                    by_endpoint.setdefault(ep or t, []).append(tech or "?")
-                lines = [f"### Already Tested ({len(self.tested_techniques)} checks) — DO NOT REPEAT"]
-                for ep, techs in sorted(by_endpoint.items())[:25]:
-                    lines.append(f"- {ep}: {', '.join(sorted(techs))}")
-                block = "\n".join(lines)
-                if budget - len(block) > 0:
-                    sections.append(block)
+            # Structured test coverage (TestLedger replaces flat tested_techniques dump)
+            coverage = self.render_test_coverage()
+            if coverage and budget - len(coverage) > 0:
+                sections.append(coverage)
+                budget -= len(coverage)
+
+            # Attack surface patterns
+            patterns = self._detect_patterns()
+            if patterns:
+                pat_block = "### Patterns\n" + "\n".join(f"- {p}" for p in patterns)
+                if budget - len(pat_block) > 0:
+                    sections.append(pat_block)
+                    budget -= len(pat_block)
 
             if self.flags_for_review:
                 flags = "\n".join(f"- {f}" for f in self.flags_for_review[-5:])
@@ -889,6 +1040,7 @@ DO NOT list endpoints/vulns — they're in state."""
             "failed_approaches": list(self.failed_approaches),
             "failed_attempts": self.failed_attempts,
             "tested_techniques": list(self.tested_techniques),
+            "test_ledger": [asdict(r) for r in self.test_ledger],
             "completed_tasks": self.completed_tasks,
             "pending_tasks": self.pending_tasks,
             "flags_for_review": self.flags_for_review,
@@ -924,6 +1076,11 @@ DO NOT list endpoints/vulns — they're in state."""
         w.failed_approaches = set(d.get("failed_approaches", []))
         w.failed_attempts = d.get("failed_attempts", [])
         w.tested_techniques = set(d.get("tested_techniques", []))
+        for rd in d.get("test_ledger", []):
+            try:
+                w.test_ledger.append(TestRecord(**rd))
+            except TypeError:
+                pass  # skip malformed records from older formats
         w.completed_tasks = d.get("completed_tasks", [])
         w.pending_tasks = d.get("pending_tasks", [])
         w.flags_for_review = d.get("flags_for_review", [])

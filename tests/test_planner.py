@@ -371,5 +371,70 @@ class TestToolEventHook(unittest.TestCase):
         p.assert_invariants()
 
 
+class TestOutcomeAwarePenalty(unittest.TestCase):
+    def test_confirmed_strongest_penalty(self):
+        w = _world_with_endpoint()
+        w.add_test_record("GET /api/users/123", "idor", "confirmed")
+        p = Planner(w)
+        item = p.score_branch("GET /api/users/123", "idor")
+        assert item.score < 0.15  # confirmed = 0.1x multiplier
+
+    def test_blocked_waf_moderate_penalty(self):
+        w = _world_with_endpoint()
+        w.add_test_record("GET /api/users/123", "injection", "blocked_waf")
+        p = Planner(w)
+        item = p.score_branch("GET /api/users/123", "injection")
+        fresh = Planner(_world_with_endpoint()).score_branch("GET /api/users/123", "injection")
+        assert item.score < fresh.score * 0.5
+
+    def test_partial_signal_mild_penalty(self):
+        w = _world_with_endpoint()
+        w.add_test_record("GET /api/users/123", "idor", "partial_signal")
+        p = Planner(w)
+        item = p.score_branch("GET /api/users/123", "idor")
+        fresh = Planner(_world_with_endpoint()).score_branch("GET /api/users/123", "idor")
+        assert item.score > fresh.score * 0.5  # not too harsh
+
+    def test_no_signal_standard_penalty(self):
+        w = _world_with_endpoint()
+        w.add_test_record("GET /api/users/123", "idor", "no_signal")
+        p = Planner(w)
+        item = p.score_branch("GET /api/users/123", "idor")
+        fresh = Planner(_world_with_endpoint()).score_branch("GET /api/users/123", "idor")
+        assert abs(item.score - fresh.score * 0.35) < 0.05
+
+    def test_error_weakest_penalty(self):
+        w = _world_with_endpoint()
+        w.add_test_record("GET /api/users/123", "idor", "error")
+        p = Planner(w)
+        item = p.score_branch("GET /api/users/123", "idor")
+        fresh = Planner(_world_with_endpoint()).score_branch("GET /api/users/123", "idor")
+        assert item.score > fresh.score * 0.7
+
+    def test_best_outcome_wins(self):
+        """Multiple records: the strongest penalty (lowest multiplier) wins."""
+        w = _world_with_endpoint()
+        w.add_test_record("GET /api/users/123", "idor", "error")       # 0.9
+        w.add_test_record("GET /api/users/123", "idor", "confirmed")   # 0.1
+        p = Planner(w)
+        item = p.score_branch("GET /api/users/123", "idor")
+        assert item.score < 0.15  # confirmed dominates
+
+    def test_confirmed_reason_text(self):
+        w = _world_with_endpoint()
+        w.add_test_record("GET /api/users/123", "idor", "confirmed")
+        p = Planner(w)
+        item = p.score_branch("GET /api/users/123", "idor")
+        assert any("CONFIRMED" in r for r in item.reasons)
+
+    def test_backward_compat_tested_techniques(self):
+        """Old-style tested_techniques still works when no ledger records."""
+        w = _world_with_endpoint()
+        w.tested_techniques.add("GET /api/users/123:idor")
+        p = Planner(w)
+        item = p.score_branch("GET /api/users/123", "idor")
+        assert any("already tested" in r for r in item.reasons)
+
+
 if __name__ == "__main__":
     unittest.main()

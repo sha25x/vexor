@@ -725,6 +725,27 @@ class SkillLoader:
 
 
 # ============================================================================
+# Content helpers — strip non-offensive sections from skill markdown
+# ============================================================================
+
+def strip_yaml_frontmatter(content: str) -> str:
+    """Remove YAML frontmatter (---...---) from skill content."""
+    if not content.startswith("---"):
+        return content
+    end = content.find("---", 3)
+    return content[end + 3:].strip() if end != -1 else content
+
+
+def strip_defensive_sections(content: str) -> str:
+    """Strip Remediation/References/etc. — keep offensive methodology only."""
+    for heading in ("Remediation", "Risk Assessment", "CWE Categories", "References", "Checklist"):
+        content = re.sub(
+            rf'(^|\n)## {re.escape(heading)}[\s\S]*?(?=\n## (?!{re.escape(heading)})|$)',
+            "", content)
+    return content.strip()
+
+
+# ============================================================================
 # CLI for Testing
 # ============================================================================
 

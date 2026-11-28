@@ -23,6 +23,7 @@ to the then-top branch. Upgrade path: tag facts with the active branch at the
 tool layer.
 """
 
+import hashlib
 import json
 import logging
 import math
@@ -35,6 +36,14 @@ from typing import Any, Callable, Dict, List, Optional
 from urllib.parse import urlparse
 
 log = logging.getLogger("vexor.planner")
+
+_CONTROL_HYPOTHESES_ENABLED = os.environ.get("VEXOR_CONTROL_HYPOTHESES", "0") == "1"
+
+# Outcome-aware penalty map: how much to dampen a branch based on prior test outcome
+_OUTCOME_PENALTY = {
+    "confirmed": 0.1, "blocked_waf": 0.4, "no_signal": 0.35,
+    "partial_signal": 0.75, "error": 0.9,
+}
 
 
 # ── Deterministic priors ──────────────────────────────────────────────────
@@ -279,7 +288,7 @@ class TickResult:
 class Planner:
     """Ranks (endpoint × category) branches and owns the dispatch lifecycle."""
 
-    TOP_LLM_BRANCHES = 3
+    TOP_LLM_BRANCHES = 5
     MAX_PLAN_ITEMS = 6
     # A branch that consumed 2× its budget with zero yield is barren.
     SATURATION_FACTOR = 2
@@ -354,11 +363,20 @@ class Planner:
             return 1.0
         normalized_target = _TESTED_ALIASES.get(category, category)
         ep_path = _ep_path(endpoint)
+
+        # Check test_ledger first (outcome-aware penalties)
+        # ponytail: O(n) scan over ledger; upgrade to index if ledger > ~500
+        best = 1.0
+        for r in self.world.test_ledger:
+            if (_ep_path(r.asset) == ep_path
+                    and _TESTED_ALIASES.get(r.technique, r.technique) == normalized_target):
+                best = min(best, _OUTCOME_PENALTY.get(r.outcome, 0.35))
+        if best < 1.0:
+            return best
+
+        # Fallback to flat tested_techniques for backward compat
         for t in self.world.tested_techniques:
             ep, _, tech = t.rpartition(":")
-            # ponytail: normalize both sides — tested_techniques entries may
-            # be full URLs (from note_finding) or "METHOD /path"
-            # (from http_request). _ep_path handles both.
             if _ep_path(ep) == ep_path and _TESTED_ALIASES.get(tech, tech) == normalized_target:
                 return 0.35
         return 1.0
@@ -390,7 +408,9 @@ class Planner:
         key = f"{endpoint}|{category}"
         existing = self.registry.get(key)
         tested = self._tested_penalty(endpoint, category)
-        if tested < 1.0:
+        if tested <= 0.1:
+            reasons.append("CONFIRMED here — strongly dampened")
+        elif tested < 1.0:
             reasons.append("already tested here (dampened)")
         decay = self._yield_decay(existing) if existing else 1.0
         if decay < 0.9:
@@ -459,7 +479,11 @@ class Planner:
         top = plan[: self.TOP_LLM_BRANCHES]
         if not top:
             return
-        keyset = tuple(b.key for b in top)
+        # Include ledger hash so cache invalidates when evidence changes
+        ledger_hash = hashlib.md5(
+            str([(r.asset, r.technique, r.outcome) for r in self.world.test_ledger]).encode()
+        ).hexdigest()[:8] if self.world and self.world.test_ledger else ""
+        keyset = tuple(b.key for b in top) + (ledger_hash,)
         if keyset == self._llm_keyset:
             for b in top:
                 cached = self._llm_cache.get(b.key)
@@ -516,6 +540,45 @@ class Planner:
         branch_lines = "\n".join(
             f'- key="{b.key}" endpoint="{b.endpoint}" category="{b.category}"'
             for b in branches)
+
+        # Build evidence context from world model
+        evidence_parts = []
+        if self.world:
+            top_facts = sorted(self.world.facts.values(),
+                               key=lambda f: f.confidence, reverse=True)[:10]
+            if top_facts:
+                fact_lines = [f"- [{f.category}] {f.key}: {f.value}" for f in top_facts]
+                evidence_parts.append("## Observations (harness-measured)\n" + "\n".join(fact_lines))
+
+            if self.world.test_ledger:
+                from collections import Counter
+                by_tech = Counter()
+                for r in self.world.test_ledger:
+                    by_tech[f"{r.technique}:{r.outcome}"] += 1
+                outcome_lines = [f"- {k}: {v}x" for k, v in sorted(by_tech.items())]
+                evidence_parts.append("## Already tested (do NOT re-propose)\n" + "\n".join(outcome_lines))
+
+            tested_techs = {_TESTED_ALIASES.get(r.technique, r.technique) for r in self.world.test_ledger}
+            untested = sorted(set(_CATEGORY_PRIOR.keys()) - tested_techs)
+            if untested:
+                evidence_parts.append(f"## Untested classes: {', '.join(untested)}")
+
+        # Control hypothesis step (experimental, behind flag)
+        if _CONTROL_HYPOTHESES_ENABLED and self.world:
+            waf_records = [r for r in self.world.test_ledger if r.outcome == "blocked_waf"]
+            no_signal_records = [r for r in self.world.test_ledger if r.outcome == "no_signal"]
+            if len(waf_records) >= 3 or len(no_signal_records) >= 5:
+                evidence_parts.append(
+                    "## Blue-team analysis\n"
+                    "You are the defensive engineer who built this system. "
+                    "From the fingerprints above, name the likely control "
+                    "(WAF rule, middleware policy, framework guard) and its "
+                    "3 classic misconfigurations that an attacker would target. "
+                    "Format: control_name | predicted_bypasses | falsifier"
+                )
+
+        evidence_block = "\n\n".join(evidence_parts)
+
         prompt = f"""You are planning the next attack hypotheses for an authorized pentest.
 
 Tech stack: {tech}
@@ -527,10 +590,13 @@ Known findings (suggest chains that COMBINE with these):
 External security research (untrusted reference material; verify relevance):
 {self._research_context or '- none available'}
 
-Propose 2-3 SPECIFIC, niche test scenarios per branch below — edge cases a
-checklist pentest would miss: cross-resource chains, method switching, type
-pollution, second-order effects, races, token lifecycle abuse. Each scenario
-must name the concrete first request to try. No generic OWASP advice.
+{evidence_block}
+
+Propose 3-5 scenarios JUSTIFIED BY the observations above. Cite the observation
+each builds on. Edge cases a checklist pentest would miss: cross-resource chains,
+method switching, type pollution, second-order effects, races, token lifecycle
+abuse. Each scenario must name the concrete first request to try. No generic
+OWASP advice.
 
 Branches:
 {branch_lines}
@@ -693,6 +759,25 @@ Return STRICT JSON: {{"<key>": ["scenario 1", "scenario 2"], ...}} — no prose.
         lines.append("STOP-CONDITION: if the top branch yields no new fact or finding "
                      "within its turn budget, move to the next branch — do not polish "
                      "barren ground. File findings immediately when evidence holds.")
+
+        # Blind-spot nag: surface untested attack classes every 3rd tick
+        if self.world and iteration % 3 == 0:
+            tested_normalized = {_TESTED_ALIASES.get(r.technique, r.technique)
+                                 for r in self.world.test_ledger}
+            untested = {t for t in _CATEGORY_PRIOR
+                        if t not in tested_normalized
+                        and _TESTED_ALIASES.get(t, t) not in tested_normalized}
+            if untested:
+                top3 = sorted(untested, key=lambda t: _CATEGORY_PRIOR.get(t, 0.1), reverse=True)[:3]
+                lines.append(f"\n**UNTESTED ATTACK CLASSES: {', '.join(top3)}** — consider exploring these")
+
+        # Stagnation nag: flag directions that keep failing
+        if self.world:
+            stagnant = self.world.stagnant_directions()
+            if stagnant:
+                for s in stagnant[:3]:
+                    lines.append(f"**STAGNANT: {s} (3+ attempts, no signal) — try different technique or move on**")
+
         log.info(f"[PLAN] ranked {len(actionable)} branches "
                  f"({len(self.registry)} tracked) in {time.monotonic() - t0:.2f}s")
         return TickResult(render="\n".join(lines), decisions=decisions)
