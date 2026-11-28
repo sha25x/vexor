@@ -68,6 +68,10 @@ _DEFAULT_UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
 
 
 _session = None  # persistent session for cookie continuity (bot managers need this)
+_last_request_at = 0.0
+# Min seconds between requests to the same host. 0 = no throttle. Set via env
+# VEXOR_MIN_REQUEST_INTERVAL (e.g. 2.0 for bug-bounty targets behind bot managers).
+_MIN_REQUEST_INTERVAL = float(os.environ.get("VEXOR_MIN_REQUEST_INTERVAL", "0"))
 
 
 def _get_session():
@@ -84,9 +88,18 @@ def _get_session():
     return _session
 
 
-def _http_send(method: str, url: str, headers: dict = None, body: str = None,
+def _http_send(method: str, url: str, headers: dict = None, body: Any = None,
                timeout: int = 30, follow_redirects: bool = True) -> dict:
-    """Send HTTP request — persistent session keeps cookies (ak_bmsc etc.) across calls."""
+    """Send HTTP request — persistent session keeps cookies (ak_bmsc etc.) across calls.
+    Throttles requests when VEXOR_MIN_REQUEST_INTERVAL is set (bot-manager evasion)."""
+    global _last_request_at
+    if isinstance(body, dict):
+        body = json.dumps(body)
+        headers = {**(headers or {}), "Content-Type": (headers or {}).get("Content-Type", "application/json")}
+    if _MIN_REQUEST_INTERVAL > 0:
+        wait = _MIN_REQUEST_INTERVAL - (time.monotonic() - _last_request_at)
+        if wait > 0:
+            time.sleep(wait)
     try:
         sess = _get_session()
         try:
@@ -99,6 +112,7 @@ def _http_send(method: str, url: str, headers: dict = None, body: str = None,
                 method=method, url=url, headers=headers or {},
                 data=body.encode() if body else None,
                 timeout=timeout, allow_redirects=follow_redirects, verify=True)
+        _last_request_at = time.monotonic()
         return {
             "status": resp.status_code,
             "headers": dict(resp.headers),
@@ -106,6 +120,7 @@ def _http_send(method: str, url: str, headers: dict = None, body: str = None,
             "url": str(resp.url),
         }
     except Exception as e:
+        _last_request_at = time.monotonic()
         return {"error": str(e)}
 
 
@@ -145,7 +160,11 @@ def init_engagement(target: str, title: str = "Assessment",
     "Every request is logged to the TestLedger for coverage tracking. "
     "Returns status, headers, body, and a receipt_id for evidence linking."))
 def http_request(url: str, method: str = "GET", headers: dict | None = None,
-                 body: str | None = None) -> str:
+                 body: str | dict | None = None) -> str:
+    if isinstance(body, dict):
+        h = dict(headers or {})
+        h.setdefault("Content-Type", "application/json")
+        headers, body = h, json.dumps(body)
     w = _ensure_world()
     result = _http_send(method, url, headers or {}, body)
     if "error" in result:
