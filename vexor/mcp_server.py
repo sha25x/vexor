@@ -62,15 +62,22 @@ def _save_state():
         _engagement.save_world(_world.to_dict())
 
 
+_DEFAULT_UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+               "AppleWebKit/537.36 (KHTML, like Gecko) "
+               "Chrome/131.0.0.0 Safari/537.36")
+
+
 def _http_send(method: str, url: str, headers: dict = None, body: str = None,
-               timeout: int = 30) -> dict:
+               timeout: int = 30, follow_redirects: bool = True) -> dict:
     """Send HTTP request via requests lib."""
     try:
         import requests
+        h = {"User-Agent": _DEFAULT_UA, "Accept": "*/*"}
+        h.update(headers or {})
         resp = requests.request(
-            method=method, url=url, headers=headers or {},
+            method=method, url=url, headers=h,
             data=body.encode() if body else None,
-            timeout=timeout, allow_redirects=False, verify=False)
+            timeout=timeout, allow_redirects=follow_redirects, verify=True)
         return {
             "status": resp.status_code,
             "headers": dict(resp.headers),
