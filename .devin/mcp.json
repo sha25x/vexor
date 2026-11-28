@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "vexor": {
+      "command": "python",
+      "args": ["-m", "vexor.mcp_server"],
+      "cwd": "D:\\Projects\\vexor",
+      "env": {
+        "PYTHONIOENCODING": "utf-8"
+      }
+    }
+  }
+}
