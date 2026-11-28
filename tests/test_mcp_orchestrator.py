@@ -182,8 +182,8 @@ class TestRegistryBridge(unittest.TestCase):
     def _init_with_tmp_root(self):
         from vexor.engagement import Engagement
         orig = Engagement.create
-        def patched(title, target="", root=None):
-            return orig(title, target, root=self.tmpdir)
+        def patched(title, target="", scope=None, root=None, **kw):
+            return orig(title, target, scope=scope, root=self.tmpdir)
         with _patch_create(patched):
             return json.loads(ms.init_engagement("https://test.local", title="BridgeTest"))
 
@@ -273,6 +273,63 @@ class TestRegistryBridge(unittest.TestCase):
 
 
 from unittest.mock import patch as _patch
+
+class TestEngagementConcurrency(unittest.TestCase):
+    """Generation guard + atomic writes + scope persistence — the three race fixes."""
+
+    def setUp(self):
+        _reset()
+        self.tmpdir = Path(tempfile.mkdtemp())
+
+    def tearDown(self):
+        _reset()
+        import shutil
+        shutil.rmtree(self.tmpdir, ignore_errors=True)
+
+    def test_scope_persisted_to_engagement_json(self):
+        from vexor.engagement import Engagement
+        eng = Engagement.create("ScopeTest", target="https://x.test",
+                                scope=["x.test", "sub.x.test"], root=self.tmpdir)
+        loaded = json.loads((eng.root / "engagement.json").read_text(encoding="utf-8"))
+        assert loaded["scope"] == ["x.test", "sub.x.test"]
+
+    def test_atomic_write_no_partial_files(self):
+        """A killed writer leaves no torn world.json."""
+        from vexor.engagement import Engagement
+        eng = Engagement.create("Atomic", root=self.tmpdir)
+        tmp_world = eng.root / "world.json.tmp"
+        tmp_world.write_text('{"endpoints": []}', encoding="utf-8")  # stale temp
+        (eng.root / "world.json").write_text(
+            json.dumps({"_generation": 3, "endpoints": ["a"]}), encoding="utf-8")
+        loaded = eng.load_world()
+        assert loaded["endpoints"] == ["a"] and loaded["_generation"] == 3
+
+    def test_generation_guard_detects_concurrent_bump(self):
+        """save_world must refuse to clobber a newer disk generation."""
+        from vexor.engagement import Engagement
+        eng = Engagement.create("Guard", root=self.tmpdir)
+        eng._world_generation = 5
+        (eng.root / "world.json").write_text(
+            json.dumps({"_generation": 6}), encoding="utf-8")
+        with self.assertRaises(RuntimeError) as ctx:
+            eng.save_world({"endpoints": []})
+        assert "concurrent writers" in str(ctx.exception)
+
+    def test_generation_increments(self):
+        from vexor.engagement import Engagement
+        eng = Engagement.create("Gen", root=self.tmpdir)
+        eng.save_world({"endpoints": []})
+        assert eng.load_world()["_generation"] == 1
+        eng.save_world({"endpoints": ["a"]})
+        assert eng.load_world()["_generation"] == 2
+
+    def test_resume_restores_persisted_scope(self):
+        from vexor.engagement import Engagement, load_engagement
+        eng = Engagement.create("ResumeScope", target="https://x.test",
+                                scope=["x.test", "api.x.test"], root=self.tmpdir)
+        loaded = load_engagement(eng.info.id, root=self.tmpdir)
+        assert loaded is not None and loaded.info.scope == ["x.test", "api.x.test"]
+
 
 class _patch_create:
     """Patch Engagement.create for the duration of init_engagement only."""

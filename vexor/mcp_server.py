@@ -217,15 +217,22 @@ def init_engagement(target: str, title: str = "Assessment",
         _world.goal = _world.goal or f"Security assessment of {_world.target}"
         _planner = Planner(_world)
         _iteration = 0
+        # Scope comes from the persisted engagement — never from caller's args
+        # on resume (that was the cause of scope flipping between sub-agents).
+        persisted_scope = _engagement.info.scope or list(scope or []) if scope else _engagement.info.scope
+        if scope and persisted_scope and set(scope) != set(persisted_scope):
+            log.warning(f"[vexor-mcp] resume: ignoring caller scope {scope} — using persisted {persisted_scope}")
+        _world_scope_effective = persisted_scope
         log.info(f"[vexor-mcp] Resumed engagement: {resume_engagement}")
     else:
-        _engagement = Engagement.create(title=title, target=target)
+        _engagement = Engagement.create(title=title, target=target, scope=scope or [])
         _world = WorldModel(target=target)
         if scope:
             _world.scope = scope
         _world.goal = f"Security assessment of {target}"
         _planner = Planner(_world)
         _iteration = 0
+        _world_scope_effective = scope
 
     # Load skill corpus
     skills_dir = Path(__file__).parent.parent / ".vexor-skills"
@@ -235,7 +242,7 @@ def init_engagement(target: str, title: str = "Assessment",
 
     if resume_engagement:
         use_target = _world.target or target
-        use_scope = scope or [use_target]
+        use_scope = _world_scope_effective
     else:
         use_target = target
         use_scope = scope

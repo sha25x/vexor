@@ -6,6 +6,7 @@ with: one directory = one engagement. List = scandir. Fork = cp -r.
 import json
 import logging
 import os
+import re
 import shutil
 from dataclasses import dataclass, field, asdict
 from datetime import datetime, timezone
@@ -32,7 +33,13 @@ class EngagementInfo:
 
 
 class Engagement:
-    """One assessment = one folder on disk."""
+    """One assessment = one folder on disk.
+
+    All JSON writes are atomic (tmp+rename) so parallel writers never torn
+    files. world.json carries a `_generation` counter — save_world detects
+    concurrent writers bumping it and raises rather than silently clobber
+    evidence (lost update).
+    """
 
     def __init__(self, root: Path):
         self.root = root
@@ -40,16 +47,18 @@ class Engagement:
         self.info = self._load_info()
         self._memory: Dict[str, Any] = {}  # backward-compat KV store
         self._load_memory()
+        self._world_generation: int = self._read_world_generation()
 
     @classmethod
-    def create(cls, title: str, target: str = "", root: Path = None) -> "Engagement":
+    def create(cls, title: str, target: str = "", scope: list = None,
+               root: Path = None) -> "Engagement":
         ts = datetime.now(timezone.utc).strftime("%Y-%m-%d-%H%M%S")
         eid = f"{ts}-{title.lower().replace(' ', '-')[:30]}"
         folder = (root or _ENGAGEMENTS_ROOT) / eid
         folder.mkdir(parents=True, exist_ok=True)
         eng = cls(folder)
         eng.info = EngagementInfo(
-            id=eid, title=title, target=target,
+            id=eid, title=title, target=target, scope=list(scope or []),
             created=datetime.now(timezone.utc).isoformat(),
         )
         eng._save_info()
@@ -57,6 +66,14 @@ class Engagement:
 
     def _info_path(self) -> Path:
         return self.root / "engagement.json"
+
+    @staticmethod
+    def _atomic_write(path: Path, content: str):
+        """Write via temp file + rename. Same-volume rename is atomic on Windows
+        and POSIX — parallel writers can't produce torn JSON."""
+        tmp = path.with_suffix(path.suffix + ".tmp")
+        tmp.write_text(content, encoding="utf-8")
+        tmp.replace(path)  # ponytail: os.replace is atomic within a volume
 
     def _load_info(self) -> EngagementInfo:
         p = self._info_path()
@@ -67,17 +84,43 @@ class Engagement:
         return EngagementInfo(id=self.root.name, title=self.root.name)
 
     def _save_info(self):
-        self._info_path().write_text(
-            json.dumps(asdict(self.info), indent=2), encoding="utf-8")
+        self._atomic_write(self._info_path(),
+            json.dumps(asdict(self.info), indent=2))
 
-    # ── World persistence ──
+    # ── World persistence (generation-guarded) ──
+
+    def _world_path(self) -> Path:
+        return self.root / "world.json"
+
+    def _read_world_generation(self) -> int:
+        """Read the generation counter without parsing the whole world."""
+        p = self._world_path()
+        if not p.exists():
+            return 0
+        try:
+            with open(p, encoding="utf-8") as f:
+                head = f.read(200)
+            m = re.search(r'"_generation"\s*:\s*(\d+)', head)
+            return int(m.group(1)) if m else 0
+        except Exception:
+            return 0
 
     def save_world(self, world_dict: dict):
-        (self.root / "world.json").write_text(
-            json.dumps(world_dict, indent=2, default=str), encoding="utf-8")
+        # Generation guard: refuse to clobber a newer concurrent write.
+        disk_gen = self._read_world_generation()
+        if disk_gen > self._world_generation:
+            raise RuntimeError(
+                f"concurrent writers detected for {self.info.id}: "
+                f"disk gen={disk_gen}, ours={self._world_generation}. "
+                "Reload and retry."
+            )
+        self._world_generation = disk_gen + 1
+        world_dict = {**world_dict, "_generation": self._world_generation}
+        self._atomic_write(self._world_path(),
+            json.dumps(world_dict, indent=2, default=str))
 
     def load_world(self) -> Optional[dict]:
-        p = self.root / "world.json"
+        p = self._world_path()
         if p.exists():
             return json.loads(p.read_text(encoding="utf-8"))
         return None
@@ -85,8 +128,8 @@ class Engagement:
     # ── Ledger persistence ──
 
     def save_ledger(self, ledger_list: list):
-        (self.root / "ledger.json").write_text(
-            json.dumps(ledger_list, indent=2, default=str), encoding="utf-8")
+        self._atomic_write(self.root / "ledger.json",
+            json.dumps(ledger_list, indent=2, default=str))
 
     def load_ledger(self) -> list:
         p = self.root / "ledger.json"
@@ -99,8 +142,8 @@ class Engagement:
     def save_receipt(self, rid: str, data: dict):
         rdir = self.root / "receipts"
         rdir.mkdir(exist_ok=True)
-        (rdir / f"{rid}.json").write_text(
-            json.dumps(data, indent=2, default=str), encoding="utf-8")
+        self._atomic_write(rdir / f"{rid}.json",
+            json.dumps(data, indent=2, default=str))
 
     def load_receipt(self, rid: str) -> Optional[dict]:
         p = self.root / "receipts" / f"{rid}.json"
