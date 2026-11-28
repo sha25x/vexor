@@ -67,42 +67,44 @@ _DEFAULT_UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
                "Chrome/131.0.0.0 Safari/537.36")
 
 
+_session = None  # persistent session for cookie continuity (bot managers need this)
+
+
+def _get_session():
+    global _session
+    if _session is None:
+        try:
+            from curl_cffi import requests as cffi_requests
+            _session = cffi_requests.Session(impersonate="chrome131", verify=True)
+        except ImportError:
+            import requests
+            _session = requests.Session()
+            _session.headers["User-Agent"] = _DEFAULT_UA
+            _session.headers["Accept"] = "*/*"
+    return _session
+
+
 def _http_send(method: str, url: str, headers: dict = None, body: str = None,
                timeout: int = 30, follow_redirects: bool = True) -> dict:
-    """Send HTTP request — curl_cffi for browser TLS fingerprint, requests as fallback."""
+    """Send HTTP request — persistent session keeps cookies (ak_bmsc etc.) across calls."""
     try:
-        from curl_cffi import requests as cffi_requests
-        h = {"Accept": "*/*"}
-        h.update(headers or {})
-        resp = cffi_requests.request(
-            method=method, url=url, headers=h,
-            data=body.encode() if body else None,
-            timeout=timeout, allow_redirects=follow_redirects,
-            impersonate="chrome131", verify=True)
+        sess = _get_session()
+        try:
+            resp = sess.request(
+                method=method, url=url, headers=headers or {},
+                data=body.encode() if body else None,
+                timeout=timeout, allow_redirects=follow_redirects)
+        except TypeError:
+            resp = sess.request(
+                method=method, url=url, headers=headers or {},
+                data=body.encode() if body else None,
+                timeout=timeout, allow_redirects=follow_redirects, verify=True)
         return {
             "status": resp.status_code,
             "headers": dict(resp.headers),
             "body": resp.text[:8000],
             "url": str(resp.url),
         }
-    except ImportError:
-        # Fallback to regular requests
-        try:
-            import requests
-            h = {"User-Agent": _DEFAULT_UA, "Accept": "*/*"}
-            h.update(headers or {})
-            resp = requests.request(
-                method=method, url=url, headers=h,
-                data=body.encode() if body else None,
-                timeout=timeout, allow_redirects=follow_redirects, verify=True)
-            return {
-                "status": resp.status_code,
-                "headers": dict(resp.headers),
-                "body": resp.text[:8000],
-                "url": str(resp.url),
-            }
-        except Exception as e:
-            return {"error": str(e)}
     except Exception as e:
         return {"error": str(e)}
 
