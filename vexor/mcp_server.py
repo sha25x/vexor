@@ -26,7 +26,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from mcp.server.mcpserver import MCPServer
 
 from vexor.world_model import WorldModel, VALID_OUTCOMES
-from vexor.planner import Planner
+from vexor.planner import Planner, _CATEGORY_PRIOR, _TESTED_ALIASES
 from vexor.engagement import Engagement, list_engagements, load_engagement
 from vexor.skill_loader import SkillLoader
 
@@ -180,7 +180,7 @@ def _http_send(method: str, url: str, headers: dict = None, body: Any = None,
         return {
             "status": resp.status_code,
             "headers": resp_headers,
-            "body": resp.text[:8000],
+            "body": resp.text,
             "url": str(resp.url),
         }
     except Exception as e:
@@ -297,6 +297,9 @@ def init_engagement(target: str, title: str = "Assessment",
             _registry.planner = _planner
         except Exception:
             pass
+        # Route registry's HTTP through our curl_cffi transport — WITHOUT this
+        # sub-agents and registry tools use plain requests which Akamai blocks.
+        _registry._send_request = _http_send
         registry_tools = len(_registry._tools)
         log.info(f"[vexor-mcp] ToolRegistry initialized: {registry_tools} tools, "
                  f"scope={bool(scope_policy)}, budget=active")
@@ -530,20 +533,107 @@ def search_skills(query: str, limit: int = 5) -> str:
                        for s in results], default=str)
 
 
+# ── Phase scoring (stateless — derived from world state) ──────────────────
+
+_PHASE_NAMES = {0: "RECON", 1: "AUTH SURFACE", 2: "ATTACK", 3: "VERIFY", 4: "COMPLETE"}
+_ATTACK_TAXONOMY = set(_CATEGORY_PRIOR.keys())
+
+
+def _phase_scores() -> Dict[str, Any]:
+    """Score each engagement phase 0.0–1.0, derive current phase from gates."""
+    if not _world:
+        return {"phase": 0, "phase_name": "RECON", "scores": {}, "overall": 0.0,
+                "gates": {}, "untested_classes": sorted(_ATTACK_TAXONOMY)}
+
+    eps = _world.endpoints
+    facts = _world.facts
+    ledger = _world.test_ledger
+    candidates = _world.candidates
+    n_eps = len(eps)
+
+    # Phase 0 — recon: endpoints discovered + stack/control facts recorded
+    recon_facts = sum(1 for f in facts.values()
+                      if f.category in ("tech_stack", "control_model", "recon", "prior"))
+    p0 = min(1.0, (min(n_eps, 5) / 5) * 0.6 + (min(recon_facts, 4) / 4) * 0.4)
+
+    # Phase 1 — auth surface: auth/control observations recorded
+    auth_facts = sum(1 for f in facts.values()
+                     if f.category in ("auth", "control_model"))
+    p1 = min(1.0, auth_facts / 2) if n_eps > 0 else 0.0
+
+    # Phase 2 — attack class coverage: fraction of taxonomy tested
+    tested_normalized = {_TESTED_ALIASES.get(r.technique, r.technique) for r in ledger}
+    covered = tested_normalized & _ATTACK_TAXONOMY
+    p2 = len(covered) / len(_ATTACK_TAXONOMY) if _ATTACK_TAXONOMY else 0.0
+    untested = sorted(_ATTACK_TAXONOMY - tested_normalized
+                      - {_TESTED_ALIASES.get(t, t) for t in tested_normalized})
+
+    # Phase 3 — verification: candidates confirmed or refuted
+    total_cands = len(candidates)
+    verified = sum(1 for c in candidates.values() if c.state in ("confirmed", "refuted"))
+    p3 = (verified / total_cands) if total_cands else (1.0 if p2 > 0 else 0.0)
+
+    # Derive phase from gates (threshold-based, no stored state)
+    if p0 < 0.4:
+        phase = 0
+    elif p1 < 0.3:
+        phase = 1
+    elif p2 < 0.7:
+        phase = 2
+    elif p3 < 0.8:
+        phase = 3
+    else:
+        phase = 4
+
+    # Gate descriptions: what's needed to advance
+    gates = {}
+    if phase == 0:
+        gates["next"] = f"Discover {max(0, 5 - n_eps)} more endpoints and record stack/WAF facts"
+    elif phase == 1:
+        gates["next"] = "Map the auth mechanism (OAuth/session/API-key) — record auth facts"
+    elif phase == 2:
+        gates["next"] = f"Test {len(untested)} untested classes: {', '.join(untested[:5])}"
+    elif phase == 3:
+        unverified = [c for c in candidates.values() if c.state not in ("confirmed", "refuted")]
+        gates["next"] = f"Verify {len(unverified)} pending candidates with baseline+exploit"
+
+    scores = {"recon": round(p0, 2), "auth": round(p1, 2),
+              "attack": round(p2, 2), "verify": round(p3, 2)}
+    return {"phase": phase, "phase_name": _PHASE_NAMES[phase], "scores": scores,
+            "overall": round(sum(scores.values()) / 4, 2), "gates": gates,
+            "untested_classes": untested,
+            "tested_classes": sorted(covered),
+            "endpoints": n_eps,
+            "candidates_total": total_cands, "candidates_verified": verified}
+
+
 @mcp.tool(name="vexor_get_plan", description=(
-    "Get the planner's next recommendations. Shows ranked test branches, "
-    "blind-spot nags, stagnation warnings, and scenario proposals. "
-    "Call this between test iterations to decide what to test next. "
-    "No artificial turn cap — the harness decides when to stop."))
+    "Get the planner's phase-scored recommendations. Shows current PHASE (0-4), "
+    "completion scores per phase, gate conditions to advance, ranked test branches, "
+    "blind-spot nags, and scenario proposals. "
+    "Call this between test iterations to decide what to test next."))
 def get_plan() -> str:
     global _iteration
     if not _planner or not _world:
         return json.dumps({"error": "No engagement active. Call vexor_init first."})
     _iteration += 1
-    # MCP mode: harness drives the loop. total_turns is large so the planner
-    # budgets branches by urgency, not by a fake "turns left" counter.
     result = _planner.tick(_iteration, {"agent_turns": _iteration, "total_turns": 10000})
-    return result.render
+
+    # Prepend phase scoring to the planner's output
+    ps = _phase_scores()
+    s = ps["scores"]
+    header = [
+        f"=== PHASE {ps['phase']}/4: {ps['phase_name']} === (overall {ps['overall']:.0%})",
+        f"  recon {s.get('recon',0):.0%} | auth {s.get('auth',0):.0%} | "
+        f"attack {s.get('attack',0):.0%} | verify {s.get('verify',0):.0%}",
+    ]
+    if ps["gates"]:
+        header.append(f"  GATE -> {ps['gates'].get('next', '')}")
+    if ps["untested_classes"]:
+        header.append(f"  UNTESTED: {', '.join(ps['untested_classes'])}")
+    header.append("")
+
+    return "\n".join(header) + (result.render or "")
 
 
 @mcp.tool(name="vexor_add_endpoint", description=(
@@ -598,6 +688,13 @@ def get_coverage() -> str:
     if stagnant:
         parts.append("\n## Stagnant directions\n" + "\n".join(f"- {s}" for s in stagnant))
     return "\n".join(parts)
+
+
+@mcp.resource("vexor://scores", name="phase_scores",
+              description="Phase-driven engagement scores — current phase, per-phase completion %, gate to advance, untested classes",
+              mime_type="application/json")
+def get_scores() -> str:
+    return json.dumps(_phase_scores(), default=str)
 
 
 @mcp.resource("vexor://state", name="world_state",
@@ -661,7 +758,17 @@ HARD RULES:
 def get_methodology() -> str:
     if not _world:
         return "Initialize an engagement first with vexor_init."
-    parts = [_PLAYBOOK]
+    ps = _phase_scores()
+    s = ps["scores"]
+    parts = [
+        f"=== PHASE {ps['phase']}/4: {ps['phase_name']} === (overall {ps['overall']:.0%})",
+        f"recon {s.get('recon',0):.0%} | auth {s.get('auth',0):.0%} | "
+        f"attack {s.get('attack',0):.0%} | verify {s.get('verify',0):.0%}",
+    ]
+    if ps["gates"]:
+        parts.append(f"GATE -> {ps['gates'].get('next', '')}")
+    parts.append("")
+    parts.append(_PLAYBOOK)
     waf_detected = sorted({f.key for k, f in _world.facts.items()
                            if f.category == "control_model"})
     if waf_detected:

@@ -45,8 +45,8 @@ class TestMCPInitAndCoverage(unittest.TestCase):
     def test_init_creates_engagement(self):
         from vexor.engagement import Engagement
         orig_create = Engagement.create
-        def patched_create(title, target="", root=None):
-            return orig_create(title, target, root=self.tmpdir)
+        def patched_create(title, target="", root=None, **kw):
+            return orig_create(title, target, root=self.tmpdir, **kw)
         with patch.object(Engagement, 'create', patched_create):
             r = json.loads(ms.init_engagement("http://test.local", title="Test"))
         assert r["status"] == "ready"
@@ -90,6 +90,67 @@ class TestMCPInitAndCoverage(unittest.TestCase):
         ms._world.add_endpoint("GET /api/users")
         plan = ms.get_plan()
         assert isinstance(plan, str)
+
+    def test_phase_scores_empty(self):
+        ms._world = None
+        ps = ms._phase_scores()
+        assert ps["phase"] == 0
+        assert ps["overall"] == 0.0
+        assert len(ps["untested_classes"]) > 0
+
+    def test_phase_scores_advances(self):
+        ms._world = None
+        ms._ensure_world()
+        ms._world.target = "http://test.local"
+        # Phase 0: add endpoints + recon facts -> should advance
+        for i in range(6):
+            ms._world.add_endpoint(f"GET /api/ep{i}")
+        ms._world.add_fact("tech_stack", "server", "nginx")
+        ms._world.add_fact("control_model", "waf", "akamai")
+        ms._world.add_fact("recon", "robots", "checked")
+        ms._world.add_fact("recon", "sitemap", "checked")
+        ps = ms._phase_scores()
+        assert ps["scores"]["recon"] >= 0.6, f"recon {ps['scores']['recon']} should be >= 0.6"
+        assert ps["phase"] >= 1, f"should advance past phase 0, got {ps['phase']}"
+
+        # Phase 1: add auth facts
+        ms._world.add_fact("auth", "mechanism", "OAuth2 implicit")
+        ps = ms._phase_scores()
+        assert ps["phase"] >= 2, f"should advance past phase 1, got {ps['phase']}"
+
+        # Phase 2: test several attack classes
+        for tech in ["idor", "injection", "authn", "authz", "business_logic",
+                     "mass_assignment", "xss", "ssrf", "file_upload", "csrf"]:
+            ms._world.add_test_record(asset="GET /api/ep0", technique=tech,
+                                       outcome="no_signal", worker="test")
+        ps = ms._phase_scores()
+        assert ps["scores"]["attack"] >= 0.5, f"attack {ps['scores']['attack']} should be >= 0.5"
+
+    def test_plan_includes_phase_header(self):
+        ms._world = None
+        ms._ensure_world()
+        ms._world.target = "http://test.local"
+        ms._world.add_endpoint("GET /api/users")
+        ms._planner = ms.Planner(ms._world)
+        plan = ms.get_plan()
+        assert "PHASE" in plan
+        assert "recon" in plan
+
+    def test_scores_resource(self):
+        ms._world = None
+        ms._ensure_world()
+        ms._world.target = "http://test.local"
+        r = json.loads(ms.get_scores())
+        assert "phase" in r
+        assert "scores" in r
+        assert "overall" in r
+
+    def test_methodology_includes_phase(self):
+        ms._world = None
+        ms._ensure_world()
+        ms._world.target = "http://test.local"
+        meth = ms.get_methodology()
+        assert "PHASE" in meth
 
 
 if __name__ == "__main__":
