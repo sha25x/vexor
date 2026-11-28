@@ -265,12 +265,20 @@ def init_engagement(target: str, title: str = "Assessment",
             allowed = [urlparse(use_target).netloc or use_target.replace("https://", "").replace("http://", "").split("/")[0]]
         scope_policy = ScopePolicy(allowed, allow_subdomains=True) if allowed else None
 
+        # Budget: generous defaults for MCP mode (harness runs the loop, no
+        # artificial turn cap; only rate-of-fire and total-time guard). Tune
+        # via env: VEXOR_MAX_HTTP, VEXOR_MAX_DURATION_H, VEXOR_MAX_PARALLEL
         _registry = ToolRegistry(
             world=_world,
             skill_loader=_skill_loader,
             config={"engagement": {"allowed_hosts": allowed, "allow_subdomains": True}},
             scope_policy=scope_policy,
-            budget=ExecutionBudget(max_http_requests=500, max_duration_seconds=3600 * 4),
+            budget=ExecutionBudget(
+                max_agent_turns=int(os.environ.get("VEXOR_MAX_TURNS", "10000")),
+                max_http_requests=int(os.environ.get("VEXOR_MAX_HTTP", "10000")),
+                max_duration_seconds=int(float(os.environ.get("VEXOR_MAX_DURATION_H", "24")) * 3600),
+                max_parallel_tasks=int(os.environ.get("VEXOR_MAX_PARALLEL", "8")),
+            ),
             credential_store=None,
             receipt_store=ReceiptStore(),
         )
@@ -518,13 +526,16 @@ def search_skills(query: str, limit: int = 5) -> str:
 @mcp.tool(name="vexor_get_plan", description=(
     "Get the planner's next recommendations. Shows ranked test branches, "
     "blind-spot nags, stagnation warnings, and scenario proposals. "
-    "Call this between test iterations to decide what to test next."))
+    "Call this between test iterations to decide what to test next. "
+    "No artificial turn cap — the harness decides when to stop."))
 def get_plan() -> str:
     global _iteration
     if not _planner or not _world:
         return json.dumps({"error": "No engagement active. Call vexor_init first."})
     _iteration += 1
-    result = _planner.tick(_iteration, {"agent_turns": _iteration, "total_turns": 50})
+    # MCP mode: harness drives the loop. total_turns is large so the planner
+    # budgets branches by urgency, not by a fake "turns left" counter.
+    result = _planner.tick(_iteration, {"agent_turns": _iteration, "total_turns": 10000})
     return result.render
 
 
