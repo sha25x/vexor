@@ -193,18 +193,39 @@ def _http_send(method: str, url: str, headers: dict = None, body: Any = None,
 @mcp.tool(name="vexor_init", description=(
     "Initialize or load a Vexor engagement. Call this first before testing. "
     "Creates an engagement folder for persistent state. "
-    "Builds the full ToolRegistry with scope policy + budget + sub-agent LLM."))
+    "With resume_engagement=<id>, loads an existing engagement instead of creating a new one — "
+    "sub-agents must pass the parent's engagement_id."))
 def init_engagement(target: str, title: str = "Assessment",
                     scope: list[str] | None = None,
-                    subagent_model: str = "") -> str:
+                    subagent_model: str = "",
+                    resume_engagement: str = "") -> str:
     global _world, _planner, _engagement, _skill_loader, _iteration, _registry
-    _engagement = Engagement.create(title=title, target=target)
-    _world = WorldModel(target=target)
-    if scope:
-        _world.scope = scope
-    _world.goal = f"Security assessment of {target}"
-    _planner = Planner(_world)
-    _iteration = 0
+
+    if resume_engagement:
+        # Resume an existing engagement by ID (e.g., sub-agent joining parent's work)
+        existing = load_engagement(resume_engagement)
+        if not existing:
+            return json.dumps({"error": f"Engagement '{resume_engagement}' not found in ~/.vexor/engagements"})
+        _engagement = existing
+        _world = WorldModel(target=existing.info.target or target)
+        # Restore world from disk if present
+        saved = _engagement.load_world()
+        if saved:
+            _world = WorldModel.from_dict(saved)
+        else:
+            _world = WorldModel(target=_engagement.info.target or target)
+        _world.goal = _world.goal or f"Security assessment of {_world.target}"
+        _planner = Planner(_world)
+        _iteration = 0
+        log.info(f"[vexor-mcp] Resumed engagement: {resume_engagement}")
+    else:
+        _engagement = Engagement.create(title=title, target=target)
+        _world = WorldModel(target=target)
+        if scope:
+            _world.scope = scope
+        _world.goal = f"Security assessment of {target}"
+        _planner = Planner(_world)
+        _iteration = 0
 
     # Load skill corpus
     skills_dir = Path(__file__).parent.parent / ".vexor-skills"
@@ -212,8 +233,15 @@ def init_engagement(target: str, title: str = "Assessment",
         _skill_loader = SkillLoader(str(skills_dir))
         _skill_loader.build_index()
 
-    # Prior-seeding: fingerprint target stack, match LEARNED skills to this target
-    priors = _seed_priors(target, skills_dir)
+    if resume_engagement:
+        use_target = _world.target or target
+        use_scope = scope or [use_target]
+    else:
+        use_target = target
+        use_scope = scope
+
+    # Prior-seeding only for brand-new engagements (resume skips this step)
+    priors = _seed_priors(use_target, skills_dir) if not resume_engagement else []
 
     # Full ToolRegistry — scope enforcement, budget, and everything the
     # REPL has, bridged into MCP. Sub-agent LLM comes from env (OpenRouter
@@ -232,9 +260,9 @@ def init_engagement(target: str, title: str = "Assessment",
             os.environ["LLM_MODEL"] = subagent_model
 
         # Build scope policy from engagement scope (allowed hosts only)
-        allowed = list(scope or [])
-        if not allowed and target:
-            allowed = [urlparse(target).netloc or target.replace("https://", "").replace("http://", "").split("/")[0]]
+        allowed = list(use_scope or [])
+        if not allowed and use_target:
+            allowed = [urlparse(use_target).netloc or use_target.replace("https://", "").replace("http://", "").split("/")[0]]
         scope_policy = ScopePolicy(allowed, allow_subdomains=True) if allowed else None
 
         _registry = ToolRegistry(
@@ -265,12 +293,14 @@ def init_engagement(target: str, title: str = "Assessment",
     _save_state()
     return json.dumps({
         "engagement_id": _engagement.info.id,
-        "target": target,
-        "status": "ready" if _registry else "limited",
+        "target": use_target,
+        "status": ("resumed" if resume_engagement else "ready") if _registry else "limited",
         "skills_loaded": len(_skill_loader._skills) if _skill_loader else 0,
-        "priors_seeded": priors,
+        "priors_seeded": priors if not resume_engagement else "(kept from parent)",
         "registry_tools": registry_tools,
         "scope_enforced": bool(scope_policy if _registry else False),
+        **({"world_restored": bool(saved), "ledger_records": len(_world.test_ledger),
+            "candidates": len(_world.candidates)} if resume_engagement else {}),
     })
 
 
@@ -724,7 +754,9 @@ def browser_close() -> str:
 
 @mcp.tool(name="vexor_dispatch_testers", description=(
     "Plan or execute parallel specialist sub-agents against a request. "
-    "mode='plan' (DEFAULT — no LLM needed): returns SubAgentTask specs with specialist "
+    "mode='plan' (DEFAULT — no LLM inside Vexor): returns task specs with specialist prompts. "
+    "Instruct sub-agents to call vexor_init(target=..., resume_engagement=<this engagement's ID>) "
+    "so they share the parent's world model and don't fragment state. "
     "system prompts; the HOST starts them via its own subagent system (***REMOVED*** run_subagent, "
     "Claude Code Task tool, etc.), and they call back here via vexor_tool. "
     "mode='local_llm': spawns actual SubAgents in-process using OPENROUTER_API_KEY or "
