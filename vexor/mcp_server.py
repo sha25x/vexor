@@ -69,21 +69,40 @@ _DEFAULT_UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
 
 def _http_send(method: str, url: str, headers: dict = None, body: str = None,
                timeout: int = 30, follow_redirects: bool = True) -> dict:
-    """Send HTTP request via requests lib."""
+    """Send HTTP request — curl_cffi for browser TLS fingerprint, requests as fallback."""
     try:
-        import requests
-        h = {"User-Agent": _DEFAULT_UA, "Accept": "*/*"}
+        from curl_cffi import requests as cffi_requests
+        h = {"Accept": "*/*"}
         h.update(headers or {})
-        resp = requests.request(
+        resp = cffi_requests.request(
             method=method, url=url, headers=h,
             data=body.encode() if body else None,
-            timeout=timeout, allow_redirects=follow_redirects, verify=True)
+            timeout=timeout, allow_redirects=follow_redirects,
+            impersonate="chrome131", verify=True)
         return {
             "status": resp.status_code,
             "headers": dict(resp.headers),
             "body": resp.text[:8000],
             "url": str(resp.url),
         }
+    except ImportError:
+        # Fallback to regular requests
+        try:
+            import requests
+            h = {"User-Agent": _DEFAULT_UA, "Accept": "*/*"}
+            h.update(headers or {})
+            resp = requests.request(
+                method=method, url=url, headers=h,
+                data=body.encode() if body else None,
+                timeout=timeout, allow_redirects=follow_redirects, verify=True)
+            return {
+                "status": resp.status_code,
+                "headers": dict(resp.headers),
+                "body": resp.text[:8000],
+                "url": str(resp.url),
+            }
+        except Exception as e:
+            return {"error": str(e)}
     except Exception as e:
         return {"error": str(e)}
 
