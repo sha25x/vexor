@@ -45,6 +45,7 @@ _world: Optional[WorldModel] = None
 _planner: Optional[Planner] = None
 _engagement: Optional[Engagement] = None
 _skill_loader: Optional[SkillLoader] = None
+_registry = None  # vexor.tools.ToolRegistry — full REPL port
 _iteration = 0
 
 
@@ -191,10 +192,12 @@ def _http_send(method: str, url: str, headers: dict = None, body: Any = None,
 
 @mcp.tool(name="vexor_init", description=(
     "Initialize or load a Vexor engagement. Call this first before testing. "
-    "Creates an engagement folder for persistent state."))
+    "Creates an engagement folder for persistent state. "
+    "Builds the full ToolRegistry with scope policy + budget + sub-agent LLM."))
 def init_engagement(target: str, title: str = "Assessment",
-                    scope: list[str] | None = None) -> str:
-    global _world, _planner, _engagement, _skill_loader, _iteration
+                    scope: list[str] | None = None,
+                    subagent_model: str = "") -> str:
+    global _world, _planner, _engagement, _skill_loader, _iteration, _registry
     _engagement = Engagement.create(title=title, target=target)
     _world = WorldModel(target=target)
     if scope:
@@ -212,13 +215,61 @@ def init_engagement(target: str, title: str = "Assessment",
     # Prior-seeding: fingerprint target stack, match LEARNED skills to this target
     priors = _seed_priors(target, skills_dir)
 
+    # Full ToolRegistry — scope enforcement, budget, and everything the
+    # REPL has, bridged into MCP. LLM env for sub-agents uses local Ollama
+    # unless caller passes model/base_url.
+    try:
+        from vexor.tools import ToolRegistry
+        from vexor.scope import ScopePolicy
+        from vexor.budget import ExecutionBudget
+        from vexor.evidence import ReceiptStore
+
+        if subagent_model or not os.environ.get("LLM_MODEL"):
+            os.environ["LLM_MODEL"] = subagent_model or os.environ.get("LLM_MODEL", "qwen3:14b")
+            os.environ.setdefault("LLM_PROVIDER", "openai")
+            os.environ.setdefault("OPENAI_BASE_URL", "http://localhost:11434/v1")
+            os.environ["OPENAI_API_KEY"] = os.environ.get("OPENAI_API_KEY", "ollama")
+
+        # Build scope policy from engagement scope (allowed hosts only)
+        allowed = list(scope or [])
+        if not allowed and target:
+            allowed = [urlparse(target).netloc or target.replace("https://", "").replace("http://", "").split("/")[0]]
+        scope_policy = ScopePolicy(allowed, allow_subdomains=True) if allowed else None
+
+        _registry = ToolRegistry(
+            world=_world,
+            skill_loader=_skill_loader,
+            config={"engagement": {"allowed_hosts": allowed, "allow_subdomains": True}},
+            scope_policy=scope_policy,
+            budget=ExecutionBudget(max_http_requests=500, max_duration_seconds=3600 * 4),
+            credential_store=None,
+            receipt_store=ReceiptStore(),
+        )
+        # planner is auto-initialized by ToolRegistry? No — set it explicitly
+        _registry.world = _world
+        _registry._planner = _planner  # match updated hooks in registry
+        # Planner expects registry reference for on_tool_event hooks; wire it:
+        try:
+            _registry.planner = _planner
+        except Exception:
+            pass
+        registry_tools = len(_registry._tools)
+        log.info(f"[vexor-mcp] ToolRegistry initialized: {registry_tools} tools, "
+                 f"scope={bool(scope_policy)}, budget=active")
+    except Exception as e:
+        log.warning(f"[vexor-mcp] ToolRegistry init failed — MCP-only mode: {e}")
+        _registry = None
+        registry_tools = 0
+
     _save_state()
     return json.dumps({
         "engagement_id": _engagement.info.id,
         "target": target,
-        "status": "ready",
+        "status": "ready" if _registry else "limited",
         "skills_loaded": len(_skill_loader._skills) if _skill_loader else 0,
         "priors_seeded": priors,
+        "registry_tools": registry_tools,
+        "scope_enforced": bool(scope_policy if _registry else False),
     })
 
 
@@ -261,6 +312,8 @@ def _seed_priors(target: str, skills_dir: Path) -> list:
 @mcp.tool(name="vexor_http_request", description=(
     "Send an HTTP request with receipt capture and scope enforcement. "
     "Every request is logged to the TestLedger for coverage tracking. "
+    "When the registry is active (after vexor_init), this delegates to the REPL's "
+    "full http_request — scope policy, budget, Burp fallback, ledger update all apply. "
     "Returns status, headers, body, and a receipt_id for evidence linking."))
 def http_request(url: str, method: str = "GET", headers: dict | None = None,
                  body: str | dict | None = None) -> str:
@@ -268,6 +321,13 @@ def http_request(url: str, method: str = "GET", headers: dict | None = None,
         h = dict(headers or {})
         h.setdefault("Content-Type", "application/json")
         headers, body = h, json.dumps(body)
+    if _registry:
+        result = _registry.execute_tool("http_request", {
+            "url": url, "method": method, "headers": headers or {}, "body": body,
+        })
+        _save_state()
+        return json.dumps(result, default=str)
+    # Fallback: raw transport only (no world updates other than ledger)
     w = _ensure_world()
     result = _http_send(method, url, headers or {}, body)
     if "error" in result:
@@ -657,6 +717,118 @@ def browser_close() -> str:
         return json.dumps(result, default=str)
     except Exception as e:
         return json.dumps({"error": str(e)})
+
+
+# ── Full-registry bridge tools (the REPL's real power, over MCP) ──────────
+
+@mcp.tool(name="vexor_dispatch_testers", description=(
+    "Spawn parallel specialist sub-agents to attack a request. The registry's "
+    "dispatch_testers implementation: heuristic picks attack types (idor/injection/ssrf/"
+    "jwt/graphql/etc), builds specialist prompts from the skill corpus, runs N LLM sub-agents "
+    "in parallel (max 4 concurrent) against the target, aggregates confirmed findings into "
+    "the world graph + TestLedger. Sub-agents use the local Ollama model (unlimited) unless "
+    "subagent_model was set at vexor_init. THIS is the multi-agent parallelism — use it on "
+    "any promising endpoint."))
+def dispatch_testers(raw_request: str, response: str = "",
+                     credential_id: str = "", testers: list[str] | None = None) -> str:
+    if not _registry:
+        return json.dumps({"error": "ToolRegistry not initialized — call vexor_init first"})
+    params: Dict[str, Any] = {"raw_request": raw_request}
+    if response:
+        params["response"] = response
+    if credential_id:
+        params["credential_id"] = credential_id
+    if testers:
+        params["testers"] = testers
+    result = _registry.execute_tool("dispatch_testers", params)
+    _save_state()
+    return json.dumps(result, default=str)
+
+
+@mcp.tool(name="vexor_parallel_recon", description=(
+    "Run N recon tasks in parallel via the registry's parallel_recon tool: "
+    "dns_recon, subdomain_enum, web_fingerprint, js_secrets_scan, port_scan. "
+    "Each is its own sub-agent (tool_names=bash/http_request/webfetch restricted). "
+    "Returns aggregated findings + receipts. Use right after vexor_init."))
+def parallel_recon(tasks: list[str] | None = None) -> str:
+    if not _registry:
+        return json.dumps({"error": "ToolRegistry not initialized — call vexor_init first"})
+    result = _registry.execute_tool("parallel_recon", {"tasks": tasks or []})
+    _save_state()
+    return json.dumps(result, default=str)
+
+
+@mcp.tool(name="vexor_bash", description=(
+    "Execute a shell command. Use for dig/nmap/curl/nuclei/subfinder etc. "
+    "Scoped via allowlist in the registry — safe commands only."))
+def bash(command: str, timeout: int = 120) -> str:
+    if not _registry:
+        return json.dumps({"error": "ToolRegistry not initialized — call vexor_init first"})
+    result = _registry.execute_tool("bash", {"command": command, "timeout": timeout})
+    return json.dumps(result, default=str)
+
+
+@mcp.tool(name="vexor_think", description=(
+    "Record a hypothesis or analysis to the engagement journal. Used by the model to "
+    "reason step-by-step and leave an audit trail. 'Suspicion → Test → Evidence'."))
+def think(thought: str) -> str:
+    if not _registry:
+        return json.dumps({"error": "ToolRegistry not initialized — call vexor_init first"})
+    return json.dumps(_registry.execute_tool("think", {"thought": thought}), default=str)
+
+
+@mcp.tool(name="vexor_web_search", description=(
+    "Search the web for security research, CVEs, exploit techniques. "
+    "Used to look up attack methods mid-engagement."))
+def web_search(query: str) -> str:
+    if not _registry:
+        return json.dumps({"error": "ToolRegistry not initialized — call vexor_init first"})
+    return json.dumps(_registry.execute_tool("web_search", {"query": query}), default=str)
+
+
+@mcp.tool(name="vexor_webfetch", description=(
+    "Fetch a web page with headers. Returns status, headers, body, links, forms. "
+    "For recon, JS analysis, and content inspection without executing JS."))
+def webfetch(url: str, headers: dict | None = None) -> str:
+    if not _registry:
+        return json.dumps({"error": "ToolRegistry not initialized — call vexor_init first"})
+    params: Dict[str, Any] = {"url": url}
+    if headers:
+        params["headers"] = headers
+    return json.dumps(_registry.execute_tool("webfetch", params), default=str)
+
+
+@mcp.tool(name="vexor_tool", description=(
+    "Execute ANY registry tool by name — the escape hatch. Use with: memory_write/read/search/list, "
+    "skill (load attack skill), write_file, web_get_session_context, web_write_role/object/object_value/"
+    "function, web_add_credential, web_update_credential_claims, web_get_vulnerabilities/"
+    "request_detail, burp_import_history/send_request, log_test_case, set_phase, etc. "
+    "Come here if no dedicated vexor_* tool covers it. Params must match the registry's "
+    "input_schema for that tool."))
+def vexor_tool(name: str, params: dict | None = None) -> str:
+    if not _registry:
+        return json.dumps({"error": "ToolRegistry not initialized — call vexor_init first"})
+    try:
+        result = _registry.execute_tool(name, params or {})
+        _save_state()
+        return json.dumps(result, default=str)
+    except Exception as e:
+        return json.dumps({"error": f"vexor_tool({name}): {e}"})
+
+
+@mcp.resource("vexor://registry", name="registry_catalog",
+              description="Full list of registry-backed tools with input schemas (dispatch_testers, parallel_recon, bash, ...). Take actions via vexor_tool(name, params).",
+              mime_type="application/json")
+def get_registry_catalog() -> str:
+    if not _registry:
+        return json.dumps({"error": "ToolRegistry not initialized — call vexor_init first"})
+    catalog = {}
+    for name, tool in _registry._tools.items():
+        catalog[name] = {
+            "description": (tool.description or "")[:200],
+            "input_schema": tool.input_schema,
+        }
+    return json.dumps(catalog, default=str)
 
 
 # ── Entry point ───────────────────────────────────────────────────────────

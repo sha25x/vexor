@@ -167,5 +167,74 @@ class TestPriorSeeding(unittest.TestCase):
         assert ms._seed_priors("https://test.local", self.tmpdir / ".vexor-skills") == []
 
 
+class TestRegistryBridge(unittest.TestCase):
+    """The fix that turned Vexor-MCP from a subset into the full engine."""
+
+    def setUp(self):
+        _reset()
+        self.tmpdir = Path(tempfile.mkdtemp())
+
+    def tearDown(self):
+        _reset()
+        import shutil
+        shutil.rmtree(self.tmpdir, ignore_errors=True)
+
+    def _init_with_tmp_root(self):
+        from vexor.engagement import Engagement
+        orig = Engagement.create
+        def patched(title, target="", root=None):
+            return orig(title, target, root=self.tmpdir)
+        with _patch_create(patched):
+            return json.loads(ms.init_engagement("https://test.local", title="BridgeTest"))
+
+    def test_registry_initialized_after_init(self):
+        r = self._init_with_tmp_root()
+        assert r.get("registry_tools", 0) > 0, f"registry not built: {r}"
+        assert ms._registry is not None
+        tools = ms._registry._tools
+        for name in ("dispatch_testers", "parallel_recon", "bash", "think",
+                     "memory_write", "http_request", "note_finding", "verify_finding",
+                     "web_search", "webfetch", "spawn_parallel_agents", "generate_report"):
+            assert name in tools, f"missing from registry: {name}"
+
+    def test_dispatch_testers_delegate_errors_without_raw_request(self):
+        self._init_with_tmp_root()
+        out = json.loads(ms.dispatch_testers(raw_request=""))
+        assert "error" in out
+
+    def test_vexor_tool_unknown_tool_errors(self):
+        self._init_with_tmp_root()
+        out = json.loads(ms.vexor_tool("nope_does_not_exist", {}))
+        assert "error" in out
+
+    def test_vexor_tool_memory_flows_through(self):
+        self._init_with_tmp_root()
+        w = json.loads(ms.vexor_tool("memory_write", {"key": "probe_x", "value": "hello"}))
+        r = json.loads(ms.vexor_tool("memory_read", {"key": "probe_x"}))
+        assert "hello" in json.dumps([w, r]), f"write={w} read={r}"
+
+    def test_registry_catalog_resource(self):
+        self._init_with_tmp_root()
+        cat = json.loads(ms.get_registry_catalog())
+        assert "dispatch_testers" in cat
+        assert "input_schema" in cat["dispatch_testers"]
+
+
+from unittest.mock import patch as _patch
+
+class _patch_create:
+    """Patch Engagement.create for the duration of init_engagement only."""
+    def __init__(self, patched):
+        self.patched = patched
+        self.p = None
+    def __enter__(self):
+        from vexor.engagement import Engagement
+        self.p = _patch.object(Engagement, 'create', self.patched)
+        self.p.__enter__()
+        return self.p
+    def __exit__(self, *args):
+        return self.p.__exit__(*args)
+
+
 if __name__ == "__main__":
     unittest.main()
