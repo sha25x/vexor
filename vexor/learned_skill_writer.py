@@ -11,9 +11,10 @@ LLM-based anonymizer (but that's a new dependency and latency).
 import logging
 import os
 import re
+import shutil
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Optional
+from typing import List, Optional
 
 log = logging.getLogger("vexor.learned")
 
@@ -22,6 +23,8 @@ _LEARNED_ROOT = Path(os.environ.get(
     "VEXOR_SKILLS_DIR",
     os.path.join(os.path.dirname(os.path.dirname(__file__)), ".vexor-skills")
 )) / "skill" / "LEARNED"
+
+_AUTO_PROMOTE = os.environ.get("VEXOR_AUTO_PROMOTE_SKILLS", "0") == "1"
 
 # Regex patterns for generalization (strip target identifiers)
 _HOST_RE = re.compile(r'https?://[a-zA-Z0-9._-]+(?::\d+)?')
@@ -77,7 +80,7 @@ def maybe_write(candidate, engagement_id: str = "") -> Optional[str]:
         claim = candidate.claim or ""
         slug = _slugify(claim) or _slugify(vuln_class)
 
-        skill_dir = _LEARNED_ROOT / vuln_class / slug
+        skill_dir = _LEARNED_ROOT / vuln_class / slug if _AUTO_PROMOTE else _LEARNED_ROOT / ".pending" / vuln_class / slug
         skill_path = skill_dir / "SKILL.md"
 
         # Dedupe: if same signature exists, bump verified_count
@@ -147,3 +150,27 @@ verified_count: 1
     except Exception as e:
         log.warning(f"[LEARNED] Failed to write skill: {e}")
         return None
+
+
+def promote(slug: str, vuln_class: str) -> Optional[str]:
+    """Move a skill from .pending/ to the promoted location. Returns new path or None."""
+    pending = _LEARNED_ROOT / ".pending" / vuln_class / slug / "SKILL.md"
+    if not pending.exists():
+        return None
+    dest_dir = _LEARNED_ROOT / vuln_class / slug
+    dest_dir.mkdir(parents=True, exist_ok=True)
+    dest = dest_dir / "SKILL.md"
+    shutil.move(str(pending), str(dest))
+    log.info(f"[LEARNED] Promoted {slug} -> {dest}")
+    return str(dest)
+
+
+def list_pending() -> List[dict]:
+    """Return all skills awaiting review in .pending/."""
+    pending_root = _LEARNED_ROOT / ".pending"
+    if not pending_root.exists():
+        return []
+    return [
+        {"vuln_class": p.parent.parent.name, "slug": p.parent.name, "path": str(p)}
+        for p in pending_root.rglob("SKILL.md")
+    ]

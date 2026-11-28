@@ -9,7 +9,8 @@ from unittest.mock import MagicMock
 _tmpdir = tempfile.mkdtemp()
 os.environ["VEXOR_SKILLS_DIR"] = _tmpdir
 
-from vexor.learned_skill_writer import maybe_write, _generalize, _LEARNED_ROOT
+import vexor.learned_skill_writer as lsw
+from vexor.learned_skill_writer import maybe_write, _generalize, _LEARNED_ROOT, promote, list_pending
 
 
 def _make_candidate(state="confirmed", vuln_class="idor", claim="BOLA on user endpoint",
@@ -120,6 +121,69 @@ class TestGeneralizedOutput(unittest.TestCase):
         content = open(path).read()
         assert "api.target.com" not in content
         assert "eyJ" not in content
+
+
+class TestPendingGate(unittest.TestCase):
+    def setUp(self):
+        if _LEARNED_ROOT.exists():
+            shutil.rmtree(_LEARNED_ROOT)
+        self._orig = lsw._AUTO_PROMOTE
+        lsw._AUTO_PROMOTE = False
+
+    def tearDown(self):
+        lsw._AUTO_PROMOTE = self._orig
+
+    def test_writes_to_pending(self):
+        c = _make_candidate()
+        path = maybe_write(c, "eng-1")
+        assert path is not None
+        assert ".pending" in path
+
+    def test_list_pending(self):
+        c = _make_candidate()
+        maybe_write(c, "eng-1")
+        pending = list_pending()
+        assert len(pending) == 1
+        assert pending[0]["vuln_class"] == "idor"
+
+    def test_promote_moves_to_live(self):
+        c = _make_candidate()
+        maybe_write(c, "eng-1")
+        pending = list_pending()
+        slug = pending[0]["slug"]
+        new_path = promote(slug, "idor")
+        assert new_path is not None
+        assert ".pending" not in new_path
+        assert os.path.exists(new_path)
+        assert list_pending() == []
+
+    def test_promote_missing_returns_none(self):
+        assert promote("nonexistent", "idor") is None
+
+
+class TestSkillLoaderIntegration(unittest.TestCase):
+    def setUp(self):
+        if _LEARNED_ROOT.exists():
+            shutil.rmtree(_LEARNED_ROOT)
+        self._orig = lsw._AUTO_PROMOTE
+        lsw._AUTO_PROMOTE = True
+
+    def tearDown(self):
+        lsw._AUTO_PROMOTE = self._orig
+
+    def test_written_skill_findable_by_loader(self):
+        from vexor.skill_loader import SkillLoader
+        c = _make_candidate()
+        path = maybe_write(c, "test-eng")
+        assert path is not None
+
+        loader = SkillLoader(_LEARNED_ROOT)
+        count = loader.build_index()
+        assert count >= 1
+
+        results = loader.search("idor")
+        assert len(results) >= 1
+        assert any("idor" in (s.tags or []) for s in results)
 
 
 if __name__ == "__main__":

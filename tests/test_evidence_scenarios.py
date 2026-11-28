@@ -1,6 +1,7 @@
 """Evidence-anchored scenario proposal tests."""
 import json
 import unittest
+
 from vexor.planner import Planner, _CATEGORY_PRIOR
 from vexor.world_model import WorldModel
 
@@ -69,6 +70,60 @@ class TestCacheInvalidation(unittest.TestCase):
         plan2 = p.build_plan()
         p.propose_scenarios(plan2)
         assert llm.calls > calls_1, "New evidence should invalidate LLM cache"
+
+
+class TestControlHypothesisLifecycle(unittest.TestCase):
+    def test_parse_pipe_format(self):
+        """Pipe-separated hypothesis line is parsed into a fact."""
+        w = WorldModel(target="app.test")
+        w.add_endpoint("GET /api/users/123")
+        for i in range(5):
+            w.add_test_record(f"GET /api/ep{i}", "idor", "no_signal")
+        p = Planner(w)
+        p._parse_control_hypotheses(
+            "WAF middleware | path normalization, method confusion, legacy prefix | "
+            "any 200 on /v2//users without creds refutes prefix match"
+        )
+        ctrl_facts = [f for f in w.facts.values() if f.category == "control_model"]
+        assert len(ctrl_facts) >= 1
+        val = json.loads(ctrl_facts[0].value)
+        assert "predicted_bypasses" in val
+        assert val["status"] == "inferred"
+
+    def test_confirmed_graduates(self):
+        """A hypothesis whose bypass is confirmed gets graduated."""
+        w = WorldModel(target="app.test")
+        w.add_endpoint("GET /api/users/123")
+        p = Planner(w)
+        w.add_fact("control_model", "waf_middleware",
+                   json.dumps({"predicted_bypasses": ["path normalization"],
+                               "falsifier": "200 on /v2//users",
+                               "status": "inferred"}),
+                   confidence=0.3)
+        w.add_test_record("GET /api/users/123", "path normalization", "confirmed")
+        p._update_hypothesis_lifecycle()
+        fact = w.facts.get("control_model:waf_middleware")
+        assert fact is not None
+        val = json.loads(fact.value)
+        assert val["status"] == "graduated"
+        assert fact.confidence >= 0.8
+
+    def test_all_miss_retires(self):
+        """A hypothesis where all bypasses tested and none confirmed -> retired."""
+        w = WorldModel(target="app.test")
+        p = Planner(w)
+        w.add_fact("control_model", "waf_middleware",
+                   json.dumps({"predicted_bypasses": ["path normalization", "method confusion"],
+                               "falsifier": "200 on /v2//users",
+                               "status": "inferred"}),
+                   confidence=0.3)
+        w.add_test_record("GET /api/users", "path normalization", "no_signal")
+        w.add_test_record("GET /api/users", "method confusion", "no_signal")
+        p._update_hypothesis_lifecycle()
+        fact = w.facts.get("control_model:waf_middleware")
+        val = json.loads(fact.value)
+        assert val["status"] == "retired"
+        assert fact.confidence < 0.1
 
 
 if __name__ == "__main__":

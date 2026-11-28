@@ -544,8 +544,10 @@ class Planner:
         # Build evidence context from world model
         evidence_parts = []
         if self.world:
-            top_facts = sorted(self.world.facts.values(),
-                               key=lambda f: f.confidence, reverse=True)[:10]
+            top_facts = sorted(
+                (f for f in self.world.facts.values()
+                 if not (f.category == "control_model" and '"retired"' in f.value)),
+                key=lambda f: f.confidence, reverse=True)[:10]
             if top_facts:
                 fact_lines = [f"- [{f.category}] {f.key}: {f.value}" for f in top_facts]
                 evidence_parts.append("## Observations (harness-measured)\n" + "\n".join(fact_lines))
@@ -613,10 +615,74 @@ Return STRICT JSON: {{"<key>": ["scenario 1", "scenario 2"], ...}} — no prose.
                 text += block.get("text", "")
         m = re.search(r"\{.*\}", text, re.DOTALL)
         if not m:
+            if _CONTROL_HYPOTHESES_ENABLED and self.world:
+                self._parse_control_hypotheses(text)
             return {}
         data = json.loads(m.group(0))
+        if _CONTROL_HYPOTHESES_ENABLED and self.world:
+            self._parse_control_hypotheses(text)
         return {k: [str(s) for s in v] for k, v in data.items()
                 if isinstance(v, list)}
+
+    # ── Control hypothesis parsing & lifecycle ─────────────────────────────
+
+    def _parse_control_hypotheses(self, llm_text: str) -> None:
+        """Extract pipe-separated control hypothesis lines into control_model facts."""
+        # ponytail: regex parse only; no hypotheses on bad format is fine (graceful degradation)
+        for line in llm_text.splitlines():
+            parts = [p.strip() for p in line.split("|")]
+            if len(parts) >= 3 and parts[0] and parts[1]:
+                name = re.sub(r'\W+', '_', parts[0].lower()).strip('_')
+                bypasses = [b.strip() for b in parts[1].split(",") if b.strip()]
+                falsifier = parts[2].strip()
+                val = json.dumps({"predicted_bypasses": bypasses,
+                                  "falsifier": falsifier, "status": "inferred"})
+                self.world.add_fact("control_model", name, val, confidence=0.3)
+                return  # one hypothesis per call is plenty
+        # Fallback: any line mentioning bypass/misconfiguration
+        for line in llm_text.splitlines():
+            low = line.lower()
+            if "bypass" in low or "misconfiguration" in low:
+                name = re.sub(r'\W+', '_', line[:40].lower()).strip('_')
+                val = json.dumps({"predicted_bypasses": [], "falsifier": "",
+                                  "status": "inferred", "raw": line.strip()})
+                self.world.add_fact("control_model", name, val, confidence=0.2)
+                return
+
+    def _update_hypothesis_lifecycle(self) -> None:
+        """Graduate confirmed hypotheses, retire all-miss ones."""
+        tested_bypasses = {}  # technique → bool (any confirmed?)
+        for r in self.world.test_ledger:
+            key = r.technique.lower()
+            if key not in tested_bypasses:
+                tested_bypasses[key] = False
+            if r.outcome == "confirmed":
+                tested_bypasses[key] = True
+
+        for fkey, fact in list(self.world.facts.items()):
+            if fact.category != "control_model":
+                continue
+            try:
+                val = json.loads(fact.value)
+            except (json.JSONDecodeError, TypeError):
+                continue
+            if val.get("status") in ("graduated", "retired"):
+                continue
+            bypasses = val.get("predicted_bypasses", [])
+            if not bypasses:
+                continue
+            matched = [b for b in bypasses if b.lower() in tested_bypasses]
+            if not matched:
+                continue  # none tested yet
+            if any(tested_bypasses.get(b.lower()) for b in bypasses):
+                val["status"] = "graduated"
+                fact.value = json.dumps(val)
+                fact.confidence = 0.9
+            elif len(matched) == len(bypasses):
+                # all tested, none confirmed
+                val["status"] = "retired"
+                fact.value = json.dumps(val)
+                fact.confidence = 0.05
 
     # ── Tool-event hook (loop signals; never decides) ────────────────────
 
@@ -691,6 +757,9 @@ Return STRICT JSON: {{"<key>": ["scenario 1", "scenario 2"], ...}} — no prose.
         budget_summary = budget_summary or {}
         turns_remaining = (budget_summary.get("max_agent_turns", 0)
                            - budget_summary.get("agent_turns", 0))
+
+        if _CONTROL_HYPOTHESES_ENABLED and self.world:
+            self._update_hypothesis_lifecycle()
 
         # Crude yield attribution: progress since last tick credits the top item.
         progress = len(self.world.facts) + len(self.world.tested_techniques)
