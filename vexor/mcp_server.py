@@ -18,6 +18,8 @@ import threading
 import time
 import difflib
 import functools
+from contextvars import ContextVar
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Dict, Optional
 from urllib.parse import urlparse
@@ -42,97 +44,98 @@ mcp = MCPServer(
     version="2.3.0",
 )
 
-# Global state — initialized per engagement
-_world: Optional[WorldModel] = None
-_planner: Optional[Planner] = None
-_engagement: Optional[Engagement] = None
-_skill_loader: Optional[SkillLoader] = None
-_registry = None  # vexor.tools.ToolRegistry — full REPL port
-_iteration = 0
-
-# Per-engagement state store. The module globals above are a *bound view* into
-# exactly one engagement at a time: a tool call resolves its engagement, binds
-# the globals, and runs to completion while holding _LOCK, so a concurrent
-# session cannot swap the binding mid-call.
+# ── Per-engagement state (no shared mutable globals) ──────────────────────
 #
-# ponytail: a single global lock serializes every stateful tool call. That is
-# correct (no cross-engagement clobber) but gives zero parallelism between
-# engagements. The harness already paces HTTP to one request at a time, so the
-# ceiling is moot in practice. Upgrade path: per-engagement RLock + pass state
-# explicitly to _http_send/_phase_scores/_save_state instead of reading globals.
-_ENGAGEMENTS: Dict[str, Dict[str, Any]] = {}
+# The old design kept a single module-global `_world`/`_planner`/`_registry`
+# that every tool read and every init overwrote — the root cause of the
+# concurrent-session race. Now all mutable state lives in one `_EngState` per
+# engagement, resolved per request and exposed through a ContextVar so each
+# request sees only its own engagement. No lock is held during tool bodies:
+# different engagements run fully in parallel and cannot touch each other.
+
+@dataclass
+class _EngState:
+    world: WorldModel
+    planner: Planner
+    engagement: Engagement
+    skill_loader: Optional[SkillLoader] = None
+    registry: Any = None
+    iteration: int = 0
+    # HTTP transport state — was process-global; now per-engagement so cookie
+    # jars and throttle counters can't leak between concurrent engagements.
+    session: Any = None
+    last_request_at: float = 0.0
+    min_request_interval: float = 0.0
+    consecutive_blocks: int = 0
+    waf_fingerprinted: bool = False
+    fingerprinted_hosts: set = field(default_factory=set)
+    dispatched_triggers: set = field(default_factory=set)
+    # ponytail: simple counter for coverage heartbeat. Ceiling: fixed-interval
+    # fires on boring requests too. Upgrade: fire on coverage-delta events.
+    http_request_count: int = 0
+
+# engagement_id -> _EngState. Mutated only under _STORE_LOCK, which is held for
+# a single dict insert/lookup — never across a tool body.
+_ENGAGEMENTS: Dict[str, _EngState] = {}
 _ACTIVE_EID: Optional[str] = None
-_LOCK = threading.RLock()
+_STORE_LOCK = threading.RLock()
+
+# The engagement state for the current request. ContextVars propagate per
+# task/thread, so concurrent requests each resolve their own state and helpers
+# (_http_send, _fingerprint_and_enforce, _save_state, _phase_scores) see the
+# right engagement without any global binding.
+_CURRENT: ContextVar[Optional[_EngState]] = ContextVar("vexor_eng_state", default=None)
 
 
-def _snapshot_state() -> Dict[str, Any]:
-    """Capture the current globals into a per-engagement state dict."""
-    return {"world": _world, "planner": _planner, "engagement": _engagement,
-            "skill_loader": _skill_loader, "registry": _registry}
+def _current() -> Optional[_EngState]:
+    return _CURRENT.get()
 
 
-def _bind_state(st: Dict[str, Any]) -> None:
-    """Set the globals to a stored engagement state. Caller holds _LOCK."""
-    global _world, _planner, _engagement, _skill_loader, _registry
-    _world = st["world"]
-    _planner = st["planner"]
-    _engagement = st["engagement"]
-    _skill_loader = st["skill_loader"]
-    _registry = st["registry"]
-
-
-def _resolve(engagement_id: str = "") -> Optional[Dict[str, Any]]:
-    """Bind globals to the requested (or active) engagement. Caller holds _LOCK."""
-    key = engagement_id or _ACTIVE_EID
-    st = _ENGAGEMENTS.get(key)
-    if st:
-        _bind_state(st)
-    return st
+def _resolve_state(engagement_id: str = "") -> Optional[_EngState]:
+    """Resolve the engagement state for a call. Returns None if none active."""
+    with _STORE_LOCK:
+        return _ENGAGEMENTS.get(engagement_id or _ACTIVE_EID)
 
 
 def _engaged(fn):
-    """Wrap a stateful tool: bind its engagement and hold _LOCK for the call.
-
-    The lock is held across the entire tool body so another session cannot
-    rebind the module globals mid-call. `engagement_id` (when present in the
-    tool's signature) pins the call to a specific engagement; otherwise the
-    currently-active engagement is used.
-    """
+    """Wrap a stateful tool: resolve its engagement and expose it via _CURRENT
+    for the duration of the call. No lock — per-request state is isolated, so
+    concurrent engagements proceed in parallel without cross-contamination."""
     @functools.wraps(fn)
     def wrapper(*args, **kwargs):
-        with _LOCK:
-            _resolve(kwargs.get("engagement_id") or "")
+        st = _resolve_state(kwargs.get("engagement_id") or "")
+        token = _CURRENT.set(st)
+        try:
             return fn(*args, **kwargs)
+        finally:
+            _CURRENT.reset(token)
     return wrapper
 
 
-def _ensure_world():
-    global _world, _planner
-    if _world is None:
-        _world = WorldModel()
-    if _planner is None:
-        _planner = Planner(_world)
-    return _world
+def _save_state(st: Optional[_EngState] = None) -> None:
+    """Persist the engagement's world to disk (generation-guarded)."""
+    st = st or _current()
+    if st and st.engagement and st.world is not None:
+        st.engagement.save_world(st.world.to_dict())
 
 
-def _save_state():
-    if _engagement and _world:
-        _engagement.save_world(_world.to_dict())
-
+_MCP_WORKFLOW_RULES = (
+    "1. ALWAYS use vexor_http_request — never raw curl/exec. The ledger only tracks what goes through the tool. "
+    "2. Call vexor_get_plan every ~5 requests. Follow the top-scored branch. Do not freelance. "
+    "3. Verify findings IMMEDIATELY — call vexor_verify_finding right after vexor_note_finding, not in a batch later. "
+    "4. Depth before breadth — finish all planner branches on the current host before expanding scope. "
+    "5. Sessions expire — front-load authenticated attack testing. Do unauthenticated recon after. "
+    "6. When _verify_nag appears in a response, stop and verify before continuing. "
+    "7. When _coverage appears, check untested classes and act on the _next branch hint."
+)
 
 _DEFAULT_UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
                "AppleWebKit/537.36 (KHTML, like Gecko) "
                "Chrome/131.0.0.0 Safari/537.36")
 
-
-_session = None  # persistent session for cookie continuity (bot managers need this)
-_last_request_at = 0.0
 # Min seconds between requests. 0 = no throttle. Auto-set on WAF fingerprint;
-# override with VEXOR_MIN_REQUEST_INTERVAL.
-_MIN_REQUEST_INTERVAL = float(os.environ.get("VEXOR_MIN_REQUEST_INTERVAL", "0"))
-_consecutive_blocks = 0     # ledger-driven backoff counter
-_waf_fingerprinted = False  # one-shot: fingerprint once per session
-_FINGERPRINTED_HOSTS: set = set()
+# override with VEXOR_MIN_REQUEST_INTERVAL. Read once at engagement creation.
+_DEFAULT_MIN_INTERVAL = float(os.environ.get("VEXOR_MIN_REQUEST_INTERVAL", "0"))
 
 # WAF/bot-manager fingerprints: (detector_name, header_or_cookie, needle)
 _WAF_SIGNATURES = [
@@ -155,72 +158,75 @@ def _is_waf_block(status: int, headers: dict) -> bool:
     return any(w in server for w in ("akamai", "cloudflare", "sucuri", "incapsula"))
 
 
-def _fingerprint_and_enforce(status: int, headers: dict, host: str):
+def _fingerprint_and_enforce(st: _EngState, status: int, headers: dict, host: str):
     """OPSEC: fingerprint WAF once, auto-fact it, auto-throttle, escalate on blocks.
 
     The transport layer protects the engagement even if the LLM keeps firing.
     """
-    global _MIN_REQUEST_INTERVAL, _consecutive_blocks, _waf_fingerprinted
-    if not _waf_fingerprinted and host not in _FINGERPRINTED_HOSTS and _world:
+    if not st.waf_fingerprinted and host not in st.fingerprinted_hosts and st.world:
         detected = []
         for name, where, needle in _WAF_SIGNATURES:
             hay = " | ".join(str(v) for k, v in headers.items() if k.lower() == where).lower()
             if needle in hay:
                 detected.append(name)
         if detected:
-            _FINGERPRINTED_HOSTS.add(host)
-            _waf_fingerprinted = True
+            st.fingerprinted_hosts.add(host)
+            st.waf_fingerprinted = True
             primaries = sorted(set(detected))
-            _world.add_fact(
+            st.world.add_fact(
                 "control_model", f"waf_edge_{host}",
                 json.dumps({"vendors": primaries,
                             "detected_via": "headers/cookies",
                             "policy": "auto-throttle engaged; escalate pace only after warmup"}),
                 confidence=0.9)
             # Auto-throttle on WAF discovery — 2s floor unless user set higher
-            if _MIN_REQUEST_INTERVAL < 2.0:
-                _MIN_REQUEST_INTERVAL = 2.0
+            if st.min_request_interval < 2.0:
+                st.min_request_interval = 2.0
             log.info(f"[OPSEC] WAF fingerprinted on {host}: {primaries} — throttle engaged")
 
     # Ledger-driven backoff: 3+ consecutive WAF blocks → double interval each time
     if _is_waf_block(status, headers):
-        _consecutive_blocks += 1
-        if _consecutive_blocks >= 3 and _MIN_REQUEST_INTERVAL < 30.0:
-            _MIN_REQUEST_INTERVAL = min(30.0, max(2.0, _MIN_REQUEST_INTERVAL * 2))
-            log.info(f"[OPSEC] {_consecutive_blocks} consecutive likely-WAF blocks — "
-                     f"backing off to {_MIN_REQUEST_INTERVAL:.0f}s interval")
+        st.consecutive_blocks += 1
+        if st.consecutive_blocks >= 3 and st.min_request_interval < 30.0:
+            st.min_request_interval = min(30.0, max(2.0, st.min_request_interval * 2))
+            log.info(f"[OPSEC] {st.consecutive_blocks} consecutive likely-WAF blocks — "
+                     f"backing off to {st.min_request_interval:.0f}s interval")
     elif status and status < 400:
-        _consecutive_blocks = 0
+        st.consecutive_blocks = 0
 
 
-def _get_session():
-    global _session
-    if _session is None:
+def _get_session(st: _EngState):
+    if st.session is None:
         try:
             from curl_cffi import requests as cffi_requests
-            _session = cffi_requests.Session(impersonate="chrome131", verify=True)
+            st.session = cffi_requests.Session(impersonate="chrome131", verify=True)
         except ImportError:
             import requests
-            _session = requests.Session()
-            _session.headers["User-Agent"] = _DEFAULT_UA
-            _session.headers["Accept"] = "*/*"
-    return _session
+            st.session = requests.Session()
+            st.session.headers["User-Agent"] = _DEFAULT_UA
+            st.session.headers["Accept"] = "*/*"
+    return st.session
 
 
 def _http_send(method: str, url: str, headers: dict = None, body: Any = None,
-               timeout: int = 30, follow_redirects: bool = True) -> dict:
+               timeout: int = 30, follow_redirects: bool = True,
+               _st: Optional[_EngState] = None) -> dict:
     """Send HTTP request — persistent session keeps cookies (ak_bmsc etc.) across calls.
-    Throttles requests when VEXOR_MIN_REQUEST_INTERVAL is set (bot-manager evasion)."""
-    global _last_request_at
+    Throttles requests when the engagement's min_request_interval is set."""
+    st = _st or _current()
+    if st is None:
+        # No active engagement (e.g. a raw transport call before init) — use a
+        # throwaway session; no throttle or ledger tracking applies.
+        st = _EngState(world=WorldModel(), planner=None, engagement=None)
     if isinstance(body, dict):
         body = json.dumps(body)
         headers = {**(headers or {}), "Content-Type": (headers or {}).get("Content-Type", "application/json")}
-    if _MIN_REQUEST_INTERVAL > 0:
-        wait = _MIN_REQUEST_INTERVAL - (time.monotonic() - _last_request_at)
+    if st.min_request_interval > 0:
+        wait = st.min_request_interval - (time.monotonic() - st.last_request_at)
         if wait > 0:
             time.sleep(wait)
     try:
-        sess = _get_session()
+        sess = _get_session(st)
         try:
             resp = sess.request(
                 method=method, url=url, headers=headers or {},
@@ -231,9 +237,9 @@ def _http_send(method: str, url: str, headers: dict = None, body: Any = None,
                 method=method, url=url, headers=headers or {},
                 data=body.encode() if body else None,
                 timeout=timeout, allow_redirects=follow_redirects, verify=True)
-        _last_request_at = time.monotonic()
+        st.last_request_at = time.monotonic()
         resp_headers = dict(resp.headers)
-        _fingerprint_and_enforce(resp.status_code, resp_headers, urlparse(url).netloc)
+        _fingerprint_and_enforce(st, resp.status_code, resp_headers, urlparse(url).netloc)
         return {
             "status": resp.status_code,
             "headers": resp_headers,
@@ -241,7 +247,7 @@ def _http_send(method: str, url: str, headers: dict = None, body: Any = None,
             "url": str(resp.url),
         }
     except Exception as e:
-        _last_request_at = time.monotonic()
+        st.last_request_at = time.monotonic()
         return {"error": str(e)}
 
 
@@ -258,140 +264,142 @@ def init_engagement(target: str, title: str = "Assessment",
                     scope: list[str] | None = None,
                     subagent_model: str = "",
                     resume_engagement: str = "") -> str:
-    global _world, _planner, _engagement, _skill_loader, _iteration, _registry
-    with _LOCK:
-        _dispatched_triggers.clear()
-        saved = None
-        if resume_engagement:
-            # Resume an existing engagement by ID (e.g., sub-agent joining parent's work)
-            existing = load_engagement(resume_engagement)
-            if not existing:
-                return json.dumps({"error": f"Engagement '{resume_engagement}' not found in ~/.vexor/engagements"})
-            _engagement = existing
-            _world = WorldModel(target=existing.info.target or target)
-            # Restore world from disk if present
-            saved = _engagement.load_world()
-            if saved:
-                _world = WorldModel.from_dict(saved)
-            else:
-                _world = WorldModel(target=_engagement.info.target or target)
-            _world.goal = _world.goal or f"Security assessment of {_world.target}"
-            _planner = Planner(_world)
-            _iteration = 0
-            # Scope comes from the persisted engagement — never from caller's args
-            # on resume (that was the cause of scope flipping between sub-agents).
-            persisted_scope = _engagement.info.scope or list(scope or []) if scope else _engagement.info.scope
-            if scope and persisted_scope and set(scope) != set(persisted_scope):
-                log.warning(f"[vexor-mcp] resume: ignoring caller scope {scope} — using persisted {persisted_scope}")
-            use_scope = persisted_scope
-            log.info(f"[vexor-mcp] Resumed engagement: {resume_engagement}")
+    global _ACTIVE_EID
+    saved = None
+    if resume_engagement:
+        # Resume an existing engagement by ID (e.g., sub-agent joining parent's work)
+        existing = load_engagement(resume_engagement)
+        if not existing:
+            return json.dumps({"error": f"Engagement '{resume_engagement}' not found in ~/.vexor/engagements"})
+        engagement = existing
+        world = WorldModel(target=existing.info.target or target)
+        # Restore world from disk if present
+        saved = engagement.load_world()
+        if saved:
+            world = WorldModel.from_dict(saved)
         else:
-            _engagement = Engagement.create(title=title, target=target, scope=scope or [])
-            _world = WorldModel(target=target)
-            if scope:
-                _world.scope = scope
-            _world.goal = f"Security assessment of {target}"
-            _planner = Planner(_world)
-            _iteration = 0
-            use_scope = scope
+            world = WorldModel(target=engagement.info.target or target)
+        world.goal = world.goal or f"Security assessment of {world.target}"
+        planner = Planner(world)
+        # Scope comes from the persisted engagement — never from caller's args
+        # on resume (that was the cause of scope flipping between sub-agents).
+        persisted_scope = engagement.info.scope or list(scope or []) if scope else engagement.info.scope
+        if scope and persisted_scope and set(scope) != set(persisted_scope):
+            log.warning(f"[vexor-mcp] resume: ignoring caller scope {scope} — using persisted {persisted_scope}")
+        use_scope = persisted_scope
+        log.info(f"[vexor-mcp] Resumed engagement: {resume_engagement}")
+    else:
+        engagement = Engagement.create(title=title, target=target, scope=scope or [])
+        world = WorldModel(target=target)
+        if scope:
+            world.scope = scope
+        world.goal = f"Security assessment of {target}"
+        planner = Planner(world)
+        use_scope = scope
 
-        # Load skill corpus
-        skills_dir = Path(__file__).parent.parent / ".vexor-skills"
-        if skills_dir.exists():
-            _skill_loader = SkillLoader(str(skills_dir))
-            _skill_loader.build_index()
+    # Load skill corpus
+    skills_dir = Path(__file__).parent.parent / ".vexor-skills"
+    skill_loader = None
+    if skills_dir.exists():
+        skill_loader = SkillLoader(str(skills_dir))
+        skill_loader.build_index()
 
-        use_target = _world.target or target
+    use_target = world.target or target
 
-        # Prior-seeding only for brand-new engagements (resume skips this step)
-        priors = _seed_priors(use_target, skills_dir) if not resume_engagement else []
+    # Prior-seeding only for brand-new engagements (resume skips this step)
+    priors = _seed_priors(use_target, skills_dir, world) if not resume_engagement else []
 
-        # Full ToolRegistry — scope enforcement, budget, and everything the
-        # REPL has, bridged into MCP. Sub-agent LLM comes from env (OpenRouter
-        # preferred, OpenAI-compatible next). NEVER default to a local Ollama
-        # model for sub-agents — they're too weak for agentic tool-calling.
-        # If the user wants dispatch_testers(mode="local_llm"), they must have
-        # a real API key set.
+    # Full ToolRegistry — scope enforcement, budget, and everything the
+    # REPL has, bridged into MCP. Sub-agent LLM comes from env (OpenRouter
+    # preferred, OpenAI-compatible next). NEVER default to a local Ollama
+    # model for sub-agents — they're too weak for agentic tool-calling.
+    # If the user wants dispatch_testers(mode="local_llm"), they must have
+    # a real API key set.
+    registry = None
+    try:
+        from vexor.tools import ToolRegistry
+        from vexor.scope import ScopePolicy
+        from vexor.budget import ExecutionBudget
+        from vexor.evidence import ReceiptStore
+
+        if subagent_model:
+            # Explicit override — user wants a specific model for sub-agents
+            os.environ["LLM_MODEL"] = subagent_model
+
+        # Build scope policy from engagement scope (allowed hosts only)
+        allowed = list(use_scope or [])
+        if not allowed and use_target:
+            allowed = [urlparse(use_target).netloc or use_target.replace("https://", "").replace("http://", "").split("/")[0]]
+        scope_policy = ScopePolicy(allowed, allow_subdomains=True) if allowed else None
+
+        # Budget: generous defaults for MCP mode (harness runs the loop, no
+        # artificial turn cap; only rate-of-fire and total-time guard). Tune
+        # via env: VEXOR_MAX_HTTP, VEXOR_MAX_DURATION_H, VEXOR_MAX_PARALLEL
+        registry = ToolRegistry(
+            world=world,
+            skill_loader=skill_loader,
+            config={"engagement": {"allowed_hosts": allowed, "allow_subdomains": True}},
+            scope_policy=scope_policy,
+            budget=ExecutionBudget(
+                max_agent_turns=int(os.environ.get("VEXOR_MAX_TURNS", "10000")),
+                max_http_requests=int(os.environ.get("VEXOR_MAX_HTTP", "10000")),
+                max_duration_seconds=int(float(os.environ.get("VEXOR_MAX_DURATION_H", "24")) * 3600),
+                max_parallel_tasks=int(os.environ.get("VEXOR_MAX_PARALLEL", "8")),
+            ),
+            credential_store=None,
+            receipt_store=ReceiptStore(),
+        )
+        registry.world = world
+        registry._planner = planner  # match updated hooks in registry
         try:
-            from vexor.tools import ToolRegistry
-            from vexor.scope import ScopePolicy
-            from vexor.budget import ExecutionBudget
-            from vexor.evidence import ReceiptStore
+            registry.planner = planner
+        except Exception:
+            pass
+        registry_tools = len(registry._tools)
+        log.info(f"[vexor-mcp] ToolRegistry initialized: {registry_tools} tools, "
+                 f"scope={bool(scope_policy)}, budget=active")
+    except Exception as e:
+        log.warning(f"[vexor-mcp] ToolRegistry init failed — MCP-only mode: {e}")
+        registry = None
+        registry_tools = 0
 
-            if subagent_model:
-                # Explicit override — user wants a specific model for sub-agents
-                os.environ["LLM_MODEL"] = subagent_model
+    st = _EngState(
+        world=world, planner=planner, engagement=engagement,
+        skill_loader=skill_loader, registry=registry,
+        min_request_interval=_DEFAULT_MIN_INTERVAL,
+    )
+    # Bind the registry's HTTP transport to THIS engagement's state, so sub-agent
+    # threads inherit the right cookie jar + throttle without contextvar propagation.
+    if registry is not None:
+        registry._send_request = functools.partial(_http_send, _st=st)
 
-            # Build scope policy from engagement scope (allowed hosts only)
-            allowed = list(use_scope or [])
-            if not allowed and use_target:
-                allowed = [urlparse(use_target).netloc or use_target.replace("https://", "").replace("http://", "").split("/")[0]]
-            scope_policy = ScopePolicy(allowed, allow_subdomains=True) if allowed else None
-
-            # Budget: generous defaults for MCP mode (harness runs the loop, no
-            # artificial turn cap; only rate-of-fire and total-time guard). Tune
-            # via env: VEXOR_MAX_HTTP, VEXOR_MAX_DURATION_H, VEXOR_MAX_PARALLEL
-            _registry = ToolRegistry(
-                world=_world,
-                skill_loader=_skill_loader,
-                config={"engagement": {"allowed_hosts": allowed, "allow_subdomains": True}},
-                scope_policy=scope_policy,
-                budget=ExecutionBudget(
-                    max_agent_turns=int(os.environ.get("VEXOR_MAX_TURNS", "10000")),
-                    max_http_requests=int(os.environ.get("VEXOR_MAX_HTTP", "10000")),
-                    max_duration_seconds=int(float(os.environ.get("VEXOR_MAX_DURATION_H", "24")) * 3600),
-                    max_parallel_tasks=int(os.environ.get("VEXOR_MAX_PARALLEL", "8")),
-                ),
-                credential_store=None,
-                receipt_store=ReceiptStore(),
-            )
-            # planner is auto-initialized by ToolRegistry? No — set it explicitly
-            _registry.world = _world
-            _registry._planner = _planner  # match updated hooks in registry
-            # Planner expects registry reference for on_tool_event hooks; wire it:
-            try:
-                _registry.planner = _planner
-            except Exception:
-                pass
-            # Route registry's HTTP through our curl_cffi transport — WITHOUT this
-            # sub-agents and registry tools use plain requests which Akamai blocks.
-            _registry._send_request = _http_send
-            registry_tools = len(_registry._tools)
-            log.info(f"[vexor-mcp] ToolRegistry initialized: {registry_tools} tools, "
-                     f"scope={bool(scope_policy)}, budget=active")
-        except Exception as e:
-            log.warning(f"[vexor-mcp] ToolRegistry init failed — MCP-only mode: {e}")
-            _registry = None
-            registry_tools = 0
-
-        # Publish this engagement's state and make it the active binding.
-        # The response is built from locals captured here, not from the globals,
-        # so a concurrent init can no longer corrupt it.
-        eid = _engagement.info.id
-        _ENGAGEMENTS[eid] = _snapshot_state()
+    eid = engagement.info.id
+    with _STORE_LOCK:
+        _ENGAGEMENTS[eid] = st
         _ACTIVE_EID = eid
-        _save_state()
-        return json.dumps({
-            "engagement_id": eid,
-            "target": use_target,
-            "status": ("resumed" if resume_engagement else "ready") if _registry else "limited",
-            "skills_loaded": len(_skill_loader._skills) if _skill_loader else 0,
-            "priors_seeded": priors if not resume_engagement else "(kept from parent)",
-            "registry_tools": registry_tools,
-            "scope_enforced": bool(scope_policy if _registry else False),
-            **({"world_restored": bool(saved), "ledger_records": len(_world.test_ledger),
-                "candidates": len(_world.candidates)} if resume_engagement else {}),
-        })
+    _save_state(st)
+    return json.dumps({
+        "engagement_id": eid,
+        "target": use_target,
+        "status": ("resumed" if resume_engagement else "ready") if registry else "limited",
+        "skills_loaded": len(skill_loader._skills) if skill_loader else 0,
+        "priors_seeded": priors if not resume_engagement else "(kept from parent)",
+        "registry_tools": registry_tools,
+        "scope_enforced": bool(scope_policy if registry else False),
+        **({"world_restored": bool(saved), "ledger_records": len(world.test_ledger),
+            "candidates": len(world.candidates)} if resume_engagement else {}),
+        "workflow": _MCP_WORKFLOW_RULES,
+    })
 
 
-def _seed_priors(target: str, skills_dir: Path) -> list:
+def _seed_priors(target: str, skills_dir: Path, world: WorldModel) -> list:
     """Hint the planner from cross-engagement knowledge BEFORE first probe.
 
     Reads promoted LEARNED skills (not .pending/) whose fingerprint tags
     overlap with the target's detected stack, and seeds control_model facts.
     Returns list of seeded prior names.
     """
-    if not _world:
+    if not world:
         return []
     learned_root = skills_dir / "skill" / "LEARNED"
     if not learned_root.exists():
@@ -414,9 +422,9 @@ def _seed_priors(target: str, skills_dir: Path) -> list:
             slug = skill_file.parent.name
             cls = skill_file.parent.parent.name
             seeded.append(f"learned:{cls}:{slug}")
-            _world.add_fact("prior", f"learned_{cls}_{slug}",
-                            f"LEARNED skill {cls}/{slug} applies to {host}",
-                            confidence=0.6)
+            world.add_fact("prior", f"learned_{cls}_{slug}",
+                           f"LEARNED skill {cls}/{slug} applies to {host}",
+                           confidence=0.6)
     return seeded
 
 
@@ -429,26 +437,29 @@ def _seed_priors(target: str, skills_dir: Path) -> list:
 @_engaged
 def http_request(url: str, method: str = "GET", headers: dict | None = None,
                  body: str | dict | None = None, engagement_id: str = "") -> str:
+    st = _current()
+    if st is None:
+        return json.dumps({"error": "No engagement active. Call vexor_init first."})
+    st.http_request_count += 1
     if isinstance(body, dict):
         h = dict(headers or {})
         h.setdefault("Content-Type", "application/json")
         headers, body = h, json.dumps(body)
-    if _registry:
-        result = _registry.execute_tool("http_request", {
+    if st.registry:
+        result = st.registry.execute_tool("http_request", {
             "url": url, "method": method, "headers": headers or {}, "body": body,
         })
-        _save_state()
-        return json.dumps(result, default=str)
+        _save_state(st)
+        return json.dumps(_maybe_dispatch(result) if isinstance(result, dict) else result, default=str)
     # Fallback: raw transport only (no world updates other than ledger)
-    w = _ensure_world()
     result = _http_send(method, url, headers or {}, body)
     if "error" in result:
         return json.dumps(result)
 
     # Generate receipt
     rid = f"r-{hashlib.md5(f'{method}{url}{time.time()}'.encode()).hexdigest()[:8]}"
-    if _engagement:
-        _engagement.save_receipt(rid, {
+    if st.engagement:
+        st.engagement.save_receipt(rid, {
             "method": method, "url": url, "headers": headers or {},
             "body_sent": (body or "")[:500],
             "status": result.get("status"),
@@ -459,17 +470,17 @@ def http_request(url: str, method: str = "GET", headers: dict | None = None,
     # Record endpoint
     path = urlparse(url).path or "/"
     asset = f"{method} {path}"
-    w.add_endpoint(asset)
+    st.world.add_endpoint(asset)
 
     # TestLedger: record response characteristics
     status = result.get("status", 0)
     if status >= 400:
         outcome = "blocked_waf" if status in (403, 406) else "error" if status >= 500 else "no_signal"
-        w.add_test_record(asset=asset, technique="http_recon", outcome=outcome,
-                          insight=f"status={status}", receipt_id=rid, worker="mcp")
+        st.world.add_test_record(asset=asset, technique="http_recon", outcome=outcome,
+                                 insight=f"status={status}", receipt_id=rid, worker="mcp")
 
     result["receipt_id"] = rid
-    _save_state()
+    _save_state(st)
     return json.dumps(_maybe_dispatch(result), default=str)
 
 
@@ -481,7 +492,10 @@ def http_request(url: str, method: str = "GET", headers: dict | None = None,
 def note_finding(endpoint: str, suspected_class: str, why: str,
                  severity: str = "medium", receipt_id: str = "",
                  engagement_id: str = "") -> str:
-    w = _ensure_world()
+    st = _current()
+    if st is None:
+        return json.dumps({"error": "No engagement active. Call vexor_init first."})
+    w = st.world
     node = w._add_node("endpoint", endpoint, source="mcp_note")
     cid = w.add_candidate(suspected_class, node, claim=why,
                           severity_estimate=severity, source="mcp_note")
@@ -490,7 +504,7 @@ def note_finding(endpoint: str, suspected_class: str, why: str,
     w.add_test_record(asset=endpoint, technique=suspected_class,
                       outcome="partial_signal", insight=why[:200],
                       receipt_id=receipt_id, worker="mcp")
-    _save_state()
+    _save_state(st)
     return json.dumps(_maybe_dispatch({"noted": True, "candidate_id": cid, "state": "noticed",
                        "message": f"Documented {suspected_class} @ {endpoint}. Prove with vexor_verify_finding."}))
 
@@ -505,7 +519,10 @@ def verify_finding(candidate_id: str, exploit_url: str, exploit_method: str = "G
                    baseline_url: str = "", baseline_method: str = "GET",
                    baseline_headers: dict | None = None, baseline_body: str | None = None,
                    oracle: str = "diff", engagement_id: str = "") -> str:
-    w = _ensure_world()
+    st = _current()
+    if st is None:
+        return json.dumps({"error": "No engagement active. Call vexor_init first."})
+    w = st.world
     exploit = {"url": exploit_url, "method": exploit_method,
                "headers": exploit_headers or {}, "body": exploit_body}
     baseline = {"url": baseline_url or exploit_url, "method": baseline_method,
@@ -583,7 +600,7 @@ def verify_finding(candidate_id: str, exploit_url: str, exploit_method: str = "G
         except Exception:
             pass
 
-    _save_state()
+    _save_state(st)
     return json.dumps({"verdict": verdict, "reason": reason, "poc": poc, "candidate_id": candidate_id})
 
 
@@ -592,9 +609,10 @@ def verify_finding(candidate_id: str, exploit_url: str, exploit_method: str = "G
     "Returns methodology, techniques, and attack patterns for a given topic."))
 @_engaged
 def search_skills(query: str, limit: int = 5, engagement_id: str = "") -> str:
-    if not _skill_loader:
+    st = _current()
+    if not st or not st.skill_loader:
         return json.dumps({"error": "No skill corpus loaded. Call vexor_init first."})
-    results = _skill_loader.search(query, limit=limit)
+    results = st.skill_loader.search(query, limit=limit)
     return json.dumps([{"name": s.name, "description": s.description[:200],
                         "tags": s.tags[:5], "content": s.content[:1000]}
                        for s in results], default=str)
@@ -612,9 +630,6 @@ _SENSITIVE_KEYWORDS = {
     "search", "query", "api", "internal", "debug", "config", "settings",
     "payment", "order", "invoice", "transfer", "credit", "wallet",
 }
-_dispatched_triggers: set = set()  # prevent re-firing the same trigger
-
-
 def _evaluate_triggers() -> Optional[Dict[str, Any]]:
     """Check if new evidence demands agent dispatch. Returns specs or None.
 
@@ -625,44 +640,45 @@ def _evaluate_triggers() -> Optional[Dict[str, Any]]:
     3. Phase gate crossed: enough recon to start attack, enough candidates to verify
     4. New attack surface: endpoint count jumped by 5+ since last check
     """
-    if not _world or not _planner:
+    st = _current()
+    if not st or not st.world or not st.planner:
         return None
 
     fired = []
 
     # 1. Crown jewels: high-value endpoints that haven't been dispatched yet
-    for ep in _world.endpoints:
+    for ep in st.world.endpoints:
         ep_lower = ep.lower()
         hits = sum(1 for kw in _SENSITIVE_KEYWORDS if kw in ep_lower)
         if hits >= 2:
             trigger_key = f"crown_{ep}"
-            if trigger_key not in _dispatched_triggers:
+            if trigger_key not in st.dispatched_triggers:
                 # Check if already tested
                 tested = any(
-                    r.asset == ep for r in _world.test_ledger
+                    r.asset == ep for r in st.world.test_ledger
                     if r.outcome in ("confirmed", "no_signal")
                 )
                 if not tested:
-                    _dispatched_triggers.add(trigger_key)
+                    st.dispatched_triggers.add(trigger_key)
                     fired.append(("crown_jewel", ep, f"{hits} sensitive keywords, untested"))
 
     # 2. Lead facts: interesting responses that demand deeper probing
-    for fkey, fact in _world.facts.items():
+    for fkey, fact in st.world.facts.items():
         if fact.category == "lead":
             trigger_key = f"lead_{fkey}"
-            if trigger_key not in _dispatched_triggers:
-                _dispatched_triggers.add(trigger_key)
+            if trigger_key not in st.dispatched_triggers:
+                st.dispatched_triggers.add(trigger_key)
                 fired.append(("lead_signal", fact.key, fact.value[:100]))
 
     # 3. Phase gate crossing: auto-dispatch when we have enough recon
-    ps = _phase_scores()
+    ps = _phase_scores(st)
     phase = ps["phase"]
     gate_key = f"phase_gate_{phase}"
-    if phase >= 2 and gate_key not in _dispatched_triggers:
+    if phase >= 2 and gate_key not in st.dispatched_triggers:
         # Enough recon done, attack classes untested — dispatch them
         untested = ps.get("untested_classes", [])
         if untested:
-            _dispatched_triggers.add(gate_key)
+            st.dispatched_triggers.add(gate_key)
             fired.append(("phase_gate", f"phase_{phase}",
                           f"Recon complete, {len(untested)} attack classes untested"))
 
@@ -670,7 +686,7 @@ def _evaluate_triggers() -> Optional[Dict[str, Any]]:
         return None
 
     # Build dispatch specs for each trigger
-    plan = _planner.build_plan()
+    plan = st.planner.build_plan()
     if not plan:
         return None
 
@@ -688,11 +704,11 @@ def _evaluate_triggers() -> Optional[Dict[str, Any]]:
     if not by_cat:
         return None
 
-    eid = _engagement.info.engagement_id if _engagement else ""
-    target = _world.target
+    eid = st.engagement.info.id if st.engagement else ""
+    target = st.world.target
     facts_block = "\n".join(
         f"- [{f.category}] {f.key}: {f.value}"
-        for f in sorted(_world.facts.values(), key=lambda f: -f.confidence)[:10]
+        for f in sorted(st.world.facts.values(), key=lambda f: -f.confidence)[:10]
     )
 
     tasks = []
@@ -733,10 +749,55 @@ def _evaluate_triggers() -> Optional[Dict[str, Any]]:
 
 
 def _maybe_dispatch(result_dict: dict) -> dict:
-    """Append trigger-driven dispatch specs to a tool result if evidence demands it."""
+    """Append trigger-driven dispatch specs AND orchestrator nags to tool results.
+
+    Three push-based signals that the LLM cannot ignore (they're in the response
+    it just received, not behind a separate tool call):
+    1. _verify_nag — unverified candidates piling up
+    2. _coverage — phase/untested-class heartbeat (every 5th http_request)
+    3. _next — planner's top branch hint (accompanies coverage)
+    """
     dispatch = _evaluate_triggers()
     if dispatch:
         result_dict["_dispatch"] = dispatch
+
+    st = _current()
+    if st is None or st.world is None:
+        return result_dict
+
+    # 1. Verification nag — fires when ≥2 candidates sit unverified
+    unverified = [cid for cid, c in st.world.candidates.items()
+                  if c.state not in ("confirmed", "refuted")]
+    if len(unverified) >= 2:
+        result_dict["_verify_nag"] = (
+            f"{len(unverified)} unverified candidates — call vexor_verify_finding "
+            f"for each before continuing. IDs: {', '.join(unverified[:5])}")
+
+    # 2+3. Coverage heartbeat + top branch — every 5th http_request
+    if st.http_request_count > 0 and st.http_request_count % 5 == 0:
+        ps = _phase_scores(st)
+        phase = ps.get("phase", 0)
+        pname = _PHASE_NAMES.get(phase, "?")
+        overall = ps.get("overall", 0)
+        untested = ps.get("untested_classes", [])
+        n_unverified = len(unverified)
+        parts = [f"Phase {phase} {pname} {overall:.0%}"]
+        if untested:
+            parts.append(f"untested: {', '.join(untested[:5])}")
+        if n_unverified:
+            parts.append(f"{n_unverified} unverified candidates")
+        result_dict["_coverage"] = " | ".join(parts)
+
+        # Top planner branch as a nudge
+        try:
+            plan = st.planner.build_plan() if st.planner else None
+            if plan:
+                top = plan[0]
+                result_dict["_next"] = (
+                    f"{top.endpoint} · {top.category} (score {top.score:.2f})")
+        except Exception:
+            pass
+
     return result_dict
 
 
@@ -746,16 +807,17 @@ _PHASE_NAMES = {0: "RECON", 1: "AUTH SURFACE", 2: "ATTACK", 3: "VERIFY", 4: "COM
 _ATTACK_TAXONOMY = set(_CATEGORY_PRIOR.keys())
 
 
-def _phase_scores() -> Dict[str, Any]:
+def _phase_scores(st: Optional[_EngState] = None) -> Dict[str, Any]:
     """Score each engagement phase 0.0–1.0, derive current phase from gates."""
-    if not _world:
+    st = st or _current()
+    if not st or not st.world:
         return {"phase": 0, "phase_name": "RECON", "scores": {}, "overall": 0.0,
                 "gates": {}, "untested_classes": sorted(_ATTACK_TAXONOMY)}
 
-    eps = _world.endpoints
-    facts = _world.facts
-    ledger = _world.test_ledger
-    candidates = _world.candidates
+    eps = st.world.endpoints
+    facts = st.world.facts
+    ledger = st.world.test_ledger
+    candidates = st.world.candidates
     n_eps = len(eps)
 
     # Phase 0 — recon: endpoints discovered + stack/control facts recorded
@@ -821,14 +883,14 @@ def _phase_scores() -> Dict[str, Any]:
     "Call this between test iterations to decide what to test next."))
 @_engaged
 def get_plan(engagement_id: str = "") -> str:
-    global _iteration
-    if not _planner or not _world:
+    st = _current()
+    if not st or not st.planner or not st.world:
         return json.dumps({"error": "No engagement active. Call vexor_init first."})
-    _iteration += 1
-    result = _planner.tick(_iteration, {"agent_turns": _iteration, "total_turns": 10000})
+    st.iteration += 1
+    result = st.planner.tick(st.iteration, {"agent_turns": st.iteration, "total_turns": 10000})
 
     # Prepend phase scoring to the planner's output
-    ps = _phase_scores()
+    ps = _phase_scores(st)
     s = ps["scores"]
     header = [
         f"=== PHASE {ps['phase']}/4: {ps['phase_name']} === (overall {ps['overall']:.0%})",
@@ -848,9 +910,12 @@ def get_plan(engagement_id: str = "") -> str:
     "Register a discovered endpoint for coverage tracking and planner scoring."))
 @_engaged
 def add_endpoint(endpoint: str, engagement_id: str = "") -> str:
-    w = _ensure_world()
+    st = _current()
+    if st is None:
+        return json.dumps({"error": "No engagement active. Call vexor_init first."})
+    w = st.world
     w.add_endpoint(endpoint)
-    _save_state()
+    _save_state(st)
     return json.dumps(_maybe_dispatch({"added": endpoint, "total_endpoints": len(w.endpoints)}))
 
 
@@ -860,9 +925,12 @@ def add_endpoint(endpoint: str, engagement_id: str = "") -> str:
 @_engaged
 def add_fact(category: str, key: str, value: str, confidence: float = 0.5,
              engagement_id: str = "") -> str:
-    w = _ensure_world()
+    st = _current()
+    if st is None:
+        return json.dumps({"error": "No engagement active. Call vexor_init first."})
+    w = st.world
     w.add_fact(category, key, value, confidence=confidence)
-    _save_state()
+    _save_state(st)
     return json.dumps(_maybe_dispatch({"added": True, "category": category, "key": key}))
 
 
@@ -873,11 +941,14 @@ def add_fact(category: str, key: str, value: str, confidence: float = 0.5,
 def record_test(asset: str, technique: str, outcome: str,
                 insight: str = "", receipt_id: str = "",
                 engagement_id: str = "") -> str:
-    w = _ensure_world()
+    st = _current()
+    if st is None:
+        return json.dumps({"error": "No engagement active. Call vexor_init first."})
+    w = st.world
     try:
         rec = w.add_test_record(asset=asset, technique=technique, outcome=outcome,
                                 insight=insight, receipt_id=receipt_id, worker="mcp")
-        _save_state()
+        _save_state(st)
         return json.dumps(_maybe_dispatch({"recorded": True, "asset": asset, "technique": technique,
                            "outcome": outcome}))
     except ValueError as e:
@@ -891,11 +962,12 @@ def record_test(asset: str, technique: str, outcome: str,
               mime_type="text/plain")
 @_engaged
 def get_coverage() -> str:
-    if not _world:
+    st = _current()
+    if not st or not st.world:
         return "No engagement active."
-    coverage = _world.render_test_coverage()
-    patterns = _world._detect_patterns()
-    stagnant = _world.stagnant_directions()
+    coverage = st.world.render_test_coverage()
+    patterns = st.world._detect_patterns()
+    stagnant = st.world.stagnant_directions()
     parts = [coverage] if coverage else ["No test records yet."]
     if patterns:
         parts.append("\n## Patterns\n" + "\n".join(f"- {p}" for p in patterns))
@@ -917,16 +989,17 @@ def get_scores() -> str:
               mime_type="application/json")
 @_engaged
 def get_state() -> str:
-    if not _world:
+    st = _current()
+    if not st or not st.world:
         return json.dumps({"error": "No engagement active"})
-    confirmed = [c for c in _world.candidates.values() if c.state == "confirmed"]
-    pending = [c for c in _world.candidates.values() if c.state in ("noticed", "triaged", "verifying")]
+    confirmed = [c for c in st.world.candidates.values() if c.state == "confirmed"]
+    pending = [c for c in st.world.candidates.values() if c.state in ("noticed", "triaged", "verifying")]
     return json.dumps({
-        "target": _world.target,
-        "endpoints": len(_world.endpoints),
-        "facts": len(_world.facts),
-        "test_records": len(_world.test_ledger),
-        "candidates_total": len(_world.candidates),
+        "target": st.world.target,
+        "endpoints": len(st.world.endpoints),
+        "facts": len(st.world.facts),
+        "test_records": len(st.world.test_ledger),
+        "candidates_total": len(st.world.candidates),
         "confirmed_findings": len(confirmed),
         "pending_candidates": len(pending),
         "findings": [{"class": c.vuln_class, "claim": c.claim, "severity": c.severity_estimate}
@@ -973,9 +1046,10 @@ HARD RULES:
               mime_type="text/plain")
 @_engaged
 def get_methodology() -> str:
-    if not _world:
+    st = _current()
+    if not st or not st.world:
         return "Initialize an engagement first with vexor_init."
-    ps = _phase_scores()
+    ps = _phase_scores(st)
     s = ps["scores"]
     parts = [
         f"=== PHASE {ps['phase']}/4: {ps['phase_name']} === (overall {ps['overall']:.0%})",
@@ -986,12 +1060,12 @@ def get_methodology() -> str:
         parts.append(f"GATE -> {ps['gates'].get('next', '')}")
     parts.append("")
     parts.append(_PLAYBOOK)
-    waf_detected = sorted({f.key for k, f in _world.facts.items()
+    waf_detected = sorted({f.key for k, f in st.world.facts.items()
                            if f.category == "control_model"})
     if waf_detected:
         parts.append(f"\nDETECTED CONTROLS on this target: {', '.join(waf_detected)}")
-    if _MIN_REQUEST_INTERVAL > 0:
-        parts.append(f"CURRENT PACE: min {_MIN_REQUEST_INTERVAL:.0f}s between requests (auto-throttled)")
+    if st.min_request_interval > 0:
+        parts.append(f"CURRENT PACE: min {st.min_request_interval:.0f}s between requests (auto-throttled)")
     return "\n".join(parts)
 
 
@@ -1108,7 +1182,8 @@ def browser_close() -> str:
 def dispatch_testers(raw_request: str, response: str = "",
                      credential_id: str = "", testers: list[str] | None = None,
                      mode: str = "plan", engagement_id: str = "") -> str:
-    if not _registry:
+    st = _current()
+    if not st or not st.registry:
         return json.dumps({"error": "ToolRegistry not initialized — call vexor_init first"})
     params: Dict[str, Any] = {"raw_request": raw_request, "mode": mode}
     if response:
@@ -1117,8 +1192,8 @@ def dispatch_testers(raw_request: str, response: str = "",
         params["credential_id"] = credential_id
     if testers:
         params["testers"] = testers
-    result = _registry.execute_tool("dispatch_testers", params)
-    _save_state()
+    result = st.registry.execute_tool("dispatch_testers", params)
+    _save_state(st)
     return json.dumps(result, default=str)
 
 
@@ -1176,10 +1251,11 @@ def _load_specialist_prompt(category: str) -> str:
 @_engaged
 def auto_dispatch(min_score: float = 0.1, max_agents: int = 6,
                   engagement_id: str = "") -> str:
-    if not _planner or not _world:
+    st = _current()
+    if not st or not st.planner or not st.world:
         return json.dumps({"error": "No engagement active. Call vexor_init first."})
 
-    plan = _planner.build_plan()
+    plan = st.planner.build_plan()
     if not plan:
         return json.dumps({"error": "No endpoints to plan against. Run recon first."})
 
@@ -1194,23 +1270,23 @@ def auto_dispatch(min_score: float = 0.1, max_agents: int = 6,
     if not by_cat:
         return json.dumps({"status": "nothing_actionable",
                            "message": f"All branches below min_score={min_score}",
-                           "phase": _phase_scores()})
+                           "phase": _phase_scores(st)})
 
     # Sort categories by aggregate score (crown jewels first)
     ranked_cats = sorted(by_cat.items(), key=lambda kv: -sum(b.score for b in kv[1]))
 
     # Collect evidence context shared across all agents
-    eid = _engagement.info.engagement_id if _engagement else ""
-    target = _world.target
+    eid = st.engagement.info.id if st.engagement else ""
+    target = st.world.target
     # Key facts the sub-agents need
     facts_block = "\n".join(
         f"- [{f.category}] {f.key}: {f.value}"
-        for f in sorted(_world.facts.values(), key=lambda f: -f.confidence)[:15]
+        for f in sorted(st.world.facts.values(), key=lambda f: -f.confidence)[:15]
     )
     # Existing findings to avoid re-testing
     existing = "\n".join(
         f"- {c.vuln_class} @ {c.claim[:80]} [{c.state}]"
-        for c in _world.candidates.values()
+        for c in st.world.candidates.values()
     ) or "None yet."
 
     tasks = []
@@ -1263,8 +1339,8 @@ def auto_dispatch(min_score: float = 0.1, max_agents: int = 6,
             "resume_engagement": eid,
         })
 
-    ps = _phase_scores()
-    _save_state()
+    ps = _phase_scores(st)
+    _save_state(st)
     return json.dumps({
         "mode": "auto_dispatch",
         "phase": ps,
@@ -1285,10 +1361,11 @@ def auto_dispatch(min_score: float = 0.1, max_agents: int = 6,
     "Returns aggregated findings + receipts. Use right after vexor_init."))
 @_engaged
 def parallel_recon(tasks: list[str] | None = None, engagement_id: str = "") -> str:
-    if not _registry:
+    st = _current()
+    if not st or not st.registry:
         return json.dumps({"error": "ToolRegistry not initialized — call vexor_init first"})
-    result = _registry.execute_tool("parallel_recon", {"tasks": tasks or []})
-    _save_state()
+    result = st.registry.execute_tool("parallel_recon", {"tasks": tasks or []})
+    _save_state(st)
     return json.dumps(result, default=str)
 
 
@@ -1297,9 +1374,10 @@ def parallel_recon(tasks: list[str] | None = None, engagement_id: str = "") -> s
     "Scoped via allowlist in the registry — safe commands only."))
 @_engaged
 def bash(command: str, timeout: int = 120, engagement_id: str = "") -> str:
-    if not _registry:
+    st = _current()
+    if not st or not st.registry:
         return json.dumps({"error": "ToolRegistry not initialized — call vexor_init first"})
-    result = _registry.execute_tool("bash", {"command": command, "timeout": timeout})
+    result = st.registry.execute_tool("bash", {"command": command, "timeout": timeout})
     return json.dumps(result, default=str)
 
 
@@ -1308,9 +1386,10 @@ def bash(command: str, timeout: int = 120, engagement_id: str = "") -> str:
     "reason step-by-step and leave an audit trail. 'Suspicion → Test → Evidence'."))
 @_engaged
 def think(thought: str, engagement_id: str = "") -> str:
-    if not _registry:
+    st = _current()
+    if not st or not st.registry:
         return json.dumps({"error": "ToolRegistry not initialized — call vexor_init first"})
-    return json.dumps(_registry.execute_tool("think", {"thought": thought}), default=str)
+    return json.dumps(st.registry.execute_tool("think", {"thought": thought}), default=str)
 
 
 @mcp.tool(name="vexor_web_search", description=(
@@ -1318,9 +1397,10 @@ def think(thought: str, engagement_id: str = "") -> str:
     "Used to look up attack methods mid-engagement."))
 @_engaged
 def web_search(query: str, engagement_id: str = "") -> str:
-    if not _registry:
+    st = _current()
+    if not st or not st.registry:
         return json.dumps({"error": "ToolRegistry not initialized — call vexor_init first"})
-    return json.dumps(_registry.execute_tool("web_search", {"query": query}), default=str)
+    return json.dumps(st.registry.execute_tool("web_search", {"query": query}), default=str)
 
 
 @mcp.tool(name="vexor_webfetch", description=(
@@ -1328,12 +1408,13 @@ def web_search(query: str, engagement_id: str = "") -> str:
     "For recon, JS analysis, and content inspection without executing JS."))
 @_engaged
 def webfetch(url: str, headers: dict | None = None, engagement_id: str = "") -> str:
-    if not _registry:
+    st = _current()
+    if not st or not st.registry:
         return json.dumps({"error": "ToolRegistry not initialized — call vexor_init first"})
     params: Dict[str, Any] = {"url": url}
     if headers:
         params["headers"] = headers
-    return json.dumps(_registry.execute_tool("webfetch", params), default=str)
+    return json.dumps(st.registry.execute_tool("webfetch", params), default=str)
 
 
 @mcp.tool(name="vexor_tool", description=(
@@ -1345,11 +1426,12 @@ def webfetch(url: str, headers: dict | None = None, engagement_id: str = "") -> 
     "input_schema for that tool."))
 @_engaged
 def vexor_tool(name: str, params: dict | None = None, engagement_id: str = "") -> str:
-    if not _registry:
+    st = _current()
+    if not st or not st.registry:
         return json.dumps({"error": "ToolRegistry not initialized — call vexor_init first"})
     try:
-        result = _registry.execute_tool(name, params or {})
-        _save_state()
+        result = st.registry.execute_tool(name, params or {})
+        _save_state(st)
         return json.dumps(result, default=str)
     except Exception as e:
         return json.dumps({"error": f"vexor_tool({name}): {e}"})
@@ -1360,10 +1442,11 @@ def vexor_tool(name: str, params: dict | None = None, engagement_id: str = "") -
               mime_type="application/json")
 @_engaged
 def get_registry_catalog() -> str:
-    if not _registry:
+    st = _current()
+    if not st or not st.registry:
         return json.dumps({"error": "ToolRegistry not initialized — call vexor_init first"})
     catalog = {}
-    for name, tool in _registry._tools.items():
+    for name, tool in st.registry._tools.items():
         catalog[name] = {
             "description": (tool.description or "")[:200],
             "input_schema": tool.input_schema,

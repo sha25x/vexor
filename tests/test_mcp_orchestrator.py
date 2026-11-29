@@ -11,64 +11,64 @@ from vexor.world_model import WorldModel
 
 
 def _reset():
-    ms._world = None
-    ms._planner = None
-    ms._engagement = None
-    ms._session = None
-    ms._consecutive_blocks = 0
-    ms._waf_fingerprinted = False
-    ms._FINGERPRINTED_HOSTS.clear()
-    ms._MIN_REQUEST_INTERVAL = 0.0
-    ms._last_request_at = 0.0
+    ms._ENGAGEMENTS.clear()
+    ms._ACTIVE_EID = None
+    ms._CURRENT.set(None)
+
+
+def _make_state(target="https://target.test"):
+    w = WorldModel(target=target)
+    return ms._EngState(world=w, planner=ms.Planner(w), engagement=None,
+                        min_request_interval=0.0)
+
+
+def _register_state(st, eid="test-eng"):
+    ms._ENGAGEMENTS[eid] = st
+    ms._ACTIVE_EID = eid
 
 
 class TestWafFingerprint(unittest.TestCase):
     def setUp(self):
         _reset()
-        ms._ensure_world()
-        ms._world.target = "https://target.test"
+        self.st = _make_state()
 
     def tearDown(self):
         _reset()
 
     def test_akamai_detected_from_server_header(self):
-        ms._fingerprint_and_enforce(200, {"server": "AkamaiGHost"}, "x.test")
-        facts = {k: f for k, f in ms._world.facts.items() if f.category == "control_model"}
+        ms._fingerprint_and_enforce(self.st, 200, {"server": "AkamaiGHost"}, "x.test")
+        facts = {k: f for k, f in self.st.world.facts.items() if f.category == "control_model"}
         assert any("akamai" in f.value.lower() for f in facts.values()), \
-            f"control_model facts: {list(f.values())}"
-        assert ms._MIN_REQUEST_INTERVAL >= 2.0
+            f"control_model facts: {list(facts.values())}"
+        assert self.st.min_request_interval >= 2.0
 
     def test_akamai_detected_from_cookie(self):
-        ms._waf_fingerprinted = False
-        ms._FINGERPRINTED_HOSTS.clear()
-        ms._world.facts.clear()
-        ms._MIN_REQUEST_INTERVAL = 0.0
-        ms._fingerprint_and_enforce(200, {"server": "webserver",
-                                          "set-cookie": "ak_bmsc=abc; Path=/"}, "x.test")
-        assert ms._MIN_REQUEST_INTERVAL >= 2.0
+        ms._fingerprint_and_enforce(self.st, 200, {"server": "webserver",
+                                                   "set-cookie": "ak_bmsc=abc; Path=/"}, "x.test")
+        assert self.st.min_request_interval >= 2.0
 
     def test_no_fingerprint_on_plain_server(self):
-        ms._fingerprint_and_enforce(200, {"server": "Caddy"}, "plain.test")
-        assert ms._MIN_REQUEST_INTERVAL == 0.0
-        assert "plain.test" not in ms._FINGERPRINTED_HOSTS
+        ms._fingerprint_and_enforce(self.st, 200, {"server": "Caddy"}, "plain.test")
+        assert self.st.min_request_interval == 0.0
+        assert "plain.test" not in self.st.fingerprinted_hosts
 
     def test_fingerprints_once_per_host(self):
-        ms._fingerprint_and_enforce(200, {"server": "AkamaiGHost"}, "x.test")
-        before = len(ms._world.facts)
-        ms._fingerprint_and_enforce(200, {"server": "AkamaiGHost"}, "x.test")
-        assert len(ms._world.facts) == before
+        ms._fingerprint_and_enforce(self.st, 200, {"server": "AkamaiGHost"}, "x.test")
+        before = len(self.st.world.facts)
+        ms._fingerprint_and_enforce(self.st, 200, {"server": "AkamaiGHost"}, "x.test")
+        assert len(self.st.world.facts) == before
 
     def test_backoff_on_consecutive_waf_blocks(self):
-        ms._MIN_REQUEST_INTERVAL = 2.0
+        self.st.min_request_interval = 2.0
         for _ in range(4):
-            ms._fingerprint_and_enforce(403, {"server": "AkamaiGHost"}, "x.test")
-        assert ms._MIN_REQUEST_INTERVAL >= 4.0
+            ms._fingerprint_and_enforce(self.st, 403, {"server": "AkamaiGHost"}, "x.test")
+        assert self.st.min_request_interval >= 4.0
 
     def test_success_resets_block_counter(self):
-        ms._MIN_REQUEST_INTERVAL = 2.0
-        ms._consecutive_blocks = 4
-        ms._fingerprint_and_enforce(200, {"server": "AkamaiGHost"}, "x.test")
-        assert ms._consecutive_blocks == 0
+        self.st.min_request_interval = 2.0
+        self.st.consecutive_blocks = 4
+        ms._fingerprint_and_enforce(self.st, 200, {"server": "AkamaiGHost"}, "x.test")
+        assert self.st.consecutive_blocks == 0
 
 
 class TestIsWafBlock(unittest.TestCase):
@@ -85,8 +85,8 @@ class TestIsWafBlock(unittest.TestCase):
 class TestPlaybook(unittest.TestCase):
     def setUp(self):
         _reset()
-        ms._ensure_world()
-        ms._world.target = "https://target.test"
+        self.st = _make_state()
+        _register_state(self.st)
 
     def tearDown(self):
         _reset()
@@ -99,12 +99,12 @@ class TestPlaybook(unittest.TestCase):
         assert "HARD RULES" in text
 
     def test_playbook_shows_waf_when_fingerprinted(self):
-        ms._world.add_fact("control_model", "waf_edge_target.test", '{"vendors":["akamai"]}', 0.9)
+        self.st.world.add_fact("control_model", "waf_edge_target.test", '{"vendors":["akamai"]}', 0.9)
         text = ms.get_methodology()
         assert "waf_edge_target.test" in text
 
     def test_playbook_shows_throttle(self):
-        ms._MIN_REQUEST_INTERVAL = 4.0
+        self.st.min_request_interval = 4.0
         text = ms.get_methodology()
         assert "4" in text and "throttle" in text.lower()
 
@@ -144,27 +144,28 @@ class TestPriorSeeding(unittest.TestCase):
 
     def test_matching_fingerprint_seeds_prior(self):
         self._write_skill("idor", "resource-pattern", ["test.local"])
-        ms._ensure_world()
-        seeded = ms._seed_priors("https://test.local", self.tmpdir / ".vexor-skills")
+        world = WorldModel(target="https://test.local")
+        seeded = ms._seed_priors("https://test.local", self.tmpdir / ".vexor-skills", world)
         assert any("idor" in s for s in seeded), f"seeded: {seeded}"
-        priors = [f for f in ms._world.facts.values() if f.category == "prior"]
+        priors = [f for f in world.facts.values() if f.category == "prior"]
         assert priors and priors[0].confidence == 0.6
 
     def test_no_learned_dir_returns_empty(self):
         (self.learned).rmdir()
-        assert ms._seed_priors("https://x.test", self.tmpdir / ".vexor-skills") == []
+        world = WorldModel(target="https://x.test")
+        assert ms._seed_priors("https://x.test", self.tmpdir / ".vexor-skills", world) == []
 
     def test_pending_skills_not_seeded(self):
         d = self.learned / ".pending" / "idor" / "x"
         d.mkdir(parents=True)
         (d / "SKILL.md").write_text("---\nfingerprint_tags: ['test.local']\n---\n")
-        ms._ensure_world()
-        assert ms._seed_priors("https://test.local", self.tmpdir / ".vexor-skills") == []
+        world = WorldModel(target="https://test.local")
+        assert ms._seed_priors("https://test.local", self.tmpdir / ".vexor-skills", world) == []
 
     def test_host_mismatch_not_seeded(self):
         self._write_skill("idor", "other", ["other.example"])
-        ms._ensure_world()
-        assert ms._seed_priors("https://test.local", self.tmpdir / ".vexor-skills") == []
+        world = WorldModel(target="https://test.local")
+        assert ms._seed_priors("https://test.local", self.tmpdir / ".vexor-skills", world) == []
 
 
 class TestRegistryBridge(unittest.TestCase):
@@ -190,8 +191,8 @@ class TestRegistryBridge(unittest.TestCase):
     def test_registry_initialized_after_init(self):
         r = self._init_with_tmp_root()
         assert r.get("registry_tools", 0) > 0, f"registry not built: {r}"
-        assert ms._registry is not None
-        tools = ms._registry._tools
+        assert ms._ENGAGEMENTS[r["engagement_id"]].registry is not None
+        tools = ms._ENGAGEMENTS[r["engagement_id"]].registry._tools
         for name in ("dispatch_testers", "parallel_recon", "bash", "think",
                      "memory_write", "http_request", "note_finding", "verify_finding",
                      "web_search", "webfetch", "spawn_parallel_agents", "generate_report"):
@@ -343,6 +344,66 @@ class _patch_create:
         return self.p
     def __exit__(self, *args):
         return self.p.__exit__(*args)
+
+
+class TestOrchestratorNags(unittest.TestCase):
+    """Tests for push-based orchestrator discipline signals."""
+
+    def setUp(self):
+        _reset()
+        self.st = _make_state()
+        _register_state(self.st)
+        ms._CURRENT.set(self.st)
+
+    def tearDown(self):
+        _reset()
+
+    def test_verify_nag_fires_at_two_unverified(self):
+        w = self.st.world
+        n1 = w._add_node("endpoint", "/api/a", source="test")
+        w.add_candidate("idor", n1, claim="test1")
+        # 1 candidate — no nag
+        result = ms._maybe_dispatch({})
+        assert "_verify_nag" not in result, result
+        # 2 candidates — nag fires
+        n2 = w._add_node("endpoint", "/api/b", source="test")
+        w.add_candidate("xss", n2, claim="test2")
+        result = ms._maybe_dispatch({})
+        assert "_verify_nag" in result, result
+        assert "2 unverified" in result["_verify_nag"]
+
+    def test_verify_nag_clears_after_confirmation(self):
+        w = self.st.world
+        for ep, cls in [("/a", "idor"), ("/b", "xss")]:
+            n = w._add_node("endpoint", ep, source="test")
+            w.add_candidate(cls, n, claim="test")
+        # Both unverified — nag
+        assert "_verify_nag" in ms._maybe_dispatch({})
+        # Walk lifecycle: noticed → triaged → verifying → confirmed
+        for cid in list(w.candidates):
+            w.transition_candidate(cid, "triaged", why="test")
+            w.transition_candidate(cid, "verifying", why="test")
+            w.transition_candidate(cid, "confirmed", why="test")
+        assert "_verify_nag" not in ms._maybe_dispatch({})
+
+    def test_coverage_heartbeat_on_5th_request(self):
+        self.st.http_request_count = 4
+        result = ms._maybe_dispatch({})
+        assert "_coverage" not in result
+        self.st.http_request_count = 5
+        result = ms._maybe_dispatch({})
+        assert "_coverage" in result
+        assert "Phase" in result["_coverage"]
+
+    def test_coverage_not_on_non_5th(self):
+        for n in (1, 2, 3, 4, 6, 7):
+            self.st.http_request_count = n
+            result = ms._maybe_dispatch({})
+            assert "_coverage" not in result, f"unexpected heartbeat on request {n}"
+
+    def test_init_returns_workflow_rules(self):
+        assert "vexor_http_request" in ms._MCP_WORKFLOW_RULES
+        assert "vexor_verify_finding" in ms._MCP_WORKFLOW_RULES
 
 
 if __name__ == "__main__":
