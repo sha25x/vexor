@@ -1,5 +1,9 @@
 # Vexor
 
+> **Alpha Release** — This is an early alpha. Expect bugs, breaking changes,
+> and incomplete features. APIs and tool schemas may change without notice.
+> Bug reports and contributions welcome.
+
 **AI-powered penetration testing via MCP. Plug into any LLM host, get verified findings with reproducible PoCs.**
 
 Vexor is a set of MCP (Model Context Protocol) servers that turn any
@@ -27,7 +31,7 @@ any custom MCP harness.
 ## Quick start
 
 ```bash
-git clone https://github.com/Shaunak-Chatterjee/vexor.git
+git clone https://github.com/sha25x/vexor.git
 cd vexor
 pip install -r requirements.txt
 pip install mcp PyYAML requests boto3 python-dotenv

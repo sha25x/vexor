@@ -3,7 +3,7 @@
 ## Setup
 
 ```bash
-git clone https://github.com/Shaunak-Chatterjee/vexor.git
+git clone https://github.com/sha25x/vexor.git
 cd vexor
 pip install -r requirements.txt
 pip install mcp PyYAML requests boto3 python-dotenv
