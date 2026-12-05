@@ -215,6 +215,20 @@ def _get_session(st: _EngState):
     return st.session
 
 
+def _make_planner_llm():
+    """F8: Create an LLM for the planner (blue-team hypotheses, evidence-anchored scenarios).
+    Returns None gracefully if no API key is available."""
+    try:
+        from vexor.llm import create_llm, LLMConfig
+        cfg = LLMConfig.from_env()
+        # Only create if there's actually a key configured
+        if cfg.api_key:
+            return create_llm(cfg)
+    except Exception as e:
+        log.debug(f"[vexor-mcp] Planner LLM not available: {e}")
+    return None
+
+
 def _http_send(method: str, url: str, headers: dict = None, body: Any = None,
                timeout: int = 30, follow_redirects: bool = True,
                _st: Optional[_EngState] = None) -> dict:
@@ -247,12 +261,32 @@ def _http_send(method: str, url: str, headers: dict = None, body: Any = None,
         st.last_request_at = time.monotonic()
         resp_headers = dict(resp.headers)
         _fingerprint_and_enforce(st, resp.status_code, resp_headers, urlparse(url).netloc)
-        return {
+        result = {
             "status": resp.status_code,
             "headers": resp_headers,
             "body": resp.text,
             "url": str(resp.url),
         }
+        # F3: session expiry detection — flag when non-login URLs redirect to login
+        _loc = resp_headers.get("location", resp_headers.get("Location", ""))
+        _parsed_url = urlparse(url)
+        _is_login_url = any(k in (_parsed_url.path or "/").lower() for k in ("/login", "/signin", "/auth"))
+        if not _is_login_url and (
+            (resp.status_code in (302, 301) and "/login" in _loc.lower())
+            or resp.status_code == 401
+        ):
+            if not hasattr(st, '_session_expire_count'):
+                st._session_expire_count = 0
+            st._session_expire_count += 1
+            if st._session_expire_count >= 3:
+                result["_session_expired"] = (
+                    "Session appears expired — 3+ consecutive auth redirects/401s. "
+                    "Re-authenticate before continuing.")
+            else:
+                result["_session_warning"] = "Possible session expiry — got redirect to /login or 401"
+        elif resp.status_code == 200 and hasattr(st, '_session_expire_count'):
+            st._session_expire_count = 0  # reset on successful response
+        return result
     except Exception as e:
         st.last_request_at = time.monotonic()
         return {"error": str(e)}
@@ -287,7 +321,9 @@ def init_engagement(target: str, title: str = "Assessment",
         else:
             world = WorldModel(target=engagement.info.target or target)
         world.goal = world.goal or f"Security assessment of {world.target}"
-        planner = Planner(world)
+        # F8: wire planner LLM so blue-team hypotheses + evidence-anchored scenarios work
+        _planner_llm = _make_planner_llm()
+        planner = Planner(world, llm=_planner_llm)
         # Scope comes from the persisted engagement — never from caller's args
         # on resume (that was the cause of scope flipping between sub-agents).
         persisted_scope = engagement.info.scope or list(scope or []) if scope else engagement.info.scope
@@ -301,7 +337,8 @@ def init_engagement(target: str, title: str = "Assessment",
         if scope:
             world.scope = scope
         world.goal = f"Security assessment of {target}"
-        planner = Planner(world)
+        _planner_llm = _make_planner_llm()
+        planner = Planner(world, llm=_planner_llm)
         use_scope = scope
 
     # Load skill corpus
@@ -384,6 +421,42 @@ def init_engagement(target: str, title: str = "Assessment",
     with _STORE_LOCK:
         _ENGAGEMENTS[eid] = st
         _ACTIVE_EID = eid
+
+    # On resume: replay F1/F7/F10 nags from existing state so they're not lost
+    _resume_extras = {}
+    if resume_engagement and saved:
+        # F7: clear dispatched_triggers so dispatch can re-fire
+        st.dispatched_triggers = set()
+        # F8: reset blue-team flag so it fires on resume
+        st._blueteam_surfaced = False
+
+        # F1: extract endpoints from existing recon/auth facts
+        _extracted = 0
+        for fkey, fact in world.facts.items():
+            if fact.category in ("recon", "endpoint", "api_surface", "auth"):
+                for m in re.finditer(r'(/[a-zA-Z0-9_\-}{.*]+(?:/[a-zA-Z0-9_\-}{.*]+)+)', fact.value):
+                    path = m.group(1)
+                    if path.endswith("/*") or path.endswith("/**"):
+                        continue
+                    if any(path.lower().startswith(p) for p in ("/.well-known/", "/favicon")):
+                        continue
+                    if world.add_endpoint(f"GET {path}", source="fact_extraction"):
+                        _extracted += 1
+        if _extracted:
+            _resume_extras["endpoints_extracted"] = _extracted
+
+        # F10: scan existing tech_stack facts for version CVE nag
+        _all_versions = []
+        for fkey, fact in world.facts.items():
+            if fact.category == "tech_stack":
+                _all_versions.extend(re.findall(r'(\b[a-zA-Z][\w.-]+)\s+(\d+\.\d+(?:\.\d+)?)\b', fact.value))
+        if _all_versions:
+            _products = ", ".join(f"{p} {v}" for p, v in _all_versions[:8])
+            _resume_extras["_cve_lookup"] = (
+                f"Tech versions from prior recon: {_products}. "
+                f"Use CVE tools (nvd_search, cve_by_product, kev_check) to find known "
+                f"vulnerabilities. Prioritize any with EPSS > 0.1 or KEV listing.")
+
     _save_state(st)
     return json.dumps({
         "engagement_id": eid,
@@ -395,6 +468,7 @@ def init_engagement(target: str, title: str = "Assessment",
         "scope_enforced": bool(scope_policy if registry else False),
         **({"world_restored": bool(saved), "ledger_records": len(world.test_ledger),
             "candidates": len(world.candidates)} if resume_engagement else {}),
+        **_resume_extras,
         "workflow": _MCP_WORKFLOW_RULES,
     })
 
@@ -562,6 +636,32 @@ def verify_finding(candidate_id: str, exploit_url: str, exploit_method: str = "G
         tb2 = (rt2.get("body") or "")[:4000] if isinstance(rt2, dict) else ""
         st2 = rt2.get("status") if isinstance(rt2, dict) else None
 
+        # F4a: save response excerpts for report PoCs
+        poc["exploit_excerpt"] = (rt.get("body") or "")[:2000]
+        poc["baseline_excerpt"] = (rb.get("body") or "")[:1000]
+
+        # F2: auth-wall detection — both responses hit login/401/302?
+        _auth_wall = False
+        _login_sigs = ("authenticity_token", "user[email]", "sign_in", "login-form")
+        if sb == st2 == exploit_status:
+            # All three responses same status — check if it's an auth wall
+            if sb in (302, 401, 403):
+                _auth_wall = True
+            elif sb == 200:
+                # Both bodies look like a login page
+                _bl = bb[:2000].lower()
+                _el = tb[:2000].lower()
+                if (sum(1 for sig in _login_sigs if sig in _bl) >= 2
+                        and sum(1 for sig in _login_sigs if sig in _el) >= 2):
+                    _auth_wall = True
+                # Or both bodies are nearly identical (catch-all page)
+                elif difflib.SequenceMatcher(None, bb[:1000], tb[:1000]).ratio() > 0.95:
+                    # Check redirect Location headers for /login
+                    bl_loc = (rb.get("headers") or {}).get("location", "")
+                    el_loc = (rt.get("headers") or {}).get("location", "")
+                    if "/login" in bl_loc or "/login" in el_loc:
+                        _auth_wall = True
+
         def differs(s, b):
             if s != sb:
                 return True
@@ -574,6 +674,10 @@ def verify_finding(candidate_id: str, exploit_url: str, exploit_method: str = "G
                     "body_changed": bool(d1), "reproduced": bool(reproduces)})
         if d1 and reproduces:
             verdict, reason = "confirmed", f"diff: status {sb}->{exploit_status}, reproduces"
+        elif _auth_wall:
+            verdict, reason = "inconclusive", (
+                f"auth wall — both requests returned {sb}, likely login/session-expired page. "
+                "Re-authenticate and retry, or verify manually in browser.")
         else:
             verdict, reason = "refuted", "no stable differential"
 
@@ -581,7 +685,14 @@ def verify_finding(candidate_id: str, exploit_url: str, exploit_method: str = "G
     if candidate_id and candidate_id in w.candidates:
         from vexor.world_model import CandidateTransitionError
         c = w.candidates[candidate_id]
-        for next_state in ("triaged", "verifying", "confirmed" if verdict == "confirmed" else "refuted"):
+        # inconclusive leaves candidate in current state (don't poison with false refute)
+        if verdict == "inconclusive":
+            target_states = ("triaged", "verifying")
+        elif verdict == "confirmed":
+            target_states = ("triaged", "verifying", "confirmed")
+        else:
+            target_states = ("triaged", "verifying", "refuted")
+        for next_state in target_states:
             try:
                 w.transition_candidate(candidate_id, next_state, why="verify_finding")
             except CandidateTransitionError:
@@ -595,8 +706,9 @@ def verify_finding(candidate_id: str, exploit_url: str, exploit_method: str = "G
     technique = ""
     if candidate_id and candidate_id in w.candidates:
         technique = w.candidates[candidate_id].vuln_class
+    _ledger_outcome = {"confirmed": "confirmed", "inconclusive": "partial_signal"}.get(verdict, "no_signal")
     w.add_test_record(asset=asset, technique=technique or "unknown",
-                      outcome="confirmed" if verdict == "confirmed" else "no_signal",
+                      outcome=_ledger_outcome,
                       insight=reason[:200], worker="mcp")
 
     # Learned skill writing
@@ -773,6 +885,14 @@ def _maybe_dispatch(result_dict: dict) -> dict:
     dispatch = _evaluate_triggers()
     if dispatch:
         result_dict["_dispatch"] = dispatch
+        # F7: hard nag — make dispatch impossible for the host LLM to ignore.
+        # _dispatch as sideband metadata gets dropped; _action is an imperative.
+        n_tasks = len(dispatch.get("tasks", []))
+        cats = ", ".join(t["category"] for t in dispatch.get("tasks", [])[:4])
+        result_dict["_action"] = (
+            f"ACTION REQUIRED: {n_tasks} specialist sub-agent(s) ready to spawn ({cats}). "
+            f"Call vexor_auto_dispatch NOW, or spawn each task in _dispatch.tasks "
+            f"as a sub-agent with the provided system_prompt and objective.")
 
     st = _current()
     if st is None or st.world is None:
@@ -810,6 +930,51 @@ def _maybe_dispatch(result_dict: dict) -> dict:
                     f"{top.endpoint} · {top.category} (score {top.score:.2f})")
         except Exception:
             pass
+
+    # F8: blue-team control hypothesis — surface to host LLM when evidence threshold met
+    if st.world and st.world.test_ledger:
+        _waf = sum(1 for r in st.world.test_ledger if r.outcome == "blocked_waf")
+        _nosig = sum(1 for r in st.world.test_ledger if r.outcome == "no_signal")
+        if (_waf >= 3 or _nosig >= 5) and not getattr(st, '_blueteam_surfaced', False):
+            # Collect fingerprints for the prompt
+            _facts = sorted(st.world.facts.values(), key=lambda f: -f.confidence)[:8]
+            _fact_lines = "\n".join(f"- [{f.category}] {f.key}: {f.value[:120]}" for f in _facts)
+            from collections import Counter
+            _by_tech = Counter()
+            for r in st.world.test_ledger:
+                _by_tech[f"{r.technique}:{r.outcome}"] += 1
+            _outcome_lines = "\n".join(f"- {k}: {v}x" for k, v in sorted(_by_tech.items()))
+            result_dict["_blue_team"] = (
+                f"DEFENSIVE ANALYSIS NEEDED — {_waf} WAF blocks, {_nosig} no-signal results.\n"
+                f"You are now the defensive engineer who built this system. "
+                f"From these fingerprints, name the likely controls "
+                f"(WAF rules, middleware policies, framework guards) and their "
+                f"3 classic misconfigurations an attacker would target.\n\n"
+                f"Observations:\n{_fact_lines}\n\n"
+                f"Test outcomes:\n{_outcome_lines}\n\n"
+                f"For each control, output: control_name | predicted_bypasses | "
+                f"falsifier (a single request that would prove the bypass works). "
+                f"Then use vexor_add_fact(category='control_model', key=control_name, "
+                f"value=JSON) to record each hypothesis.")
+            st._blueteam_surfaced = True
+
+    # F6c: scope-expansion steering question for cross-domain related infrastructure
+    if st.world:
+        _target_host = urlparse(f"https://{st.world.target}").netloc or st.world.target
+        _related = [f for f in st.world.facts.values()
+                    if f.category == "related_infra" and f.key != _target_host]
+        if _related:
+            _asked = getattr(st, '_scope_questions_asked', set())
+            _new = [f.key for f in _related if f.key not in _asked]
+            if _new:
+                for h in _new:
+                    _asked.add(h)
+                st._scope_questions_asked = _asked
+                result_dict["_scope_question"] = (
+                    f"Discovered related service(s): {', '.join(_new)}. "
+                    f"These are on a different subdomain from the target. "
+                    f"Are they in scope for testing? Consider probing SSO/SAML flows, "
+                    f"API endpoints, and auth mechanisms on these hosts.")
 
     return result_dict
 
@@ -943,8 +1108,37 @@ def add_fact(category: str, key: str, value: str, confidence: float = 0.5,
         return json.dumps({"error": "No engagement active. Call vexor_init first."})
     w = st.world
     w.add_fact(category, key, value, confidence=confidence)
+
+    # F1: extract endpoint-shaped paths from recon/endpoint/api_surface facts
+    # so the planner can actually see and score them.
+    if category in ("recon", "endpoint", "api_surface", "auth"):
+        _extracted = 0
+        for m in re.finditer(r'(/[a-zA-Z0-9_\-}{.*]+(?:/[a-zA-Z0-9_\-}{.*]+)+)', value):
+            path = m.group(1)
+            # Skip wildcards like /api/* — not concrete endpoints
+            if path.endswith("/*") or path.endswith("/**"):
+                continue
+            # Skip obvious non-endpoints
+            if any(path.lower().startswith(p) for p in ("/.well-known/", "/favicon")):
+                continue
+            if w.add_endpoint(f"GET {path}", source="fact_extraction"):
+                _extracted += 1
+        if _extracted:
+            log.info(f"[vexor-mcp] Extracted {_extracted} endpoints from {category}:{key} fact")
+
+    # F10: CVE lookup nag when tech_stack facts contain version strings
+    result = _maybe_dispatch({"added": True, "category": category, "key": key})
+    if category == "tech_stack":
+        _versions = re.findall(r'(\b[a-zA-Z][\w.-]+)\s+(\d+\.\d+(?:\.\d+)?)\b', value)
+        if _versions:
+            _products = ", ".join(f"{p} {v}" for p, v in _versions[:5])
+            result["_cve_lookup"] = (
+                f"Tech versions discovered: {_products}. "
+                f"Use CVE tools (nvd_search, cve_by_product, kev_check) to find known "
+                f"vulnerabilities. Prioritize any with EPSS > 0.1 or KEV listing.")
+
     _save_state(st)
-    return json.dumps(_maybe_dispatch({"added": True, "category": category, "key": key}))
+    return json.dumps(result)
 
 
 @mcp.tool(name="vexor_record_test", description=(
@@ -1428,6 +1622,38 @@ def webfetch(url: str, headers: dict | None = None, engagement_id: str = "") -> 
     if headers:
         params["headers"] = headers
     return json.dumps(st.registry.execute_tool("webfetch", params), default=str)
+
+
+@mcp.tool(name="vexor_generate_report", description=(
+    "Generate the final pentest report with reproducible curl PoCs. "
+    "Uses the observation graph (confirmed + ledger-confirmed candidates) to build "
+    "findings with exploit/baseline curl commands and oracle proof. "
+    "Call this INSTEAD of writing REPORT.md by hand."))
+@_engaged
+def generate_report(engagement_id: str = "") -> str:
+    st = _current()
+    if not st or not st.world:
+        return json.dumps({"error": "No engagement active."})
+    from vexor.reporter import _graph_findings, format_findings_markdown
+    confirmed = _graph_findings(st.world)
+    dismissed = [{"id": c.id, "title": c.claim or c.vuln_class,
+                  "dismiss_reason": c.dismiss_reason or c.state}
+                 for c in st.world.candidates.values()
+                 if c.state in ("refuted", "saturated")]
+    md = format_findings_markdown(confirmed, [], dismissed)
+    # Write to engagement dir
+    if st.engagement:
+        report_path = Path(st.engagement.root) / "REPORT.md"
+        header = (f"# Security Assessment Report — {st.world.target}\n\n"
+                  f"**Engagement:** {st.engagement.info.id}\n"
+                  f"**Date:** {time.strftime('%Y-%m-%d')}\n"
+                  f"**Findings:** {len(confirmed)} confirmed, {len(dismissed)} dismissed\n")
+        report_path.write_text(header + md, encoding="utf-8")
+        return json.dumps({"status": "report_generated", "path": str(report_path),
+                           "confirmed": len(confirmed), "dismissed": len(dismissed),
+                           "note": "Report includes curl PoCs from oracle verification data."})
+    return json.dumps({"status": "report_generated", "confirmed": len(confirmed),
+                       "markdown": md[:3000]})
 
 
 @mcp.tool(name="vexor_tool", description=(

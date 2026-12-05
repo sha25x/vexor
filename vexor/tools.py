@@ -1099,6 +1099,55 @@ class ToolRegistry:
                     params_summary = parsed.query[:80] or "(no-query)"
                     self.world.mark_failed(endpoint, params_summary,
                                            technique="http_tested")
+                # F9: JS sink/source extraction on HTML responses for DOM XSS leads
+                try:
+                    _ct = (result.get("headers") or {}).get("content-type", "")
+                    if "text/html" in _ct and body and "<script" in body[:5000]:
+                        import re as _re9
+                        # Extract <script src="..."> URLs
+                        _js_urls = _re9.findall(r'<script[^>]+src=["\']([^"\']+)["\']', body[:8000])
+                        if _js_urls:
+                            self.world.add_fact(
+                                "recon", f"js_scripts:{endpoint}",
+                                f"JS scripts on {endpoint}: {', '.join(_js_urls[:10])}",
+                                confidence=0.5, source_tool="http_request")
+                        # Scan inline JS for DOM sinks
+                        _DOM_SINKS = re.compile(
+                            r'\.innerHTML\b|\.outerHTML\b|document\.write\b|\.html\s*\('
+                            r'|\beval\s*\(|\bFunction\s*\(|\.insertAdjacentHTML\b'
+                            r'|\.postMessage\b|setTimeout\s*\(\s*["\']|setInterval\s*\(\s*["\']')
+                        _DOM_SOURCES = re.compile(
+                            r'location\.(hash|search|href)\b|document\.referrer\b'
+                            r'|window\.name\b|\.onmessage\b|addEventListener\s*\(\s*["\']message')
+                        _sinks = set(_DOM_SINKS.findall(body[:15000]))
+                        _sources = set(_DOM_SOURCES.findall(body[:15000]))
+                        if _sinks:
+                            self.world.add_fact(
+                                "lead", endpoint,
+                                f"DOM sinks found: {', '.join(list(_sinks)[:5])}. "
+                                f"Sources: {', '.join(list(_sources)[:5]) or 'check external JS'}. "
+                                f"XSS candidate — trace source→sink flows.",
+                                confidence=0.7, source_tool="http_request")
+                except Exception:
+                    pass
+                # F6a: extract related hosts from response bodies (SSO, microservices, etc.)
+                try:
+                    import re as _re
+                    _target_domain = parsed.netloc.split(":")[0]  # e.g. qa2.***REMOVED***
+                    _parent = ".".join(_target_domain.split(".")[-2:])  # e.g. ***REMOVED***
+                    if _parent and body:
+                        _seen_hosts = getattr(self, '_seen_related_hosts', set())
+                        for _hm in _re.finditer(r'https?://([a-z0-9._-]+\.' + _re.escape(_parent) + r')', body[:8000]):
+                            _host = _hm.group(1)
+                            if _host != _target_domain and _host not in _seen_hosts:
+                                _seen_hosts.add(_host)
+                                self.world.add_fact(
+                                    "related_infra", _host,
+                                    f"Related service discovered in response from {endpoint}",
+                                    confidence=0.7, source_tool="http_request")
+                        self._seen_related_hosts = _seen_hosts
+                except Exception:
+                    pass
                 # Stage 1: document-as-you-go. Auto-note suspicious responses as
                 # cheap, unverified scratchpad candidates (proof comes later).
                 try:

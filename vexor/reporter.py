@@ -708,24 +708,52 @@ def format_findings_markdown(confirmed, candidates, dismissed):
 
 # Tool function for use in Vexor
 def _graph_findings(world) -> List[Dict[str, Any]]:
-    """Confirmed candidates (state=='confirmed' with a PoC) straight from the
-    observation graph — the single source of truth for the report."""
+    """Confirmed candidates from the observation graph, plus ledger-confirmed
+    findings the oracle couldn't verify (F4b: don't drop real findings just
+    because the oracle returned inconclusive/refuted due to auth-wall)."""
     if not world or not getattr(world, "candidates", None):
         return []
+
+    # Build set of ledger-confirmed (asset, technique) pairs
+    _ledger_confirmed = set()
+    for r in getattr(world, "test_ledger", []):
+        if r.outcome == "confirmed":
+            _ledger_confirmed.add((r.asset, r.technique))
+
     out = []
     for c in world.candidates.values():
-        if c.state != "confirmed":
-            continue
-        poc = (c.verification or {}).get("poc") or {}
-        node = world.nodes.get(c.target_node) if getattr(world, "nodes", None) else None
-        out.append({
-            "id": c.id, "title": c.claim or c.vuln_class,
-            "severity": c.severity_estimate or "info",
-            "endpoint": node.label if node else "",
-            "attack_vector": c.vuln_class,
-            "observable_difference": poc.get("reason", ""),
-            "poc": poc,
-        })
+        if c.state == "confirmed":
+            poc = (c.verification or {}).get("poc") or {}
+            node = world.nodes.get(c.target_node) if getattr(world, "nodes", None) else None
+            out.append({
+                "id": c.id, "title": c.claim or c.vuln_class,
+                "severity": c.severity_estimate or "info",
+                "endpoint": node.label if node else "",
+                "attack_vector": c.vuln_class,
+                "observable_difference": poc.get("reason", ""),
+                "poc": poc,
+            })
+        elif c.state in ("noticed", "verifying", "refuted") and _ledger_confirmed:
+            # F4b: check if TestLedger independently confirmed this finding
+            node = world.nodes.get(c.target_node) if getattr(world, "nodes", None) else None
+            ep_label = node.label if node else ""
+            matched = any(
+                (c.vuln_class and c.vuln_class.lower() in tech.lower())
+                or (ep_label and ep_label in asset)
+                for asset, tech in _ledger_confirmed
+            )
+            if matched:
+                poc = (c.verification or {}).get("poc") or {}
+                out.append({
+                    "id": c.id, "title": c.claim or c.vuln_class,
+                    "severity": c.severity_estimate or "info",
+                    "endpoint": ep_label,
+                    "attack_vector": c.vuln_class,
+                    "observable_difference": (
+                        poc.get("reason", "") +
+                        " [operator-confirmed via TestLedger; oracle inconclusive]"),
+                    "poc": poc,
+                })
     return out
 
 

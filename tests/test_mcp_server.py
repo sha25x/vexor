@@ -196,5 +196,126 @@ class TestMCPInitAndCoverage(unittest.TestCase):
         assert ms._ENGAGEMENTS[b_id].world.target == "http://bbb.test"
 
 
+class TestRCCAFixes(unittest.TestCase):
+    """Tests for the 2026-12-05 RCCA fixes (F1-F8)."""
+
+    def setUp(self):
+        self.tmpdir = Path(tempfile.mkdtemp())
+        self._reset()
+
+    def tearDown(self):
+        shutil.rmtree(self.tmpdir, ignore_errors=True)
+        self._reset()
+
+    def _reset(self):
+        ms._ENGAGEMENTS.clear()
+        ms._ACTIVE_EID = None
+        ms._CURRENT.set(None)
+
+    def _init(self, target="http://test.local"):
+        from vexor.engagement import Engagement
+        import vexor.tools
+        orig = Engagement.create
+        def patched_create(title, target="", root=None, **kw):
+            return orig(title, target, root=self.tmpdir, **kw)
+        with patch.object(Engagement, "create", patched_create), \
+             patch.object(ms, "SkillLoader", _StubSkills), \
+             patch.object(ms, "_seed_priors", lambda *a, **k: []), \
+             patch.object(vexor.tools, "ToolRegistry", _StubRegistry):
+            r = json.loads(ms.init_engagement(target, title="Test"))
+        return r["engagement_id"]
+
+    def test_f1_add_fact_extracts_endpoints(self):
+        """F1: endpoints in recon facts get promoted to world.endpoints."""
+        eid = self._init()
+        st = ms._ENGAGEMENTS[eid]
+        before = len(st.world.endpoints)
+        ms.add_fact("recon", "api_surface",
+                    "/api/v1/users, /api/v2/systems/{id}, /service/site-device/api/v1")
+        after = len(st.world.endpoints)
+        assert after > before, f"Expected new endpoints, got {before} -> {after}"
+        # At least the three-segment paths should be registered
+        eps_lower = " ".join(st.world.endpoints).lower()
+        assert "/api/v1/users" in eps_lower
+        assert "/api/v2/systems/{id}" in eps_lower
+
+    def test_f2_oracle_inconclusive_on_auth_wall(self):
+        """F2: verify_finding returns 'inconclusive' when both requests hit a login page."""
+        eid = self._init()
+        st = ms._ENGAGEMENTS[eid]
+        n = json.loads(ms.note_finding("GET /api/secret", "idor", "test"))
+        cid = n["candidate_id"]
+        login_body = '<form class="login-form"><input name="user[email]"><input name="authenticity_token"><a href="/sign_in">Login</a></form>'
+        fake = {"status": 200, "headers": {}, "body": login_body, "url": "http://test.local/login"}
+        with patch.object(ms, "_http_send", return_value=fake):
+            r = json.loads(ms.verify_finding(
+                candidate_id=cid,
+                exploit_url="http://test.local/api/secret?id=2",
+                baseline_url="http://test.local/api/secret?id=1"))
+        assert r["verdict"] == "inconclusive", f"Expected inconclusive, got {r['verdict']}"
+        assert "auth wall" in r["reason"].lower()
+        c = st.world.candidates[cid]
+        assert c.state != "refuted", f"Candidate should not be refuted, got {c.state}"
+
+    def test_f4a_exploit_excerpt_saved(self):
+        """F4a: verify_finding saves exploit_excerpt in PoC data."""
+        eid = self._init()
+        n = json.loads(ms.note_finding("GET /api/x", "idor", "test"))
+        cid = n["candidate_id"]
+        def side_effect(method, url, headers=None, body=None):
+            if "id=2" in url:
+                return {"status": 403, "headers": {}, "body": "forbidden", "url": url}
+            return {"status": 200, "headers": {}, "body": "ok data", "url": url}
+        with patch.object(ms, "_http_send", side_effect=side_effect):
+            r = json.loads(ms.verify_finding(
+                candidate_id=cid,
+                exploit_url="http://test.local/api/x?id=2",
+                baseline_url="http://test.local/api/x?id=1"))
+        assert "exploit_excerpt" in r["poc"]
+        assert r["poc"]["exploit_excerpt"] != ""
+
+    def test_f5_meta_paths_skipped(self):
+        """F5: planner skips /robots.txt, /sitemap.xml etc."""
+        from vexor.planner import Planner
+        cats = Planner._default_categorize("/robots.txt")
+        assert cats == [], f"/robots.txt should return empty categories, got {cats}"
+        cats2 = Planner._default_categorize("/sitemap.xml")
+        assert cats2 == [], f"/sitemap.xml should return empty categories, got {cats2}"
+        # Real endpoints still categorize
+        cats3 = Planner._default_categorize("/api/users")
+        assert len(cats3) > 0
+
+    def test_f6b_saml_sso_categorized_as_authn(self):
+        """F6b: endpoints with 'sso' or 'saml' get categorized as authn."""
+        from vexor.planner import Planner
+        assert "authn" in Planner._default_categorize("/sso/callback")
+        assert "authn" in Planner._default_categorize("/saml/acs")
+        assert "authn" in Planner._default_categorize("/idp/metadata")
+
+    def test_f7_dispatch_includes_action_nag(self):
+        """F7: _maybe_dispatch adds _action when _dispatch fires."""
+        result = {"added": True}
+        fake_dispatch = {"tasks": [{"category": "authz"}, {"category": "idor"}],
+                         "triggered_by": [("phase_gate", "2", "test")]}
+        with patch.object(ms, "_evaluate_triggers", return_value=fake_dispatch):
+            eid = self._init()
+            out = ms._maybe_dispatch(result)
+        assert "_action" in out, "Expected _action nag in dispatch result"
+        assert "ACTION REQUIRED" in out["_action"]
+        assert "2 specialist" in out["_action"]
+
+    def test_f10_cve_lookup_nag_on_tech_stack(self):
+        """F10: add_fact with tech_stack + versions triggers _cve_lookup nag."""
+        self._init()
+        r = json.loads(ms.add_fact("tech_stack", "framework",
+                                   "jQuery 1.7.1, Rails 7.0.4, nginx"))
+        assert "_cve_lookup" in r, "Expected _cve_lookup nag for versioned tech_stack"
+        assert "jQuery 1.7.1" in r["_cve_lookup"]
+        assert "Rails 7.0.4" in r["_cve_lookup"]
+        # No nag for non-tech_stack facts
+        r2 = json.loads(ms.add_fact("recon", "robots", "checked"))
+        assert "_cve_lookup" not in r2
+
+
 if __name__ == "__main__":
     unittest.main()

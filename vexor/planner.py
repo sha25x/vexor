@@ -109,6 +109,9 @@ _EDGE_CASE_CATALOG = {
         "JWT alg confusion (none / RS256→HS256) when tokens are issued",
         "Password-reset token entropy + replay before expiry",
         "Session fixation: does the pre-auth cookie survive login unchanged?",
+        "SAML email/NameID substitution — authenticate as another user via SSO",
+        "SAML entity/audience manipulation — issue assertions to attacker-controlled SP",
+        "RelayState open redirect in SSO flow",
     ],
     "ssrf": [
         "Cloud metadata (169.254.169.254) incl. IMDSv1 fallbacks behind redirect",
@@ -121,6 +124,7 @@ _EDGE_CASE_CATALOG = {
         "Alphanumeric blacklist bypass: use JSFuck / non-alphanumeric syntax ([], (), +, !, ~) when letters and digits are blocked inside <script>",
         "DOM flow: fragment/referrer into known sinks; mutation-XSS past sanitizers",
         "CSP-bypass via allowlisted JSONP/CDN endpoints",
+        "Fetch all <script src> URLs — map DOM sinks (innerHTML, .html(), document.write, eval, postMessage handlers) and sources (location.hash/search, document.referrer, window.name)",
     ],
     "csrf": [
         "State-changing GETs and SameSite=None cookies without Origin checks",
@@ -323,7 +327,8 @@ class Planner:
             cats.append("authz")
         if any(k in ep for k in ("search", "query", "filter", "q=", "id=", "name=", "sort")):
             cats.append("injection")
-        if any(k in ep for k in ("login", "auth", "token", "session", "reset", "oauth")):
+        if any(k in ep for k in ("login", "auth", "token", "session", "reset", "oauth",
+                                    "sso", "saml", "idp", "federation", "oidc")):
             cats.append("authn")
         if any(k in ep for k in ("url=", "redirect", "webhook", "callback", "fetch", "proxy")):
             cats.append("ssrf")
@@ -333,6 +338,10 @@ class Planner:
             cats.append("business_logic")
         if any(k in ep for k in ("profile", "settings", "register", "signup", "update")):
             cats.append("mass_assignment")
+        # F5: skip well-known meta-paths — no security value
+        _meta = ("/robots.txt", "/sitemap.xml", "/favicon", "/.well-known/")
+        if any(ep.startswith(m) or ep.endswith(m.rstrip("/")) for m in _meta):
+            return []
         return cats or ["authz"]
 
     # ── Scoring ──────────────────────────────────────────────────────────
@@ -416,7 +425,19 @@ class Planner:
         if decay < 0.9:
             reasons.append(f"low yield so far (x{decay:.2f})")
 
-        score = min(1.0, score) * tested * decay
+        # F5: boring-endpoint penalty — endpoints that only return 302-to-login or 401
+        boring = 1.0
+        if self.world:
+            ep_path = _ep_path(endpoint)
+            ep_records = [r for r in self.world.test_ledger if _ep_path(r.asset) == ep_path]
+            if ep_records and all(
+                "302" in r.insight or "401" in r.insight or "redirect" in r.insight.lower()
+                for r in ep_records
+            ):
+                boring = 0.1
+                reasons.append("always returns auth-redirect — deprioritized")
+
+        score = min(1.0, score) * tested * decay * boring
         return WorkItem(endpoint=endpoint, category=category, score=score,
                         reasons=reasons,
                         status=(existing.status if existing else WorkStatus.QUEUED),
