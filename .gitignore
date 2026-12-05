@@ -14,8 +14,8 @@ pentest_report_*
 .gguf
 Qwen*
 
-vexor-tui/node_modules/
-vexor-tui/dist/
+# Learned skills (auto-generated per-engagement, review before committing)
+.vexor-skills/skill/LEARNED/
 
 # Engagement data (created per-assessment, never commit)
 engagements/

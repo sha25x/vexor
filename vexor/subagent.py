@@ -23,21 +23,16 @@ try:
 except ImportError:
     BudgetExhausted = type("BudgetExhausted", (Exception,), {})
 
-# Import cprint for live output
-try:
-    from .output import cprint
-except ImportError:
-    def cprint(*parts):
-        """Fallback cprint."""
-        text = ""
-        for part in parts:
-            if isinstance(part, tuple):
-                text += str(part[1])
-            else:
-                text += str(part)
-        print(text)
-
 log = logging.getLogger("vexor.subagent")
+
+
+def cprint(*parts):
+    """Log sub-agent output via logging instead of terminal colors."""
+    text = ""
+    for part in parts:
+        text += str(part[1]) if isinstance(part, tuple) else str(part)
+    if text.strip():
+        log.debug(text.strip())
 
 
 class SubAgentStatus(Enum):

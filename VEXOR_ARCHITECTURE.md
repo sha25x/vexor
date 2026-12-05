@@ -4,11 +4,13 @@ AI-powered autonomous penetration testing agent with hierarchical sub-agent orch
 
 ## Overview
 
-Vexor uses a **hierarchical agent orchestration** pattern:
+Vexor is an MCP server (`mcp_server.py`) consumed by a host LLM. The host
+owns the agent loop; Vexor provides the world model, planner, oracle, and
+reporter as `vexor_*` tools with nag-based steering.
 
-1. **Primary Agent** — Handles user interaction, high-level strategy, tool execution
+1. **MCP Server** — Stateful toolbox: HTTP, facts, planning, oracle, reporting
 2. **Sub-Agents** — Specialized parallel testers for specific vulnerability classes
-3. **Shared Context** — All agents share findings, endpoints, and credentials via ContextManager
+3. **World Model** — Observation graph + candidate ledger + test ledger
 4. **Skills** — 7600+ security testing methodologies (WSTG, MITRE, CIS, NIST) injected dynamically
 
 ## High-Level Architecture
@@ -277,31 +279,27 @@ for endpoints/versions, and all nags re-fire naturally.
 
 ```
 vexor/
-├── app_async.py        # Main entry, CLI, agent loop, JSON-line TUI bridge
-├── mcp_server.py       # MCP mode — tools, nags, oracle, dispatch
+├── mcp_server.py       # MCP entry point — tools, nags, oracle, dispatch
 ├── tools.py            # Tool registry (~50 tools)
 ├── subagent.py         # Parallel sub-agent orchestration
-├── context_manager.py  # Shared state management
-├── context.py          # StructuredContext — facts, techniques, tasks
-├── findings.py         # Evidence-backed finding store
-├── evidence.py         # HTTP receipt capture/replay
+├── planner.py          # Scored attack branches, blue-team hypotheses
+├── reporter.py         # Report generation (curl PoCs, _graph_findings)
+├── world_model.py      # Observation graph, candidates, test ledger
+├── browser.py          # Playwright integration (DPoP, OAuth, DOM XSS)
 ├── scope.py            # URL allowlist enforcement
 ├── budget.py           # Resource limit tracking
+├── engagement.py       # Engagement folder I/O
+├── evidence.py         # HTTP receipt capture/replay
+├── http_client.py      # HTTP client wrapper
 ├── skill_loader.py     # Dynamic skill injection
-├── reporter.py         # Report generation (curl PoCs, _graph_findings)
-├── planner.py          # Scored attack branches, blue-team hypotheses
-├── llm.py              # Bedrock LLM client with prompt caching
+├── skill_router.py     # Skill routing by vuln class + signal tier
+├── lead_signals.py     # Signal classification for skill dispatch
+├── learned_skill_writer.py  # Cross-engagement skill learning
+├── llm.py              # LLM client with prompt caching
 ├── credentials.py      # Env-var credential store with redaction
-├── assessor.py         # Devil's advocate triage agent
-├── browser.py          # Playwright integration (DPoP, OAuth, DOM XSS)
 ├── burp_mcp.py         # Burp Suite MCP integration
+├── worker.py           # Docker-isolated tool execution
 └── models.py           # LLM model/token definitions
-
-vexor-tui/
-├── src/renderer.ts     # Raw ANSI screen buffer, clamp(), palette
-├── src/tui.ts          # Layout, draw functions, word-wrap, input
-├── src/types.ts        # LogEvent, StateEvent, Finding, TestCase types
-└── src/index.tsx       # Entry — spawns Python subprocess, pipes events
 
 vexor-prompts/
 ├── vexor.txt           # Primary agent system prompt

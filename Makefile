@@ -4,7 +4,4 @@ test:
 bench:
 	python3 benchmarks/offline_bench.py
 
-tsc:
-	cd vexor-tui && npx tsc --noEmit
-
-verify: test bench tsc
+verify: test bench
