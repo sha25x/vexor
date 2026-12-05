@@ -194,4 +194,5 @@ make verify        # test + bench
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+Proprietary — free for personal/educational/evaluation use. Commercial use
+requires a separate license. See [LICENSE](LICENSE).
