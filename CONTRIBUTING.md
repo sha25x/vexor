@@ -45,7 +45,6 @@ cve (external)          — CVE/NVD/EPSS lookups via npx cve-mcp
 ```
 
 Key docs:
-- `DESIGN.md` — design decisions, phase plan, MCP nag architecture
 - `VEXOR_ARCHITECTURE.md` — component overview, data flow, file structure
 - `docs/DETAILED_ARCHITECTURE.md` — deep-dive reference
 - `REQUIREMENTS.md` — v3 requirements spec

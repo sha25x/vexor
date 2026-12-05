@@ -190,7 +190,6 @@ make verify        # test + bench
 
 - [INSTALL.md](INSTALL.md) — Setup and MCP host configuration
 - [CONTRIBUTING.md](CONTRIBUTING.md) — Dev setup, adding tools/skills/nags
-- [DESIGN.md](DESIGN.md) — Design decisions and phase plan
 - [VEXOR_ARCHITECTURE.md](VEXOR_ARCHITECTURE.md) — Component overview
 - [docs/DETAILED_ARCHITECTURE.md](docs/DETAILED_ARCHITECTURE.md) — Deep-dive reference
 
