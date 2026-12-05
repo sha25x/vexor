@@ -118,10 +118,6 @@ Existing nags: `_verify_nag`, `_coverage`, `_next`, `_action`, `_cve_lookup`,
 
 ```
 Short summary of what and why
-
-***REMOVED***
-
-Co-Authored-By: ***REMOVED*** <***REMOVED***>
 ```
 
 - One logical change per commit

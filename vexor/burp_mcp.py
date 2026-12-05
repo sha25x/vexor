@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Burp MCP Client for ***REMOVED***
+Burp MCP Client for Vexor
 
 Connects to Burp Suite's MCP Server (SSE endpoint at http://127.0.0.1:9876)
 to interact with Burp programmatically.

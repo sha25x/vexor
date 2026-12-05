@@ -97,7 +97,7 @@ box(13.4, 11.2, 3.2, 1.3, 'JSON-Line Bridge',
     border=DIM, title_color=DIM)
 
 box(16.9, 11.2, 2.6, 1.3, 'Session Store',
-    ['***REMOVED***  /  disk',
+    ['local state  /  disk',
      'persists across runs',
      '--project scoped'],
     border=DIM, title_color=TEXT)
@@ -220,7 +220,7 @@ box(10.3, 4.7, 2.9, 1.2, 'Attack Constitutions',
      'injected at session resume'],
     border=ACCENT, title_color=ACCENT)
 
-box(7.3, 3.9, 5.9, 0.65, 'Session  ·  ***REMOVED***  ·  memory_read / memory_write',
+box(7.3, 3.9, 5.9, 0.65, 'Session  ·  local state  ·  memory_read / memory_write',
     [],
     border=DIM, title_color=DIM, title_size=7.5)
 

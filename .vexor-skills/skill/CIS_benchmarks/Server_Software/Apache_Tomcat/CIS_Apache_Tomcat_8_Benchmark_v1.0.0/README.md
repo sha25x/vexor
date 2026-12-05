@@ -148,7 +148,7 @@ vexor run /cis-tomcat8-v100-4.1
 
 ## Source
 
-- **PDF:** `/Users/***REMOVED***/Desktop/CIS Benchmarks/Server Software/Apache Tomcat/CIS_Apache_Tomcat_8_Benchmark_v1.0.0.pdf`
+- **Source:** CIS Apache Tomcat 8 Benchmark v1.0.0
 - **Generated:** 2026-04-13
 - **License:** Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International Public License
 

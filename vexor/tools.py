@@ -1133,8 +1133,8 @@ class ToolRegistry:
                 # F6a: extract related hosts from response bodies (SSO, microservices, etc.)
                 try:
                     import re as _re
-                    _target_domain = parsed.netloc.split(":")[0]  # e.g. qa2.***REMOVED***
-                    _parent = ".".join(_target_domain.split(".")[-2:])  # e.g. ***REMOVED***
+                    _target_domain = parsed.netloc.split(":")[0]  # e.g. qa2.example.com
+                    _parent = ".".join(_target_domain.split(".")[-2:])  # e.g. example.com
                     if _parent and body:
                         _seen_hosts = getattr(self, '_seen_related_hosts', set())
                         for _hm in _re.finditer(r'https?://([a-z0-9._-]+\.' + _re.escape(_parent) + r')', body[:8000]):

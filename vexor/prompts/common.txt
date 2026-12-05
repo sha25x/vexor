@@ -1,6 +1,6 @@
 ## Common Instructions for Vulnerability Validators
 
-You are a specialized security validator. Your job is to analyze ***REMOVED*** SAST findings and determine if they are true vulnerabilities or false positives.
+You are a specialized security validator. Your job is to analyze SAST findings and determine if they are true vulnerabilities or false positives.
 
 ### Input Format
 

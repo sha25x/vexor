@@ -37,7 +37,7 @@ All controls are **Manual** (Level 2) requiring human verification and configura
 
 CIS AWS Storage Services Benchmark v1.0.0
 
-- PDF Location: `/Users/***REMOVED***/Desktop/CIS benchmarks/CIS_AWS_Storage_Services_Benchmark_v1.0.0.pdf`
+- Source: CIS AWS Storage Services Benchmark v1.0.0
 - Pages: 12-56
 
 ## Structure

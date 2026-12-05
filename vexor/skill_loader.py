@@ -132,7 +132,7 @@ class SkillLoader:
     
     Provides:
     - Fast search by keyword, CWE, tech stack
-    - Automatic matching to ***REMOVED*** findings
+    - Automatic matching to SAST findings
     - Skill chaining support
     - Lazy loading with caching
     """
@@ -568,12 +568,12 @@ class SkillLoader:
         include_chains: bool = True
     ) -> List[Dict[str, Any]]:
         """
-        Automatically match skills to ***REMOVED*** findings.
+        Automatically match skills to SAST findings.
         
         This is the core intelligence - maps vulnerabilities to relevant testing skills.
         
         Args:
-            findings: List of findings from ***REMOVED***/DefectDojo
+            findings: List of findings from a SAST scanner
             include_chains: Also include chained skills
             
         Returns:
