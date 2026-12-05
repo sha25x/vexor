@@ -8,7 +8,7 @@
 Every AI security tool today charges you a subscription and runs inference
 on their servers. You're paying twice — once for the tool, once for the
 tokens. Vexor flips that. It's a set of MCP servers that plug into the LLM
-you already pay for — ***REMOVED***, Claude Desktop, Cursor, Windsurf, whatever you
+you already pay for — Claude Desktop, Cursor, Windsurf, whatever you
 use — and turns it into an autonomous penetration tester.
 
 You bring the LLM. Vexor brings the security brain: attack planning, oracle
@@ -40,7 +40,7 @@ pip install -r requirements.txt
 pip install mcp PyYAML requests boto3 python-dotenv
 ```
 
-Add Vexor to your MCP host config (example for ***REMOVED*** — `.***REMOVED***/mcp.json`):
+Add Vexor to your MCP host config (e.g. `.mcp.json` or your host's equivalent):
 
 ```json
 {
@@ -79,7 +79,7 @@ VS Code, and generic harnesses.
 ## Architecture
 
 ```
-Host LLM (***REMOVED*** / Claude / Cursor / ...)
+Host LLM (Claude / Cursor / any MCP host)
     │
     │  MCP stdio
     ▼

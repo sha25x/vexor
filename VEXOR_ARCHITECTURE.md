@@ -231,7 +231,7 @@ When Burp proxy is available:
 ## MCP Mode (`mcp_server.py`)
 
 A second operational mode: Vexor runs as an MCP server and the host LLM
-(***REMOVED***, Claude Desktop, etc.) owns the agent loop. The world model, planner,
+(Claude Desktop, etc.) owns the agent loop. The world model, planner,
 oracle, and reporter are exposed as `vexor_*` tools.
 
 **Key difference from standalone:** the host LLM can ignore sideband metadata.

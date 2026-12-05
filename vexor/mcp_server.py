@@ -1,6 +1,6 @@
 """Vexor MCP Server — exposes security testing tools to any MCP-compatible harness.
 
-The harness (***REMOVED***, Claude Code, Cursor, etc.) provides the LLM and agentic loop.
+The harness (Claude Code, Cursor, etc.) provides the LLM and agentic loop.
 Vexor provides the security intelligence: skills, TestLedger, planner, receipts,
 verification oracle, scope enforcement.
 
@@ -1380,8 +1380,8 @@ def browser_close() -> str:
     "mode='plan' (DEFAULT — no LLM inside Vexor): returns task specs with specialist prompts. "
     "Instruct sub-agents to call vexor_init(target=..., resume_engagement=<this engagement's ID>) "
     "so they share the parent's world model and don't fragment state. "
-    "system prompts; the HOST starts them via its own subagent system (***REMOVED*** run_subagent, "
-    "Claude Code Task tool, etc.), and they call back here via vexor_tool. "
+    "system prompts; the HOST starts them via its own subagent system (its run_subagent / "
+    "Task tool, etc.), and they call back here via vexor_tool. "
     "mode='local_llm': spawns actual SubAgents in-process using OPENROUTER_API_KEY or "
     "OPENAI_API_KEY (set at env or passed via subagent_model at init). "
     "NEVER silently falls back to a weak local model — errors loudly instead."))

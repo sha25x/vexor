@@ -16,7 +16,7 @@ Three MCP servers with clean boundaries:
 | **Vexor Testers MCP** | Persona factory + result validation | Red team (11 techniques) + blue team (defense analysis) |
 | **CVE MCP** | Vulnerability intelligence | CVE/GHSA/EPSS/KEV lookups (external: `cve-mcp` npm package) |
 
-The **host harness** (***REMOVED***, Claude Code, etc.) is the orchestrator AND the LLM. No MCP server runs its own LLM. The testers return prompts; the host executes them.
+The **host harness** (Claude Code, Cursor, etc.) is the orchestrator AND the LLM. No MCP server runs its own LLM. The testers return prompts; the host executes them.
 
 ---
 
@@ -616,7 +616,7 @@ Enrich engagement facts with CVE/GHSA intelligence when Vexor discovers product 
 ### 4.4 Configuration
 
 ```json
-// .***REMOVED***/mcp.json or ~/.config/***REMOVED***/mcp.json
+// your MCP host's config (e.g. .mcp.json)
 {
   "cve": {
     "type": "local",
@@ -679,7 +679,7 @@ Phase 4 — COMPLETE:
 ### 5.2 Data flow between servers
 
 ```
-                  Orchestrator (***REMOVED*** LLM)
+                  Orchestrator (host LLM)
                  /          |            \
                 /           |             \
         Vexor MCP    Testers MCP      CVE MCP
@@ -785,7 +785,7 @@ vexor_testers/
 ### 7.3 Configuration
 
 ```json
-// .***REMOVED***/mcp.json
+// .mcp.json
 {
   "vexor": {
     "type": "local",

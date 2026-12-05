@@ -3036,7 +3036,7 @@ skills below as your methodology reference. Follow the confirmation protocol str
                 return analysis
 
             # mode="plan" (default): return task specs so the HOST harness
-            # (***REMOVED*** / Claude Code) can spawn sub-agents with its own capable
+            # (Claude Code, Cursor, etc.) can spawn sub-agents with its own capable
             # model — no internal LLM call. mode="local_llm": in-process LLM
             # loop; requires a real API key (OpenRouter/OpenAI), never a local
             # model unless VEXOR_ALLOW_LOCAL_SUBAGENTS=1.

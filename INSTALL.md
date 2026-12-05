@@ -1,7 +1,7 @@
 # Installing Vexor
 
 Vexor is a set of MCP (Model Context Protocol) servers. Any MCP-compatible
-host — ***REMOVED***, Claude Desktop, Cursor, VS Code + Continue, Windsurf, or a
+host — Claude Desktop, Cursor, VS Code + Continue, Windsurf, or a
 custom harness — can use it. The host provides the LLM and agent loop; Vexor
 provides security intelligence, planning, oracle verification, and reporting.
 
@@ -44,33 +44,6 @@ MCP config file.
 | `vexor` | `python -m vexor.mcp_server` | Core: world model, planner, oracle, HTTP, reporting |
 | `vexor-testers` | `python -m vexor_testers.server` | Specialist test prompts (IDOR, injection, authz, etc.) |
 | `cve` | `npx -y cve-mcp` | CVE/NVD/EPSS/KEV lookups (third-party, optional) |
-
-### ***REMOVED***
-
-Add to `.***REMOVED***/mcp.json` in the project root:
-
-```json
-{
-  "mcpServers": {
-    "vexor": {
-      "command": "python",
-      "args": ["-m", "vexor.mcp_server"],
-      "cwd": "/path/to/vexor",
-      "env": { "PYTHONIOENCODING": "utf-8" }
-    },
-    "vexor-testers": {
-      "command": "python",
-      "args": ["-m", "vexor_testers.server"],
-      "cwd": "/path/to/vexor",
-      "env": { "PYTHONIOENCODING": "utf-8" }
-    },
-    "cve": {
-      "command": "npx",
-      "args": ["-y", "cve-mcp"]
-    }
-  }
-}
-```
 
 ### Claude Desktop
 
