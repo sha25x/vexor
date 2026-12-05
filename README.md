@@ -180,8 +180,7 @@ engagements/2026-12-05-173846-target/
 
 ```bash
 make test          # ~450 tests
-make bench         # offline benchmarks
-make verify        # test + bench
+make verify        # test
 ```
 
 ---
