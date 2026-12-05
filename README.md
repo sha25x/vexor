@@ -1,18 +1,21 @@
 # Vexor
 
-> **Alpha Release** — This is an early alpha. Expect bugs, breaking changes,
-> and incomplete features. APIs and tool schemas may change without notice.
-> Bug reports and contributions welcome.
+> **Alpha Release** — Early alpha. Expect bugs, breaking changes, and
+> incomplete features. Bug reports and contributions welcome.
 
-**AI-powered penetration testing via MCP. Plug into any LLM host, get verified findings with reproducible PoCs.**
+**Your pentest buddy, right inside your existing AI harness. No subscription. No inference bill. No vendor lock-in.**
 
-Vexor is a set of MCP (Model Context Protocol) servers that turn any
-compatible LLM host into an autonomous penetration tester. The host provides
-the LLM and agent loop; Vexor provides security intelligence, attack
-planning, oracle verification, and evidence-backed reporting.
+Every AI security tool today charges you a subscription and runs inference
+on their servers. You're paying twice — once for the tool, once for the
+tokens. Vexor flips that. It's a set of MCP servers that plug into the LLM
+you already pay for — ***REMOVED***, Claude Desktop, Cursor, Windsurf, whatever you
+use — and turns it into an autonomous penetration tester.
 
-Works with ***REMOVED***, Claude Desktop, Cursor, Windsurf, VS Code + Continue, or
-any custom MCP harness.
+You bring the LLM. Vexor brings the security brain: attack planning, oracle
+verification, 7,600+ methodology skills, and evidence-backed reporting with
+reproducible PoCs. Test anything, test everything, on your own
+infrastructure, with your own keys, at your own pace. No per-scan pricing.
+No seat licenses. No "contact sales for enterprise."
 
 ---
 
