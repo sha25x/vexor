@@ -100,13 +100,20 @@ def _resolve_state(engagement_id: str = "") -> Optional[_EngState]:
 def _engaged(fn):
     """Wrap a stateful tool: resolve its engagement and expose it via _CURRENT
     for the duration of the call. No lock — per-request state is isolated, so
-    concurrent engagements proceed in parallel without cross-contamination."""
+    concurrent engagements proceed in parallel without cross-contamination.
+    Also logs every call to the engagement's transcript.jsonl."""
     @functools.wraps(fn)
     def wrapper(*args, **kwargs):
         st = _resolve_state(kwargs.get("engagement_id") or "")
         token = _CURRENT.set(st)
         try:
-            return fn(*args, **kwargs)
+            result = fn(*args, **kwargs)
+            if st and st.engagement:
+                try:
+                    st.engagement.append_transcript(fn.__name__, kwargs, result)
+                except Exception:
+                    pass  # never let transcript logging break a tool call
+            return result
         finally:
             _CURRENT.reset(token)
     return wrapper
@@ -270,7 +277,7 @@ def init_engagement(target: str, title: str = "Assessment",
         # Resume an existing engagement by ID (e.g., sub-agent joining parent's work)
         existing = load_engagement(resume_engagement)
         if not existing:
-            return json.dumps({"error": f"Engagement '{resume_engagement}' not found in ~/.vexor/engagements"})
+            return json.dumps({"error": f"Engagement '{resume_engagement}' not found"})
         engagement = existing
         world = WorldModel(target=existing.info.target or target)
         # Restore world from disk if present

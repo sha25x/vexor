@@ -17,6 +17,9 @@ Qwen*
 vexor-tui/node_modules/
 vexor-tui/dist/
 
+# Engagement data (created per-assessment, never commit)
+engagements/
+
 # Local scratch / one-off artifacts — never push
 .codesight/
 agent_responses_*.txt
