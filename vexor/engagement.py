@@ -207,10 +207,7 @@ class Engagement:
         """Append a tool call + response to the engagement transcript."""
         clean = {k: v for k, v in args.items() if k != "engagement_id"}
         entry = {"ts": datetime.now(timezone.utc).isoformat(), "tool": tool,
-                 "args": clean, "result": result[:4000] if result else ""}
-        if result and len(result) > 4000:
-            entry["truncated"] = True
-            entry["result_len"] = len(result)
+                 "args": clean, "result": result or ""}
         with open(self.root / "transcript.jsonl", "a", encoding="utf-8") as f:
             f.write(json.dumps(entry, default=str) + "\n")
 

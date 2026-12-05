@@ -28,6 +28,10 @@ jsfuck.js
 jsfuck_payload.txt
 *_pentest_report.md
 
+# Client-specific engagement artifacts — never commit
+reports/
+RCCA-*.md
+
 # Internal planning docs / reports — not for public repo
 CONTEXT.md
 LINKEDIN_POST.md

@@ -226,11 +226,59 @@ When Burp proxy is available:
 - Collaborator payloads for OOB detection
 - Scanner findings correlation
 
+## MCP Mode (`mcp_server.py`)
+
+A second operational mode: Vexor runs as an MCP server and the host LLM
+(***REMOVED***, Claude Desktop, etc.) owns the agent loop. The world model, planner,
+oracle, and reporter are exposed as `vexor_*` tools.
+
+**Key difference from standalone:** the host LLM can ignore sideband metadata.
+MCP mode solves this with **nags** — imperative action items appended to every
+state-mutating tool response via `_maybe_dispatch()`.
+
+```
+Host LLM ──▶ vexor_http_request(url, method) ──▶ MCP Server
+                                                      │
+                                                      ├─ execute request
+                                                      ├─ update world model
+                                                      ├─ _maybe_dispatch():
+                                                      │   ├─ _verify_nag    (unverified candidates)
+                                                      │   ├─ _coverage      (phase + untested classes)
+                                                      │   ├─ _next          (top planner branch)
+                                                      │   ├─ _action        (specialist sub-agents ready)
+                                                      │   ├─ _cve_lookup    (versioned tech → use CVE tools)
+                                                      │   ├─ _scope_question (cross-domain leads)
+                                                      │   ├─ _session_expired (3+ auth-wall hits)
+                                                      │   ├─ _blue_team     (evidence for defensive analysis)
+                                                      │   └─ _js_leads      (DOM sinks found in HTML)
+                                                      │
+                                                      ▼
+Host LLM ◀── { status, body, _action, _cve_lookup, _coverage, ... }
+```
+
+**On resume:** `dispatched_triggers` is cleared, existing facts are re-scanned
+for endpoints/versions, and all nags re-fire naturally.
+
+### MCP Tools
+
+| Tool | Purpose |
+|------|---------|
+| `vexor_init` | Create or resume engagement |
+| `vexor_http_request` | Scoped HTTP with nags |
+| `vexor_add_fact` | Store knowledge, extract endpoints/versions |
+| `vexor_get_plan` | Planner tick with scored branches |
+| `vexor_verify_finding` | Oracle with auth-wall detection |
+| `vexor_record_test` | Write to TestLedger |
+| `vexor_log_candidate` | Register finding candidates |
+| `vexor_auto_dispatch` | Spawn specialist sub-agents |
+| `vexor_generate_report` | Reporter pipeline → REPORT.md with curl PoCs |
+
 ## File Structure
 
 ```
 vexor/
 ├── app_async.py        # Main entry, CLI, agent loop, JSON-line TUI bridge
+├── mcp_server.py       # MCP mode — tools, nags, oracle, dispatch
 ├── tools.py            # Tool registry (~50 tools)
 ├── subagent.py         # Parallel sub-agent orchestration
 ├── context_manager.py  # Shared state management
@@ -240,7 +288,8 @@ vexor/
 ├── scope.py            # URL allowlist enforcement
 ├── budget.py           # Resource limit tracking
 ├── skill_loader.py     # Dynamic skill injection
-├── reporter.py         # Report generation
+├── reporter.py         # Report generation (curl PoCs, _graph_findings)
+├── planner.py          # Scored attack branches, blue-team hypotheses
 ├── llm.py              # Bedrock LLM client with prompt caching
 ├── credentials.py      # Env-var credential store with redaction
 ├── assessor.py         # Devil's advocate triage agent

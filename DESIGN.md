@@ -512,6 +512,83 @@ for meaningful capability gains.
 
 ---
 
+## MCP mode: nag-based orchestration (mcp_server.py)
+
+**Added:** 2026-12-05. Operational since RCCA fixes post-***REMOVED***
+
+MCP mode exposes the world model, planner, oracle, and reporter as MCP tools
+consumed by an external host LLM (***REMOVED***, Claude Desktop, etc.). The host owns
+the agent loop — Vexor becomes a stateful toolbox. The key design challenge:
+the host LLM can and will ignore sideband metadata buried in tool responses.
+
+### The nag pattern
+
+Every state-mutating tool response passes through `_maybe_dispatch()`, which
+inspects the world model and appends imperative nags — structured keys the
+host LLM cannot ignore because they're in the response it must read to
+continue. Nags are **not** suggestions; they're action items with specific
+tool calls.
+
+| Nag key | Trigger | What it says |
+|---------|---------|--------------|
+| `_verify_nag` | ≥2 unverified candidates | "call `vexor_verify_finding` for each" |
+| `_coverage` | every 5th HTTP request | phase, untested classes, unverified count |
+| `_next` | every 5th HTTP request | top planner branch with score |
+| `_action` | dispatch triggers fire | "ACTION REQUIRED: N specialist sub-agents ready. Call `vexor_auto_dispatch`" |
+| `_cve_lookup` | `add_fact(category="tech_stack")` with version strings | "Use CVE tools: `nvd_search`, `cve_by_product`, `kev_check`" |
+| `_scope_question` | cross-domain hosts discovered in response bodies | "Are these in scope? Probe SSO/SAML flows" |
+| `_session_expired` | 3+ consecutive auth-wall responses | "Re-authenticate before continuing" |
+| `_blue_team` | 3+ WAF blocks or 5+ no-signal results | Evidence + prompt for defensive analysis; store hypotheses as `control_model` facts |
+| `_js_leads` | HTML responses contain `<script src>` or DOM sinks | "Fetch and analyze JS for XSS sinks/sources" |
+
+### Key mechanisms
+
+**Endpoint extraction (F1).** `add_fact` regex-extracts `/path/segments` from
+recon/auth fact values and registers them in `world.endpoints`. Without this,
+the planner can't see endpoints the agent discovered in prose.
+
+**Oracle auth-wall detection (F2).** `verify_finding` returns `"inconclusive"`
+when both baseline and exploit hit auth walls (302→/login, 401, login-form
+bodies with >0.95 similarity). Prevents false refutations.
+
+**Reporter pipeline (F4).** `vexor_generate_report` MCP tool → `_graph_findings`
+→ `format_findings_markdown` → `_format_poc` → `_curl()`. Produces reports
+with curl PoCs, baselines, and oracle proof. Without this tool, the agent
+writes prose reports with no reproducible PoCs.
+
+**Resume replay.** On `resume_engagement`, `dispatched_triggers` is cleared,
+existing facts are re-scanned for endpoint extraction and CVE nags, and
+`_blueteam_surfaced` is reset. All nags re-fire naturally.
+
+### What the host sees
+
+```
+vexor_http_request(url="https://target.com/api/users", method="GET")
+→ {
+    "status": 200,
+    "body": "...",
+    "_cve_lookup": "Tech versions: jQuery 1.7.1, Rails 7.0.4. Use nvd_search...",
+    "_action": "ACTION REQUIRED: 2 specialist sub-agents ready...",
+    "_coverage": "Phase 2 attack 42% | untested: xss, ssti | 3 unverified"
+  }
+```
+
+### MCP tools
+
+| Tool | Purpose |
+|------|---------|
+| `vexor_init` | Create or resume engagement |
+| `vexor_http_request` | Scoped HTTP with nags |
+| `vexor_add_fact` | Store knowledge, extract endpoints/versions |
+| `vexor_get_plan` | Planner tick with scored branches |
+| `vexor_verify_finding` | Oracle with auth-wall detection |
+| `vexor_record_test` | Write to TestLedger |
+| `vexor_log_candidate` | Register finding candidates |
+| `vexor_auto_dispatch` | Spawn specialist sub-agents |
+| `vexor_generate_report` | Reporter pipeline → REPORT.md with curl PoCs |
+
+---
+
 ## Success criteria
 
 1. Planner never re-dispatches a `blocked_waf` direction with the same payload
@@ -529,16 +606,6 @@ for meaningful capability gains.
 7. After N engagements, the skills tree contains ≥1 LEARNED entry per novel
    confirmed vector, all with `confidence: confirmed` frontmatter and no
    target identifiers in the body.
-
----
-
-## Success criteria
-
-1. Planner never re-dispatches a `blocked_waf` direction with the same payload
-   shape (test ledger + differentiated penalties).
-2. Every tick surfaces ≥1 untested executable category until none remain.
-3. Post-compaction state contains outcomes and insights, not just attempt
-   flags.
-4. ≥1 scenario per engagement cites a specific observation (spot-check traces).
-5. Categories explored per engagement goes up on the Juice Shop benchmark
-   (`benchmarks/juice_runner.py`) without raising duplicate-attempt count.
+8. MCP nags fire reliably — on fresh engagement AND resume — and produce
+   observable agent behavior changes (CVE lookups, sub-agent spawns,
+   blue-team hypotheses, scope questions).
