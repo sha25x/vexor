@@ -194,5 +194,6 @@ make verify        # test + bench
 
 ## License
 
-Proprietary — free for personal/educational/evaluation use. Commercial use
-requires a separate license. See [LICENSE](LICENSE).
+AGPL-3.0 — see [LICENSE](LICENSE). If you modify Vexor and run it as a
+network service, you must release your source code. For commercial licensing
+without AGPL obligations, contact the copyright holder.
