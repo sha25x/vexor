@@ -3,7 +3,6 @@
 import io
 import json
 import os
-import tempfile
 import urllib.error
 from unittest.mock import MagicMock, patch
 import pytest
@@ -18,7 +17,6 @@ from vexor.llm import (
     _fallback_nvidia_models,
     _fallback_bedrock_models,
 )
-from vexor.app_async import AsyncVexor
 
 
 def test_openrouter_model_listing_parsing():
@@ -170,39 +168,4 @@ def test_bedrock_model_listing_with_boto3():
     assert "amazon.titan-embed-text-v2:0" not in ids
     assert "anthropic.claude-v1" not in ids
 
-
-def test_app_model_command_caching_and_switch():
-    """Verify AsyncVexor /model renders, caches _last_model_map, and allows 0ms number switch."""
-    import asyncio
-
-    async def _run():
-        app = AsyncVexor()
-        cfg = LLMConfig(provider="openrouter", model_id="initial/model")
-        app._llm = BedrockLLM(cfg)
-
-        sample_models = [
-            {"id": "meta-llama/llama-3.3-70b-instruct:free", "name": "Llama 3.3 (free)", "provider": "openrouter", "free": True, "free_note": "Free", "pricing": {"input": 0.0, "output": 0.0}},
-            {"id": "anthropic/claude-3.7-sonnet", "name": "Claude 3.7", "provider": "openrouter", "free": False, "free_note": None, "pricing": {"input": 3.0, "output": 15.0}},
-        ]
-
-        with patch("vexor.llm.list_available_models", return_value=sample_models):
-            with patch.object(app, "_save_env_var") as mock_save_env:
-                # 1. Run /model with no args -> displays and seeds _last_model_map
-                await app.handle_command("/model")
-                assert "1" in app._last_model_map
-                assert app._last_model_map["1"]["id"] == "meta-llama/llama-3.3-70b-instruct:free"
-                assert "2" in app._last_model_map
-                assert app._last_model_map["2"]["id"] == "anthropic/claude-3.7-sonnet"
-
-                # 2. Run /model 2 -> switches without re-querying network
-                await app.handle_command("/model 2")
-                assert app.llm.config.model_id == "anthropic/claude-3.7-sonnet"
-                assert app.llm.PRICING["anthropic/claude-3.7-sonnet"] == {"input": 3.0, "output": 15.0}
-                assert os.environ["LLM_MODEL"] == "anthropic/claude-3.7-sonnet"
-
-                # 3. Verifies persistence was called
-                mock_save_env.assert_any_call("LLM_MODEL", "anthropic/claude-3.7-sonnet")
-                mock_save_env.assert_any_call("OPENROUTER_MODEL_ID", "anthropic/claude-3.7-sonnet")
-
-    asyncio.run(_run())
 

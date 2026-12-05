@@ -37,7 +37,7 @@ from urllib.parse import urlparse
 
 log = logging.getLogger("vexor.planner")
 
-_CONTROL_HYPOTHESES_ENABLED = os.environ.get("VEXOR_CONTROL_HYPOTHESES", "0") == "1"
+_CONTROL_HYPOTHESES_ENABLED = os.environ.get("VEXOR_CONTROL_HYPOTHESES", "1") == "1"
 
 # Outcome-aware penalty map: how much to dampen a branch based on prior test outcome
 _OUTCOME_PENALTY = {

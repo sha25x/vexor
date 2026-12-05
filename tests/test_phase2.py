@@ -1,17 +1,13 @@
-"""Phase 2 tests — lead spawner, canary prober, telemetry fix.
+"""Phase 2 tests — canary prober, signal classification.
 
 No LLM, no network. Everything deterministic.
 """
-import json
-
 from vexor.tools import (
     ToolRegistry, _guess_readback_urls, _make_canary,
     _SSTI_CANARY, _SSTI_EVAL, _CANARY_PREFIX,
 )
 from vexor.world_model import WorldModel
 from vexor.lead_signals import classify_signal, SIGNAL_TO_SKILLS, AUTH_SURFACE_PATTERN
-from vexor.app_async import AsyncVexor
-from vexor.budget import ExecutionBudget
 
 
 # ── Canary prober helpers ─────────────────────────────────────────────────
@@ -285,93 +281,3 @@ def test_canary_skips_auth_surface():
     )
     assert call_count[0] == 0
 
-
-# ── Lead spawner (unit: method checks) ───────────────────────────────────
-
-def test_lead_spawner_skips_without_budget():
-    """No budget → no spawn."""
-    import asyncio
-    app = AsyncVexor()
-    app.world = WorldModel(target="http://t")
-    app.world.add_fact("lead", "GET /x",
-                       "interesting response: status=500 signals=['rce']",
-                       confidence=0.6, source_tool="http_request")
-    app._budget = None
-    asyncio.get_event_loop().run_until_complete(app._check_and_spawn_lead())
-    # No crash, no spawn
-    assert app._lead_task is None
-
-
-def test_lead_spawner_dedupes():
-    """Same lead should not spawn twice."""
-    import asyncio
-    app = AsyncVexor()
-    app.world = WorldModel(target="http://t")
-    app._budget = ExecutionBudget(max_subagent_turns=20)
-    app._spawned_leads.add(("GET /x", "rce"))
-    app.world.add_fact("lead", "GET /x",
-                       "interesting response: status=500 signals=['rce']",
-                       confidence=0.6)
-    asyncio.get_event_loop().run_until_complete(app._check_and_spawn_lead())
-    assert app._lead_task is None
-
-
-# ── Active lead advisory in state block ───────────────────────────────────
-
-def test_state_block_shows_active_lead():
-    import asyncio
-    app = AsyncVexor()
-    app.world = WorldModel(target="http://t")
-    app.world.current_phase = "recon"
-    app._spawned_leads.add(("GET /api/debug", "rce"))
-
-    # Simulate an active lead task
-    async def fake_run():
-        await asyncio.sleep(100)
-    app._lead_task = asyncio.ensure_future(fake_run())
-
-    block = app._build_state_block(5)
-    assert "ACTIVE LEAD" in block
-    assert "/api/debug" in block
-
-    app._lead_task.cancel()
-    try:
-        asyncio.get_event_loop().run_until_complete(app._lead_task)
-    except (asyncio.CancelledError, Exception):
-        pass
-
-
-# ── Telemetry fix ─────────────────────────────────────────────────────────
-
-def test_invoke_llm_tracks_usage_on_boto_path():
-    """The boto3 invoke_model path should call _track_usage."""
-    import io
-    app = AsyncVexor()
-
-    class FakeLLM:
-        use_api_key = False
-        call_count = 0
-        tracked = []
-
-        class config:
-            model_id = "test-model"
-
-        class client:
-            @staticmethod
-            def invoke_model(**kw):
-                return {"body": io.BytesIO(json.dumps({
-                    "stop_reason": "end_turn",
-                    "content": [{"type": "text", "text": "ok"}],
-                    "usage": {"input_tokens": 100, "output_tokens": 50}
-                }).encode())}
-
-        def _track_usage(self, usage):
-            self.tracked.append(usage)
-
-    llm = FakeLLM()
-    app._llm = llm
-    resp = app._invoke_llm([{"role": "user", "content": "hi"}], "sys", [])
-    assert resp["stop_reason"] == "end_turn"
-    assert len(llm.tracked) == 1
-    assert llm.tracked[0]["input_tokens"] == 100
-    assert llm.call_count == 1

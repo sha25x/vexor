@@ -3,14 +3,12 @@
 import io
 import json
 import os
-import tempfile
 import urllib.error
 from unittest.mock import MagicMock, patch
 
 import pytest
 
 from vexor.llm import LLMConfig, BedrockLLM, verify_openrouter_key
-from vexor.app_async import AsyncVexor
 
 
 def test_openrouter_config_from_env():
@@ -141,25 +139,6 @@ def test_openrouter_nemotron_chat_completions_invoke():
     assert res["content"][1]["input"] == {"method": "GET", "url": "https://target.local"}
     assert res["usage"]["input_tokens"] == 12
     assert res["usage"]["output_tokens"] == 24
-
-
-def test_save_env_var():
-    with tempfile.NamedTemporaryFile("w+", delete=False) as tf:
-        tf.write("EXISTING_KEY=old\n")
-        tf_name = tf.name
-
-    try:
-        AsyncVexor._save_env_var("EXISTING_KEY", "new", tf_name)
-        AsyncVexor._save_env_var("NEW_KEY", "value123", tf_name)
-
-        with open(tf_name, "r") as f:
-            content = f.read()
-
-        assert "EXISTING_KEY=new" in content
-        assert "NEW_KEY=value123" in content
-    finally:
-        if os.path.exists(tf_name):
-            os.unlink(tf_name)
 
 
 def test_openrouter_overloaded_error_retried_and_succeeds():

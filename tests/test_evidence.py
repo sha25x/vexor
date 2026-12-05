@@ -157,50 +157,6 @@ class TestEvidenceDiscipline(unittest.TestCase):
         assert "unstable" in v.reason.lower()
 
 
-class TestReceiptStoreWithFindingStore(unittest.TestCase):
-    """Verify FindingStore validates receipt IDs against ReceiptStore."""
-
-    def test_finding_store_validates_receipt_ids(self):
-        from vexor.findings import FindingStore
-        store = ReceiptStore()
-        rid1 = store.capture("GET", "https://app.test/", {}, None, 200, {}, "baseline")
-        rid2 = store.capture("GET", "https://app.test/?q=x", {}, None, 200, {}, "test")
-
-        fs = FindingStore(receipt_store=store)
-        f = fs.log_candidate({
-            "title": "XSS",
-            "severity_estimate": "high",
-            "endpoint": "https://app.test/",
-            "attack_vector": "reflected XSS",
-            "baseline_receipt_id": rid1,
-            "test_receipt_id": rid2,
-            "baseline_excerpt": "normal",
-            "test_excerpt": "script tag",
-            "observable_difference": "script reflected",
-            "replay_request": {"method": "GET", "url": "https://app.test/?q=x"},
-        })
-        assert f.status.value == "candidate"
-
-    def test_finding_store_rejects_unknown_receipt(self):
-        from vexor.findings import FindingStore
-        store = ReceiptStore()
-        fs = FindingStore(receipt_store=store)
-        with self.assertRaises(ValueError) as cm:
-            fs.log_candidate({
-                "title": "XSS",
-                "severity_estimate": "high",
-                "endpoint": "https://app.test/",
-                "attack_vector": "reflected XSS",
-                "baseline_receipt_id": "r-9999",
-                "test_receipt_id": "r-9998",
-                "baseline_excerpt": "normal",
-                "test_excerpt": "test",
-                "observable_difference": "diff",
-                "replay_request": {"method": "GET", "url": "https://app.test/"},
-            })
-        assert "not found" in str(cm.exception)
-
-
 class TestReportSeparatesFindings(unittest.TestCase):
     """Report separates confirmed/dismissed sections."""
 

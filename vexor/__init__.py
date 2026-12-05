@@ -1,23 +1,21 @@
 """
 Vexor - AI-Powered Security Testing Platform
 
-NLP pentest pipeline with:
-- Hierarchical agent orchestration
-- 7600+ security testing skills
-- JSON session persistence indexed by a SQLite catalog
-- AWS Bedrock LLM integration
+Three-MCP architecture:
+- Vexor MCP: state, planning, skills, verification oracle
+- Vexor Testers MCP: specialist personas (red + blue team)
+- CVE MCP: vulnerability intelligence (external cve-mcp)
 """
 
-from .session import Session, SessionManager
 from .skill_loader import SkillLoader, Skill
-from .catalog import Catalog
+from .world_model import WorldModel
+from .engagement import Engagement
 
 __all__ = [
-    "Session",
-    "SessionManager",
     "SkillLoader",
     "Skill",
-    "Catalog",
+    "WorldModel",
+    "Engagement",
 ]
 
 # Lazy imports for optional components

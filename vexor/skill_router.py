@@ -40,7 +40,8 @@ class SkillRouter:
         try:
             if skill.is_cis or skill.is_nist:
                 return False
-            return bool(skill.is_wstg or skill.is_mitre)
+            return bool(skill.is_wstg or skill.is_mitre
+                        or getattr(skill, 'skill_type', '') == 'learned')
         except Exception:
             return True  # unknown type → don't over-filter
 

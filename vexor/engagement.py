@@ -8,6 +8,7 @@ import logging
 import os
 import re
 import shutil
+import uuid
 from dataclasses import dataclass, field, asdict
 from datetime import datetime, timezone
 from pathlib import Path
@@ -53,7 +54,9 @@ class Engagement:
     def create(cls, title: str, target: str = "", scope: list = None,
                root: Path = None) -> "Engagement":
         ts = datetime.now(timezone.utc).strftime("%Y-%m-%d-%H%M%S")
-        eid = f"{ts}-{title.lower().replace(' ', '-')[:30]}"
+        # uuid suffix: two concurrent creates in the same second (or on a coarse
+        # clock, the same microsecond) must still get distinct ids/folders.
+        eid = f"{ts}-{uuid.uuid4().hex[:6]}-{title.lower().replace(' ', '-')[:30]}"
         folder = (root or _ENGAGEMENTS_ROOT) / eid
         folder.mkdir(parents=True, exist_ok=True)
         eng = cls(folder)

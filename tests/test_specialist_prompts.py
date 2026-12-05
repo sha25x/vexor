@@ -7,11 +7,11 @@ _PROMPT_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)),
 
 # All prompt files that must exist (existing + new)
 _REQUIRED_PROMPTS = {
-    "idor.txt", "injection.txt", "ssrf.txt", "authz.txt", "authn.txt",
-    "business-logic.txt", "mass-assignment.txt", "file-attacks.txt",
-    "common-prompt.txt",
+    "idor.md", "injection.md", "ssrf.md", "authz.md", "authn.md",
+    "business-logic.md", "mass-assignment.md", "file-attacks.md",
+    "common-prompt.md",
     # New in Phase 2b:
-    "jwt.txt", "graphql.txt", "race-condition.txt",
+    "jwt.md", "graphql.md", "race-condition.md",
 }
 
 
@@ -25,7 +25,7 @@ class TestPromptFilesExist(unittest.TestCase):
 
     def test_specialist_prompts_have_proof_section(self):
         for fname in _REQUIRED_PROMPTS:
-            if fname == "common-prompt.txt":
+            if fname == "common-prompt.md":
                 continue
             path = os.path.join(_PROMPT_DIR, fname)
             content = open(path, encoding="utf-8").read().lower()

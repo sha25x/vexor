@@ -550,7 +550,7 @@ def verify_finding(candidate_id: str, exploit_url: str, exploit_method: str = "G
         if "error" in rt:
             return json.dumps({"verdict": "needs_more", "error": rt["error"]})
         rt2 = _http_send(exploit["method"], exploit["url"], exploit.get("headers"), exploit.get("body"))
-        sb, st = rb.get("status"), rt.get("status")
+        sb, exploit_status = rb.get("status"), rt.get("status")
         bb, tb = (rb.get("body") or "")[:4000], (rt.get("body") or "")[:4000]
         tb2 = (rt2.get("body") or "")[:4000] if isinstance(rt2, dict) else ""
         st2 = rt2.get("status") if isinstance(rt2, dict) else None
@@ -561,12 +561,12 @@ def verify_finding(candidate_id: str, exploit_url: str, exploit_method: str = "G
             ratio = difflib.SequenceMatcher(None, b[:1000], bb[:1000]).ratio()
             return ratio < 0.9
 
-        d1, d2 = differs(st, tb), differs(st2, tb2)
-        reproduces = (st2 == st) and d2
-        poc.update({"baseline_status": sb, "exploit_status": st,
+        d1, d2 = differs(exploit_status, tb), differs(st2, tb2)
+        reproduces = (st2 == exploit_status) and d2
+        poc.update({"baseline_status": sb, "exploit_status": exploit_status,
                     "body_changed": bool(d1), "reproduced": bool(reproduces)})
         if d1 and reproduces:
-            verdict, reason = "confirmed", f"diff: status {sb}->{st}, reproduces"
+            verdict, reason = "confirmed", f"diff: status {sb}->{exploit_status}, reproduces"
         else:
             verdict, reason = "refuted", "no stable differential"
 
@@ -574,9 +574,9 @@ def verify_finding(candidate_id: str, exploit_url: str, exploit_method: str = "G
     if candidate_id and candidate_id in w.candidates:
         from vexor.world_model import CandidateTransitionError
         c = w.candidates[candidate_id]
-        for st in ("triaged", "verifying", "confirmed" if verdict == "confirmed" else "refuted"):
+        for next_state in ("triaged", "verifying", "confirmed" if verdict == "confirmed" else "refuted"):
             try:
-                w.transition_candidate(candidate_id, st, why="verify_finding")
+                w.transition_candidate(candidate_id, next_state, why="verify_finding")
             except CandidateTransitionError:
                 pass
         c.verification["poc"] = poc
@@ -613,9 +613,15 @@ def search_skills(query: str, limit: int = 5, engagement_id: str = "") -> str:
     if not st or not st.skill_loader:
         return json.dumps({"error": "No skill corpus loaded. Call vexor_init first."})
     results = st.skill_loader.search(query, limit=limit)
-    return json.dumps([{"name": s.name, "description": s.description[:200],
-                        "tags": s.tags[:5], "content": s.content[:1000]}
-                       for s in results], default=str)
+    # ponytail: return skeletons (name+desc+tags+headings) not full content — saves ~8KB context per search.
+    # Host can load full content via vexor_tool(name="skill", params={name: "..."}) when needed.
+    out = []
+    for s in results:
+        headings = [ln.strip() for ln in (s.content or "").splitlines() if ln.strip().startswith("#")]
+        out.append({"name": s.name, "description": s.description[:200],
+                    "tags": s.tags[:5], "cwe_ids": getattr(s, "cwe_ids", [])[:3],
+                    "sections": headings[:10]})
+    return json.dumps(out, default=str)
 
 
 # ── Trigger engine (passive evidence evaluation) ─────────────────────────
@@ -1419,9 +1425,8 @@ def webfetch(url: str, headers: dict | None = None, engagement_id: str = "") -> 
 
 @mcp.tool(name="vexor_tool", description=(
     "Execute ANY registry tool by name — the escape hatch. Use with: memory_write/read/search/list, "
-    "skill (load attack skill), write_file, web_get_session_context, web_write_role/object/object_value/"
-    "function, web_add_credential, web_update_credential_claims, web_get_vulnerabilities/"
-    "request_detail, burp_import_history/send_request, log_test_case, set_phase, etc. "
+    "skill (load attack skill), write_file, burp_import_history/send_request, log_test_case, "
+    "set_phase, receipt_read, generate_report, dispatch_testers, parallel_recon, etc. "
     "Come here if no dedicated vexor_* tool covers it. Params must match the registry's "
     "input_schema for that tool."))
 @_engaged

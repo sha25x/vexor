@@ -7,6 +7,18 @@
       "env": {
         "PYTHONIOENCODING": "utf-8"
       }
+    },
+    "vexor-testers": {
+      "command": "python",
+      "args": ["-m", "vexor_testers.server"],
+      "cwd": "D:\\Projects\\vexor",
+      "env": {
+        "PYTHONIOENCODING": "utf-8"
+      }
+    },
+    "cve": {
+      "command": "npx",
+      "args": ["-y", "cve-mcp"]
     }
   }
 }

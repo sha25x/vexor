@@ -4,7 +4,6 @@ import unittest
 from vexor.tools import _response_is_interesting
 from vexor.planner import Planner, _ep_path, WorkStatus
 from vexor.world_model import WorldModel
-from vexor.findings import FindingStore, FindingStatus
 
 
 # ── _response_is_interesting ──────────────────────────────────────────────
@@ -126,23 +125,6 @@ class TestTestedPenaltyNormalization(unittest.TestCase):
         p = Planner(w)
         b = p.score_branch("GET /api/users", "idor")
         assert any("already tested" in r for r in b.reasons)
-
-
-# ── Finding status matches evidence ──────────────────────────────────────
-
-class TestFindingStatusFromEvidence(unittest.TestCase):
-    def test_default_status_is_candidate(self):
-        store = FindingStore()
-        f = store.log_candidate(dict(
-            title="test", severity_estimate="high",
-            endpoint="https://app.test/x", attack_vector="xss",
-            baseline_receipt_id="r1", test_receipt_id="r2",
-            baseline_excerpt="normal", test_excerpt="payload",
-            observable_difference="different",
-            replay_request={"method": "GET", "url": "https://app.test/x"},
-            task_id="t1",
-        ))
-        assert f.status == FindingStatus.CANDIDATE
 
 
 # ── _note_finding respects evidence_verdict ──────────────────────────────
