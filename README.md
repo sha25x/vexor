@@ -78,11 +78,14 @@ Add Vexor to your MCP host config (e.g. `.mcp.json` or your host's equivalent):
 }
 ```
 
-Then tell your LLM:
+Then just tell your LLM in plain language:
 
 ```
-vexor_init(target="app.example.com", scope=["app.example.com", "api.example.com"])
+Run a full pentest on app.example.com. Include api.example.com in scope.
 ```
+
+Vexor understands natural language. The host LLM translates your intent into the right
+tool calls automatically.
 
 > **First time?** [INSTALL.md](INSTALL.md) has configs for Claude Desktop, Cursor, Windsurf,
 > VS Code + Continue, and generic harnesses, plus troubleshooting for common setup issues.
