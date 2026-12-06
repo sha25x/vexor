@@ -1,33 +1,46 @@
+<div align="center">
+
 # Vexor
 
-> **Alpha Release** — Early alpha. Expect bugs, breaking changes, and
-> incomplete features. Bug reports and contributions welcome.
+**Your pentest buddy, right inside your existing AI harness.**
 
-**Your pentest buddy, right inside your existing AI harness. No subscription. No inference bill. No vendor lock-in.**
+No subscription. No inference bill. No vendor lock-in. Plug into the LLM you already pay for
+and get an autonomous penetration tester with verified findings and reproducible PoCs.
 
-Every AI security tool today charges you a subscription and runs inference
-on their servers. You're paying twice — once for the tool, once for the
-tokens. Vexor flips that. It's a set of MCP servers that plug into the LLM
-you already pay for — Claude Desktop, Cursor, Windsurf, whatever you
-use — and turns it into an autonomous penetration tester.
+[![License](https://img.shields.io/github/license/sha25x/vexor?color=blue)](LICENSE)
+[![Python](https://img.shields.io/badge/python-3.10%2B-blue)](https://python.org)
+[![Tests](https://img.shields.io/badge/tests-450%2B%20passing-green)]()
+[![Alpha](https://img.shields.io/badge/status-alpha-orange)]()
 
-You bring the LLM. Vexor brings the security brain: attack planning, oracle
-verification, 7,600+ methodology skills, and evidence-backed reporting with
-reproducible PoCs. Test anything, test everything, on your own
-infrastructure, with your own keys, at your own pace. No per-scan pricing.
-No seat licenses. No "contact sales for enterprise."
+[Quick start](#quick-start) · [How it works](#how-it-works) · [Features](#features) · [Install guide](INSTALL.md) · [Contributing](CONTRIBUTING.md)
+
+</div>
 
 ---
 
-## What it does
+Every AI security tool today works the same way: pay a subscription, send your targets to their
+cloud, let their LLM run inference on their dime. You're paying twice, once for the tool, once
+for the tokens. And you're locked into their platform.
 
-- **World Model** — Typed observation graph tracking endpoints, parameters, technologies, facts, and finding candidates across the entire engagement.
-- **Nag-based steering** — Tool responses carry imperative action items (`_cve_lookup`, `_action`, `_blue_team`, `_session_expired`, ...) that guide the host LLM without requiring a custom agent loop.
-- **Oracle verification** — Replay-based diff and timing oracles confirm or refute findings. Auth-wall detection prevents false refutations when sessions expire.
-- **Reproducible PoCs** — Reports include curl commands with baselines, exploit requests, and oracle proof. No prose-only findings.
-- **7,600+ security skills** — OWASP WSTG, MITRE ATT&CK, CIS Benchmarks, NIST controls — injected dynamically by vulnerability class.
-- **Specialist sub-agents** — Parallel testers for IDOR, injection, authz, authn, SSRF, business logic, mass assignment, and file attacks.
-- **Scope and budget enforcement** — Host allowlists, path exclusions, execution budgets, and secret redaction at every boundary.
+Vexor is a set of MCP servers. You plug it into the LLM you already have, Claude Desktop,
+Cursor, Windsurf, VS Code, any MCP-compatible host, and it turns that into an autonomous
+penetration tester. The LLM you're already paying for does the reasoning. Vexor adds the
+security knowledge.
+
+- **It tests, it doesn't chat.** A planner scores attack branches, dispatches specialist
+  sub-agents, and steers the host LLM through nags embedded in tool responses. The loop
+  keeps advancing until every attack class is covered or the budget is spent.
+- **Findings with evidence, not prose.** An oracle replays requests with baselines and
+  diffs the responses. Findings that can't be reproduced are marked inconclusive, not
+  confirmed. Reports ship with curl commands you can paste and verify.
+- **Autonomy with brakes.** Host allowlists, path exclusions, execution budgets, session
+  expiry detection, secret redaction, and scope-expansion questions before touching new
+  infrastructure.
+- **Model-agnostic.** Works with any MCP host. Vexor never calls an LLM itself; the host
+  owns the model, the context window, and the bill.
+
+> **Alpha release.** Expect bugs, breaking changes, and incomplete features.
+> Bug reports and contributions welcome.
 
 ---
 
@@ -71,96 +84,172 @@ Then tell your LLM:
 vexor_init(target="app.example.com", scope=["app.example.com", "api.example.com"])
 ```
 
-See [INSTALL.md](INSTALL.md) for configs for Claude Desktop, Cursor, Windsurf,
-VS Code, and generic harnesses.
+> **First time?** [INSTALL.md](INSTALL.md) has configs for Claude Desktop, Cursor, Windsurf,
+> VS Code + Continue, and generic harnesses, plus troubleshooting for common setup issues.
 
 ---
 
-## Architecture
+## How it works
 
-```
-Host LLM (Claude / Cursor / any MCP host)
-    │
-    │  MCP stdio
-    ▼
-┌──────────────────────────────────────────────────────────────────┐
-│                     vexor/mcp_server.py                          │
-│                                                                  │
-│  vexor_init          vexor_http_request      vexor_add_fact      │
-│  vexor_get_plan      vexor_verify_finding    vexor_record_test   │
-│  vexor_log_candidate vexor_auto_dispatch     vexor_generate_report│
-│                                                                  │
-│  ┌────────────────┐  ┌──────────────┐  ┌───────────────────┐    │
-│  │  World Model   │  │   Planner    │  │  _maybe_dispatch  │    │
-│  │  (graph +      │  │  (scored     │  │  (nags: _action,  │    │
-│  │   candidates + │  │   branches + │  │   _cve_lookup,    │    │
-│  │   test ledger) │  │   blue-team) │  │   _blue_team ...) │    │
-│  └────────────────┘  └──────────────┘  └───────────────────┘    │
-│                                                                  │
-│  ┌────────────────┐  ┌──────────────┐  ┌───────────────────┐    │
-│  │  Oracle        │  │  Reporter    │  │  Engagement I/O   │    │
-│  │  (diff/timing, │  │  (curl PoCs, │  │  (folder-based,   │    │
-│  │   auth-wall    │  │   baselines, │  │   resume/replay)  │    │
-│  │   detection)   │  │   oracle     │  │                   │    │
-│  │               │  │   proof)     │  │                   │    │
-│  └────────────────┘  └──────────────┘  └───────────────────┘    │
-└──────────────────────────────────────────────────────────────────┘
-    │                       │                       │
-    ▼                       ▼                       ▼
- Target               Sub-Agents              7,600+ Skills
- (HTTP/S)             (parallel               (WSTG, MITRE,
-                       testers)                CIS, NIST)
-```
+### Three MCP servers, one security brain
 
-### Three MCP servers
+Vexor exposes three stdio MCP servers. The host LLM calls them like any other tool.
 
-| Server | Entry point | Purpose |
-|--------|-------------|---------|
-| **vexor** | `python -m vexor.mcp_server` | Core: world model, planner, oracle, HTTP, reporting |
-| **vexor-testers** | `python -m vexor_testers.server` | Specialist test prompts per vulnerability class |
+| Server | Entry point | What it does |
+|--------|-------------|--------------|
+| **vexor** | `python -m vexor.mcp_server` | Core: world model, planner, oracle, scoped HTTP, reporting |
+| **vexor-testers** | `python -m vexor_testers.server` | Specialist test prompts per vulnerability class (IDOR, injection, authz, authn, SSRF, business logic, mass assignment, file attacks) |
 | **cve** | `npx -y cve-mcp` | CVE/NVD/EPSS/KEV lookups (third-party, optional) |
+
+### The engagement loop
+
+The host LLM drives the loop. Vexor steers it through nags, imperative action items embedded
+in tool responses that tell the host what to do next. No custom agent framework required.
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant H as Host LLM
+  participant V as Vexor MCP
+  participant W as World Model
+  participant O as Oracle
+  participant R as Reporter
+
+  H->>V: vexor_init(target, scope)
+  V->>W: create engagement, seed world model
+  V-->>H: engagement_id + _cve_lookup nag (if tech versions found)
+
+  loop test cycle
+    H->>V: vexor_http_request(url, method, ...)
+    V->>W: update endpoints, log to ledger
+    V-->>H: response + nags (_coverage, _action, _session_expired, ...)
+    H->>V: vexor_add_fact(category, key, value)
+    V->>W: store fact, extract endpoints from values
+    V-->>H: ack + _cve_lookup (if tech_stack with version)
+  end
+
+  H->>V: vexor_verify_finding(candidate_id)
+  V->>O: replay baseline + exploit, diff responses
+  O-->>V: confirmed / refuted / inconclusive
+  V-->>H: oracle result + PoC data (excerpts, status codes)
+
+  H->>V: vexor_generate_report()
+  V->>R: graph findings, format curl PoCs
+  R-->>V: REPORT.md written to engagement folder
+  V-->>H: report path + summary
+```
+
+### World model: one graph, full audit trail
+
+Every tool call reads from and writes to a single typed observation graph that persists across
+the entire engagement:
+
+```mermaid
+flowchart LR
+  subgraph WM["World Model (world.json)"]
+    direction TB
+    EP["endpoints"]
+    PR["parameters"]
+    TS["tech_stack"]
+    FA["facts"]
+    CA["candidates"]
+    TL["test_ledger"]
+    EP --> PR
+    TS --> FA
+    CA --> TL
+  end
+  subgraph EN["Engagement folder"]
+    direction TB
+    EJ["engagement.json"]
+    WJ["world.json"]
+    TR["transcript.jsonl"]
+    RP["REPORT.md"]
+  end
+  WM --> EN
+```
+
+- **Endpoints** are auto-extracted from recon facts, API responses, and JS bundles.
+  The planner sees them immediately without manual registration.
+- **Candidates** track finding lifecycle: `noticed` > `verifying` > `confirmed` / `refuted` /
+  `inconclusive`. The oracle decides; the reporter only includes confirmed + ledger-confirmed
+  findings.
+- **Test ledger** records every test outcome (pass, fail, no_signal, confirmed) so the planner
+  knows what's been covered and what hasn't.
 
 ### Nag-based steering
 
-Every state-mutating tool response passes through `_maybe_dispatch()`, which
-appends imperative action items based on world model state:
+Every state-mutating tool response passes through `_maybe_dispatch()`, which appends imperative
+action items based on world model state. The host LLM sees them in the tool response and acts.
 
-| Nag | When it fires | What it tells the host |
-|-----|--------------|----------------------|
-| `_action` | Dispatch triggers ready | Spawn specialist sub-agents |
-| `_cve_lookup` | Versioned tech discovered | Look up CVEs for jQuery 1.7.1, etc. |
-| `_blue_team` | 3+ WAF blocks or 5+ no-signal | Analyze defenses, predict bypasses |
-| `_scope_question` | Cross-domain hosts found | Ask about scope for SSO/SAML endpoints |
-| `_session_expired` | 3+ consecutive auth-walls | Re-authenticate before continuing |
-| `_verify_nag` | Unverified candidates pile up | Run oracle verification |
-| `_coverage` | Every 5th request | Phase progress and untested classes |
-| `_js_leads` | DOM sinks in HTML responses | Fetch and analyze JS for XSS |
-
-### Tools
-
-| Tool | Purpose |
-|------|---------|
-| `vexor_init` | Create or resume an engagement |
-| `vexor_http_request` | Scoped HTTP requests with steering nags |
-| `vexor_add_fact` | Store knowledge; auto-extracts endpoints and versions |
-| `vexor_get_plan` | Scored attack branches from the planner |
-| `vexor_verify_finding` | Oracle verification with auth-wall detection |
-| `vexor_record_test` | Write test outcomes to the ledger |
-| `vexor_log_candidate` | Register finding candidates |
-| `vexor_auto_dispatch` | Spawn specialist sub-agents |
-| `vexor_generate_report` | Generate REPORT.md with curl PoCs |
+| Nag key | Fires when | Tells the host to |
+|---------|-----------|-------------------|
+| `_action` | Dispatch triggers ready | Spawn specialist sub-agents via `vexor_auto_dispatch` |
+| `_cve_lookup` | Versioned tech discovered (jQuery 1.7.1, Rails 7.0, ...) | Call `nvd_search` / `cve_by_product` / `kev_check` from the CVE MCP |
+| `_blue_team` | 3+ WAF blocks or 5+ no-signal tests | Analyze defenses, predict bypasses, store control model |
+| `_scope_question` | Cross-domain host found in response body | Decide if SSO/SAML/Salesforce endpoints are in scope |
+| `_session_expired` | 3+ consecutive auth-wall responses (302/401) | Re-authenticate before continuing |
+| `_verify_nag` | Unverified candidates accumulate | Run `vexor_verify_finding` on pending candidates |
+| `_coverage` | Every 5th HTTP request | Show phase progress, untested attack classes, suggested next branch |
+| `_js_leads` | DOM sinks found in HTML responses | Fetch external JS, trace sources to sinks for XSS |
 
 ---
 
-## Trust and safety
+## Features
 
-| Boundary | Enforcement |
+### Oracle verification
+
+The oracle replays requests and compares responses to decide if a finding is real:
+
+- **Differential oracle.** Sends the exploit request and a baseline, compares status codes and
+  response bodies. A measurable difference (status change, body divergence below 0.9 similarity)
+  means confirmed.
+- **Auth-wall detection.** When both exploit and baseline return the same auth-wall response
+  (302 to /login, 401, or login page bodies above 0.95 similarity), the oracle returns
+  `inconclusive` instead of `refuted`. Prevents false refutations when sessions expire mid-run.
+- **Session health tracking.** Consecutive auth-wall responses are counted. After 3+, the
+  `_session_expired` nag fires so the host re-authenticates before wasting more requests.
+
+### Reproducible PoCs
+
+Reports are generated from evidence, not prose:
+
+- `vexor_generate_report` pulls confirmed and ledger-confirmed findings from the world model.
+- Each finding includes a curl command for the exploit request, a curl command for the baseline,
+  the oracle verdict, and response excerpts showing the differential.
+- Findings the oracle couldn't verify but the test ledger confirmed are included with a note,
+  not silently dropped.
+
+### 7,600+ security skills
+
+Dynamic skill injection from OWASP WSTG, MITRE ATT&CK, CIS Benchmarks, and NIST controls.
+The planner classifies endpoints by attack surface and loads relevant methodology skills
+per vulnerability class:
+
+- **Web testing:** WSTG-INPV (injection), WSTG-ATHN (authentication), WSTG-ATHZ
+  (authorization), WSTG-SESS (session), WSTG-BUSN (business logic)
+- **Infrastructure:** network services, cloud metadata, DNS, TLS configuration
+- **SAML/SSO:** email substitution, entity switching, RelayState redirect, signature bypass
+- **DOM XSS:** source-to-sink tracing in JS (innerHTML, .html(), document.write, eval,
+  postMessage with location.hash, location.search, document.referrer)
+
+### Specialist sub-agents
+
+The dispatch trigger engine monitors world model state and fires when conditions are met
+(e.g. 3+ IDOR candidates on the same service, unverified authz findings). The `_action` nag
+tells the host to call `vexor_auto_dispatch`, which returns task specs with specialist prompts:
+
+- IDOR tester, injection tester, authz tester, authn tester
+- SSRF tester, business logic tester, mass assignment tester, file attack tester
+- Each specialist shares the parent engagement's world model so findings aren't fragmented
+
+### Scope and budget enforcement
+
+| Boundary | How it works |
 |----------|-------------|
-| **Scope** | Every URL checked against host allowlist before request |
-| **Budget** | Hard limits on turns, HTTP requests, sub-agents, wall-clock time |
-| **Evidence** | Findings require baseline + exploit receipts with observable diff |
-| **Verification** | Replay oracle confirms; identical responses = refuted; auth-wall = inconclusive |
-| **Credentials** | Env-var references only; secrets redacted from transcripts and reports |
+| **Scope** | Every URL checked against host allowlist before the request fires. Out-of-scope targets are blocked and logged. |
+| **Budget** | Configurable limits on turns (`VEXOR_MAX_TURNS`), HTTP requests (`VEXOR_MAX_HTTP`), parallel tasks (`VEXOR_MAX_PARALLEL`), and wall-clock duration (`VEXOR_MAX_DURATION_H`). |
+| **Credentials** | Env-var references only. `redact_secrets()` scrubs passwords, API keys, and bearer tokens from transcripts and reports. |
+| **Cross-domain** | When response bodies contain hosts outside the declared scope, `_scope_question` fires before any requests are sent to them. |
 
 ---
 
@@ -177,28 +266,49 @@ engagements/2026-12-05-173846-target/
 └── artifacts/          # screenshots, loot
 ```
 
+Resuming an engagement (`vexor_init` with `resume_engagement`) reloads the world model, replays
+nags from existing state (CVE lookups, dispatch triggers, endpoint extraction), and clears
+stale dispatch flags so sub-agents re-fire.
+
+---
+
+## Tools
+
+| Tool | What it does |
+|------|-------------|
+| `vexor_init` | Create or resume an engagement. Returns world model summary and pending nags. |
+| `vexor_http_request` | Scoped HTTP request with auto-nags. Logs to test ledger. Returns status, headers, body, receipt ID. |
+| `vexor_add_fact` | Store recon/tech knowledge. Auto-extracts endpoints from values and fires CVE nag for versioned tech. |
+| `vexor_get_plan` | Scored attack branches from the planner. Shows coverage gaps, untested classes, and suggested next moves. |
+| `vexor_verify_finding` | Oracle verification. Returns confirmed/refuted/inconclusive with exploit and baseline excerpts. |
+| `vexor_record_test` | Write test outcomes to the ledger (pass, fail, no_signal, confirmed). Powers coverage tracking. |
+| `vexor_log_candidate` | Register a finding candidate. Enters the lifecycle at `noticed`, awaiting oracle verification. |
+| `vexor_auto_dispatch` | Spawn specialist sub-agents. Returns task specs with prompts, constraints, and world model references. |
+| `vexor_generate_report` | Generate REPORT.md with curl PoCs, baselines, oracle proof. Writes to engagement folder. |
+
 ---
 
 ## Tests
 
 ```bash
-make test          # ~450 tests
-make verify        # test
+make test       # ~450 tests
+make verify     # same as test (single verification step)
 ```
 
 ---
 
 ## Docs
 
-- [INSTALL.md](INSTALL.md) — Setup and MCP host configuration
-- [CONTRIBUTING.md](CONTRIBUTING.md) — Dev setup, adding tools/skills/nags
-- [VEXOR_ARCHITECTURE.md](VEXOR_ARCHITECTURE.md) — Component overview
-- [docs/DETAILED_ARCHITECTURE.md](docs/DETAILED_ARCHITECTURE.md) — Deep-dive reference
+- [INSTALL.md](INSTALL.md) -- Setup and MCP host configuration
+- [CONTRIBUTING.md](CONTRIBUTING.md) -- Dev setup, adding tools/skills/nags
+- [VEXOR_ARCHITECTURE.md](VEXOR_ARCHITECTURE.md) -- Component overview and data flow
+- [docs/DETAILED_ARCHITECTURE.md](docs/DETAILED_ARCHITECTURE.md) -- Deep-dive reference
 
 ---
 
 ## License
 
-AGPL-3.0 — see [LICENSE](LICENSE). If you modify Vexor and run it as a
-network service, you must release your source code. For commercial licensing
-without AGPL obligations, contact the copyright holder.
+AGPL-3.0. See [LICENSE](LICENSE).
+
+If you modify Vexor and run it as a network service, you must release your source code.
+For commercial licensing without AGPL obligations, contact the copyright holder.
