@@ -20,7 +20,8 @@ Vexor is in alpha. Only the latest `main` branch receives security fixes.
 
 **Do not open a public issue for security vulnerabilities.**
 
-Email **security@sha25x.com** with:
+[Open a private security advisory](https://github.com/sha25x/vexor/security/advisories/new)
+on GitHub with:
 
 - Description of the vulnerability
 - Steps to reproduce
@@ -29,9 +30,6 @@ Email **security@sha25x.com** with:
 
 You will receive an acknowledgment within 72 hours. We aim to release a fix
 within 14 days of confirmed vulnerabilities, depending on severity.
-
-If you do not receive a response within 72 hours, follow up or reach out via
-GitHub Discussions (without disclosing details).
 
 ---
 
@@ -103,7 +101,7 @@ EPSS API (exploit probability scores). No telemetry, no analytics, no phoning ho
 
 We follow coordinated disclosure:
 
-1. Reporter sends details to **security@sha25x.com**
+1. Reporter opens a [private security advisory](https://github.com/sha25x/vexor/security/advisories/new)
 2. We acknowledge within 72 hours
 3. We develop and test a fix
 4. We release the fix and credit the reporter (unless they prefer anonymity)
