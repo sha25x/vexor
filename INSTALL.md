@@ -129,14 +129,103 @@ Once connected, the host LLM has access to:
 
 ---
 
-## 6. Optional: Playwright (browser tools)
+## 6. Optional: Extended tool coverage
 
-Some tools use Playwright for browser-based testing (DOM XSS, OAuth flows):
+Vexor's core (HTTP requests, scanning, oracle, reporting) works out of the box with
+zero external tools. But Vexor's 7,600+ skills reference external tools for deeper
+coverage. Install the categories relevant to your engagements.
+
+### Browser testing (SPAs, OAuth, DOM XSS)
 
 ```bash
 pip install playwright
 python -m playwright install chromium
 ```
+
+### Web recon and scanning
+
+```bash
+# Port scanning
+sudo apt install nmap              # or: brew install nmap
+
+# Directory/endpoint fuzzing
+go install github.com/ffuf/ffuf/v2@latest
+go install github.com/OJ/gobuster/v3@latest
+
+# Subdomain enumeration
+go install github.com/projectdiscovery/subfinder/v2/cmd/subfinder@latest
+go install github.com/owasp-amass/amass/v4/...@master
+
+# Template-based scanning
+go install github.com/projectdiscovery/nuclei/v3/cmd/nuclei@latest
+
+# Web fingerprinting
+pip install whatweb
+sudo apt install nikto              # or: brew install nikto
+```
+
+### SQL injection and fuzzing
+
+```bash
+pip install sqlmap
+pip install wfuzz
+```
+
+### TLS and certificate analysis
+
+```bash
+sudo apt install openssl            # usually pre-installed
+pip install sslyze
+sudo apt install sslscan            # or: brew install sslscan
+# testssl.sh:
+git clone https://github.com/drwetter/testssl.sh.git ~/tools/testssl
+```
+
+### DNS recon
+
+```bash
+sudo apt install dnsutils           # dig, nslookup, host (usually pre-installed)
+# or: brew install bind
+```
+
+### Cloud security auditing (CIS benchmarks)
+
+```bash
+# AWS
+pip install awscli                  # or: brew install awscli
+# Azure
+pip install azure-cli               # or: brew install azure-cli
+# GCP
+# Install from: https://cloud.google.com/sdk/docs/install
+# Kubernetes
+# Install from: https://kubernetes.io/docs/tasks/tools/
+```
+
+### Active Directory and infrastructure
+
+```bash
+sudo apt install ldap-utils         # ldapsearch
+sudo apt install smbclient
+pip install bloodhound              # bloodhound-python
+pip install crackmapexec
+```
+
+### JWT and auth testing
+
+```bash
+pip install jwt_tool
+```
+
+### Secret scanning
+
+```bash
+go install github.com/trufflesecurity/trufflehog/v3@latest
+go install github.com/gitleaks/gitleaks/v8@latest
+```
+
+> **Note:** You don't need all of these. Vexor works without them -- it uses
+> `vexor_http_request` and `vexor_scan_endpoint` for most web testing. These tools
+> add depth for specialized engagements (infra, cloud, AD).
 
 ---
 
