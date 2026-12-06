@@ -1,10 +1,10 @@
 """
 Vexor - AI-Powered Security Testing Platform
 
-Three-MCP architecture:
-- Vexor MCP: state, planning, skills, verification oracle
-- Vexor Testers MCP: specialist personas (red + blue team)
-- CVE MCP: vulnerability intelligence (external cve-mcp)
+One MCP server, two internal libraries:
+- vexor.mcp_server: state, planning, skills, verification oracle, parallel scanning
+- vexor.testers: specialist prompts + result validation (internal library)
+- vexor.cve: NVD/EPSS lookups (internal library)
 """
 
 from .skill_loader import SkillLoader, Skill

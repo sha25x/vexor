@@ -36,12 +36,12 @@ Read `AGENTS.md` — it's short and it's the law. The gist:
 
 ## Architecture
 
-Vexor is three MCP servers. The host LLM owns the agent loop.
+Vexor is one MCP server with two internal libraries. The host LLM owns the agent loop.
 
 ```
-vexor/mcp_server.py    — core: world model, planner, oracle, HTTP, nags, reporting
-vexor_testers/server.py — specialist test prompts per vulnerability class
-cve (external)          — CVE/NVD/EPSS lookups via npx cve-mcp
+vexor/mcp_server.py    — core: world model, planner, oracle, HTTP, nags, reporting, scanning
+vexor/testers/         — specialist test prompts + result validation (internal library)
+vexor/cve/             — NVD/EPSS lookups (internal library, replaces external cve-mcp)
 ```
 
 Key docs:
@@ -72,9 +72,9 @@ async def vexor_my_tool(param: str) -> str:
 
 ## How to add a tester technique
 
-1. Add a `@mcp.tool()` function in `vexor_testers/server.py`
-2. Return a specialist prompt + constraints dict for the host LLM
-3. Add validation logic in `vexor_testers/validation.py` if needed
+1. Add a prompt `.md` file in `vexor-prompts/vuln/`
+2. Register it in `vexor/testers/prompts.py` (`_TYPE_TO_FILE` dict)
+3. Add validation logic in `vexor/testers/validation.py` if needed
 
 ## How to add a skill
 

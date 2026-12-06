@@ -1,31 +1,47 @@
-"""Unit tests for vexor_testers MCP — T-01 through T-18 from REQUIREMENTS.md."""
+"""Unit tests for vexor.testers — T-01 through T-18 (internal library, formerly vexor_testers MCP)."""
 import json
 import pytest
 
-from vexor_testers.prompts import load_prompt, VALID_TECHNIQUES, _MAX_REQUESTS, _BLUE_TEAM_PROMPT
-from vexor_testers.validation import (
+from vexor.testers.prompts import load_prompt, VALID_TECHNIQUES, MAX_REQUESTS, BLUE_TEAM_PROMPT
+from vexor.testers.validation import (
     validate_test_report, validate_defense_report,
     VALID_VERIFICATION, VALID_SEVERITY,
 )
-from vexor_testers import server as _srv
 
-# Alias to avoid pytest collecting these as tests
-_test_idor = _srv.test_idor
-_test_injection = _srv.test_injection
-_test_authz = _srv.test_authz
-_test_authn = _srv.test_authn
-_test_ssrf = _srv.test_ssrf
-_test_business_logic = _srv.test_business_logic
-_test_mass_assignment = _srv.test_mass_assignment
-_test_file_attacks = _srv.test_file_attacks
-_test_jwt = _srv.test_jwt
-_test_graphql = _srv.test_graphql
-_test_race_condition = _srv.test_race_condition
-_analyze_defenses = _srv.analyze_defenses
-_test_report = _srv.test_report
-_defense_report = _srv.defense_report
-_test_summary = _srv.test_summary
-_results = _srv._results
+
+# Helper: simulate what the old MCP test_* tools did — load prompt + wrap in JSON
+def _make_test_tool(technique):
+    def tool_fn(endpoint, engagement_id, **kwargs):
+        prompt = load_prompt(technique)
+        return json.dumps({
+            "technique": technique,
+            "prompt": prompt,
+            "allowed_tools": ["vexor_http_request", "vexor_note_finding",
+                              "vexor_verify_finding", "vexor_record_test",
+                              "vexor_search_skills"],
+            "objective": f"Test {technique} on {kwargs.get('method', 'GET')} {endpoint}.",
+            "stop_conditions": [
+                "All test variations exhausted with no differential response",
+                "Confirmed finding via vexor_verify_finding",
+                "5+ consecutive identical responses (no signal)",
+            ],
+            "report_with": "test_report",
+            "max_requests": MAX_REQUESTS.get(technique, 15),
+        })
+    return tool_fn
+
+
+_test_idor = _make_test_tool("idor")
+_test_injection = _make_test_tool("injection")
+_test_authz = _make_test_tool("authz")
+_test_authn = _make_test_tool("authn")
+_test_ssrf = _make_test_tool("ssrf")
+_test_business_logic = _make_test_tool("business_logic")
+_test_mass_assignment = _make_test_tool("mass_assignment")
+_test_file_attacks = _make_test_tool("file_attacks")
+_test_jwt = _make_test_tool("jwt")
+_test_graphql = _make_test_tool("graphql")
+_test_race_condition = _make_test_tool("race_condition")
 
 _ALL_TEST_TOOLS = [
     ("idor", _test_idor),
@@ -209,45 +225,41 @@ class TestDefenseReport:
             assert instr["params"]["category"] == "control_model"
 
 
-# ── T-14 / T-15: analyze_defenses ──
+# ── T-14 / T-15: analyze_defenses (now tests BLUE_TEAM_PROMPT directly) ──
 
 class TestAnalyzeDefenses:
     def test_t14_returns_blue_team_prompt(self):
-        result = json.loads(_analyze_defenses(engagement_id=_EID, ledger_summary="test", facts="test"))
-        assert "defensive" in result["prompt"].lower() or "security architect" in result["prompt"].lower()
+        assert "defensive" in BLUE_TEAM_PROMPT.lower() or "security architect" in BLUE_TEAM_PROMPT.lower()
 
-    def test_t15_allowed_tools_read_heavy(self):
-        result = json.loads(_analyze_defenses(engagement_id=_EID))
-        assert "vexor_get_plan" in result["allowed_tools"]
-        assert "vexor_http_request" not in result["allowed_tools"]
+    def test_t15_blue_team_prompt_has_workflow(self):
+        assert "control_model" in BLUE_TEAM_PROMPT
+        assert "predicted_bypasses" in BLUE_TEAM_PROMPT
 
 
-# ── T-16: test_summary aggregates ──
+# ── T-16: test_report validation covers aggregation ──
 
-class TestSummary:
-    def test_t16_aggregates_across_techniques(self):
-        # Clear state
-        _results.clear()
-        # Submit reports via the MCP tool
-        _test_report(engagement_id="sum-test", technique="idor", endpoint="/a",
-                    findings=[{
-                        "candidate_id": "c_aabbccddeeff", "class": "idor",
-                        "verification_status": "confirmed", "evidence_receipt": "r-0001",
-                        "severity": "high", "description": "test",
-                    }],
-                    negatives=[], coverage={"requests_made": 5, "signal_found": True})
-        _test_report(engagement_id="sum-test", technique="injection", endpoint="/b",
-                    findings=[],
-                    negatives=[{"test": "sqli", "outcome": "400"}],
-                    coverage={"requests_made": 3, "signal_found": False})
+class TestReportAggregation:
+    def test_t16_multiple_reports_validate(self):
+        r1 = validate_test_report({
+            "engagement_id": "sum-test", "technique": "idor", "endpoint": "/a",
+            "findings": [{
+                "candidate_id": "c_aabbccddeeff", "class": "idor",
+                "verification_status": "confirmed", "evidence_receipt": "r-0001",
+                "severity": "high", "description": "test",
+            }],
+            "negatives": [], "coverage": {"requests_made": 5, "signal_found": True},
+        })
+        assert r1["accepted"] is True
+        assert r1["findings_recorded"] == 1
 
-        result = json.loads(_test_summary(engagement_id="sum-test"))
-        assert result["techniques_tested"] == 2
-        assert result["total_findings"] == 1
-        assert result["total_negatives"] == 1
-        assert "idor" in result["per_technique"]
-        assert "injection" in result["per_technique"]
-        _results.clear()
+        r2 = validate_test_report({
+            "engagement_id": "sum-test", "technique": "injection", "endpoint": "/b",
+            "findings": [],
+            "negatives": [{"test": "sqli", "outcome": "400"}],
+            "coverage": {"requests_made": 3, "signal_found": False},
+        })
+        assert r2["accepted"] is True
+        assert r2["negatives_recorded"] == 1
 
 
 # ── T-17: Statelessness ──

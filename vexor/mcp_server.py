@@ -33,6 +33,9 @@ from vexor.world_model import WorldModel, VALID_OUTCOMES
 from vexor.planner import Planner, _CATEGORY_PRIOR, _TESTED_ALIASES
 from vexor.engagement import Engagement, list_engagements, load_engagement
 from vexor.skill_loader import SkillLoader
+from vexor.testers import load_prompt as _load_tester_prompt, VALID_TECHNIQUES, MAX_REQUESTS, BLUE_TEAM_PROMPT
+from vexor.testers import validate_test_report, validate_defense_report
+from vexor.cve import lookup as _cve_lookup_fn, lookup_many as _cve_lookup_many
 
 log = logging.getLogger("vexor.mcp")
 
@@ -445,17 +448,29 @@ def init_engagement(target: str, title: str = "Assessment",
         if _extracted:
             _resume_extras["endpoints_extracted"] = _extracted
 
-        # F10: scan existing tech_stack facts for version CVE nag
+        # F10: auto-lookup CVEs for versioned tech from prior recon
         _all_versions = []
         for fkey, fact in world.facts.items():
             if fact.category == "tech_stack":
                 _all_versions.extend(re.findall(r'(\b[a-zA-Z][\w.-]+)\s+(\d+\.\d+(?:\.\d+)?)\b', fact.value))
         if _all_versions:
-            _products = ", ".join(f"{p} {v}" for p, v in _all_versions[:8])
-            _resume_extras["_cve_lookup"] = (
-                f"Tech versions from prior recon: {_products}. "
-                f"Use CVE tools (nvd_search, cve_by_product, kev_check) to find known "
-                f"vulnerabilities. Prioritize any with EPSS > 0.1 or KEV listing.")
+            try:
+                cve_results = _cve_lookup_many(_all_versions[:5], max_per=3)
+                _hits = []
+                for cr in cve_results:
+                    for cve in cr.get("cves", []):
+                        epss = cve.get("epss", 0)
+                        sev = cve.get("severity", "unknown")
+                        world.add_fact("cve", cve["id"],
+                            f"{cr['product']} {cr['version']}: {cve['description'][:200]} "
+                            f"[severity={sev}, epss={epss:.3f}]",
+                            confidence=0.9, source_tool="cve_auto_lookup")
+                        if epss > 0.1 or sev in ("CRITICAL", "HIGH"):
+                            _hits.append(f"{cve['id']} ({cr['product']} {cr['version']})")
+                if _hits:
+                    _resume_extras["_cve_findings"] = f"CVEs from prior tech: {'; '.join(_hits[:5])}"
+            except Exception as e:
+                log.debug(f"CVE auto-lookup on resume failed: {e}")
 
     _save_state(st)
     return json.dumps({
@@ -1131,11 +1146,33 @@ def add_fact(category: str, key: str, value: str, confidence: float = 0.5,
     if category == "tech_stack":
         _versions = re.findall(r'(\b[a-zA-Z][\w.-]+)\s+(\d+\.\d+(?:\.\d+)?)\b', value)
         if _versions:
-            _products = ", ".join(f"{p} {v}" for p, v in _versions[:5])
-            result["_cve_lookup"] = (
-                f"Tech versions discovered: {_products}. "
-                f"Use CVE tools (nvd_search, cve_by_product, kev_check) to find known "
-                f"vulnerabilities. Prioritize any with EPSS > 0.1 or KEV listing.")
+            # F10: auto-lookup CVEs instead of nagging the host
+            try:
+                import asyncio
+                cve_results = _cve_lookup_many(_versions[:3], max_per=5)
+                _cve_hits = []
+                for cr in cve_results:
+                    for cve in cr.get("cves", []):
+                        epss = cve.get("epss", 0)
+                        sev = cve.get("severity", "unknown")
+                        st.world.add_fact(
+                            "cve", cve["id"],
+                            f"{cr['product']} {cr['version']}: {cve['description'][:200]} "
+                            f"[severity={sev}, epss={epss:.3f}]",
+                            confidence=0.9, source_tool="cve_auto_lookup")
+                        if epss > 0.1 or sev in ("CRITICAL", "HIGH"):
+                            _cve_hits.append(f"{cve['id']} ({cr['product']} {cr['version']}, {sev}, EPSS={epss:.3f})")
+                if _cve_hits:
+                    result["_cve_findings"] = (
+                        f"CVEs auto-discovered: {'; '.join(_cve_hits[:5])}. "
+                        f"Test these — high EPSS or severity means likely exploitable.")
+                elif cve_results:
+                    result["_cve_clear"] = f"No high-risk CVEs found for {', '.join(f'{p} {v}' for p, v in _versions[:3])}"
+            except Exception as e:
+                log.debug(f"CVE auto-lookup failed: {e}")
+                # Fallback to nag if API is unreachable
+                _products = ", ".join(f"{p} {v}" for p, v in _versions[:5])
+                result["_cve_lookup"] = f"CVE auto-lookup failed ({e}). Manual check recommended for: {_products}"
 
     _save_state(st)
     return json.dumps(result)
@@ -1447,6 +1484,121 @@ def _load_specialist_prompt(category: str) -> str:
     return (common + "\n\n" + specialist).strip() if (common or specialist) else ""
 
 
+@mcp.tool(name="vexor_scan_endpoint", description=(
+    "Fast parallel canary scan: fires one probe per technique (SSTI, SQLi, XSS, IDOR, authz, SSRF) "
+    "concurrently via asyncio.gather. Returns signal/no-signal per technique in ~2s. "
+    "Use BEFORE deep-dive testing to find which techniques are worth pursuing. "
+    "Fail fast, discover fast."))
+@_engaged
+async def scan_endpoint(endpoint: str, url: str = "", engagement_id: str = "") -> str:
+    """Parallel canary scan across all techniques for one endpoint."""
+    import asyncio
+    st = _current()
+    if not st:
+        return json.dumps({"error": "No engagement active. Call vexor_init first."})
+
+    target_url = url or endpoint
+    if not target_url.startswith("http"):
+        target_url = f"{st.world.target.rstrip('/')}/{target_url.lstrip('/')}"
+
+    parsed = urlparse(target_url)
+    # Extract a query param to inject into, or use a path param
+    from urllib.parse import parse_qs, urlencode
+    params = parse_qs(parsed.query)
+    inject_param = next(iter(params), None)
+
+    def _make_url(payload: str) -> str:
+        if inject_param:
+            new_params = dict(params)
+            new_params[inject_param] = [payload]
+            return f"{parsed.scheme}://{parsed.netloc}{parsed.path}?{urlencode(new_params, doseq=True)}"
+        sep = "&" if "?" in target_url else "?"
+        return f"{target_url}{sep}test={payload}"
+
+    def _probe(name: str, payload: str, detect_fn) -> dict:
+        """Run one canary probe. Returns {technique, signal, detail}."""
+        try:
+            baseline = _http_send("GET", target_url, timeout=10, _st=st)
+            probe_resp = _http_send("GET", _make_url(payload), timeout=10, _st=st)
+            signal = detect_fn(baseline, probe_resp)
+            return {"technique": name, "signal": bool(signal), "detail": signal or "no differential"}
+        except Exception as e:
+            return {"technique": name, "signal": False, "detail": f"error: {e}"}
+
+    # Canary probes — one per technique, minimal payloads
+    probes = [
+        ("sqli", "'", lambda b, p: "SQL error detected" if (
+            p.get("status") == 500 or re.search(r'(?i)sql\s*(syntax|error)|ORA-\d{5}|pg_query', p.get("body", ""))
+        ) else None),
+        ("ssti", "{{7*7}}", lambda b, p: "SSTI: 49 in response" if "49" in p.get("body", "") and "{{7*7}}" not in p.get("body", "") else None),
+        ("xss", "<script>vxprobe</script>", lambda b, p: "XSS reflection" if "<script>vxprobe</script>" in p.get("body", "") else None),
+        ("idor", None, lambda b, p: "status differential" if b.get("status") != p.get("status") else None),
+        ("ssrf", "http://169.254.169.254/latest/meta-data/", lambda b, p: "SSRF: metadata response" if (
+            p.get("status") == 200 and "ami-id" in p.get("body", "").lower()
+        ) else None),
+        ("authz", None, lambda b, p: "auth bypass" if (
+            b.get("status") in (401, 403) and p.get("status") == 200
+        ) else None),
+    ]
+
+    async def _run_probe(name, payload, detect_fn):
+        if payload is None:
+            # IDOR/authz: test without auth or with different ID
+            return await asyncio.to_thread(_probe, name, "1", detect_fn)
+        return await asyncio.to_thread(_probe, name, payload, detect_fn)
+
+    results = await asyncio.gather(*[_run_probe(n, p, d) for n, p, d in probes])
+
+    signals = [r for r in results if r["signal"]]
+    # Register signal techniques as leads in the world model
+    for r in signals:
+        st.world.add_fact("lead", f"scan:{endpoint}:{r['technique']}",
+                         f"Canary scan detected {r['technique']} signal on {endpoint}: {r['detail']}",
+                         confidence=0.7, source_tool="scan_endpoint")
+    _save_state(st)
+
+    return json.dumps({
+        "endpoint": endpoint,
+        "probes_run": len(results),
+        "signals": len(signals),
+        "results": results,
+        "recommendation": (
+            f"Deep-dive: {', '.join(r['technique'] for r in signals)}" if signals
+            else "No signals — deprioritize this endpoint or try authenticated scan"
+        ),
+    })
+
+
+@mcp.tool(name="vexor_test_report", description=(
+    "Submit test results for validation. Validates findings have evidence receipts "
+    "and verification status, then returns write_instructions for recording in the world model."))
+@_engaged
+def test_report_tool(engagement_id: str, technique: str, endpoint: str,
+                     findings: list | None = None, negatives: list | None = None,
+                     coverage: dict | None = None) -> str:
+    data = {
+        "engagement_id": engagement_id, "technique": technique, "endpoint": endpoint,
+        "findings": findings or [], "negatives": negatives or [], "coverage": coverage or {},
+    }
+    return json.dumps(validate_test_report(data))
+
+
+@mcp.tool(name="vexor_defense_report", description=(
+    "Submit blue-team defense analysis. Validates control model and suggested tests, "
+    "returns write_instructions for recording in the world model."))
+@_engaged
+def defense_report_tool(engagement_id: str, control_model: list | None = None,
+                        hypotheses: list | None = None,
+                        suggested_tests: list | None = None) -> str:
+    data = {
+        "engagement_id": engagement_id,
+        "control_model": control_model or [],
+        "hypotheses": hypotheses or [],
+        "suggested_tests": suggested_tests or [],
+    }
+    return json.dumps(validate_defense_report(data))
+
+
 @mcp.tool(name="vexor_auto_dispatch", description=(
     "Evidence-backed dynamic agent dispatch. Reads the planner's scored branches, "
     "groups by attack category, identifies crown-jewel endpoints (highest aggregate score), "
@@ -1519,17 +1671,19 @@ def auto_dispatch(min_score: float = 0.1, max_agents: int = 6,
             f"You are a {cat} security specialist. You have access to Vexor MCP tools.\n"
             f"FIRST: call vexor_init(target=\"{target}\", resume_engagement=\"{eid}\") "
             f"to join the shared engagement.\n"
-            f"Then test each endpoint below using vexor_http_request, vexor_note_finding, "
-            f"and vexor_verify_finding.\n\n"
+            f"THEN: call vexor_scan_endpoint on each endpoint to get a fast canary scan.\n"
+            f"THEN: deep-dive techniques that showed signal using vexor_http_request.\n"
+            f"FINALLY: submit results via vexor_test_report.\n\n"
         )
         if prompt:
             system_prompt += prompt + "\n\n"
         system_prompt += (
             "RULES:\n"
+            "- Start with vexor_scan_endpoint for fast signal detection before deep-dive.\n"
             "- Note findings with vexor_note_finding BEFORE verifying.\n"
             "- Verify with vexor_verify_finding (baseline + exploit). No unverified claims.\n"
             "- Record negative results with vexor_record_test so coverage tracks.\n"
-            "- Call vexor_get_plan when done to check remaining coverage.\n"
+            "- Submit results with vexor_test_report when done.\n"
         )
 
         tasks.append({
@@ -1540,8 +1694,9 @@ def auto_dispatch(min_score: float = 0.1, max_agents: int = 6,
             "aggregate_score": round(sum(b.score for b in branches), 2),
             "objective": objective,
             "system_prompt": system_prompt,
-            "tool_names": ["vexor_init", "vexor_http_request", "vexor_note_finding",
-                           "vexor_verify_finding", "vexor_record_test", "vexor_get_plan",
+            "tool_names": ["vexor_init", "vexor_scan_endpoint", "vexor_http_request",
+                           "vexor_note_finding", "vexor_verify_finding", "vexor_record_test",
+                           "vexor_test_report", "vexor_get_plan",
                            "vexor_add_fact", "vexor_add_endpoint", "vexor_think"],
             "resume_engagement": eid,
         })
@@ -1552,10 +1707,12 @@ def auto_dispatch(min_score: float = 0.1, max_agents: int = 6,
         "mode": "auto_dispatch",
         "phase": ps,
         "tasks": tasks,
+        "parallel": True,
         "crown_jewels": [t["endpoints"][0] for t in tasks[:3]],
         "instruction": (
-            "Spawn each task as a sub-agent in the host harness. Each agent resumes "
-            "the parent engagement — findings land in the shared world model. "
+            "ACTION REQUIRED: Spawn ALL tasks as sub-agents IN PARALLEL. "
+            "Each agent resumes the shared engagement via resume_engagement — "
+            "merge-on-save ensures no data loss from concurrent writes. "
             "After all agents complete, call vexor_get_plan to see updated coverage."
         ),
     }, default=str)

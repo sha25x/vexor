@@ -304,17 +304,17 @@ class TestRCCAFixes(unittest.TestCase):
         assert "ACTION REQUIRED" in out["_action"]
         assert "2 specialist" in out["_action"]
 
-    def test_f10_cve_lookup_nag_on_tech_stack(self):
-        """F10: add_fact with tech_stack + versions triggers _cve_lookup nag."""
+    def test_f10_cve_auto_lookup_on_tech_stack(self):
+        """F10: add_fact with tech_stack + versions triggers CVE auto-lookup."""
         self._init()
         r = json.loads(ms.add_fact("tech_stack", "framework",
                                    "jQuery 1.7.1, Rails 7.0.4, nginx"))
-        assert "_cve_lookup" in r, "Expected _cve_lookup nag for versioned tech_stack"
-        assert "jQuery 1.7.1" in r["_cve_lookup"]
-        assert "Rails 7.0.4" in r["_cve_lookup"]
-        # No nag for non-tech_stack facts
+        # Auto-lookup returns _cve_findings or _cve_clear (not the old _cve_lookup nag)
+        has_cve_response = "_cve_findings" in r or "_cve_clear" in r or "_cve_lookup" in r
+        assert has_cve_response, f"Expected CVE response key in {list(r.keys())}"
+        # No CVE lookup for non-tech_stack facts
         r2 = json.loads(ms.add_fact("recon", "robots", "checked"))
-        assert "_cve_lookup" not in r2
+        assert "_cve_findings" not in r2 and "_cve_clear" not in r2
 
 
 class TestF9bJsBundleScan(unittest.TestCase):

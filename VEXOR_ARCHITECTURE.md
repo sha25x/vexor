@@ -8,9 +8,9 @@ Vexor is an MCP server (`mcp_server.py`) consumed by a host LLM. The host
 owns the agent loop; Vexor provides the world model, planner, oracle, and
 reporter as `vexor_*` tools with nag-based steering.
 
-1. **MCP Server** — Stateful toolbox: HTTP, facts, planning, oracle, reporting
-2. **Sub-Agents** — Specialized parallel testers for specific vulnerability classes
-3. **World Model** — Observation graph + candidate ledger + test ledger
+1. **MCP Server** — Stateful toolbox: HTTP, facts, planning, oracle, reporting, parallel scanning
+2. **Internal Libraries** — `vexor.testers` (specialist prompts/validation) and `vexor.cve` (NVD/EPSS lookups), called in-process
+3. **World Model** — Observation graph + candidate ledger + test ledger, with merge-on-save for parallel sub-agents
 4. **Skills** — 7600+ security testing methodologies (WSTG, MITRE, CIS, NIST) injected dynamically
 
 ## High-Level Architecture
@@ -230,9 +230,17 @@ When Burp proxy is available:
 
 ## MCP Mode (`mcp_server.py`)
 
-A second operational mode: Vexor runs as an MCP server and the host LLM
-(Claude Desktop, etc.) owns the agent loop. The world model, planner,
-oracle, and reporter are exposed as `vexor_*` tools.
+Vexor runs as a single MCP server. The host LLM (Claude Desktop, etc.)
+owns the agent loop. The world model, planner, oracle, reporter, specialist
+testers, and CVE lookup are all exposed through one server process.
+
+**Internal libraries (not separate servers):**
+- `vexor.testers` — specialist prompts and result validation, imported directly
+- `vexor.cve` — NVD/EPSS API client, called automatically on version discovery
+
+**Parallel sub-agents:** `vexor_auto_dispatch` returns task specs. The host
+spawns them in parallel. Each resumes the shared engagement. Merge-on-save
+in `engagement.py` unions their findings instead of rejecting concurrent writes.
 
 **Key difference from standalone:** the host LLM can ignore sideband metadata.
 MCP mode solves this with **nags** — imperative action items appended to every
@@ -267,20 +275,28 @@ for endpoints/versions, and all nags re-fire naturally.
 |------|---------|
 | `vexor_init` | Create or resume engagement |
 | `vexor_http_request` | Scoped HTTP with nags |
-| `vexor_add_fact` | Store knowledge, extract endpoints/versions |
+| `vexor_add_fact` | Store knowledge, extract endpoints/versions, auto-lookup CVEs |
 | `vexor_get_plan` | Planner tick with scored branches |
+| `vexor_scan_endpoint` | Parallel canary scan (SQLi, SSTI, XSS, IDOR, authz, SSRF via asyncio.gather) |
 | `vexor_verify_finding` | Oracle with auth-wall detection |
 | `vexor_record_test` | Write to TestLedger |
+| `vexor_test_report` | Submit and validate test results |
+| `vexor_defense_report` | Submit blue-team defense analysis |
 | `vexor_log_candidate` | Register finding candidates |
-| `vexor_auto_dispatch` | Spawn specialist sub-agents |
+| `vexor_auto_dispatch` | Spawn parallel specialist sub-agents (merge-safe) |
 | `vexor_generate_report` | Reporter pipeline → REPORT.md with curl PoCs |
 
 ## File Structure
 
 ```
 vexor/
-├── mcp_server.py       # MCP entry point — tools, nags, oracle, dispatch
+├── mcp_server.py       # MCP entry point — tools, nags, oracle, dispatch, scan_endpoint
 ├── tools.py            # Tool registry (~50 tools)
+├── testers/            # Internal library: specialist prompts + result validation
+│   ├── prompts.py      # Load common + specialist .md prompts per technique
+│   └── validation.py   # test_report / defense_report validators
+├── cve/                # Internal library: NVD/EPSS lookups
+│   └── nvd.py          # NVD API v2 client with rate limiting + EPSS batch
 ├── subagent.py         # Parallel sub-agent orchestration
 ├── planner.py          # Scored attack branches, blue-team hypotheses
 ├── reporter.py         # Report generation (curl PoCs, _graph_findings)
@@ -288,7 +304,7 @@ vexor/
 ├── browser.py          # Playwright integration (DPoP, OAuth, DOM XSS)
 ├── scope.py            # URL allowlist enforcement
 ├── budget.py           # Resource limit tracking
-├── engagement.py       # Engagement folder I/O
+├── engagement.py       # Engagement folder I/O + merge-on-save for parallel sub-agents
 ├── evidence.py         # HTTP receipt capture/replay
 ├── http_client.py      # HTTP client wrapper
 ├── skill_loader.py     # Dynamic skill injection

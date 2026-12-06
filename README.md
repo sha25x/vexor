@@ -9,7 +9,7 @@ and get an autonomous penetration tester with verified findings and reproducible
 
 [![License](https://img.shields.io/github/license/sha25x/vexor?color=blue)](LICENSE)
 [![Python](https://img.shields.io/badge/python-3.10%2B-blue)](https://python.org)
-[![Tests](https://img.shields.io/badge/tests-450%2B%20passing-green)]()
+[![Tests](https://img.shields.io/badge/tests-460%2B%20passing-green)]()
 [![Alpha](https://img.shields.io/badge/status-alpha-orange)]()
 
 [Quick start](#quick-start) · [How it works](#how-it-works) · [Features](#features) · [Install guide](INSTALL.md) · [Contributing](CONTRIBUTING.md)
@@ -22,7 +22,7 @@ Every AI security tool today works the same way: pay a subscription, send your t
 cloud, let their LLM run inference on their dime. You're paying twice, once for the tool, once
 for the tokens. And you're locked into their platform.
 
-Vexor is a set of MCP servers. You plug it into the LLM you already have, Claude Desktop,
+Vexor is an MCP server. You plug it into the LLM you already have, Claude Desktop,
 Cursor, Windsurf, VS Code, any MCP-compatible host, and it turns that into an autonomous
 penetration tester. The LLM you're already paying for does the reasoning. Vexor adds the
 security knowledge.
@@ -63,16 +63,6 @@ Add Vexor to your MCP host config (e.g. `.mcp.json` or your host's equivalent):
       "args": ["-m", "vexor.mcp_server"],
       "cwd": "/path/to/vexor",
       "env": { "PYTHONIOENCODING": "utf-8" }
-    },
-    "vexor-testers": {
-      "command": "python",
-      "args": ["-m", "vexor_testers.server"],
-      "cwd": "/path/to/vexor",
-      "env": { "PYTHONIOENCODING": "utf-8" }
-    },
-    "cve": {
-      "command": "npx",
-      "args": ["-y", "cve-mcp"]
     }
   }
 }
@@ -94,15 +84,15 @@ tool calls automatically.
 
 ## How it works
 
-### Three MCP servers, one security brain
+### One MCP server, two internal libraries
 
-Vexor exposes three stdio MCP servers. The host LLM calls them like any other tool.
+Vexor is a single MCP server with specialist testing and CVE intelligence built in.
 
-| Server | Entry point | What it does |
-|--------|-------------|--------------|
-| **vexor** | `python -m vexor.mcp_server` | Core: world model, planner, oracle, scoped HTTP, reporting |
-| **vexor-testers** | `python -m vexor_testers.server` | Specialist test prompts per vulnerability class (IDOR, injection, authz, authn, SSRF, business logic, mass assignment, file attacks) |
-| **cve** | `npx -y cve-mcp` | CVE/NVD/EPSS/KEV lookups (third-party, optional) |
+| Component | What it does |
+|-----------|--------------|
+| **vexor** (`python -m vexor.mcp_server`) | Core: world model, planner, oracle, scoped HTTP, reporting, parallel scanning |
+| **vexor.testers** (internal library) | Specialist prompts and validation per vulnerability class (IDOR, injection, authz, authn, SSRF, business logic, mass assignment, file attacks) |
+| **vexor.cve** (internal library) | NVD/EPSS lookups, called automatically when versioned technology is discovered |
 
 ### The engagement loop
 
@@ -120,7 +110,7 @@ sequenceDiagram
 
   H->>V: vexor_init(target, scope)
   V->>W: create engagement, seed world model
-  V-->>H: engagement_id + _cve_lookup nag (if tech versions found)
+  V-->>H: engagement_id + _cve_findings (auto-looked up if tech versions found)
 
   loop test cycle
     H->>V: vexor_http_request(url, method, ...)
@@ -128,7 +118,7 @@ sequenceDiagram
     V-->>H: response + nags (_coverage, _action, _session_expired, ...)
     H->>V: vexor_add_fact(category, key, value)
     V->>W: store fact, extract endpoints from values
-    V-->>H: ack + _cve_lookup (if tech_stack with version)
+    V-->>H: ack + _cve_findings (auto-looked up if tech_stack with version)
   end
 
   H->>V: vexor_verify_finding(candidate_id)
@@ -187,7 +177,7 @@ action items based on world model state. The host LLM sees them in the tool resp
 | Nag key | Fires when | Tells the host to |
 |---------|-----------|-------------------|
 | `_action` | Dispatch triggers ready | Spawn specialist sub-agents via `vexor_auto_dispatch` |
-| `_cve_lookup` | Versioned tech discovered (jQuery 1.7.1, Rails 7.0, ...) | Call `nvd_search` / `cve_by_product` / `kev_check` from the CVE MCP |
+| `_cve_findings` | Versioned tech discovered (jQuery 1.7.1, Rails 7.0, ...) | CVEs auto-looked up from NVD; high-EPSS/severity flagged for testing |
 | `_blue_team` | 3+ WAF blocks or 5+ no-signal tests | Analyze defenses, predict bypasses, store control model |
 | `_scope_question` | Cross-domain host found in response body | Decide if SSO/SAML/Salesforce endpoints are in scope |
 | `_session_expired` | 3+ consecutive auth-wall responses (302/401) | Re-authenticate before continuing |
@@ -262,15 +252,22 @@ The planner classifies endpoints by attack surface and loads relevant methodolog
 per vulnerability class. Skills cover web application testing, infrastructure, authentication
 flows, session management, business logic, and more.
 
-### Specialist sub-agents
+### Parallel sub-agents with merge-on-save
 
-The dispatch trigger engine monitors world model state and fires when conditions are met
-(e.g. 3+ IDOR candidates on the same service, unverified authz findings). The `_action` nag
-tells the host to call `vexor_auto_dispatch`, which returns task specs with specialist prompts:
+`vexor_auto_dispatch` returns task specs for specialist sub-agents. The host spawns them
+in parallel. Each sub-agent resumes the shared engagement and writes findings concurrently.
 
-- IDOR tester, injection tester, authz tester, authn tester
-- SSRF tester, business logic tester, mass assignment tester, file attack tester
-- Each specialist shares the parent engagement's world model so findings aren't fragmented
+- **Merge-on-save:** When two sub-agents save at the same time, Vexor merges their changes
+  instead of rejecting the second writer. Facts, endpoints, candidates, and test records are
+  unioned. Candidate lifecycle state is resolved by rank (confirmed > testing > new).
+- **Scan-first workflow:** Each sub-agent calls `vexor_scan_endpoint` to run parallel canary
+  probes (SQLi, SSTI, XSS, IDOR, authz, SSRF) via `asyncio.gather`. Only techniques that
+  show signal get deep-dived. 90 sequential requests become 6 parallel probes + focused follow-up.
+- **Specialist prompts built in:** Testers library (`vexor.testers`) provides methodology
+  prompts per vulnerability class, loaded inline by `auto_dispatch`. No separate MCP server,
+  no extra round trip.
+- **CVE auto-lookup built in:** CVE library (`vexor.cve`) calls NVD/EPSS directly when
+  versioned technology is discovered. Results stored as facts, high-risk CVEs flagged for testing.
 
 ### Scope and budget enforcement
 
@@ -308,12 +305,15 @@ stale dispatch flags so sub-agents re-fire.
 |------|-------------|
 | `vexor_init` | Create or resume an engagement. Returns world model summary and pending nags. |
 | `vexor_http_request` | Scoped HTTP request with auto-nags. Logs to test ledger. Returns status, headers, body, receipt ID. |
-| `vexor_add_fact` | Store recon/tech knowledge. Auto-extracts endpoints from values and fires CVE nag for versioned tech. |
+| `vexor_add_fact` | Store recon/tech knowledge. Auto-extracts endpoints from values, auto-lookups CVEs for versioned tech. |
 | `vexor_get_plan` | Scored attack branches from the planner. Shows coverage gaps, untested classes, and suggested next moves. |
+| `vexor_scan_endpoint` | Fast parallel canary scan. Fires SSTI/SQLi/XSS/IDOR/authz/SSRF probes concurrently via asyncio.gather. Returns signal/no-signal per technique. |
 | `vexor_verify_finding` | Oracle verification. Returns confirmed/refuted/inconclusive with exploit and baseline excerpts. |
 | `vexor_record_test` | Write test outcomes to the ledger (pass, fail, no_signal, confirmed). Powers coverage tracking. |
+| `vexor_test_report` | Submit test results for validation. Checks evidence receipts and verification status. |
+| `vexor_defense_report` | Submit blue-team defense analysis. Validates control model and suggested tests. |
 | `vexor_log_candidate` | Register a finding candidate. Enters the lifecycle at `noticed`, awaiting oracle verification. |
-| `vexor_auto_dispatch` | Spawn specialist sub-agents. Returns task specs with prompts, constraints, and world model references. |
+| `vexor_auto_dispatch` | Spawn specialist sub-agents in parallel. Returns task specs with prompts and merge-safe resume IDs. |
 | `vexor_generate_report` | Generate REPORT.md with curl PoCs, baselines, oracle proof. Writes to engagement folder. |
 
 ---
@@ -321,7 +321,7 @@ stale dispatch flags so sub-agents re-fire.
 ## Tests
 
 ```bash
-make test       # ~450 tests
+make test       # ~460 tests
 make verify     # same as test (single verification step)
 ```
 

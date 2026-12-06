@@ -109,14 +109,15 @@ class Engagement:
             return 0
 
     def save_world(self, world_dict: dict):
-        # Generation guard: refuse to clobber a newer concurrent write.
+        # Merge-on-conflict: if another writer saved since we last read,
+        # merge our changes into the latest disk state instead of rejecting.
+        # This lets parallel sub-agents write concurrently without data loss.
         disk_gen = self._read_world_generation()
         if disk_gen > self._world_generation:
-            raise RuntimeError(
-                f"concurrent writers detected for {self.info.id}: "
-                f"disk gen={disk_gen}, ours={self._world_generation}. "
-                "Reload and retry."
-            )
+            disk_world = self.load_world() or {}
+            world_dict = _merge_worlds(disk_world, world_dict)
+            log.info(f"[engagement] merged concurrent write for {self.info.id} "
+                     f"(disk gen={disk_gen}, ours={self._world_generation})")
         self._world_generation = disk_gen + 1
         world_dict = {**world_dict, "_generation": self._world_generation}
         self._atomic_write(self._world_path(),
@@ -264,3 +265,108 @@ def load_engagement(eid: str, root: Path = None) -> Optional[Engagement]:
     if folder.is_dir():
         return Engagement(folder)
     return None
+
+
+# ── World merge for parallel sub-agents ──────────────────────────────────
+
+# ponytail: field-level merge, not deep diff. Ceiling: two sub-agents both
+# modify the same fact — last writer wins on that fact. Upgrade: per-field
+# CRDT or operational transform if this matters.
+
+_CANDIDATE_RANK = {"new": 0, "testing": 1, "confirmed": 2, "refuted": 3}
+
+
+def _merge_worlds(disk: dict, ours: dict) -> dict:
+    """Merge our world changes into the latest disk state.
+
+    Strategy per field type:
+    - dicts (facts, nodes, edges, candidates, receipts): union; ours wins on key collision
+      except candidates where higher lifecycle state wins.
+    - lists (endpoints, technologies, etc.): union preserving order, disk first.
+    - sets serialized as lists (failed_approaches, tested_techniques): union.
+    - scalars (phase, goal, summary): ours wins (most recent writer is most current).
+    """
+    merged = dict(disk)  # start from disk
+
+    # Scalars — ours wins (we're the most recent actor)
+    for key in ("target", "goal", "scope", "current_phase", "current_goal",
+                "summary", "last_action", "last_receipt", "last_updated",
+                "session_id", "version", "endpoints_archived"):
+        if key in ours:
+            merged[key] = ours[key]
+
+    # Dict merge — ours wins on collision
+    for key in ("facts", "nodes", "edges", "receipts"):
+        d = dict(disk.get(key, {}) or {})
+        d.update(ours.get(key, {}) or {})
+        merged[key] = d
+
+    # Candidates — higher lifecycle state wins
+    disk_cands = dict(disk.get("candidates", {}) or {})
+    our_cands = dict(ours.get("candidates", {}) or {})
+    for cid, c in our_cands.items():
+        if cid in disk_cands:
+            disk_state = _CANDIDATE_RANK.get(disk_cands[cid].get("state", "new"), 0)
+            our_state = _CANDIDATE_RANK.get(c.get("state", "new"), 0)
+            if our_state >= disk_state:
+                disk_cands[cid] = c
+        else:
+            disk_cands[cid] = c
+    merged["candidates"] = disk_cands
+
+    # List union (deduplicated, disk order first)
+    for key in ("endpoints", "technologies", "credentials", "completed_tasks",
+                "flags_for_review", "vulns_dismissed"):
+        disk_list = list(disk.get(key, []) or [])
+        our_list = list(ours.get(key, []) or [])
+        seen = set()
+        result = []
+        for item in disk_list + our_list:
+            s = str(item)
+            if s not in seen:
+                seen.add(s)
+                result.append(item)
+        merged[key] = result
+
+    # vulns_confirmed — deduplicate by endpoint+type
+    disk_vulns = list(disk.get("vulns_confirmed", []) or [])
+    our_vulns = list(ours.get("vulns_confirmed", []) or [])
+    seen_vulns = set()
+    merged_vulns = []
+    for v in disk_vulns + our_vulns:
+        vkey = f"{v.get('endpoint', '')}:{v.get('type', '')}"
+        if vkey not in seen_vulns:
+            seen_vulns.add(vkey)
+            merged_vulns.append(v)
+    merged["vulns_confirmed"] = merged_vulns
+
+    # Set-as-list union
+    for key in ("failed_approaches", "tested_techniques"):
+        merged[key] = list(set(disk.get(key, []) or []) | set(ours.get(key, []) or []))
+
+    # Append-only lists — deduplicate test_ledger by (asset, technique, timestamp)
+    disk_ledger = list(disk.get("test_ledger", []) or [])
+    our_ledger = list(ours.get("test_ledger", []) or [])
+    seen_records = set()
+    merged_ledger = []
+    for r in disk_ledger + our_ledger:
+        rkey = f"{r.get('asset', '')}:{r.get('technique', '')}:{r.get('timestamp', '')}"
+        if rkey not in seen_records:
+            seen_records.add(rkey)
+            merged_ledger.append(r)
+    merged["test_ledger"] = merged_ledger
+
+    # failed_attempts, pending_tasks — simple union
+    for key in ("failed_attempts", "pending_tasks"):
+        disk_list = list(disk.get(key, []) or [])
+        our_list = list(ours.get(key, []) or [])
+        seen = set()
+        result = []
+        for item in disk_list + our_list:
+            s = str(item)
+            if s not in seen:
+                seen.add(s)
+                result.append(item)
+        merged[key] = result
+
+    return merged

@@ -305,16 +305,22 @@ class TestEngagementConcurrency(unittest.TestCase):
         loaded = eng.load_world()
         assert loaded["endpoints"] == ["a"] and loaded["_generation"] == 3
 
-    def test_generation_guard_detects_concurrent_bump(self):
-        """save_world must refuse to clobber a newer disk generation."""
+    def test_generation_conflict_merges_instead_of_rejecting(self):
+        """save_world must merge when disk generation is ahead, not crash."""
         from vexor.engagement import Engagement
         eng = Engagement.create("Guard", root=self.tmpdir)
         eng._world_generation = 5
         (eng.root / "world.json").write_text(
-            json.dumps({"_generation": 6}), encoding="utf-8")
-        with self.assertRaises(RuntimeError) as ctx:
-            eng.save_world({"endpoints": []})
-        assert "concurrent writers" in str(ctx.exception)
+            json.dumps({"_generation": 6, "endpoints": ["GET /disk"],
+                        "facts": {"a:1": {"value": "from_disk"}}}),
+            encoding="utf-8")
+        # Should merge, not raise
+        eng.save_world({"endpoints": ["GET /ours"], "facts": {"b:2": {"value": "from_us"}}})
+        result = eng.load_world()
+        assert "GET /disk" in result["endpoints"]
+        assert "GET /ours" in result["endpoints"]
+        assert "a:1" in result["facts"]
+        assert "b:2" in result["facts"]
 
     def test_generation_increments(self):
         from vexor.engagement import Engagement

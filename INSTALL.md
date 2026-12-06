@@ -11,7 +11,7 @@ provides security intelligence, planning, oracle verification, and reporting.
 
 - **Python 3.10+**
 - **pip** (or any Python package manager)
-- **Node.js 18+** (only if you want the CVE lookup server via `npx`)
+- **Node.js 18+** (optional, not required for core functionality)
 - **Git**
 
 ---
@@ -36,14 +36,12 @@ python -m vexor.mcp_server
 
 ## 2. Configure your MCP host
 
-Vexor exposes **three MCP servers**. Add whichever you need to your host's
-MCP config file.
+Vexor is a **single MCP server**. Specialist testing prompts and CVE lookups
+are built-in libraries, not separate processes.
 
-| Server | Entry point | Purpose |
-|--------|-------------|---------|
-| `vexor` | `python -m vexor.mcp_server` | Core: world model, planner, oracle, HTTP, reporting |
-| `vexor-testers` | `python -m vexor_testers.server` | Specialist test prompts (IDOR, injection, authz, etc.) |
-| `cve` | `npx -y cve-mcp` | CVE/NVD/EPSS/KEV lookups (third-party, optional) |
+| Component | Purpose |
+|-----------|---------|
+| `vexor` (`python -m vexor.mcp_server`) | Core: world model, planner, oracle, HTTP, reporting, parallel scanning, CVE lookup |
 
 ### Claude Desktop
 
@@ -56,15 +54,6 @@ Add to `claude_desktop_config.json` (Settings → Developer → Edit Config):
       "command": "python",
       "args": ["-m", "vexor.mcp_server"],
       "cwd": "/path/to/vexor"
-    },
-    "vexor-testers": {
-      "command": "python",
-      "args": ["-m", "vexor_testers.server"],
-      "cwd": "/path/to/vexor"
-    },
-    "cve": {
-      "command": "npx",
-      "args": ["-y", "cve-mcp"]
     }
   }
 }
@@ -80,12 +69,10 @@ Same JSON structure — place it in your editor's MCP config location:
 
 ### Generic / custom harness
 
-Any MCP client that speaks stdio transport can connect. The servers read from
-stdin and write to stdout using the MCP JSON-RPC protocol:
+Any MCP client that speaks stdio transport can connect:
 
 ```bash
 python -m vexor.mcp_server    # stdio MCP server
-python -m vexor_testers.server # stdio MCP server
 ```
 
 ---
@@ -134,12 +121,11 @@ Once connected, the host LLM has access to:
 | `vexor_verify_finding` | Oracle verification with auth-wall detection |
 | `vexor_record_test` | Write test outcomes to the ledger |
 | `vexor_log_candidate` | Register finding candidates |
-| `vexor_auto_dispatch` | Spawn specialist sub-agents |
+| `vexor_scan_endpoint` | Fast parallel canary scan (SQLi, SSTI, XSS, IDOR, authz, SSRF) |
+| `vexor_test_report` | Submit test results for validation |
+| `vexor_defense_report` | Submit blue-team defense analysis |
+| `vexor_auto_dispatch` | Spawn parallel specialist sub-agents |
 | `vexor_generate_report` | Generate REPORT.md with curl PoCs |
-
-The vexor-testers server adds `test_idor`, `test_injection`, `test_authz`,
-`test_authn`, `test_ssrf`, `test_business_logic`, `test_mass_assignment`,
-`test_file_attacks`, `test_report`, and `defense_report`.
 
 ---
 
@@ -167,4 +153,4 @@ changes. Most hosts only read MCP config on startup.
 **Windows encoding errors** — Set `"PYTHONIOENCODING": "utf-8"` in the `env`
 block of your MCP config.
 
-**Tests:** `python -m pytest tests/ -q` (expects ~450 passing).
+**Tests:** `python -m pytest tests/ -q` (expects ~460 passing).
