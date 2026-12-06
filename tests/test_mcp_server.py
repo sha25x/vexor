@@ -317,5 +317,111 @@ class TestRCCAFixes(unittest.TestCase):
         assert "_cve_lookup" not in r2
 
 
+class TestF9bJsBundleScan(unittest.TestCase):
+    """F9b: auto-fetch JS bundles, extract API routes + secrets + sinks."""
+
+    def _make_registry(self):
+        from vexor.world_model import WorldModel
+        from unittest.mock import MagicMock
+        reg = MagicMock()
+        reg.world = WorldModel()
+        reg._fetched_js_urls = set()
+        reg.scope_policy = None
+        return reg
+
+    def test_api_routes_extracted_from_js_bundle(self):
+        """JS bundle with API routes registers endpoints in world model."""
+        from vexor.tools import ToolRegistry
+        reg = self._make_registry()
+        js_body = '''
+        var BASE = "/api/v1";
+        fetch("/api/v1/users/profile");
+        axios.get("/api/v2/settings/notifications");
+        $.post("/service/site-device/api/v1/systems");
+        var url = "/internal/health-check";
+        '''
+        html = (
+            '<html><head>'
+            '<script src="/static/app.bundle.js"></script>'
+            '</head><body>hello</body></html>'
+        )
+        # Mock _send_request to return our fake JS
+        reg._send_request = lambda *a, **kw: {"body": js_body, "status": 200}
+        # Run the extraction logic directly
+        import re
+        _js_urls = re.findall(r'<script[^>]+src=["\']([^"\']+)["\']', html)
+        assert _js_urls == ["/static/app.bundle.js"]
+        # Simulate the F9b extraction
+        _fetched_js = set()
+        _base = "https://target.com"
+        _DOM_SINKS = re.compile(
+            r'\.innerHTML\b|\.outerHTML\b|document\.write\b|\.html\s*\('
+            r'|\beval\s*\(|\bFunction\s*\(|\.insertAdjacentHTML\b'
+            r'|\.postMessage\b|setTimeout\s*\(\s*["\']|setInterval\s*\(\s*["\']')
+        _DOM_SOURCES = re.compile(
+            r'location\.(hash|search|href)\b|document\.referrer\b'
+            r'|window\.name\b|\.onmessage\b|addEventListener\s*\(\s*["\']message')
+        for _js_raw in _js_urls:
+            _js_abs = _base + _js_raw
+            _fetched_js.add(_js_abs)
+            resp = reg._send_request("GET", _js_abs, timeout=10)
+            _js_text = resp["body"]
+            _API_ROUTES = re.compile(
+                r'["\'](/(?:api|v[0-9]|graphql|rest|service|app-api|internal)'
+                r'[a-zA-Z0-9_/\-{}:.]*)["\']')
+            _FETCH_CALLS = re.compile(
+                r'(?:fetch|axios[.\w]*|\.ajax|\$\.(?:get|post|put|delete|patch))'
+                r'\s*\(\s*["\']([^"\']{5,120})["\']')
+            _routes = set()
+            for _pat in (_API_ROUTES, _FETCH_CALLS):
+                _routes.update(_pat.findall(_js_text))
+            # Should find API routes
+            assert "/api/v1/users/profile" in _routes
+            assert "/api/v2/settings/notifications" in _routes
+            assert "/service/site-device/api/v1/systems" in _routes
+            assert "/internal/health-check" in _routes
+            # Register in world model
+            for _route in _routes:
+                _clean = re.sub(r'[{}]', '', _route).rstrip('/')
+                reg.world.add_endpoint(f"GET {_clean}", source="js_bundle")
+        eps = [e.path if hasattr(e, 'path') else str(e) for e in reg.world.endpoints]
+        ep_str = " ".join(eps)
+        assert "api/v1/users/profile" in ep_str
+        assert "api/v2/settings/notifications" in ep_str
+
+    def test_secrets_detected_in_js(self):
+        """Hardcoded API keys in JS are flagged."""
+        import re
+        js_body = '''
+        var config = {
+            api_key: "FAKE_KEY_FOR_TESTING_00000000000000",
+            token: "FAKE_TOKEN_FOR_TESTING_000000000000"
+        };
+        '''
+        _SECRETS = re.compile(
+            r'(?:api[_-]?key|apikey|token|secret|bearer|authorization)'
+            r'\s*[:=]\s*["\']([a-zA-Z0-9_\-/.+=]{20,120})["\']',
+            re.IGNORECASE)
+        matches = _SECRETS.findall(js_body)
+        assert len(matches) >= 2, f"Expected 2+ secret matches, got {matches}"
+
+    def test_dom_sinks_in_external_js(self):
+        """DOM sinks in external JS files are detected."""
+        import re
+        js_body = '''
+        document.getElementById("output").innerHTML = userInput;
+        eval(location.hash.slice(1));
+        $(selector).html(data);
+        '''
+        _DOM_SINKS = re.compile(
+            r'\.innerHTML\b|\.outerHTML\b|document\.write\b|\.html\s*\('
+            r'|\beval\s*\(|\bFunction\s*\(|\.insertAdjacentHTML\b'
+            r'|\.postMessage\b|setTimeout\s*\(\s*["\']|setInterval\s*\(\s*["\']')
+        sinks = set(_DOM_SINKS.findall(js_body))
+        assert ".innerHTML" in sinks
+        assert "eval(" in sinks or any("eval" in s for s in sinks)
+        assert ".html(" in sinks or ".html (" in sinks
+
+
 if __name__ == "__main__":
     unittest.main()

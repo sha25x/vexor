@@ -1099,7 +1099,7 @@ class ToolRegistry:
                     params_summary = parsed.query[:80] or "(no-query)"
                     self.world.mark_failed(endpoint, params_summary,
                                            technique="http_tested")
-                # F9: JS sink/source extraction on HTML responses for DOM XSS leads
+                # F9: JS analysis — sink/source scan + auto-fetch bundles + API route extraction
                 try:
                     _ct = (result.get("headers") or {}).get("content-type", "")
                     if "text/html" in _ct and body and "<script" in body[:5000]:
@@ -1128,6 +1128,78 @@ class ToolRegistry:
                                 f"Sources: {', '.join(list(_sources)[:5]) or 'check external JS'}. "
                                 f"XSS candidate — trace source→sink flows.",
                                 confidence=0.7, source_tool="http_request")
+                        # F9b: auto-fetch JS bundles, extract API routes + secrets
+                        # ponytail: regex-based linkfinder, not a full JS parser.
+                        # Ceiling: misses dynamically constructed URLs. Upgrade: headless + coverage.
+                        _fetched_js = getattr(self, '_fetched_js_urls', set())
+                        _base = f"{parsed.scheme}://{parsed.netloc}"
+                        for _js_raw in _js_urls[:6]:  # cap fetches per page
+                            _js_abs = _js_raw if _js_raw.startswith("http") else \
+                                      _base + ("" if _js_raw.startswith("/") else "/") + _js_raw
+                            if _js_abs in _fetched_js:
+                                continue
+                            _fetched_js.add(_js_abs)
+                            try:
+                                _js_resp = self._send_request("GET", _js_abs, timeout=10)
+                                _js_body = (_js_resp or {}).get("body", "")
+                                if not _js_body or len(_js_body) < 50:
+                                    continue
+                                _js_text = _js_body[:200000]  # cap parse size
+                                # API route extraction (linkfinder-style)
+                                _API_ROUTES = _re9.compile(
+                                    r'["\'](/(?:api|v[0-9]|graphql|rest|service|app-api|internal)'
+                                    r'[a-zA-Z0-9_/\-{}:.]*)["\']')
+                                _FETCH_CALLS = _re9.compile(
+                                    r'(?:fetch|axios[.\w]*|\.ajax|\$\.(?:get|post|put|delete|patch))'
+                                    r'\s*\(\s*["\']([^"\']{5,120})["\']')
+                                _GENERIC_PATHS = _re9.compile(
+                                    r'["\']((?:/[a-zA-Z][a-zA-Z0-9_-]+){2,6})["\']')
+                                _routes = set()
+                                for _pat in (_API_ROUTES, _FETCH_CALLS):
+                                    _routes.update(_pat.findall(_js_text))
+                                # generic paths: only keep if they look like endpoints
+                                for _gp in _GENERIC_PATHS.findall(_js_text):
+                                    if not _re9.search(r'\.(js|css|png|jpg|svg|woff|map|ico)$', _gp):
+                                        _routes.add(_gp)
+                                # Hardcoded secrets
+                                _SECRETS = _re9.compile(
+                                    r'(?:api[_-]?key|apikey|token|secret|bearer|authorization)'
+                                    r'\s*[:=]\s*["\']([a-zA-Z0-9_\-/.+=]{20,120})["\']',
+                                    _re9.IGNORECASE)
+                                _secrets = _SECRETS.findall(_js_text[:100000])
+                                # Register endpoints in world model
+                                _js_endpoints = 0
+                                for _route in _routes:
+                                    _clean = _re9.sub(r'[{}]', '', _route).rstrip('/')
+                                    if _clean and len(_clean) > 2 and not _clean.endswith(('.js', '.css')):
+                                        if self.world.add_endpoint(f"GET {_clean}", source="js_bundle"):
+                                            _js_endpoints += 1
+                                if _js_endpoints:
+                                    self.world.add_fact(
+                                        "api_surface", f"js_routes:{_js_abs.split('/')[-1][:40]}",
+                                        f"{_js_endpoints} API routes extracted from {_js_abs.split('/')[-1][:60]}: "
+                                        f"{', '.join(list(_routes)[:15])}",
+                                        confidence=0.6, source_tool="js_bundle_scan")
+                                    log.info(f"[js-scan] {_js_endpoints} endpoints from {_js_abs}")
+                                if _secrets:
+                                    self.world.add_fact(
+                                        "lead", f"js_secrets:{_js_abs.split('/')[-1][:40]}",
+                                        f"Potential hardcoded secrets in {_js_abs.split('/')[-1][:60]}: "
+                                        f"{len(_secrets)} match(es). Manual review required.",
+                                        confidence=0.8, source_tool="js_bundle_scan")
+                                # DOM sinks in external JS too
+                                _ext_sinks = set(_DOM_SINKS.findall(_js_text[:50000]))
+                                _ext_sources = set(_DOM_SOURCES.findall(_js_text[:50000]))
+                                if _ext_sinks:
+                                    self.world.add_fact(
+                                        "lead", f"xss:{_js_abs.split('/')[-1][:40]}",
+                                        f"DOM sinks in {_js_abs.split('/')[-1][:60]}: "
+                                        f"{', '.join(list(_ext_sinks)[:5])}. "
+                                        f"Sources: {', '.join(list(_ext_sources)[:5]) or 'none in this file'}.",
+                                        confidence=0.7, source_tool="js_bundle_scan")
+                            except Exception:
+                                pass
+                        self._fetched_js_urls = _fetched_js
                 except Exception:
                     pass
                 # F6a: extract related hosts from response bodies (SSO, microservices, etc.)

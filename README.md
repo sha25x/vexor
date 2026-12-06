@@ -222,6 +222,39 @@ Reports are generated from evidence, not prose:
 - Findings the oracle couldn't verify but the test ledger confirmed are included with a note,
   not silently dropped.
 
+### JS bundle analysis and API discovery
+
+When an HTML response contains `<script src>` tags, Vexor automatically fetches the JS
+bundles and extracts:
+
+- **API routes** from string literals, `fetch()`, `axios`, `$.ajax` calls, and path patterns
+  matching `/api/`, `/v1/`, `/service/`, `/graphql/`, `/internal/`, etc.
+- **Hardcoded secrets** like API keys, tokens, and bearer credentials embedded in JS.
+- **DOM sinks and sources** (`innerHTML`, `eval`, `document.write`, `.html()`,
+  `postMessage` paired with `location.hash`, `location.search`, `document.referrer`).
+
+Discovered endpoints are registered directly in the world model so the planner can score
+and test them. No manual follow-up required, the agent doesn't need to "remember" to
+fetch the JS files.
+
+### Browser-based testing
+
+Playwright-powered browser tools for testing SPAs, authenticated flows, and anything that
+requires a real browser context:
+
+| Tool | What it does |
+|------|-------------|
+| `vexor_browser_launch` | Start a persistent browser (headless or headed, optional proxy) |
+| `vexor_browser_navigate` | Navigate and wait for load |
+| `vexor_browser_auth` | Authenticate through login flows (session cookies persist) |
+| `vexor_browser_execute` | Run JS in page context |
+| `vexor_browser_requests` | Capture intercepted network requests |
+| `vexor_browser_cookies` | Extract cookies from browser context |
+| `vexor_browser_close` | Clean up |
+
+Browser tools are preferred for SPAs where server-side HTML is a shell and all logic
+lives in JS.
+
 ### 7,600+ security skills
 
 Dynamic skill injection from OWASP WSTG, MITRE ATT&CK, CIS Benchmarks, and NIST controls.
