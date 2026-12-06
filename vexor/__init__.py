@@ -6,6 +6,11 @@ One MCP server, two internal libraries:
 - vexor.testers: specialist prompts + result validation (internal library)
 - vexor.cve: NVD/EPSS lookups (internal library)
 """
+import os
+from pathlib import Path
+
+# Repo root: directory containing the vexor/ package. Single source of truth.
+REPO_ROOT = Path(os.environ.get("VEXOR_ROOT", str(Path(__file__).resolve().parent.parent)))
 
 from .skill_loader import SkillLoader, Skill
 from .world_model import WorldModel

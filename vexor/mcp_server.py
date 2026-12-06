@@ -1443,8 +1443,8 @@ def dispatch_testers(raw_request: str, response: str = "",
 
 # ── Evidence-backed dynamic dispatch ──────────────────────────────────────
 
-_PROMPT_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)),
-                           "vexor-prompts", "vuln")
+from vexor import REPO_ROOT as _REPO_ROOT
+_PROMPT_DIR = str(_REPO_ROOT / "vexor-prompts" / "vuln")
 _TYPE_TO_FILE = {
     "idor": "idor.md", "authz": "authz.md", "broken access control": "authz.md",
     "injection": "injection.md", "sql injection": "injection.md",

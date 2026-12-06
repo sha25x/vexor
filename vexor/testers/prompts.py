@@ -5,7 +5,9 @@ can import directly without a second process.
 """
 from pathlib import Path
 
-_PROMPT_DIR = Path(__file__).resolve().parent.parent.parent / "vexor-prompts" / "vuln"
+from vexor import REPO_ROOT
+
+_PROMPT_DIR = REPO_ROOT / "vexor-prompts" / "vuln"
 
 _TYPE_TO_FILE = {
     "idor": "idor.md",
