@@ -226,14 +226,8 @@ Reports are generated from evidence, not prose:
 
 Dynamic skill injection from OWASP WSTG, MITRE ATT&CK, CIS Benchmarks, and NIST controls.
 The planner classifies endpoints by attack surface and loads relevant methodology skills
-per vulnerability class:
-
-- **Web testing:** WSTG-INPV (injection), WSTG-ATHN (authentication), WSTG-ATHZ
-  (authorization), WSTG-SESS (session), WSTG-BUSN (business logic)
-- **Infrastructure:** network services, cloud metadata, DNS, TLS configuration
-- **SAML/SSO:** email substitution, entity switching, RelayState redirect, signature bypass
-- **DOM XSS:** source-to-sink tracing in JS (innerHTML, .html(), document.write, eval,
-  postMessage with location.hash, location.search, document.referrer)
+per vulnerability class. Skills cover web application testing, infrastructure, authentication
+flows, session management, business logic, and more.
 
 ### Specialist sub-agents
 
