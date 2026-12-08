@@ -10,7 +10,7 @@ and get an autonomous penetration tester with verified findings and reproducible
 [![License](https://img.shields.io/github/license/sha25x/vexor?color=blue)](LICENSE)
 [![Python](https://img.shields.io/badge/python-3.10%2B-blue)](https://python.org)
 [![Tests](https://img.shields.io/badge/tests-462%20passing-green)]()
-[![Alpha](https://img.shields.io/badge/status-alpha-orange)]()
+[![Version](https://img.shields.io/badge/version-v0.1.0alpha-orange)]()
 
 [Quick start](#quick-start) · [How it works](#how-it-works) · [Features](#features) · [Install guide](INSTALL.md) · [Contributing](CONTRIBUTING.md)
 
