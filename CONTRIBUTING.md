@@ -47,7 +47,6 @@ vexor/cve/             — NVD/EPSS lookups (internal library, replaces external
 Key docs:
 - `VEXOR_ARCHITECTURE.md` — component overview, data flow, file structure
 - `docs/DETAILED_ARCHITECTURE.md` — deep-dive reference
-- `REQUIREMENTS.md` — v3 requirements spec
 
 ## How to add an MCP tool
 

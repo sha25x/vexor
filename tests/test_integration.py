@@ -13,16 +13,66 @@ import vexor.mcp_server as ms
 
 from vexor.engagement import Engagement
 from vexor.world_model import WorldModel
+from vexor.testers.prompts import load_prompt, VALID_TECHNIQUES, MAX_REQUESTS, BLUE_TEAM_PROMPT
+from vexor.testers.validation import validate_test_report, validate_defense_report
 
-# Underscore-prefix to prevent pytest from collecting these as tests
-# (default python_functions glob is `test*`, which matches `testers_*`).
-from vexor_testers import server as _ts
-_idor = _ts.test_idor
-_injection = _ts.test_injection
-_authz = _ts.test_authz
-_report = _ts.test_report
-_defense_report = _ts.defense_report
-_analyze = _ts.analyze_defenses
+_ALLOWED_TOOLS = [
+    "vexor_http_request", "vexor_note_finding", "vexor_verify_finding",
+    "vexor_record_test", "vexor_search_skills",
+]
+_BLUE_ALLOWED = ["vexor_get_plan", "vexor_search_skills", "vexor_add_fact"]
+_results: dict = {}
+
+
+def _test_tool(technique, endpoint, engagement_id, url="", method="GET",
+               headers=None, body=None, context=""):
+    prompt_text = load_prompt(technique)
+    return json.dumps({
+        "technique": technique, "prompt": prompt_text,
+        "endpoint": endpoint, "url": url or endpoint,
+        "method": method, "headers": headers or {},
+        "body": body, "context": context,
+        "max_requests": MAX_REQUESTS.get(technique, 15),
+        "allowed_tools": _ALLOWED_TOOLS,
+    })
+
+
+def _idor(endpoint, engagement_id, **kw):
+    return _test_tool("idor", endpoint, engagement_id, **kw)
+
+
+def _injection(endpoint, engagement_id, **kw):
+    return _test_tool("injection", endpoint, engagement_id, **kw)
+
+
+def _authz(endpoint, engagement_id, **kw):
+    return _test_tool("authz", endpoint, engagement_id, **kw)
+
+
+def _report(engagement_id, technique, endpoint, findings=None, negatives=None, coverage=None):
+    data = {"engagement_id": engagement_id, "technique": technique, "endpoint": endpoint,
+            "findings": findings or [], "negatives": negatives or [], "coverage": coverage or {}}
+    result = validate_test_report(data)
+    if result["accepted"]:
+        _results.setdefault(engagement_id, []).append({
+            "technique": technique, "endpoint": endpoint,
+            "findings": len(data["findings"]), "negatives": len(data["negatives"])})
+    return json.dumps(result)
+
+
+def _defense_report(engagement_id, control_model=None, hypotheses=None, suggested_tests=None):
+    data = {"engagement_id": engagement_id, "control_model": control_model or [],
+            "hypotheses": hypotheses or [], "suggested_tests": suggested_tests or []}
+    return json.dumps(validate_defense_report(data))
+
+
+def _analyze(engagement_id, ledger_summary="", facts=""):
+    return json.dumps({
+        "technique": "defense_analysis", "prompt": BLUE_TEAM_PROMPT,
+        "allowed_tools": _BLUE_ALLOWED,
+        "objective": f"Model defenses from test evidence. Ledger: {ledger_summary[:500]}. Facts: {facts[:500]}",
+        "report_with": "defense_report",
+    })
 
 
 # ── Mock HTTP responses by path substring ─────────────────────────────────

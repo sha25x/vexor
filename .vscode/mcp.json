@@ -1,0 +1,16 @@
+{
+  "servers": {
+    "vexor": {
+      "type": "stdio",
+      "command": "D:\\Python310\\python.exe",
+      "args": [
+        "-m",
+        "vexor.mcp_server"
+      ],
+      "cwd": "${workspaceFolder}",
+      "env": {
+        "PYTHONIOENCODING": "utf-8"
+      }
+    }
+  }
+}
