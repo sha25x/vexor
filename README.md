@@ -44,6 +44,20 @@ security knowledge.
 
 ---
 
+## Demo
+
+**Mass assignment, no hints.** Vexor against the PortSwigger Web Security Academy lab
+*Buy a Lightweight L33t Leather Jacket*: recon, hidden `discount` field discovery, oracle-verified
+PoC, $0.00 checkout.
+
+![Vexor solves the lab](examples/mass_assignment_demo.gif)
+
+[Full run with sound](examples/Mass_Assignment_No_Hint.mp4) ·
+[Full transcript](examples/2026-12-08-141203-1521a4-buy-lightweight-l33t-leather-j/transcript.jsonl)
+(every tool call and response)
+
+---
+
 ## Quick start
 
 ```bash

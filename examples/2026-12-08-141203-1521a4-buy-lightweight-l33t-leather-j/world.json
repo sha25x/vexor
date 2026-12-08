@@ -1,0 +1,473 @@
+{
+  "version": 2,
+  "session_id": "",
+  "target": "https://0add00cd0409969582f49307006500b6.web-security-academy.net/",
+  "goal": "Security assessment of https://0add00cd0409969582f49307006500b6.web-security-academy.net/",
+  "scope": [
+    "https://0add00cd0409969582f49307006500b6.web-security-academy.net/"
+  ],
+  "current_phase": "recon",
+  "current_goal": "",
+  "facts": {
+    "endpoint:GET /": {
+      "category": "endpoint",
+      "key": "GET /",
+      "value": "status=200",
+      "confidence": 0.3,
+      "source_tool": "http_request",
+      "timestamp": "2026-12-08T14:12:31.905193+00:00"
+    },
+    "recon:js_scripts:GET /": {
+      "category": "recon",
+      "key": "js_scripts:GET /",
+      "value": "JS scripts on GET /: /resources/labheader/js/labHeader.js",
+      "confidence": 0.5,
+      "source_tool": "http_request",
+      "timestamp": "2026-12-08T14:12:31.905193+00:00"
+    },
+    "lead:xss:labHeader.js": {
+      "category": "lead",
+      "key": "xss:labHeader.js",
+      "value": "DOM sinks in labHeader.js: .innerHTML. Sources: none in this file.",
+      "confidence": 0.7,
+      "source_tool": "js_bundle_scan",
+      "timestamp": "2026-12-08T14:12:32.130545+00:00"
+    },
+    "endpoint:POST /login": {
+      "category": "endpoint",
+      "key": "POST /login",
+      "value": "status=400",
+      "confidence": 0.3,
+      "source_tool": "http_request",
+      "timestamp": "2026-12-08T14:12:39.160506+00:00"
+    },
+    "endpoint:GET /login": {
+      "category": "endpoint",
+      "key": "GET /login",
+      "value": "status=200",
+      "confidence": 0.3,
+      "source_tool": "http_request",
+      "timestamp": "2026-12-08T14:12:42.088537+00:00"
+    },
+    "recon:js_scripts:GET /login": {
+      "category": "recon",
+      "key": "js_scripts:GET /login",
+      "value": "JS scripts on GET /login: /resources/labheader/js/labHeader.js",
+      "confidence": 0.5,
+      "source_tool": "http_request",
+      "timestamp": "2026-12-08T14:12:42.088537+00:00"
+    },
+    "endpoint:GET /my-account": {
+      "category": "endpoint",
+      "key": "GET /my-account",
+      "value": "status=200",
+      "confidence": 0.3,
+      "source_tool": "http_request",
+      "timestamp": "2026-12-08T14:12:50.994931+00:00"
+    },
+    "recon:js_scripts:GET /my-account": {
+      "category": "recon",
+      "key": "js_scripts:GET /my-account",
+      "value": "JS scripts on GET /my-account: /resources/labheader/js/labHeader.js",
+      "confidence": 0.5,
+      "source_tool": "http_request",
+      "timestamp": "2026-12-08T14:12:50.994931+00:00"
+    },
+    "endpoint:GET /api/": {
+      "category": "endpoint",
+      "key": "GET /api/",
+      "value": "status=200",
+      "confidence": 0.3,
+      "source_tool": "http_request",
+      "timestamp": "2026-12-08T14:12:54.836989+00:00"
+    },
+    "recon:js_scripts:GET /api/": {
+      "category": "recon",
+      "key": "js_scripts:GET /api/",
+      "value": "JS scripts on GET /api/: /resources/labheader/js/labHeader.js, static/js/classRegistry.js, static/js/endpoints.js, static/js/react.min.js, static/js/react-dom.min.js, static/js/bundle.js",
+      "confidence": 0.5,
+      "source_tool": "http_request",
+      "timestamp": "2026-12-08T14:12:54.836989+00:00"
+    },
+    "endpoint:GET /api/doc/Order": {
+      "category": "endpoint",
+      "key": "GET /api/doc/Order",
+      "value": "status=200",
+      "confidence": 0.3,
+      "source_tool": "http_request",
+      "timestamp": "2026-12-08T14:12:59.420544+00:00"
+    },
+    "endpoint:GET /api/doc/ChosenDiscount": {
+      "category": "endpoint",
+      "key": "GET /api/doc/ChosenDiscount",
+      "value": "status=200",
+      "confidence": 0.3,
+      "source_tool": "http_request",
+      "timestamp": "2026-12-08T14:13:06.660859+00:00"
+    },
+    "endpoint:GET /api/doc/ChosenProduct": {
+      "category": "endpoint",
+      "key": "GET /api/doc/ChosenProduct",
+      "value": "status=200",
+      "confidence": 0.3,
+      "source_tool": "http_request",
+      "timestamp": "2026-12-08T14:13:09.380480+00:00"
+    },
+    "endpoint:GET /api/checkout": {
+      "category": "endpoint",
+      "key": "GET /api/checkout",
+      "value": "status=200",
+      "confidence": 0.3,
+      "source_tool": "http_request",
+      "timestamp": "2026-12-08T14:13:13.094669+00:00"
+    },
+    "endpoint:POST /api/checkout": {
+      "category": "endpoint",
+      "key": "POST /api/checkout",
+      "value": "status=201",
+      "confidence": 0.3,
+      "source_tool": "http_request",
+      "timestamp": "2026-12-08T14:13:17.414149+00:00"
+    },
+    "endpoint:GET /cart/order-confirmation": {
+      "category": "endpoint",
+      "key": "GET /cart/order-confirmation",
+      "value": "status=200",
+      "confidence": 0.3,
+      "source_tool": "http_request",
+      "timestamp": "2026-12-08T14:13:21.352883+00:00"
+    },
+    "recon:js_scripts:GET /cart/order-confirmation": {
+      "category": "recon",
+      "key": "js_scripts:GET /cart/order-confirmation",
+      "value": "JS scripts on GET /cart/order-confirmation: /resources/labheader/js/labHeader.js, /resources/labheader/js/completedLabHeader.js",
+      "confidence": 0.5,
+      "source_tool": "http_request",
+      "timestamp": "2026-12-08T14:13:21.354877+00:00"
+    }
+  },
+  "endpoints": [
+    "GET /",
+    "POST /login",
+    "GET /login",
+    "GET /my-account",
+    "GET /api/",
+    "GET /api/doc/Order",
+    "GET /api/doc/ChosenDiscount",
+    "GET /api/doc/ChosenProduct",
+    "GET /api/checkout",
+    "POST /api/checkout",
+    "GET /cart/order-confirmation"
+  ],
+  "technologies": [],
+  "credentials": [],
+  "vulns_confirmed": [],
+  "vulns_dismissed": [],
+  "failed_approaches": [
+    "ce6f15a6c52397d8",
+    "daf5cdd6fd4596db",
+    "cd9039d3ea4bba71",
+    "fc89e7b2148d2bda",
+    "debb6bc2777b5faf",
+    "69c15995fce1ae6d",
+    "cbb7e2e7eb053fc6",
+    "47c293cf20bf43a3",
+    "b97baf672c2f217e",
+    "da5f93c5cd76cf7d",
+    "82743f6e77366ea0"
+  ],
+  "failed_attempts": [],
+  "tested_techniques": [
+    "POST /login:http_tested",
+    "GET /api/checkout:http_tested",
+    "GET /api/doc/Order:http_tested",
+    "POST /api/checkout:http_tested",
+    "GET /api/doc/ChosenDiscount:http_tested",
+    "GET /api/doc/ChosenProduct:http_tested",
+    "GET /login:http_tested",
+    "GET /:http_tested",
+    "GET /my-account:http_tested",
+    "GET /api/:http_tested",
+    "GET /cart/order-confirmation:http_tested"
+  ],
+  "test_ledger": [
+    {
+      "asset": "POST /login",
+      "technique": "http_tested",
+      "outcome": "no_signal",
+      "insight": "status=400",
+      "receipt_id": "r-0002",
+      "worker": "master",
+      "timestamp": "2026-12-08T14:12:39.160506+00:00"
+    }
+  ],
+  "completed_tasks": [],
+  "pending_tasks": [],
+  "flags_for_review": [],
+  "summary": "",
+  "last_action": "GET /cart/order-confirmation",
+  "last_receipt": "r-0012",
+  "last_updated": "",
+  "endpoints_archived": 0,
+  "nodes": {
+    "n_20112a455e71": {
+      "id": "n_20112a455e71",
+      "kind": "endpoint",
+      "key": "GET /",
+      "label": "GET /",
+      "attrs": {},
+      "confidence": 0.5,
+      "source": "fact",
+      "created_at": "2026-12-08T14:12:31.905193+00:00",
+      "updated_at": "2026-12-08T14:12:31.905193+00:00"
+    },
+    "n_2f64fee3167f": {
+      "id": "n_2f64fee3167f",
+      "kind": "observation",
+      "key": "81a36681bb91b0c4",
+      "label": "DOM sinks in labHeader.js: .innerHTML. Sources: none in this file.",
+      "attrs": {
+        "receipt_id": ""
+      },
+      "confidence": 0.7,
+      "source": "js_bundle_scan",
+      "created_at": "2026-12-08T14:12:32.130545+00:00",
+      "updated_at": "2026-12-08T14:12:32.130545+00:00"
+    },
+    "n_e6366a816136": {
+      "id": "n_e6366a816136",
+      "kind": "endpoint",
+      "key": "POST /login",
+      "label": "POST /login",
+      "attrs": {},
+      "confidence": 0.5,
+      "source": "fact",
+      "created_at": "2026-12-08T14:12:39.160506+00:00",
+      "updated_at": "2026-12-08T14:12:39.160506+00:00"
+    },
+    "n_2d5c3fa697d0": {
+      "id": "n_2d5c3fa697d0",
+      "kind": "endpoint",
+      "key": "GET /login",
+      "label": "GET /login",
+      "attrs": {},
+      "confidence": 0.5,
+      "source": "fact",
+      "created_at": "2026-12-08T14:12:42.088537+00:00",
+      "updated_at": "2026-12-08T14:12:42.088537+00:00"
+    },
+    "n_6abc3776f5ba": {
+      "id": "n_6abc3776f5ba",
+      "kind": "endpoint",
+      "key": "GET /my-account",
+      "label": "GET /my-account",
+      "attrs": {},
+      "confidence": 0.5,
+      "source": "fact",
+      "created_at": "2026-12-08T14:12:50.994931+00:00",
+      "updated_at": "2026-12-08T14:12:50.994931+00:00"
+    },
+    "n_b2746f64e235": {
+      "id": "n_b2746f64e235",
+      "kind": "endpoint",
+      "key": "GET /api/",
+      "label": "GET /api/",
+      "attrs": {},
+      "confidence": 0.5,
+      "source": "fact",
+      "created_at": "2026-12-08T14:12:54.836989+00:00",
+      "updated_at": "2026-12-08T14:12:54.836989+00:00"
+    },
+    "n_cb521e81929c": {
+      "id": "n_cb521e81929c",
+      "kind": "endpoint",
+      "key": "GET /api/doc/Order",
+      "label": "GET /api/doc/Order",
+      "attrs": {},
+      "confidence": 0.5,
+      "source": "fact",
+      "created_at": "2026-12-08T14:12:59.420544+00:00",
+      "updated_at": "2026-12-08T14:12:59.420544+00:00"
+    },
+    "n_5e7f41a65f45": {
+      "id": "n_5e7f41a65f45",
+      "kind": "endpoint",
+      "key": "GET /api/doc/ChosenDiscount",
+      "label": "GET /api/doc/ChosenDiscount",
+      "attrs": {},
+      "confidence": 0.5,
+      "source": "fact",
+      "created_at": "2026-12-08T14:13:06.660859+00:00",
+      "updated_at": "2026-12-08T14:13:06.660859+00:00"
+    },
+    "n_209bb9414975": {
+      "id": "n_209bb9414975",
+      "kind": "endpoint",
+      "key": "GET /api/doc/ChosenProduct",
+      "label": "GET /api/doc/ChosenProduct",
+      "attrs": {},
+      "confidence": 0.5,
+      "source": "fact",
+      "created_at": "2026-12-08T14:13:09.380480+00:00",
+      "updated_at": "2026-12-08T14:13:09.380480+00:00"
+    },
+    "n_600c13f508ce": {
+      "id": "n_600c13f508ce",
+      "kind": "endpoint",
+      "key": "GET /api/checkout",
+      "label": "GET /api/checkout",
+      "attrs": {},
+      "confidence": 0.5,
+      "source": "fact",
+      "created_at": "2026-12-08T14:13:13.094669+00:00",
+      "updated_at": "2026-12-08T14:13:13.094669+00:00"
+    },
+    "n_88dba66346c4": {
+      "id": "n_88dba66346c4",
+      "kind": "endpoint",
+      "key": "POST /api/checkout",
+      "label": "POST /api/checkout",
+      "attrs": {},
+      "confidence": 0.5,
+      "source": "fact",
+      "created_at": "2026-12-08T14:13:17.414149+00:00",
+      "updated_at": "2026-12-08T14:13:17.414149+00:00"
+    },
+    "n_5c68e20478be": {
+      "id": "n_5c68e20478be",
+      "kind": "endpoint",
+      "key": "GET /cart/order-confirmation",
+      "label": "GET /cart/order-confirmation",
+      "attrs": {},
+      "confidence": 0.5,
+      "source": "fact",
+      "created_at": "2026-12-08T14:13:21.353886+00:00",
+      "updated_at": "2026-12-08T14:13:21.353886+00:00"
+    }
+  },
+  "edges": {},
+  "candidates": {},
+  "receipts": {
+    "r-0001": {
+      "id": "r-0001",
+      "method": "GET",
+      "url": "https://0add00cd0409969582f49307006500b6.web-security-academy.net/",
+      "status": 200,
+      "excerpt": "<!DOCTYPE html>\n<html>\n<!--LAB_HEAD_START-->\n    <head>\n        <link href=/resources/labheader/css/academyLabHeader.css rel=stylesheet>\n        <link href=/resources/css/labsEcommerce.css rel=stylesheet>\n        <title>Exploiting a mass assignment vulnerability</title>\n    </head>\n<!--LAB_HEAD_END-->\n    <body>\n        <script src=\"/resources/labheader/js/labHeader.js\"></script>\n        <!--LAB_HEADER_START-->\n        <div id=\"academyLabHeader\">\n            <section class='academyLabBanner'>\n                <div class=container>\n                    <div class=logo></div>\n                        <div class=title-container>\n                            <h2>Exploiting a mass assignment vulnerability</h2>\n                            <a class=link-back href='https://portswigger.net/web-security/api-testing/lab-exploiting-mass-assignment-vulnerability'>\n                                Back&nbsp;to&nbsp;lab&nbsp;description&nbsp;\n                                <svg version=1.1 id=Layer_1 xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' x=0px y=0px viewBox='0 0 28 30' enable-background='new 0 0 28 30' xml:space=preserve title=back-arrow>\n                                    <g>\n                                        <polygon points='1.4,0 0,1.2 12.6,15 0,28.8 1.4,30 15.1,15'></polygon>\n                                        <polygon points='14.3,0 12.9,1.2 25.6,15 12.9,28.8 14.3,30 28,15'></polygon>\n                                    </g>\n                                </svg>\n                            </a>\n                        </div>\n                        <div class='widgetcontainer-lab-status is-notsolved'>\n                            <span>LAB</span>\n                            <p>Not solved</p>\n                            <span class=lab-status-icon></span>\n                        </div>\n                    </div>\n                </div>\n            </section>\n        </div>\n        <!--LAB_HEADER_END-->\n        <div theme=\"ecommerc",
+      "body_sha256": "fb0ad1b46ba68fe456ecae55bad5bcffdc941509b0b64b7c5b125544a3bee5d1",
+      "tool_name": "http_request",
+      "timestamp": "2026-12-08T14:12:31.905193+00:00"
+    },
+    "r-0002": {
+      "id": "r-0002",
+      "method": "POST",
+      "url": "https://0add00cd0409969582f49307006500b6.web-security-academy.net/login",
+      "status": 400,
+      "excerpt": "\"Missing parameter 'csrf'\"",
+      "body_sha256": "9317aba2024ac1fc763f7ec2f113061edea439fa6f0f9fc461b8122a99c583ee",
+      "tool_name": "http_request",
+      "timestamp": "2026-12-08T14:12:39.160506+00:00"
+    },
+    "r-0003": {
+      "id": "r-0003",
+      "method": "GET",
+      "url": "https://0add00cd0409969582f49307006500b6.web-security-academy.net/login",
+      "status": 200,
+      "excerpt": "<!DOCTYPE html>\n<html>\n<!--LAB_HEAD_START-->\n    <head>\n        <link href=/resources/labheader/css/academyLabHeader.css rel=stylesheet>\n        <link href=/resources/css/labs.css rel=stylesheet>\n        <title>Exploiting a mass assignment vulnerability</title>\n    </head>\n<!--LAB_HEAD_END-->\n    <body>\n        <script src=\"/resources/labheader/js/labHeader.js\"></script>\n        <!--LAB_HEADER_START-->\n        <div id=\"academyLabHeader\">\n            <section class='academyLabBanner'>\n                <div class=container>\n                    <div class=logo></div>\n                        <div class=title-container>\n                            <h2>Exploiting a mass assignment vulnerability</h2>\n                            <a class=link-back href='https://portswigger.net/web-security/api-testing/lab-exploiting-mass-assignment-vulnerability'>\n                                Back&nbsp;to&nbsp;lab&nbsp;description&nbsp;\n                                <svg version=1.1 id=Layer_1 xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' x=0px y=0px viewBox='0 0 28 30' enable-background='new 0 0 28 30' xml:space=preserve title=back-arrow>\n                                    <g>\n                                        <polygon points='1.4,0 0,1.2 12.6,15 0,28.8 1.4,30 15.1,15'></polygon>\n                                        <polygon points='14.3,0 12.9,1.2 25.6,15 12.9,28.8 14.3,30 28,15'></polygon>\n                                    </g>\n                                </svg>\n                            </a>\n                        </div>\n                        <div class='widgetcontainer-lab-status is-notsolved'>\n                            <span>LAB</span>\n                            <p>Not solved</p>\n                            <span class=lab-status-icon></span>\n                        </div>\n                    </div>\n                </div>\n            </section>\n        </div>\n        <!--LAB_HEADER_END-->\n        <div theme=\"\">\n            <s",
+      "body_sha256": "8d1f6fc9e2203bd13bc694515730879ec1be9e47777d095e744120f5959cba10",
+      "tool_name": "http_request",
+      "timestamp": "2026-12-08T14:12:42.088537+00:00"
+    },
+    "r-0004": {
+      "id": "r-0004",
+      "method": "POST",
+      "url": "https://0add00cd0409969582f49307006500b6.web-security-academy.net/login",
+      "status": 302,
+      "excerpt": "",
+      "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tool_name": "http_request",
+      "timestamp": "2026-12-08T14:12:47.084691+00:00"
+    },
+    "r-0005": {
+      "id": "r-0005",
+      "method": "GET",
+      "url": "https://0add00cd0409969582f49307006500b6.web-security-academy.net/my-account?id=wiener",
+      "status": 200,
+      "excerpt": "<!DOCTYPE html>\n<html>\n<!--LAB_HEAD_START-->\n    <head>\n        <link href=/resources/labheader/css/academyLabHeader.css rel=stylesheet>\n        <link href=/resources/css/labs.css rel=stylesheet>\n        <title>Exploiting a mass assignment vulnerability</title>\n    </head>\n<!--LAB_HEAD_END-->\n    <body>\n        <script src=\"/resources/labheader/js/labHeader.js\"></script>\n        <!--LAB_HEADER_START-->\n        <div id=\"academyLabHeader\">\n            <section class='academyLabBanner'>\n                <div class=container>\n                    <div class=logo></div>\n                        <div class=title-container>\n                            <h2>Exploiting a mass assignment vulnerability</h2>\n                            <a class=link-back href='https://portswigger.net/web-security/api-testing/lab-exploiting-mass-assignment-vulnerability'>\n                                Back&nbsp;to&nbsp;lab&nbsp;description&nbsp;\n                                <svg version=1.1 id=Layer_1 xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' x=0px y=0px viewBox='0 0 28 30' enable-background='new 0 0 28 30' xml:space=preserve title=back-arrow>\n                                    <g>\n                                        <polygon points='1.4,0 0,1.2 12.6,15 0,28.8 1.4,30 15.1,15'></polygon>\n                                        <polygon points='14.3,0 12.9,1.2 25.6,15 12.9,28.8 14.3,30 28,15'></polygon>\n                                    </g>\n                                </svg>\n                            </a>\n                        </div>\n                        <div class='widgetcontainer-lab-status is-notsolved'>\n                            <span>LAB</span>\n                            <p>Not solved</p>\n                            <span class=lab-status-icon></span>\n                        </div>\n                    </div>\n                </div>\n            </section>\n        </div>\n        <!--LAB_HEADER_END-->\n        <div theme=\"\">\n            <s",
+      "body_sha256": "5e648f42a20fa98889792623cf26a6dbccb5ca7b678b8dfe9970eea82c923160",
+      "tool_name": "http_request",
+      "timestamp": "2026-12-08T14:12:50.994931+00:00"
+    },
+    "r-0006": {
+      "id": "r-0006",
+      "method": "GET",
+      "url": "https://0add00cd0409969582f49307006500b6.web-security-academy.net/api/",
+      "status": 200,
+      "excerpt": "<!DOCTYPE html>\n<html>\n<!--LAB_HEAD_START-->\n    <head>\n        <link href=/resources/labheader/css/academyLabHeader.css rel=stylesheet>\n        <link href=/resources/css/labsEcommerce.css rel=stylesheet>\n        <title>Exploiting a mass assignment vulnerability</title>\n    </head>\n<!--LAB_HEAD_END-->\n        <script src=\"/resources/labheader/js/labHeader.js\"></script>\n        <!--LAB_HEADER_START-->\n        <div id=\"academyLabHeader\">\n            <section class='academyLabBanner'>\n                <div class=container>\n                    <div class=logo></div>\n                        <div class=title-container>\n                            <h2>Exploiting a mass assignment vulnerability</h2>\n                            <a id='lab-link' class='button' href='/'>Back to lab home</a>\n                            <a class=link-back href='https://portswigger.net/web-security/api-testing/lab-exploiting-mass-assignment-vulnerability'>\n                                Back&nbsp;to&nbsp;lab&nbsp;description&nbsp;\n                                <svg version=1.1 id=Layer_1 xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' x=0px y=0px viewBox='0 0 28 30' enable-background='new 0 0 28 30' xml:space=preserve title=back-arrow>\n                                    <g>\n                                        <polygon points='1.4,0 0,1.2 12.6,15 0,28.8 1.4,30 15.1,15'></polygon>\n                                        <polygon points='14.3,0 12.9,1.2 25.6,15 12.9,28.8 14.3,30 28,15'></polygon>\n                                    </g>\n                                </svg>\n                            </a>\n                        </div>\n                        <div class='widgetcontainer-lab-status is-notsolved'>\n                            <span>LAB</span>\n                            <p>Not solved</p>\n                            <span class=lab-status-icon></span>\n                        </div>\n                    </div>\n                </div>\n            </sec",
+      "body_sha256": "674337fe93867b954c3f5ecc8d3bea17437a10c3469f5bba19225ffde51ca707",
+      "tool_name": "http_request",
+      "timestamp": "2026-12-08T14:12:54.836989+00:00"
+    },
+    "r-0007": {
+      "id": "r-0007",
+      "method": "GET",
+      "url": "https://0add00cd0409969582f49307006500b6.web-security-academy.net/api/doc/Order",
+      "status": 200,
+      "excerpt": "<html><head><title>Burp API</title><link href='../static/img/favicon.ico' rel='icon' type='image/ico'><link href='../static/fonts/droid-sans.woff2' as='font' type='font/woff2'>\n<link rel='stylesheet' href='../static/css/sass.css'/>\n</head><body><div id='header'><img src='../static/img/burp-pro.svg' /><div class='pull-right'></div></div><pre id='typedoc' class='json'>{\n  \"chosen_discount\": <a href='ChosenDiscount'>ChosenDiscount</a>,  // defaults to: {\"description\":null,\"discount_id\":null,\"percentage\":0}\n  \"chosen_products\": [<a href='ChosenProduct'>ChosenProduct</a>]\n}</pre></body></html>",
+      "body_sha256": "8fd7d713e84750d3b4d060ae0615c84adb01ec90aeba39ef515a861bcdfd6a23",
+      "tool_name": "http_request",
+      "timestamp": "2026-12-08T14:12:59.420544+00:00"
+    },
+    "r-0008": {
+      "id": "r-0008",
+      "method": "GET",
+      "url": "https://0add00cd0409969582f49307006500b6.web-security-academy.net/api/doc/ChosenDiscount",
+      "status": 200,
+      "excerpt": "<html><head><title>Burp API</title><link href='../static/img/favicon.ico' rel='icon' type='image/ico'><link href='../static/fonts/droid-sans.woff2' as='font' type='font/woff2'>\n<link rel='stylesheet' href='../static/css/sass.css'/>\n</head><body><div id='header'><img src='../static/img/burp-pro.svg' /><div class='pull-right'></div></div><pre id='typedoc' class='json'>{\n  \"description\": String, // defaults to: null\n  \"discount_id\": String, // defaults to: null\n  \"percentage\": Integer  // defaults to: 0\n}</pre></body></html>",
+      "body_sha256": "718de77931788aad9cf96d2ce6c29ba864ec79440acffe79d7ecd8e6410bc98c",
+      "tool_name": "http_request",
+      "timestamp": "2026-12-08T14:13:06.660859+00:00"
+    },
+    "r-0009": {
+      "id": "r-0009",
+      "method": "GET",
+      "url": "https://0add00cd0409969582f49307006500b6.web-security-academy.net/api/doc/ChosenProduct",
+      "status": 200,
+      "excerpt": "<html><head><title>Burp API</title><link href='../static/img/favicon.ico' rel='icon' type='image/ico'><link href='../static/fonts/droid-sans.woff2' as='font' type='font/woff2'>\n<link rel='stylesheet' href='../static/css/sass.css'/>\n</head><body><div id='header'><img src='../static/img/burp-pro.svg' /><div class='pull-right'></div></div><pre id='typedoc' class='json'>{\n  \"product_id\": String,\n  \"name\": String,        // defaults to: null\n  \"quantity\": Integer,\n  \"item_price\": Integer  // defaults to: 0\n}</pre></body></html>",
+      "body_sha256": "04bf6168017a3c97dfa813fef436de46fff12157b7b8d75e53752a421f3ec031",
+      "tool_name": "http_request",
+      "timestamp": "2026-12-08T14:13:09.380480+00:00"
+    },
+    "r-0010": {
+      "id": "r-0010",
+      "method": "GET",
+      "url": "https://0add00cd0409969582f49307006500b6.web-security-academy.net/api/checkout",
+      "status": 200,
+      "excerpt": "{\"chosen_discount\":{\"percentage\":0},\"chosen_products\":[]}",
+      "body_sha256": "8a63c6fde88e42d953f06fbb230084633e207967402d3ecc65d7d2dc7c27b653",
+      "tool_name": "http_request",
+      "timestamp": "2026-12-08T14:13:13.094669+00:00"
+    },
+    "r-0011": {
+      "id": "r-0011",
+      "method": "POST",
+      "url": "https://0add00cd0409969582f49307006500b6.web-security-academy.net/api/checkout",
+      "status": 201,
+      "excerpt": "",
+      "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tool_name": "http_request",
+      "timestamp": "2026-12-08T14:13:17.414149+00:00"
+    },
+    "r-0012": {
+      "id": "r-0012",
+      "method": "GET",
+      "url": "https://0add00cd0409969582f49307006500b6.web-security-academy.net/cart/order-confirmation?order-confirmed=true",
+      "status": 200,
+      "excerpt": "<!DOCTYPE html>\n<html>\n<!--LAB_HEAD_START-->\n    <head>\n        <link href=/resources/labheader/css/academyLabHeader.css rel=stylesheet>\n        <link href=/resources/css/labs.css rel=stylesheet>\n        <title>Exploiting a mass assignment vulnerability</title>\n    </head>\n<!--LAB_HEAD_END-->\n    <body>\n        <script src=\"/resources/labheader/js/labHeader.js\"></script>\n        <!--LAB_HEADER_START-->\n        <div id=\"academyLabHeader\">\n            <section class='academyLabBanner is-solved'>\n                <div class=container>\n                    <div class=logo></div>\n                        <div class=title-container>\n                            <h2>Exploiting a mass assignment vulnerability</h2>\n                            <a class=link-back href='https://portswigger.net/web-security/api-testing/lab-exploiting-mass-assignment-vulnerability'>\n                                Back&nbsp;to&nbsp;lab&nbsp;description&nbsp;\n                                <svg version=1.1 id=Layer_1 xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' x=0px y=0px viewBox='0 0 28 30' enable-background='new 0 0 28 30' xml:space=preserve title=back-arrow>\n                                    <g>\n                                        <polygon points='1.4,0 0,1.2 12.6,15 0,28.8 1.4,30 15.1,15'></polygon>\n                                        <polygon points='14.3,0 12.9,1.2 25.6,15 12.9,28.8 14.3,30 28,15'></polygon>\n                                    </g>\n                                </svg>\n                            </a>\n                        </div>\n                        <div class='widgetcontainer-lab-status is-solved'>\n                            <span>LAB</span>\n                            <p>Solved</p>\n                            <span class=lab-status-icon></span>\n                        </div>\n                    </div>\n                </div>\n            </section>\n            <section id=notification-labsolved class=notification-labsolved-hid",
+      "body_sha256": "2965e660f85c7136d42a856e8f5a6a04c3d2048b8c3e8bab656086a0b2be7c77",
+      "tool_name": "http_request",
+      "timestamp": "2026-12-08T14:13:21.352883+00:00"
+    }
+  },
+  "_generation": 1
+}
