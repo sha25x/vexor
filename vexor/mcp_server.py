@@ -1069,6 +1069,67 @@ def _phase_scores(st: Optional[_EngState] = None) -> Dict[str, Any]:
             "candidates_total": total_cands, "candidates_verified": verified}
 
 
+@mcp.tool(name="vexor_inventory", description=(
+    "Export the full attack surface graph: endpoints, technologies, inputs, sinks, "
+    "candidates, and attack chains (input→sink paths). Use this to see the full "
+    "picture and form attack hypotheses before testing. "
+    "Returns structured JSON + mermaid diagram."))
+@_engaged
+def inventory(format: str = "full", engagement_id: str = "") -> str:
+    st = _current()
+    if st is None:
+        return json.dumps({"error": "No engagement active. Call vexor_init first."})
+    w = st.world
+    # Group nodes by kind
+    by_kind: dict = {}
+    for n in w.nodes.values():
+        by_kind.setdefault(n.kind, []).append({
+            "id": n.id, "label": n.label,
+            "confidence": n.confidence, "source": n.source,
+            **({"attrs": n.attrs} if n.attrs else {}),
+        })
+    # Candidates by state
+    cands_by_state: dict = {}
+    for c in w.candidates.values():
+        tgt = w.nodes.get(c.target_node)
+        cands_by_state.setdefault(c.state, []).append({
+            "vuln_class": c.vuln_class, "target": tgt.label if tgt else c.target_node,
+            "claim": c.claim, "severity": c.severity_estimate, "score": c.score,
+        })
+    # Attack chains
+    chains = []
+    for path in w.find_chains(max_depth=5):
+        labels = [w.nodes[nid].label for nid in path if nid in w.nodes]
+        chains.append(labels)
+    # Mermaid diagram
+    mermaid_lines = ["```mermaid", "graph LR"]
+    _seen_nodes = set()
+    for n in w.nodes.values():
+        safe_label = n.label.replace('"', "'")[:60]
+        shape = {"endpoint": "([%s])", "input": "[/%s/]", "sink": "{{%s}}",
+                 "technology": "[%s]", "identity": "((%s))"}.get(n.kind, "(%s)")
+        mermaid_lines.append(f'    {n.id}{shape % safe_label}')
+        _seen_nodes.add(n.id)
+    for e in w.edges.values():
+        if e.src in _seen_nodes and e.dst in _seen_nodes:
+            mermaid_lines.append(f"    {e.src} -->|{e.kind}| {e.dst}")
+    mermaid_lines.append("```")
+    result = {
+        "target": w.target, "phase": w.current_phase,
+        "summary": {k: len(v) for k, v in by_kind.items()},
+        "nodes": by_kind,
+        "candidates": cands_by_state,
+        "attack_chains": chains[:20],
+        "total_endpoints": len(w.endpoints),
+        "total_facts": len(w.facts),
+        "total_test_records": len(w.test_records),
+        "mermaid": "\n".join(mermaid_lines),
+    }
+    if format == "mermaid":
+        return "\n".join(mermaid_lines)
+    return json.dumps(result, indent=2, default=str)
+
+
 @mcp.tool(name="vexor_get_plan", description=(
     "Get the planner's phase-scored recommendations. Shows current PHASE (0-4), "
     "completion scores per phase, gate conditions to advance, ranked test branches, "

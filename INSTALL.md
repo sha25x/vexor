@@ -117,6 +117,7 @@ Once connected, the host LLM has access to:
 | `vexor_init` | Create or resume an engagement |
 | `vexor_http_request` | Make scoped HTTP requests with steering nags |
 | `vexor_add_fact` | Store recon/tech knowledge; auto-extracts endpoints |
+| `vexor_inventory` | Full attack surface graph with mermaid diagram |
 | `vexor_get_plan` | Get scored attack branches from the planner |
 | `vexor_verify_finding` | Oracle verification with auth-wall detection |
 | `vexor_record_test` | Write test outcomes to the ledger |

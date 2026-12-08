@@ -306,6 +306,7 @@ stale dispatch flags so sub-agents re-fire.
 | `vexor_init` | Create or resume an engagement. Returns world model summary and pending nags. |
 | `vexor_http_request` | Scoped HTTP request with auto-nags. Logs to test ledger. Returns status, headers, body, receipt ID. |
 | `vexor_add_fact` | Store recon/tech knowledge. Auto-extracts endpoints from values, auto-lookups CVEs for versioned tech. |
+| `vexor_inventory` | Full attack surface graph: endpoints, inputs, sinks, technologies, candidates, attack chains. Returns structured JSON + mermaid diagram for hypothesis formation. |
 | `vexor_get_plan` | Scored attack branches from the planner. Shows coverage gaps, untested classes, and suggested next moves. |
 | `vexor_scan_endpoint` | Fast parallel canary scan. Fires SSTI/SQLi/XSS/IDOR/authz/SSRF probes concurrently via asyncio.gather. Returns signal/no-signal per technique. |
 | `vexor_verify_finding` | Oracle verification. Returns confirmed/refuted/inconclusive with exploit and baseline excerpts. |

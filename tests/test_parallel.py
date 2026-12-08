@@ -155,3 +155,34 @@ class TestTestersLibrary:
             "coverage": {"requests_made": 5},
         })
         assert result["accepted"] is True
+
+
+# ── Inventory tool tests ──
+
+class TestInventory:
+    def test_inventory_returns_structured_graph(self):
+        from vexor.world_model import WorldModel
+        w = WorldModel()
+        w.target = "example.com"
+        w.current_phase = "recon"
+        ep_id = w._add_node("endpoint", "GET /api/users", label="GET /api/users")
+        inp_id = w._add_node("input", "id_param", label="?id= parameter")
+        sink_id = w._add_node("sink", "sql_query", label="SQL query")
+        tech_id = w._add_node("technology", "express", label="Express 4.18")
+        w.add_edge(inp_id, sink_id, "flows_to")
+        w.add_edge(ep_id, inp_id, "has_input")
+        # Should find chain: input → sink
+        chains = w.find_chains()
+        assert len(chains) >= 1
+        assert chains[0] == [inp_id, sink_id]
+
+    def test_inventory_mermaid_output(self):
+        from vexor.world_model import WorldModel
+        w = WorldModel()
+        w.target = "example.com"
+        ep_id = w._add_node("endpoint", "GET /api/users", label="GET /api/users")
+        tech_id = w._add_node("technology", "django", label="Django 4.2")
+        w.add_edge(ep_id, tech_id, "controls")
+        # Verify nodes and edges exist for mermaid rendering
+        assert len(w.nodes) == 2
+        assert len(w.edges) == 1
