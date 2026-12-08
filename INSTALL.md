@@ -121,7 +121,7 @@ Once connected, the host LLM has access to:
 | `vexor_get_plan` | Get scored attack branches from the planner |
 | `vexor_verify_finding` | Oracle verification with auth-wall detection |
 | `vexor_record_test` | Write test outcomes to the ledger |
-| `vexor_log_candidate` | Register finding candidates |
+| `vexor_note_finding` | Document a suspected vulnerability |
 | `vexor_scan_endpoint` | Fast parallel canary scan (SQLi, SSTI, XSS, IDOR, authz, SSRF) |
 | `vexor_test_report` | Submit test results for validation |
 | `vexor_defense_report` | Submit blue-team defense analysis |

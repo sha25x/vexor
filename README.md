@@ -9,7 +9,7 @@ and get an autonomous penetration tester with verified findings and reproducible
 
 [![License](https://img.shields.io/github/license/sha25x/vexor?color=blue)](LICENSE)
 [![Python](https://img.shields.io/badge/python-3.10%2B-blue)](https://python.org)
-[![Tests](https://img.shields.io/badge/tests-460%2B%20passing-green)]()
+[![Tests](https://img.shields.io/badge/tests-462%20passing-green)]()
 [![Alpha](https://img.shields.io/badge/status-alpha-orange)]()
 
 [Quick start](#quick-start) · [How it works](#how-it-works) · [Features](#features) · [Install guide](INSTALL.md) · [Contributing](CONTRIBUTING.md)
@@ -326,7 +326,7 @@ stale dispatch flags so sub-agents re-fire.
 | `vexor_record_test` | Write test outcomes to the ledger (pass, fail, no_signal, confirmed). Powers coverage tracking. |
 | `vexor_test_report` | Submit test results for validation. Checks evidence receipts and verification status. |
 | `vexor_defense_report` | Submit blue-team defense analysis. Validates control model and suggested tests. |
-| `vexor_log_candidate` | Register a finding candidate. Enters the lifecycle at `noticed`, awaiting oracle verification. |
+| `vexor_note_finding` | Document a suspected vulnerability. Enters the candidate lifecycle at `noticed`, awaiting oracle verification. |
 | `vexor_auto_dispatch` | Spawn specialist sub-agents in parallel. Returns task specs with prompts and merge-safe resume IDs. |
 | `vexor_generate_report` | Generate REPORT.md with curl PoCs, baselines, oracle proof. Writes to engagement folder. |
 
@@ -335,7 +335,7 @@ stale dispatch flags so sub-agents re-fire.
 ## Tests
 
 ```bash
-make test       # ~460 tests
+make test       # ~462 tests
 make verify     # same as test (single verification step)
 ```
 

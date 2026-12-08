@@ -276,13 +276,14 @@ for endpoints/versions, and all nags re-fire naturally.
 | `vexor_init` | Create or resume engagement |
 | `vexor_http_request` | Scoped HTTP with nags |
 | `vexor_add_fact` | Store knowledge, extract endpoints/versions, auto-lookup CVEs |
+| `vexor_inventory` | Full attack surface graph with mermaid diagram |
 | `vexor_get_plan` | Planner tick with scored branches |
 | `vexor_scan_endpoint` | Parallel canary scan (SQLi, SSTI, XSS, IDOR, authz, SSRF via asyncio.gather) |
 | `vexor_verify_finding` | Oracle with auth-wall detection |
 | `vexor_record_test` | Write to TestLedger |
 | `vexor_test_report` | Submit and validate test results |
 | `vexor_defense_report` | Submit blue-team defense analysis |
-| `vexor_log_candidate` | Register finding candidates |
+| `vexor_note_finding` | Document a suspected vulnerability |
 | `vexor_auto_dispatch` | Spawn parallel specialist sub-agents (merge-safe) |
 | `vexor_generate_report` | Reporter pipeline → REPORT.md with curl PoCs |
 
