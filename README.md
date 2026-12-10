@@ -12,7 +12,7 @@ and get an autonomous penetration tester with verified findings and reproducible
 [![Tests](https://img.shields.io/badge/tests-462%20passing-green)]()
 [![Version](https://img.shields.io/badge/version-v0.1.0alpha-orange)]()
 
-[Quick start](#quick-start) · [How it works](#how-it-works) · [Features](#features) · [Install guide](INSTALL.md) · [Contributing](CONTRIBUTING.md)
+[Website](https://sha25x.github.io/vexor/) · [Quick start](#quick-start) · [How it works](#how-it-works) · [Features](#features) · [Install guide](INSTALL.md) · [Contributing](CONTRIBUTING.md)
 
 </div>
 

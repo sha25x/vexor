@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Vexor turns your existing AI harness into an autonomous penetration tester, with scoped testing and findings you can reproduce.">
+  <meta name="theme-color" content="#04000a">
+  <title>Vexor — Your AI harness, with a security team</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Share+Tech+Mono&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="ambient" aria-hidden="true"></div>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <nav class="nav container" aria-label="Main navigation">
+      <a class="brand" href="#" aria-label="Vexor home">VEXOR<span>.</span></a>
+      <div class="nav-links">
+        <a href="#why-vexor">Why Vexor</a>
+        <a href="#workflow">How it works</a>
+        <a href="#quick-start">Quick start</a>
+        <a class="nav-github" href="https://github.com/sha25x/vexor">GitHub <span aria-hidden="true">↗</span></a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero container">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="pulse" aria-hidden="true"></span> OPEN SOURCE <span class="eyebrow-sep">/</span> ALPHA</p>
+        <h1>Your AI harness,<br>with a <span class="accent">security team.</span></h1>
+        <p class="hero-lede">An autonomous penetration tester that works with the LLM you already use. No subscription, no vendor lock-in, no second inference bill.</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="#quick-start">Get started <span aria-hidden="true">→</span></a>
+          <a class="button button-secondary" href="https://github.com/sha25x/vexor">Explore on GitHub <span aria-hidden="true">↗</span></a>
+        </div>
+        <p class="hero-note">Built for MCP-compatible hosts · Python 3.10+</p>
+      </div>
+
+      <div class="terminal" aria-label="Example Vexor engagement">
+        <div class="terminal-bar">
+          <span class="terminal-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span>engagement.log</span>
+          <span class="terminal-live">LIVE</span>
+        </div>
+        <div class="terminal-body">
+          <p><span class="prompt">$</span> vexor_init(<span class="cyan">"app.example.com"</span>)</p>
+          <p class="terminal-muted">scope validated <span class="green">✓</span></p>
+          <p><span class="prompt">$</span> map attack surface</p>
+          <p class="terminal-muted">endpoints discovered <span class="cyan">12</span></p>
+          <p><span class="prompt">$</span> test &amp; verify findings</p>
+          <p class="terminal-muted">oracle replay <span class="green">✓ reproducible</span></p>
+          <p class="terminal-result"><span class="magenta">●</span> report ready <span class="terminal-muted">with curl PoCs</span></p>
+          <p class="terminal-cursor" aria-hidden="true">_</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="proof container" aria-label="Vexor highlights">
+      <div class="proof-item"><span class="proof-value">MCP</span><span class="proof-label">PLUG INTO YOUR HARNESS</span></div>
+      <div class="proof-item"><span class="proof-value">0</span><span class="proof-label">LLM CALLS MADE BY VEXOR</span></div>
+      <div class="proof-item"><span class="proof-value">7,600+</span><span class="proof-label">SECURITY SKILLS</span></div>
+      <div class="proof-item"><span class="proof-value">AGPL-3.0</span><span class="proof-label">OPEN SOURCE</span></div>
+    </section>
+
+    <section class="section container" id="why-vexor">
+      <div class="section-heading">
+        <p class="section-label">WHY VEXOR</p>
+        <h2>It tests. It doesn't <span class="accent">just chat.</span></h2>
+        <p class="section-intro">Vexor brings structured testing, evidence, and guardrails to the AI tools you already work with.</p>
+      </div>
+      <div class="feature-grid">
+        <article class="feature-card">
+          <span class="card-index">01 / VERIFY</span>
+          <h3>Evidence over guesswork</h3>
+          <p>An oracle replays exploit and baseline requests, then compares responses. Findings include reproducible proof—not just confident prose.</p>
+          <span class="card-mark cyan-mark" aria-hidden="true">⌁</span>
+        </article>
+        <article class="feature-card">
+          <span class="card-index">02 / CONTROL</span>
+          <h3>Autonomy with brakes</h3>
+          <p>Host allowlists, scope checks, execution budgets, secret redaction, and a pause before testing newly discovered infrastructure.</p>
+          <span class="card-mark green-mark" aria-hidden="true">⌖</span>
+        </article>
+        <article class="feature-card">
+          <span class="card-index">03 / INTEGRATE</span>
+          <h3>Your models. Your workflow.</h3>
+          <p>Vexor is an MCP server—not another agent platform. Your host owns the model, context window, and inference costs.</p>
+          <span class="card-mark pink-mark" aria-hidden="true">↗</span>
+        </article>
+      </div>
+    </section>
+
+    <section class="section workflow-section" id="workflow">
+      <div class="container">
+        <div class="section-heading">
+          <p class="section-label">THE ENGAGEMENT LOOP</p>
+          <h2>One server. <span class="accent">A full test cycle.</span></h2>
+          <p class="section-intro">Your host LLM drives the loop. Vexor maintains the engagement state and tells it what to test next.</p>
+        </div>
+        <div class="flow">
+          <article class="flow-step"><span class="flow-number">01</span><h3>Map</h3><p>Seed scope and build a living attack-surface model.</p></article>
+          <span class="flow-arrow" aria-hidden="true">→</span>
+          <article class="flow-step"><span class="flow-number">02</span><h3>Test</h3><p>Plan attack branches and dispatch focused specialists.</p></article>
+          <span class="flow-arrow" aria-hidden="true">→</span>
+          <article class="flow-step"><span class="flow-number">03</span><h3>Verify</h3><p>Replay evidence against a baseline with the oracle.</p></article>
+          <span class="flow-arrow" aria-hidden="true">→</span>
+          <article class="flow-step"><span class="flow-number">04</span><h3>Report</h3><p>Generate findings with curl PoCs you can reproduce.</p></article>
+        </div>
+        <div class="workflow-links">
+          <a href="https://github.com/sha25x/vexor/blob/main/VEXOR_ARCHITECTURE.md">Read the architecture <span aria-hidden="true">↗</span></a>
+          <a href="https://github.com/sha25x/vexor/blob/main/examples/2026-12-08-141203-1521a4-buy-lightweight-l33t-leather-j/transcript.jsonl">See a real engagement transcript <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section container quick-start" id="quick-start">
+      <div class="quick-copy">
+        <p class="section-label">QUICK START</p>
+        <h2>Bring your own <span class="accent">harness.</span></h2>
+        <p class="section-intro">Install Vexor, add it to your MCP host, and start with an authorized target and an explicit scope.</p>
+        <a class="text-link" href="https://github.com/sha25x/vexor/blob/main/INSTALL.md">Full install guide <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="code-window">
+        <div class="code-title"><span>TERMINAL</span><span>PYTHON · MCP</span></div>
+        <pre><code><span class="code-comment"># Install Vexor</span>
+git clone https://github.com/sha25x/vexor.git
+cd vexor
+pip install -r requirements.txt
+pip install mcp PyYAML requests boto3 python-dotenv
+
+<span class="code-comment"># Start the MCP server</span>
+python -m vexor.mcp_server</code></pre>
+      </div>
+    </section>
+
+    <section class="closing container">
+      <p class="section-label">READY WHEN YOU ARE</p>
+      <h2>Make your AI harness<br><span class="accent">work security shifts.</span></h2>
+      <a class="button button-primary" href="https://github.com/sha25x/vexor">View Vexor on GitHub <span aria-hidden="true">↗</span></a>
+      <p class="alpha-note">Vexor is an alpha release. Expect bugs and breaking changes.</p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <a class="brand" href="#">VEXOR<span>.</span></a>
+      <p>Open-source security testing for the AI harness you already use.</p>
+      <div class="footer-links">
+        <a href="https://github.com/sha25x/vexor/blob/main/CONTRIBUTING.md">Contributing</a>
+        <a href="https://github.com/sha25x/vexor/blob/main/SECURITY.md">Security</a>
+        <a href="https://github.com/sha25x/vexor/blob/main/LICENSE">AGPL-3.0</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
