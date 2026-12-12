@@ -230,6 +230,84 @@ go install github.com/gitleaks/gitleaks/v8@latest
 
 ---
 
+## 7. Teach the LLM to use Vexor tools
+
+Connecting the MCP server gives the host LLM *access* to Vexor tools, but
+most models won't use them spontaneously — they need instructions. Vexor
+ships with a host-instructions file you copy once per host.
+
+The canonical instructions are in **`vexor-prompts/host-instructions.md`**
+in this repo. Copy or symlink it to the right place for your host:
+
+### Devin / Devin Desktop
+
+Devin reads `AGENTS.md` at the project root (already in this repo) and
+`.devin/skills/*/SKILL.md` for auto-triggered skills.
+
+Create the skill directory and copy:
+
+```bash
+mkdir -p .devin/skills/vexor
+cp vexor-prompts/host-instructions.md .devin/skills/vexor/SKILL.md
+```
+
+> Add `.devin/` to `.git/info/exclude` if you don't want to commit it.
+
+### Claude Code
+
+Claude Code reads `CLAUDE.md` at the project root:
+
+```bash
+cp vexor-prompts/host-instructions.md CLAUDE.md
+```
+
+### Cursor
+
+Cursor reads `.cursor/rules/*.md` or `.cursor/rules/*.mdc`:
+
+```bash
+mkdir -p .cursor/rules
+cp vexor-prompts/host-instructions.md .cursor/rules/vexor.md
+```
+
+### Windsurf
+
+Windsurf reads `.windsurf/rules/*.md`:
+
+```bash
+mkdir -p .windsurf/rules
+cp vexor-prompts/host-instructions.md .windsurf/rules/vexor.md
+```
+
+### VS Code + Continue
+
+Add to `~/.continue/config.json` under `"systemMessage"`:
+
+```json
+{
+  "systemMessage": "For any security/pentest/recon task: call vexor_init first, then use vexor_http_request for all HTTP traffic. Follow _action/_coverage/_verify_nag keys in tool responses."
+}
+```
+
+### Any other host
+
+If your host has a system-prompt or rules mechanism, paste the contents of
+`vexor-prompts/host-instructions.md`. If not, use the MCP prompt:
+
+```
+/mcp__vexor__pentest <target>
+```
+
+This injects the full orchestrator methodology into the conversation. Available
+in any host that supports MCP prompts.
+
+> **Why is this needed?** MCP has no protocol-level way for a server to inject
+> system instructions. Tools are discoverable, but the model needs to be told
+> *when* to reach for them. Every LLM agent framework solves this with
+> host-side configuration — there is no harness-agnostic alternative.
+
+---
+
 ## Troubleshooting
 
 **"Module not found: mcp"** — Run `pip install mcp`.
