@@ -39,6 +39,23 @@ class TestMCPToolRegistration(unittest.TestCase):
         for expected in ("vexor://coverage", "vexor://state", "vexor://methodology"):
             assert expected in uris, f"Missing resource: {expected}"
 
+    def test_prompts_registered(self):
+        prompts = asyncio.run(ms.mcp.list_prompts())
+        names = {p.name for p in prompts}
+        assert "pentest" in names, "Missing prompt: pentest"
+        assert "specialist" in names, "Missing prompt: specialist"
+
+    def test_pentest_prompt_renders(self):
+        result = asyncio.run(ms.mcp.get_prompt("pentest", {"target": "example.com"}))
+        text = result.messages[0].content.text
+        assert "vexor_init" in text
+        assert "example.com" in text
+
+    def test_specialist_prompt_renders(self):
+        result = asyncio.run(ms.mcp.get_prompt("specialist", {"vuln_class": "idor"}))
+        text = result.messages[0].content.text
+        assert len(text) > 100, "Specialist prompt should have content"
+
 
 class TestMCPInitAndCoverage(unittest.TestCase):
     def setUp(self):

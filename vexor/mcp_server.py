@@ -526,10 +526,10 @@ def _seed_priors(target: str, skills_dir: Path, world: WorldModel) -> list:
 
 @mcp.tool(name="vexor_http_request", description=(
     "Send an HTTP request with receipt capture and scope enforcement. "
+    "Requires an active engagement — call vexor_init first. "
     "Every request is logged to the TestLedger for coverage tracking. "
-    "When the registry is active (after vexor_init), this delegates to the REPL's "
-    "full http_request — scope policy, budget, Burp fallback, ledger update all apply. "
-    "Returns status, headers, body, and a receipt_id for evidence linking."))
+    "Returns status, headers, body, and a receipt_id for evidence linking. "
+    "ALWAYS use this instead of raw curl/fetch — only requests through this tool are ledger-tracked."))
 @_engaged
 def http_request(url: str, method: str = "GET", headers: dict | None = None,
                  body: str | dict | None = None, engagement_id: str = "") -> str:
@@ -582,6 +582,7 @@ def http_request(url: str, method: str = "GET", headers: dict | None = None,
 
 @mcp.tool(name="vexor_note_finding", description=(
     "Document a suspected vulnerability — NO proof needed yet. "
+    "Requires an active engagement — call vexor_init first. "
     "Records it on the scratchpad and in the TestLedger. "
     "Prove it later with vexor_verify_finding."))
 @_engaged
@@ -606,9 +607,11 @@ def note_finding(endpoint: str, suspected_class: str, why: str,
 
 
 @mcp.tool(name="vexor_verify_finding", description=(
-    "PROVE a suspected finding with a measured PoC. Supply a baseline request "
-    "(benign) and an exploit request (malicious). The oracle compares them: "
-    "diff-based (default) or time-based. Returns confirmed/refuted with evidence."))
+    "PROVE a suspected finding with a measured PoC. "
+    "Requires an active engagement — call vexor_init first. "
+    "Supply a baseline request (benign) and an exploit request (malicious). "
+    "The oracle compares them: diff-based (default) or time-based. "
+    "Returns confirmed/refuted with evidence."))
 @_engaged
 def verify_finding(candidate_id: str, exploit_url: str, exploit_method: str = "GET",
                    exploit_headers: dict | None = None, exploit_body: str | None = None,
@@ -740,6 +743,7 @@ def verify_finding(candidate_id: str, exploit_url: str, exploit_method: str = "G
 
 @mcp.tool(name="vexor_search_skills", description=(
     "Search Vexor's 7,600+ security testing skill corpus. "
+    "Requires an active engagement — call vexor_init first. "
     "Returns methodology, techniques, and attack patterns for a given topic."))
 @_engaged
 def search_skills(query: str, limit: int = 5, engagement_id: str = "") -> str:
@@ -1071,8 +1075,9 @@ def _phase_scores(st: Optional[_EngState] = None) -> Dict[str, Any]:
 
 @mcp.tool(name="vexor_inventory", description=(
     "Export the full attack surface graph: endpoints, technologies, inputs, sinks, "
-    "candidates, and attack chains (input→sink paths). Use this to see the full "
-    "picture and form attack hypotheses before testing. "
+    "candidates, and attack chains (input→sink paths). "
+    "Requires an active engagement — call vexor_init first. "
+    "Use this to see the full picture and form attack hypotheses before testing. "
     "Returns structured JSON + mermaid diagram."))
 @_engaged
 def inventory(format: str = "full", engagement_id: str = "") -> str:
@@ -1131,10 +1136,11 @@ def inventory(format: str = "full", engagement_id: str = "") -> str:
 
 
 @mcp.tool(name="vexor_get_plan", description=(
-    "Get the planner's phase-scored recommendations. Shows current PHASE (0-4), "
-    "completion scores per phase, gate conditions to advance, ranked test branches, "
-    "blind-spot nags, and scenario proposals. "
-    "Call this between test iterations to decide what to test next."))
+    "Get the planner's phase-scored recommendations. "
+    "Requires an active engagement — call vexor_init first. "
+    "Shows current PHASE (0-4), completion scores per phase, gate conditions to advance, "
+    "ranked test branches, blind-spot nags, and scenario proposals. "
+    "Call this every ~5 requests to decide what to test next."))
 @_engaged
 def get_plan(engagement_id: str = "") -> str:
     st = _current()
@@ -1161,7 +1167,8 @@ def get_plan(engagement_id: str = "") -> str:
 
 
 @mcp.tool(name="vexor_add_endpoint", description=(
-    "Register a discovered endpoint for coverage tracking and planner scoring."))
+    "Register a discovered endpoint for coverage tracking and planner scoring. "
+    "Requires an active engagement — call vexor_init first."))
 @_engaged
 def add_endpoint(endpoint: str, engagement_id: str = "") -> str:
     st = _current()
@@ -1175,7 +1182,9 @@ def add_endpoint(endpoint: str, engagement_id: str = "") -> str:
 
 @mcp.tool(name="vexor_add_fact", description=(
     "Record a harness-measured observation (fact) about the target. "
-    "Facts feed the planner and evidence-anchored scenario proposals."))
+    "Requires an active engagement — call vexor_init first. "
+    "Facts feed the planner and evidence-anchored scenario proposals. "
+    "category='tech_stack' with version strings auto-triggers CVE lookup."))
 @_engaged
 def add_fact(category: str, key: str, value: str, confidence: float = 0.5,
              engagement_id: str = "") -> str:
@@ -1241,6 +1250,7 @@ def add_fact(category: str, key: str, value: str, confidence: float = 0.5,
 
 @mcp.tool(name="vexor_record_test", description=(
     "Manually record a test outcome in the TestLedger. "
+    "Requires an active engagement — call vexor_init first. "
     "Outcome must be one of: confirmed, blocked_waf, no_signal, partial_signal, error."))
 @_engaged
 def record_test(asset: str, technique: str, outcome: str,
@@ -1548,6 +1558,7 @@ def _load_specialist_prompt(category: str) -> str:
 @mcp.tool(name="vexor_scan_endpoint", description=(
     "Fast parallel canary scan: fires one probe per technique (SSTI, SQLi, XSS, IDOR, authz, SSRF) "
     "concurrently via asyncio.gather. Returns signal/no-signal per technique in ~2s. "
+    "Requires an active engagement — call vexor_init first. "
     "Use BEFORE deep-dive testing to find which techniques are worth pursuing. "
     "Fail fast, discover fast."))
 @_engaged
@@ -1661,12 +1672,12 @@ def defense_report_tool(engagement_id: str, control_model: list | None = None,
 
 
 @mcp.tool(name="vexor_auto_dispatch", description=(
-    "Evidence-backed dynamic agent dispatch. Reads the planner's scored branches, "
-    "groups by attack category, identifies crown-jewel endpoints (highest aggregate score), "
-    "loads specialist prompts from the corpus, and returns ready-to-spawn task specs. "
-    "Each task carries: the specific endpoints to test, WHY (evidence/reasons from scoring), "
-    "edge-case scenarios, the full specialist prompt, and resume_engagement ID. "
-    "Use this INSTEAD of manually writing sub-agent prompts. "
+    "Evidence-backed dynamic agent dispatch. "
+    "Requires an active engagement — call vexor_init first. "
+    "Reads the planner's scored branches, groups by attack category, identifies "
+    "crown-jewel endpoints, loads specialist prompts, and returns ready-to-spawn task specs. "
+    "Each task carries: endpoints, evidence/reasons, scenarios, specialist prompt, and "
+    "resume_engagement ID. Use this INSTEAD of manually writing sub-agent prompts. "
     "min_score filters low-value branches (default 0.1). max_agents caps parallelism."))
 @_engaged
 def auto_dispatch(min_score: float = 0.1, max_agents: int = 6,
@@ -1908,6 +1919,55 @@ def get_registry_catalog() -> str:
             "input_schema": tool.input_schema,
         }
     return json.dumps(catalog, default=str)
+
+
+# ── MCP Prompts (reusable steering prompts for harnesses) ─────────────────
+#
+# These are exposed as slash commands in prompt-capable hosts:
+#   /mcp__vexor__pentest <target>     → full orchestrator prompt
+#   /mcp__vexor__<vuln_class>         → specialist prompt for that class
+# The host LLM gets the full methodology injected as its user message,
+# which solves the "tools loaded but model never calls them" problem.
+
+_PROMPTS_DIR = Path(__file__).resolve().parent.parent / "vexor-prompts"
+
+
+def _read_prompt_file(*parts: str) -> str:
+    """Read a prompt file relative to vexor-prompts/. Returns '' on miss."""
+    p = _PROMPTS_DIR.joinpath(*parts)
+    try:
+        return p.read_text(encoding="utf-8", errors="replace")
+    except FileNotFoundError:
+        return ""
+
+
+@mcp.prompt(name="pentest", description=(
+    "Full autonomous pentest orchestrator. Steers the LLM through Vexor's "
+    "engagement loop: init, recon, attack, verify, report. "
+    "Pass the target URL/domain as the first argument."))
+def prompt_pentest(target: str = "") -> str:
+    body = _read_prompt_file("vexor.md")
+    workflow = (
+        "\n\n## MCP Tool Workflow\n\n"
+        "You have Vexor MCP tools available. Start every engagement with:\n"
+        "1. `vexor_init(target=\"<target>\", scope=[\"<scope>\"])`\n"
+        "2. Follow the nag keys in every tool response: `_action`, `_coverage`, `_verify_nag`\n"
+        "3. Use `vexor_http_request` for ALL HTTP traffic (never raw curl)\n"
+        "4. Call `vexor_get_plan` every ~5 requests to get the planner's ranked branches\n"
+        "5. `vexor_note_finding` → `vexor_verify_finding` → `vexor_generate_report`\n"
+    )
+    if target:
+        workflow += f"\n**Target for this engagement:** {target}\n"
+        workflow += f"Begin with: `vexor_init(target=\"{target}\", scope=[\"{target}\"])`\n"
+    return body + workflow
+
+
+@mcp.prompt(name="specialist", description=(
+    "Load a vulnerability-class specialist prompt (idor, injection, authz, authn, "
+    "ssrf, xss, business_logic, mass_assignment, file_upload, jwt, graphql, "
+    "race_condition). Common testing rules are prepended automatically."))
+def prompt_specialist(vuln_class: str = "idor") -> str:
+    return _load_specialist_prompt(vuln_class) or f"No specialist prompt found for '{vuln_class}'."
 
 
 # ── Entry point ───────────────────────────────────────────────────────────
