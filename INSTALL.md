@@ -279,6 +279,21 @@ mkdir -p .windsurf/rules
 cp vexor-prompts/host-instructions.md .windsurf/rules/vexor.md
 ```
 
+### OpenCode
+
+OpenCode reads `AGENTS.md` from the project root (and parent directories up to
+home). You can either append to the existing `AGENTS.md` or create a dedicated
+agent:
+
+```bash
+# Option A: append to project AGENTS.md
+cat vexor-prompts/host-instructions.md >> AGENTS.md
+
+# Option B: dedicated agent file
+mkdir -p .opencode/agents
+cp vexor-prompts/host-instructions.md .opencode/agents/vexor.md
+```
+
 ### VS Code + Continue
 
 Add to `~/.continue/config.json` under `"systemMessage"`:
