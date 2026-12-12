@@ -71,20 +71,58 @@ You should get back a response with `engagement_id` and `status: "ready"`.
 
 ## 4. Host instructions (recommended)
 
-Most LLMs won't use Vexor tools unless told to. Copy the host-instructions
-file so your host knows when and how to call them:
+Most LLMs won't use Vexor tools unless told to. Symlink the host-instructions
+file so your host knows when and how to call them — symlinks stay in sync
+when the source file is updated.
 
-```
-vexor-prompts/host-instructions.md  →  your host's rules location
+### Linux / macOS
+
+```bash
+# Devin
+mkdir -p .devin/skills/vexor
+ln -sf "$(pwd)/vexor-prompts/host-instructions.md" .devin/skills/vexor/SKILL.md
+
+# Claude Code
+ln -sf "$(pwd)/vexor-prompts/host-instructions.md" CLAUDE.md
+
+# Cursor
+mkdir -p .cursor/rules
+ln -sf "$(pwd)/vexor-prompts/host-instructions.md" .cursor/rules/vexor.md
+
+# Windsurf
+mkdir -p .windsurf/rules
+ln -sf "$(pwd)/vexor-prompts/host-instructions.md" .windsurf/rules/vexor.md
+
+# OpenCode
+mkdir -p .opencode/agents
+ln -sf "$(pwd)/vexor-prompts/host-instructions.md" .opencode/agents/vexor.md
 ```
 
-| Host | Copy to |
-|------|---------|
-| Devin | `.devin/skills/vexor/SKILL.md` |
-| Claude Code | `CLAUDE.md` |
-| Cursor | `.cursor/rules/vexor.md` |
-| Windsurf | `.windsurf/rules/vexor.md` |
-| OpenCode | `AGENTS.md` (append) or `.opencode/agents/vexor.md` |
+### Windows (PowerShell — run as Administrator)
+
+```powershell
+# Devin
+New-Item -ItemType Directory -Force -Path .devin\skills\vexor
+New-Item -ItemType SymbolicLink -Path .devin\skills\vexor\SKILL.md -Target (Resolve-Path vexor-prompts\host-instructions.md)
+
+# Claude Code
+New-Item -ItemType SymbolicLink -Path CLAUDE.md -Target (Resolve-Path vexor-prompts\host-instructions.md)
+
+# Cursor
+New-Item -ItemType Directory -Force -Path .cursor\rules
+New-Item -ItemType SymbolicLink -Path .cursor\rules\vexor.md -Target (Resolve-Path vexor-prompts\host-instructions.md)
+
+# Windsurf
+New-Item -ItemType Directory -Force -Path .windsurf\rules
+New-Item -ItemType SymbolicLink -Path .windsurf\rules\vexor.md -Target (Resolve-Path vexor-prompts\host-instructions.md)
+
+# OpenCode
+New-Item -ItemType Directory -Force -Path .opencode\agents
+New-Item -ItemType SymbolicLink -Path .opencode\agents\vexor.md -Target (Resolve-Path vexor-prompts\host-instructions.md)
+```
+
+> **Tip:** Only symlink the hosts you use. On Windows, symlinks require
+> Administrator or Developer Mode enabled.
 
 Or invoke the MCP prompt directly: `/mcp__vexor__pentest <target>`
 
